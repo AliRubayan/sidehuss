@@ -1,42 +1,5 @@
 [
  {
-  "id": "kabsa-chicken",
-  "ar": [
-   "كبسة دجاج",
-   "كبسه دجاج",
-   "كبسة",
-   "رز بدجاج"
-  ],
-  "en": "Chicken kabsa",
-  "unit": "100 غ",
-  "g": 100,
-  "kcal": 108,
-  "p": 5.1,
-  "c": 14.6,
-  "f": 3.3,
-  "src": "Basaqr 2025 (Frontiers in Nutrition)",
-  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-  "est": false
- },
- {
-  "id": "kabsa-meat",
-  "ar": [
-   "كبسة لحم",
-   "كبسه لحم",
-   "رز بلحم"
-  ],
-  "en": "Meat kabsa",
-  "unit": "100 غ",
-  "g": 100,
-  "kcal": 137,
-  "p": 7.3,
-  "c": 15.6,
-  "f": 5.0,
-  "src": "Basaqr 2025 (Frontiers in Nutrition)",
-  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-  "est": false
- },
- {
   "id": "mandi",
   "ar": [
    "مندي",
@@ -55,178 +18,6 @@
   "est": false
  },
  {
-  "id": "jareesh",
-  "ar": [
-   "جريش",
-   "جريشة"
-  ],
-  "en": "Jareesh",
-  "unit": "100 غ",
-  "g": 100,
-  "kcal": 120,
-  "p": 5.1,
-  "c": 15.7,
-  "f": 3.9,
-  "src": "Basaqr 2025 (Frontiers in Nutrition)",
-  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-  "est": false
- },
- {
-  "id": "margoog",
-  "ar": [
-   "مرقوق",
-   "مرقوق خضار"
-  ],
-  "en": "Margoog",
-  "unit": "100 غ",
-  "g": 100,
-  "kcal": 89,
-  "p": 4.1,
-  "c": 11.0,
-  "f": 3.6,
-  "src": "Basaqr 2025 (Frontiers in Nutrition)",
-  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-  "est": false
- },
- {
-  "id": "saleeg",
-  "ar": [
-   "سليق",
-   "سليك"
-  ],
-  "en": "Saleeg",
-  "unit": "100 غ",
-  "g": 100,
-  "kcal": 112,
-  "p": 6.5,
-  "c": 11.1,
-  "f": 4.3,
-  "src": "Basaqr 2025 (Frontiers in Nutrition)",
-  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-  "est": false
- },
- {
-  "id": "mutabbaq",
-  "ar": [
-   "مطبق",
-   "مطبق لحم",
-   "مطبق بيض"
-  ],
-  "en": "Mutabbaq",
-  "unit": "100 غ",
-  "g": 100,
-  "kcal": 157,
-  "p": 7.0,
-  "c": 15.9,
-  "f": 6.9,
-  "src": "Basaqr 2025 (Frontiers in Nutrition)",
-  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-  "est": false
- },
- {
-  "id": "hasawi-rice",
-  "ar": [
-   "رز حساوي",
-   "عيش حساوي",
-   "رز احمر"
-  ],
-  "en": "Hasawi rice",
-  "unit": "100 غ",
-  "g": 100,
-  "kcal": 135,
-  "p": 7.1,
-  "c": 17.0,
-  "f": 4.5,
-  "src": "Basaqr 2025 (Frontiers in Nutrition)",
-  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-  "est": false
- },
- {
-  "id": "masoob",
-  "ar": [
-   "معصوب",
-   "معصوب موز"
-  ],
-  "en": "Masoob",
-  "unit": "100 غ",
-  "g": 100,
-  "kcal": 180,
-  "p": 3.8,
-  "c": 35.1,
-  "f": 4.0,
-  "src": "Basaqr 2025 (Frontiers in Nutrition)",
-  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-  "est": false
- },
- {
-  "id": "areekah",
-  "ar": [
-   "عريكة",
-   "عريكه"
-  ],
-  "en": "Areekah",
-  "unit": "100 غ",
-  "g": 100,
-  "kcal": 307,
-  "p": 5.6,
-  "c": 50.2,
-  "f": 10.3,
-  "src": "Basaqr 2025 (Frontiers in Nutrition)",
-  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-  "est": false
- },
- {
-  "id": "aseedah",
-  "ar": [
-   "عصيدة",
-   "عصيده",
-   "عصيدة جنوبية"
-  ],
-  "en": "Southern aseedah",
-  "unit": "100 غ",
-  "g": 100,
-  "kcal": 252,
-  "p": 4.2,
-  "c": 48.2,
-  "f": 6.1,
-  "src": "Basaqr 2025 (Frontiers in Nutrition)",
-  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-  "est": false
- },
- {
-  "id": "haneeth",
-  "ar": [
-   "حنيذ",
-   "لحم حنيذ"
-  ],
-  "en": "Haneeth",
-  "unit": "100 غ",
-  "g": 100,
-  "kcal": 125,
-  "p": 13.0,
-  "c": 12.4,
-  "f": 2.0,
-  "src": "Basaqr 2025 (Frontiers in Nutrition)",
-  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-  "est": false
- },
- {
-  "id": "mansaf",
-  "ar": [
-   "منسف"
-  ],
-  "en": "Mansaf",
-  "unit": "100 غ",
-  "g": 100,
-  "kcal": 240,
-  "p": 12.3,
-  "c": 16.2,
-  "f": 13.2,
-  "src": "Basaqr 2025 (Frontiers in Nutrition)",
-  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-  "est": false
- },
- {
   "id": "saqu",
   "ar": [
    "ساقو",
@@ -239,109 +30,6 @@
   "p": 9.9,
   "c": 37.1,
   "f": 7.0,
-  "src": "Basaqr 2025 (Frontiers in Nutrition)",
-  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-  "est": false
- },
- {
-  "id": "jamriyah",
-  "ar": [
-   "جمرية",
-   "جمريه"
-  ],
-  "en": "Jamriyah",
-  "unit": "100 غ",
-  "g": 100,
-  "kcal": 242,
-  "p": 5.2,
-  "c": 35.7,
-  "f": 9.7,
-  "src": "Basaqr 2025 (Frontiers in Nutrition)",
-  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-  "est": false
- },
- {
-  "id": "marasee",
-  "ar": [
-   "مراصيع",
-   "مراصيع حائل"
-  ],
-  "en": "Marasee",
-  "unit": "100 غ",
-  "g": 100,
-  "kcal": 231,
-  "p": 7.3,
-  "c": 41.1,
-  "f": 4.5,
-  "src": "Basaqr 2025 (Frontiers in Nutrition)",
-  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-  "est": false
- },
- {
-  "id": "hininy",
-  "ar": [
-   "حنيني",
-   "حنيني تمر"
-  ],
-  "en": "Hininy",
-  "unit": "100 غ",
-  "g": 100,
-  "kcal": 196,
-  "p": 3.4,
-  "c": 37.5,
-  "f": 5.1,
-  "src": "Basaqr 2025 (Frontiers in Nutrition)",
-  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-  "est": false
- },
- {
-  "id": "sayadiyah",
-  "ar": [
-   "صيادية",
-   "صياديه",
-   "رز سمك"
-  ],
-  "en": "Sayadiyah",
-  "unit": "100 غ",
-  "g": 100,
-  "kcal": 173,
-  "p": 9.4,
-  "c": 26.6,
-  "f": 2.8,
-  "src": "Basaqr 2025 (Frontiers in Nutrition)",
-  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-  "est": false
- },
- {
-  "id": "mantu",
-  "ar": [
-   "منتو",
-   "مانتو"
-  ],
-  "en": "Mantu",
-  "unit": "100 غ",
-  "g": 100,
-  "kcal": 161,
-  "p": 6.3,
-  "c": 21.4,
-  "f": 5.3,
-  "src": "Basaqr 2025 (Frontiers in Nutrition)",
-  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-  "est": false
- },
- {
-  "id": "kbebah-hail",
-  "ar": [
-   "كبيبة حائل",
-   "كبيبة"
-  ],
-  "en": "Kbebah Hail",
-  "unit": "100 غ",
-  "g": 100,
-  "kcal": 127,
-  "p": 5.0,
-  "c": 18.0,
-  "f": 4.1,
   "src": "Basaqr 2025 (Frontiers in Nutrition)",
   "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
   "est": false
@@ -375,56 +63,6 @@
   "p": 4.0,
   "c": 18.3,
   "f": 4.1,
-  "src": "Basaqr 2025 (Frontiers in Nutrition)",
-  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-  "est": false
- },
- {
-  "id": "temmn",
-  "ar": [
-   "تمن",
-   "تمن عراقي"
-  ],
-  "en": "Temmn",
-  "unit": "100 غ",
-  "g": 100,
-  "kcal": 118,
-  "p": 5.7,
-  "c": 14.7,
-  "f": 4.0,
-  "src": "Basaqr 2025 (Frontiers in Nutrition)",
-  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-  "est": false
- },
- {
-  "id": "raqsh",
-  "ar": [
-   "رقش"
-  ],
-  "en": "Raqsh",
-  "unit": "100 غ",
-  "g": 100,
-  "kcal": 116,
-  "p": 7.2,
-  "c": 5.9,
-  "f": 7.2,
-  "src": "Basaqr 2025 (Frontiers in Nutrition)",
-  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-  "est": false
- },
- {
-  "id": "tharid",
-  "ar": [
-   "ثريد",
-   "فتة ثريد"
-  ],
-  "en": "Tharid",
-  "unit": "100 غ",
-  "g": 100,
-  "kcal": 99,
-  "p": 5.8,
-  "c": 9.2,
-  "f": 4.5,
   "src": "Basaqr 2025 (Frontiers in Nutrition)",
   "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
   "est": false
@@ -2686,40 +2324,6 @@
   "est": true
  },
  {
-  "id": "qursan",
-  "ar": [
-   "قرصان",
-   "قريصان"
-  ],
-  "en": "Qursan",
-  "unit": "100 غ",
-  "g": 100,
-  "kcal": 100,
-  "p": 4.0,
-  "c": 13.0,
-  "f": 3.5,
-  "src": "تقدير روتين (وصفة نموذجية)",
-  "url": "",
-  "est": true
- },
- {
-  "id": "mathlootha",
-  "ar": [
-   "مثلوثة",
-   "مثلوثه"
-  ],
-  "en": "Mathlootha",
-  "unit": "100 غ",
-  "g": 100,
-  "kcal": 125,
-  "p": 5.5,
-  "c": 17.0,
-  "f": 4.0,
-  "src": "تقدير روتين (وصفة نموذجية)",
-  "url": "",
-  "est": true
- },
- {
   "id": "ful-medames",
   "ar": [
    "فول مدمس",
@@ -2968,23 +2572,6 @@
   "est": true
  },
  {
-  "id": "kunafa",
-  "ar": [
-   "كنافة",
-   "كنافه"
-  ],
-  "en": "Kunafa (cheese)",
-  "unit": "100 غ",
-  "g": 100,
-  "kcal": 330,
-  "p": 7.0,
-  "c": 38.0,
-  "f": 17.0,
-  "src": "تقدير روتين (وصفة نموذجية)",
-  "url": "",
-  "est": true
- },
- {
   "id": "basbousa",
   "ar": [
    "بسبوسة",
@@ -2998,40 +2585,6 @@
   "p": 3.0,
   "c": 33.0,
   "f": 8.0,
-  "src": "تقدير روتين (وصفة نموذجية)",
-  "url": "",
-  "est": true
- },
- {
-  "id": "maamoul",
-  "ar": [
-   "معمول",
-   "معمول تمر"
-  ],
-  "en": "Maamoul, date",
-  "unit": "حبة",
-  "g": 30,
-  "kcal": 130,
-  "p": 1.8,
-  "c": 19.0,
-  "f": 5.5,
-  "src": "تقدير روتين (وصفة نموذجية)",
-  "url": "",
-  "est": true
- },
- {
-  "id": "kleija",
-  "ar": [
-   "كليجا",
-   "كليجة"
-  ],
-  "en": "Kleija",
-  "unit": "حبة",
-  "g": 30,
-  "kcal": 125,
-  "p": 2.0,
-  "c": 20.0,
-  "f": 4.0,
   "src": "تقدير روتين (وصفة نموذجية)",
   "url": "",
   "est": true
@@ -4501,8 +4054,7 @@
   "ar": [
    "تورتيلا",
    "خبز تورتيلا",
-   "خبز صاج",
-   "شراك"
+   "خبز صاج"
   ],
   "en": "Tortillas, ready-to-bake or -fry, flour, refrigerated",
   "unit": "رغيف",
@@ -6495,7 +6047,8 @@
  {
   "id": "grape-leaves",
   "ar": [
-   "ورق عنب"
+   "ورق عنب نيء",
+   "ورق عنب طازج"
   ],
   "en": "Grape leaves, raw",
   "unit": "ورقة",
@@ -8271,5 +7824,3433 @@
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21011)",
   "est": false
+ },
+ {
+  "id": "qursan",
+  "ar": [
+   "قرصان",
+   "قريصان"
+  ],
+  "en": "Qursan (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 132,
+  "p": 3.7,
+  "c": 10.3,
+  "f": 7.5,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 623
+   }
+  ]
+ },
+ {
+  "id": "jareesh",
+  "ar": [
+   "جريش",
+   "جريشة",
+   "جريشه"
+  ],
+  "en": "Al-Jareesh (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 163,
+  "p": 8.4,
+  "c": 14.0,
+  "f": 7.4,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 606
+   }
+  ]
+ },
+ {
+  "id": "margoog",
+  "ar": [
+   "مرقوق",
+   "مرقوق خضار"
+  ],
+  "en": "Margaouq (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 98,
+  "p": 6.0,
+  "c": 10.3,
+  "f": 2.5,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 566
+   }
+  ]
+ },
+ {
+  "id": "khameer-qurs",
+  "ar": [
+   "قرص خمير",
+   "قرص عمر",
+   "خمير قرص"
+  ],
+  "en": "Khameer Qurs / Omar Qurs (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 349,
+  "p": 11.8,
+  "c": 45.3,
+  "f": 11.2,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 182
+   }
+  ]
+ },
+ {
+  "id": "qishd",
+  "ar": [
+   "قشد"
+  ],
+  "en": "Qishd (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 382,
+  "p": 3.1,
+  "c": 56.7,
+  "f": 14.3,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 140
+   }
+  ]
+ },
+ {
+  "id": "muhalla",
+  "ar": [
+   "محلى",
+   "محلا"
+  ],
+  "en": "Muhalla (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 187,
+  "p": 4.9,
+  "c": 30.0,
+  "f": 4.3,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 452
+   }
+  ]
+ },
+ {
+  "id": "hamees",
+  "ar": [
+   "حميس",
+   "حميس دجاج"
+  ],
+  "en": "Hamees (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 190,
+  "p": 9.4,
+  "c": 11.0,
+  "f": 12.2,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 214
+   }
+  ]
+ },
+ {
+  "id": "henaini",
+  "ar": [
+   "حنيني",
+   "حنيني تمر",
+   "حنيني الرياض"
+  ],
+  "en": "Henaini Riyadh (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 320,
+  "p": 6.4,
+  "c": 46.3,
+  "f": 10.2,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 469
+   }
+  ]
+ },
+ {
+  "id": "shaathah",
+  "ar": [
+   "شعثة",
+   "شعثه"
+  ],
+  "en": "Shaa’thah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 373,
+  "p": 9.7,
+  "c": 45.3,
+  "f": 14.5,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 207
+   }
+  ]
+ },
+ {
+  "id": "makhameer",
+  "ar": [
+   "مخامير"
+  ],
+  "en": "Makhameer (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 205,
+  "p": 8.5,
+  "c": 28.3,
+  "f": 4.5,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 327
+   }
+  ]
+ },
+ {
+  "id": "bukhari-meat",
+  "ar": [
+   "رز بخاري لحم",
+   "بخاري لحم"
+  ],
+  "en": "Bukhari Rice with Meat (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 163,
+  "p": 5.1,
+  "c": 17.3,
+  "f": 8.1,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 600
+   }
+  ]
+ },
+ {
+  "id": "bukhari-chicken",
+  "ar": [
+   "رز بخاري دجاج",
+   "بخاري دجاج",
+   "رز بخاري",
+   "بخاري"
+  ],
+  "en": "Bukhari Rice with Chicken (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 129,
+  "p": 5.7,
+  "c": 14.0,
+  "f": 5.6,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 607
+   }
+  ]
+ },
+ {
+  "id": "thareed",
+  "ar": [
+   "ثريد",
+   "فتة ثريد",
+   "ثريد لحم"
+  ],
+  "en": "Al-Thareef (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 181,
+  "p": 6.8,
+  "c": 28.3,
+  "f": 3.0,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 416
+   }
+  ]
+ },
+ {
+  "id": "khawadhah",
+  "ar": [
+   "خواضة",
+   "سويق"
+  ],
+  "en": "Khawadhah (Saweeq) (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 495,
+  "p": 8.5,
+  "c": 42.7,
+  "f": 33.5,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false
+ },
+ {
+  "id": "aish-laham",
+  "ar": [
+   "عيش لحم",
+   "عيش باللحم"
+  ],
+  "en": "Aish Laham (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 316,
+  "p": 13.6,
+  "c": 20.7,
+  "f": 18.5,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 264
+   }
+  ]
+ },
+ {
+  "id": "aish-dajaj",
+  "ar": [
+   "عيش دجاج",
+   "عيش بالدجاج"
+  ],
+  "en": "Aish Dajaj (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 285,
+  "p": 13.1,
+  "c": 20.3,
+  "f": 15.4,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 286
+   }
+  ]
+ },
+ {
+  "id": "jubniyah",
+  "ar": [
+   "جبنية",
+   "جبنية فلة"
+  ],
+  "en": "Jubniyah Fullah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 417,
+  "p": 5.6,
+  "c": 53.0,
+  "f": 19.9,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 91
+   }
+  ]
+ },
+ {
+  "id": "saleeg-chicken",
+  "ar": [
+   "سليق دجاج",
+   "سليق",
+   "سليك"
+  ],
+  "en": "Al-Saleeg with Chicken (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 146,
+  "p": 8.3,
+  "c": 18.3,
+  "f": 4.2,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 375
+   }
+  ]
+ },
+ {
+  "id": "saleeg-meat",
+  "ar": [
+   "سليق لحم"
+  ],
+  "en": "Al-Saleeg with Meat (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 212,
+  "p": 6.6,
+  "c": 21.7,
+  "f": 10.8,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 350
+   }
+  ]
+ },
+ {
+  "id": "fried-fish-sfda",
+  "ar": [
+   "سمك مقلي",
+   "سمك مقلي سعودي"
+  ],
+  "en": "Fried Fish (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 159,
+  "p": 27.7,
+  "c": 2.0,
+  "f": 4.2,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 212
+   }
+  ]
+ },
+ {
+  "id": "aseedah-wheat",
+  "ar": [
+   "عصيدة",
+   "عصيده",
+   "عصيدة بر",
+   "عصيدة جنوبية"
+  ],
+  "en": "Whole Wheat Aseedah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 177,
+  "p": 1.6,
+  "c": 28.7,
+  "f": 5.1,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 349
+   }
+  ]
+ },
+ {
+  "id": "aseedah-white",
+  "ar": [
+   "عصيدة بيضاء",
+   "عصيدة طحين"
+  ],
+  "en": "White Flour Aseedah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 139,
+  "p": 1.2,
+  "c": 21.7,
+  "f": 4.3,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 351
+   }
+  ]
+ },
+ {
+  "id": "miro-kabab",
+  "ar": [
+   "كباب ميرو",
+   "كباب حاشي"
+  ],
+  "en": "Miro Kabab (Camel Kabab) (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 267,
+  "p": 21.8,
+  "c": 16.0,
+  "f": 11.5,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false
+ },
+ {
+  "id": "mushabbak",
+  "ar": [
+   "مشبك"
+  ],
+  "en": "Mushabbak (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 367,
+  "p": 2.3,
+  "c": 45.7,
+  "f": 18.9,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "قطعة",
+    "g": 40
+   },
+   {
+    "n": "حصة",
+    "g": 198
+   }
+  ]
+ },
+ {
+  "id": "musharmal",
+  "ar": [
+   "مشرمل"
+  ],
+  "en": "Musharmal (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 212,
+  "p": 18.7,
+  "c": 1.7,
+  "f": 13.2,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 400
+   }
+  ]
+ },
+ {
+  "id": "mutabbaq-banana",
+  "ar": [
+   "مطبق موز",
+   "مطبق حلو"
+  ],
+  "en": "Sweet Banana Muttabaq (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 290,
+  "p": 7.1,
+  "c": 41.3,
+  "f": 10.1,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 187
+   }
+  ]
+ },
+ {
+  "id": "mutabbaq-cheese-sweet",
+  "ar": [
+   "مطبق جبن حلو",
+   "مطبق جبن"
+  ],
+  "en": "Sweet Cheese Muttabaq (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 310,
+  "p": 8.9,
+  "c": 38.0,
+  "f": 12.9,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 199
+   }
+  ]
+ },
+ {
+  "id": "mutabbaq-meat",
+  "ar": [
+   "مطبق لحم",
+   "مطبق",
+   "مطبق بيض"
+  ],
+  "en": "Savoury Muttabaq with Meat (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 201,
+  "p": 9.7,
+  "c": 24.3,
+  "f": 6.6,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 496
+   }
+  ]
+ },
+ {
+  "id": "mutabbaq-chicken",
+  "ar": [
+   "مطبق دجاج"
+  ],
+  "en": "Savory Muttabaq with Chicken (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 208,
+  "p": 10.1,
+  "c": 27.3,
+  "f": 6.1,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 506
+   }
+  ]
+ },
+ {
+  "id": "masoob",
+  "ar": [
+   "معصوب",
+   "معصوب موز"
+  ],
+  "en": "Ma’soub (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 233,
+  "p": 5.3,
+  "c": 35.0,
+  "f": 6.4,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 368
+   }
+  ]
+ },
+ {
+  "id": "maamoul",
+  "ar": [
+   "معمول",
+   "معمول تمر",
+   "معمول حجازي"
+  ],
+  "en": "Ma’amoul (Ma’amoul Hijazi) (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 484,
+  "p": 6.6,
+  "c": 54.3,
+  "f": 25.5,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حبة",
+    "g": 30
+   },
+   {
+    "n": "قطعة",
+    "g": 30
+   },
+   {
+    "n": "حصة",
+    "g": 184
+   }
+  ]
+ },
+ {
+  "id": "mantu",
+  "ar": [
+   "منتو",
+   "مانتو",
+   "يغمش"
+  ],
+  "en": "Meat Mantu (Yemeni Yaghmish) (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 218,
+  "p": 9.6,
+  "c": 24.3,
+  "f": 8.4,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 447
+   }
+  ]
+ },
+ {
+  "id": "rice-chickpea",
+  "ar": [
+   "رز بالحمص",
+   "رز حمص"
+  ],
+  "en": "Chickpea Rice (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 168,
+  "p": 7.2,
+  "c": 22.3,
+  "f": 4.6,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 518
+   }
+  ]
+ },
+ {
+  "id": "rice-lentil",
+  "ar": [
+   "رز بالعدس",
+   "رز عدس",
+   "مجدرة"
+  ],
+  "en": "Lentil Rice (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 105,
+  "p": 2.6,
+  "c": 16.3,
+  "f": 2.9,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 412
+   }
+  ]
+ },
+ {
+  "id": "madini-meat",
+  "ar": [
+   "رز مديني لحم",
+   "مديني لحم"
+  ],
+  "en": "Madini Rice with Meat (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 178,
+  "p": 6.5,
+  "c": 21.0,
+  "f": 6.8,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 529
+   }
+  ]
+ },
+ {
+  "id": "madini-chicken",
+  "ar": [
+   "رز مديني دجاج",
+   "رز مديني",
+   "مديني"
+  ],
+  "en": "Madini Rice with Chicken (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 172,
+  "p": 6.6,
+  "c": 25.3,
+  "f": 4.8,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 504
+   }
+  ]
+ },
+ {
+  "id": "mathlootha",
+  "ar": [
+   "مثلوثة",
+   "مثلوثه"
+  ],
+  "en": "Mathlouthah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 247,
+  "p": 5.2,
+  "c": 40.3,
+  "f": 5.7,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 239
+   }
+  ]
+ },
+ {
+  "id": "shuraik",
+  "ar": [
+   "شريك",
+   "خبز شريك"
+  ],
+  "en": "Shuraik (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 297,
+  "p": 9.1,
+  "c": 47.3,
+  "f": 6.7,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 150
+   }
+  ]
+ },
+ {
+  "id": "tuweetat",
+  "ar": [
+   "تويتات"
+  ],
+  "en": "Tuweetat (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 403,
+  "p": 7.8,
+  "c": 40.3,
+  "f": 22.7,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 265
+   }
+  ]
+ },
+ {
+  "id": "haisah",
+  "ar": [
+   "حيسة",
+   "حيسه",
+   "حيس"
+  ],
+  "en": "Haisah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 393,
+  "p": 4.4,
+  "c": 55.7,
+  "f": 14.7,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 153
+   }
+  ]
+ },
+ {
+  "id": "daleekah",
+  "ar": [
+   "دليكة",
+   "دليكه"
+  ],
+  "en": "Al-Daleekah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 353,
+  "p": 9.1,
+  "c": 63.7,
+  "f": 4.4,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 242
+   }
+  ]
+ },
+ {
+  "id": "kunafa-melon",
+  "ar": [
+   "كنافة شمام"
+  ],
+  "en": "Melon Kunafah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 359,
+  "p": 3.0,
+  "c": 45.3,
+  "f": 17.9,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "قطعة",
+    "g": 100
+   },
+   {
+    "n": "حصة",
+    "g": 331
+   }
+  ]
+ },
+ {
+  "id": "kunafa-cream",
+  "ar": [
+   "كنافة قشطة",
+   "كنافة بالقشطة"
+  ],
+  "en": "Cream Kunafah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 417,
+  "p": 3.2,
+  "c": 44.0,
+  "f": 25.2,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "قطعة",
+    "g": 100
+   },
+   {
+    "n": "حصة",
+    "g": 250
+   }
+  ]
+ },
+ {
+  "id": "kunafa",
+  "ar": [
+   "كنافة",
+   "كنافه",
+   "كنافة جبن",
+   "كنافة بالجبن"
+  ],
+  "en": "Cheese Kunafah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 414,
+  "p": 5.5,
+  "c": 49.7,
+  "f": 21.6,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "قطعة",
+    "g": 100
+   },
+   {
+    "n": "حصة",
+    "g": 220
+   }
+  ]
+ },
+ {
+  "id": "labaniyah",
+  "ar": [
+   "لبنية",
+   "لبنيه"
+  ],
+  "en": "Labaniyah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 442,
+  "p": 1.2,
+  "c": 79.3,
+  "f": 12.9,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "قطعة",
+    "g": 100
+   },
+   {
+    "n": "حصة",
+    "g": 253
+   }
+  ]
+ },
+ {
+  "id": "hasawi-rice",
+  "ar": [
+   "رز حساوي",
+   "عيش حساوي",
+   "رز احمر"
+  ],
+  "en": "Hassawi Rice (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 163,
+  "p": 6.5,
+  "c": 19.3,
+  "f": 6.1,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 538
+   }
+  ]
+ },
+ {
+  "id": "balaleet",
+  "ar": [
+   "بلاليط",
+   "بلاليط بالبيض"
+  ],
+  "en": "Balaleet Eggs and Onions (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 168,
+  "p": 5.3,
+  "c": 26.0,
+  "f": 4.0,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 320
+   }
+  ]
+ },
+ {
+  "id": "hasawi-bread",
+  "ar": [
+   "خبز حساوي",
+   "خبز احمر"
+  ],
+  "en": "Red Bread (Hassawi Bread) (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 263,
+  "p": 8.8,
+  "c": 48.0,
+  "f": 1.6,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 185
+   }
+  ]
+ },
+ {
+  "id": "aseedah-dates",
+  "ar": [
+   "عصيدة تمر"
+  ],
+  "en": "Dates Aseedah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 152,
+  "p": 4.1,
+  "c": 26.7,
+  "f": 1.5,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 400
+   }
+  ]
+ },
+ {
+  "id": "mbassal",
+  "ar": [
+   "مبصل"
+  ],
+  "en": "Mbassal (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 245,
+  "p": 6.6,
+  "c": 26.3,
+  "f": 10.6,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 161
+   }
+  ]
+ },
+ {
+  "id": "muhammar-fish",
+  "ar": [
+   "محمر سمك",
+   "رز محمر",
+   "محمر",
+   "برنيوش"
+  ],
+  "en": "Fried Fish Muhammar (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 183,
+  "p": 6.9,
+  "c": 30.0,
+  "f": 3.3,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 458
+   }
+  ]
+ },
+ {
+  "id": "mouflag-shrimp",
+  "ar": [
+   "مفلق روبيان",
+   "مفلق"
+  ],
+  "en": "Mouflag with Shrimp (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 109,
+  "p": 7.6,
+  "c": 9.7,
+  "f": 3.3,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 511
+   }
+  ]
+ },
+ {
+  "id": "mamroos",
+  "ar": [
+   "مَمروس",
+   "ممروس"
+  ],
+  "en": "Mamroos (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 351,
+  "p": 8.4,
+  "c": 53.0,
+  "f": 9.3,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 131
+   }
+  ]
+ },
+ {
+  "id": "tawah",
+  "ar": [
+   "طاوة",
+   "طاوه"
+  ],
+  "en": "Tawah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 299,
+  "p": 9.9,
+  "c": 37.0,
+  "f": 10.4,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 140
+   }
+  ]
+ },
+ {
+  "id": "duweifah",
+  "ar": [
+   "ضويفة",
+   "ضويفه"
+  ],
+  "en": "Duweifah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 29,
+  "p": 0.6,
+  "c": 2.0,
+  "f": 1.4,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 382
+   }
+  ]
+ },
+ {
+  "id": "marasee",
+  "ar": [
+   "مراصيع",
+   "مراصيع حائل"
+  ],
+  "en": "Marasee’ (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 233,
+  "p": 6.4,
+  "c": 28.0,
+  "f": 8.7,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 186
+   }
+  ]
+ },
+ {
+  "id": "masabeeb",
+  "ar": [
+   "مصابيب"
+  ],
+  "en": "Masabeeb (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 173,
+  "p": 5.8,
+  "c": 23.3,
+  "f": 4.1,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 257
+   }
+  ]
+ },
+ {
+  "id": "qurs-aqeeli",
+  "ar": [
+   "قرص عقيلي",
+   "عقيلي"
+  ],
+  "en": "Qurs ‘Aqeeli (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 363,
+  "p": 8.5,
+  "c": 42.7,
+  "f": 16.3,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حبة",
+    "g": 60
+   },
+   {
+    "n": "قطعة",
+    "g": 60
+   },
+   {
+    "n": "حصة",
+    "g": 176
+   }
+  ]
+ },
+ {
+  "id": "kleija",
+  "ar": [
+   "كليجا",
+   "كليجة"
+  ],
+  "en": "Kleja (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 389,
+  "p": 10.8,
+  "c": 52.7,
+  "f": 12.9,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حبة",
+    "g": 30
+   },
+   {
+    "n": "قطعة",
+    "g": 30
+   },
+   {
+    "n": "حصة",
+    "g": 278
+   }
+  ]
+ },
+ {
+  "id": "matazeez",
+  "ar": [
+   "مطازيز",
+   "مطازيز حائل"
+  ],
+  "en": "Matazeez (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 51,
+  "p": 3.3,
+  "c": 5.0,
+  "f": 1.3,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   }
+  ]
+ },
+ {
+  "id": "hamashah",
+  "ar": [
+   "حماشة",
+   "حماشه"
+  ],
+  "en": "Hamashah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 666,
+  "p": 1.8,
+  "c": 10.0,
+  "f": 69.5,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 270
+   }
+  ]
+ },
+ {
+  "id": "tasabee",
+  "ar": [
+   "تصابيع"
+  ],
+  "en": "Tasabee’ (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 135,
+  "p": 5.1,
+  "c": 16.0,
+  "f": 4.3,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 526
+   }
+  ]
+ },
+ {
+  "id": "haneeth",
+  "ar": [
+   "حنيذ",
+   "لحم حنيذ"
+  ],
+  "en": "Haneeth (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 282,
+  "p": 28.4,
+  "c": 2.0,
+  "f": 17.8,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 331
+   }
+  ]
+ },
+ {
+  "id": "mifa-bread",
+  "ar": [
+   "خبز ميفا",
+   "خبز الميفا",
+   "ميفا"
+  ],
+  "en": "Mifa Bread (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 257,
+  "p": 9.1,
+  "c": 41.0,
+  "f": 4.4,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 359
+   }
+  ]
+ },
+ {
+  "id": "khameer",
+  "ar": [
+   "خمير",
+   "خميرة",
+   "خبز خمير"
+  ],
+  "en": "Khameer / Khameerah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 186,
+  "p": 6.0,
+  "c": 33.3,
+  "f": 1.5,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 126
+   }
+  ]
+ },
+ {
+  "id": "ruwakah",
+  "ar": [
+   "رواكة",
+   "رواكه"
+  ],
+  "en": "Ruwakah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 114,
+  "p": 5.5,
+  "c": 14.0,
+  "f": 3.5,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 206
+   }
+  ]
+ },
+ {
+  "id": "mashghuthah",
+  "ar": [
+   "مشغوثة",
+   "مشغوثه"
+  ],
+  "en": "Mashghuthah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 88,
+  "p": 3.6,
+  "c": 9.7,
+  "f": 2.8,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 426
+   }
+  ]
+ },
+ {
+  "id": "timman",
+  "ar": [
+   "تمن",
+   "رز تمن",
+   "تمن عراقي"
+  ],
+  "en": "Timman Rice (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 109,
+  "p": 6.6,
+  "c": 8.7,
+  "f": 4.5,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 608
+   }
+  ]
+ },
+ {
+  "id": "hameesa-meat",
+  "ar": [
+   "حميسة لحم",
+   "حميسة"
+  ],
+  "en": "Meat Hameesa (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 77,
+  "p": 3.4,
+  "c": 2.0,
+  "f": 5.7,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 244
+   }
+  ]
+ },
+ {
+  "id": "truffle-khumeeah",
+  "ar": [
+   "فقع خميعة",
+   "كمأة خميعة"
+  ],
+  "en": "Desert Truffle Khumee’ah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 230,
+  "p": 3.3,
+  "c": 4.3,
+  "f": 19.4,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 120
+   }
+  ]
+ },
+ {
+  "id": "kbebah-hail",
+  "ar": [
+   "كبيبة حائل",
+   "كبيبة"
+  ],
+  "en": "Keubaibat Hail (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 117,
+  "p": 4.7,
+  "c": 14.7,
+  "f": 3.5,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 534
+   }
+  ]
+ },
+ {
+  "id": "maqshush",
+  "ar": [
+   "مقشوش"
+  ],
+  "en": "Maqshush (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 267,
+  "p": 5.8,
+  "c": 38.0,
+  "f": 8.0,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 206
+   }
+  ]
+ },
+ {
+  "id": "abeelah-meat",
+  "ar": [
+   "عبيلة لحم",
+   "عبيلة"
+  ],
+  "en": "Al-Abeelah with Meat (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 59,
+  "p": 6.3,
+  "c": 1.3,
+  "f": 2.7,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 206
+   }
+  ]
+ },
+ {
+  "id": "abeelah-chicken",
+  "ar": [
+   "عبيلة دجاج"
+  ],
+  "en": "Al-Abeelah with Chicken (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 59,
+  "p": 7.8,
+  "c": 1.0,
+  "f": 2.5,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 239
+   }
+  ]
+ },
+ {
+  "id": "telbanah",
+  "ar": [
+   "تلبينة",
+   "عصيدة مالحة"
+  ],
+  "en": "Telbanah / Savory Aseedah / (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 106,
+  "p": 4.1,
+  "c": 8.0,
+  "f": 5.3,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 205
+   }
+  ]
+ },
+ {
+  "id": "khameea",
+  "ar": [
+   "خميعة",
+   "خميعه"
+  ],
+  "en": "Al-Khameea (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 147,
+  "p": 5.4,
+  "c": 18.7,
+  "f": 4.0,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 179
+   }
+  ]
+ },
+ {
+  "id": "matboukhah",
+  "ar": [
+   "مطبوخة",
+   "مطبوخه"
+  ],
+  "en": "Matboukhah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 125,
+  "p": 6.8,
+  "c": 17.3,
+  "f": 1.8,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 496
+   }
+  ]
+ },
+ {
+  "id": "mafroukah",
+  "ar": [
+   "مفروكة",
+   "مجللة"
+  ],
+  "en": "Mafroukah / Mejlalah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 164,
+  "p": 6.3,
+  "c": 21.3,
+  "f": 4.1,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 317
+   }
+  ]
+ },
+ {
+  "id": "maqtoutah",
+  "ar": [
+   "مقطوطة لحم",
+   "مقطوطة"
+  ],
+  "en": "Maqtoutah with Meat (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 320,
+  "p": 19.3,
+  "c": 3.7,
+  "f": 25.7,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 547
+   }
+  ]
+ },
+ {
+  "id": "mansaf",
+  "ar": [
+   "منسف"
+  ],
+  "en": "Mansaf (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 143,
+  "p": 9.1,
+  "c": 13.7,
+  "f": 5.9,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "صحن",
+    "g": 350
+   }
+  ]
+ },
+ {
+  "id": "malla-bread",
+  "ar": [
+   "خبز ملة",
+   "جمري",
+   "جمرية",
+   "جمريه"
+  ],
+  "en": "Malla Bread (Jamri) (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 222,
+  "p": 10.8,
+  "c": 36.0,
+  "f": 1.6,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 251
+   }
+  ]
+ },
+ {
+  "id": "raghfan",
+  "ar": [
+   "رغفان"
+  ],
+  "en": "Raghfan (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 137,
+  "p": 8.6,
+  "c": 12.3,
+  "f": 4.5,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   }
+  ]
+ },
+ {
+  "id": "sayadiyah",
+  "ar": [
+   "صيادية",
+   "صياديه",
+   "رز سمك"
+  ],
+  "en": "Al-Sayadiah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 163,
+  "p": 12.0,
+  "c": 13.3,
+  "f": 6.0,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 613
+   }
+  ]
+ },
+ {
+  "id": "purslane-stew",
+  "ar": [
+   "مرق رجلة",
+   "رجلة"
+  ],
+  "en": "Purslane Stew (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 53,
+  "p": 1.2,
+  "c": 3.0,
+  "f": 3.8,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 216
+   }
+  ]
+ },
+ {
+  "id": "muqana-bread",
+  "ar": [
+   "خبز مقنى"
+  ],
+  "en": "Muqana Bread (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 225,
+  "p": 10.0,
+  "c": 38.7,
+  "f": 1.1,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 559
+   }
+  ]
+ },
+ {
+  "id": "daghabees",
+  "ar": [
+   "دغابيس"
+  ],
+  "en": "Al-Daghabees (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 112,
+  "p": 6.7,
+  "c": 11.7,
+  "f": 3.1,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   }
+  ]
+ },
+ {
+  "id": "abayla-meat",
+  "ar": [
+   "عبايلة لحم",
+   "عبايلة"
+  ],
+  "en": "Abayla with Meat (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 126,
+  "p": 9.5,
+  "c": 0,
+  "f": 9.5,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 369
+   }
+  ]
+ },
+ {
+  "id": "abayla-chicken",
+  "ar": [
+   "عبايلة دجاج"
+  ],
+  "en": "Abayla with Chicken (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 77,
+  "p": 9.3,
+  "c": 0,
+  "f": 5.1,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 334
+   }
+  ]
+ },
+ {
+  "id": "areekah",
+  "ar": [
+   "عريكة",
+   "عريكه",
+   "عريكة الباحة"
+  ],
+  "en": "Baha Areekah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 275,
+  "p": 6.9,
+  "c": 35.3,
+  "f": 9.6,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 231
+   }
+  ]
+ },
+ {
+  "id": "aseedah-meat",
+  "ar": [
+   "عصيدة باللحم",
+   "عصيدة بر لحم"
+  ],
+  "en": "Whole wheat Aseedah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 60,
+  "p": 4.3,
+  "c": 6.3,
+  "f": 1.3,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 558
+   }
+  ]
+ },
+ {
+  "id": "aseedah-chicken",
+  "ar": [
+   "عصيدة بالدجاج",
+   "عصيدة بر دجاج"
+  ],
+  "en": "Whole wheat Aseedah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 58,
+  "p": 4.7,
+  "c": 5.7,
+  "f": 1.4,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 634
+   }
+  ]
+ },
+ {
+  "id": "couscousiyah-meat",
+  "ar": [
+   "كسكسية لحم",
+   "كسكسية"
+  ],
+  "en": "Couscousiyah with Meat (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 119,
+  "p": 4.3,
+  "c": 7.0,
+  "f": 7.6,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   }
+  ]
+ },
+ {
+  "id": "couscousiyah-chicken",
+  "ar": [
+   "كسكسية دجاج"
+  ],
+  "en": "Couscousiyah with Chicken (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 133,
+  "p": 4.8,
+  "c": 11.7,
+  "f": 6.6,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 667
+   }
+  ]
+ },
+ {
+  "id": "kabsa-meat",
+  "ar": [
+   "كبسة لحم",
+   "كبسه لحم",
+   "كبسة غنم",
+   "رز بلحم"
+  ],
+  "en": "Lamb Kabsa (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 158,
+  "p": 4.7,
+  "c": 20.0,
+  "f": 6.1,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 636
+   }
+  ]
+ },
+ {
+  "id": "kabsa-camel",
+  "ar": [
+   "كبسة حاشي",
+   "كبسة لحم حاشي"
+  ],
+  "en": "Young Camel Meat Kabsa (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 189,
+  "p": 7.1,
+  "c": 22.3,
+  "f": 7.3,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 524
+   }
+  ]
+ },
+ {
+  "id": "kabsa-chicken",
+  "ar": [
+   "كبسة دجاج",
+   "كبسه دجاج",
+   "كبسة",
+   "كبسه",
+   "رز بدجاج"
+  ],
+  "en": "Chicken Kabsa (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 187,
+  "p": 8.4,
+  "c": 25.0,
+  "f": 5.6,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 491
+   }
+  ]
+ },
+ {
+  "id": "tashreebah-meat",
+  "ar": [
+   "تشريبة لحم",
+   "تشريب لحم",
+   "تشريبة"
+  ],
+  "en": "Al-Tashreebah with Meat (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 106,
+  "p": 4.7,
+  "c": 9.3,
+  "f": 4.5,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 571
+   }
+  ]
+ },
+ {
+  "id": "tashreebah-chicken",
+  "ar": [
+   "تشريبة دجاج",
+   "تشريب دجاج"
+  ],
+  "en": "Al-Tashreebah with chicken (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 96,
+  "p": 5.9,
+  "c": 8.7,
+  "f": 3.1,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 552
+   }
+  ]
+ },
+ {
+  "id": "lakhoufah",
+  "ar": [
+   "لخوفة",
+   "لخيفة",
+   "لقيمي"
+  ],
+  "en": "Lakhoufah/Lakheefah/Meat (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 82,
+  "p": 3.8,
+  "c": 9.3,
+  "f": 3.0,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 588
+   }
+  ]
+ },
+ {
+  "id": "masali-bread",
+  "ar": [
+   "خبز مسالي"
+  ],
+  "en": "Masali Bread (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 186,
+  "p": 8.9,
+  "c": 30.0,
+  "f": 1.2,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 210
+   }
+  ]
+ },
+ {
+  "id": "mulayhiya",
+  "ar": [
+   "مليحية",
+   "مليحيه"
+  ],
+  "en": "Al-Mulayhiya (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 154,
+  "p": 9.2,
+  "c": 9.3,
+  "f": 7.4,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 659
+   }
+  ]
+ },
+ {
+  "id": "athan-alshayeb",
+  "ar": [
+   "اذان الشايب",
+   "إذن الشايب",
+   "اذن الشايب"
+  ],
+  "en": "Athan Al-Shayeb (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 140,
+  "p": 2.9,
+  "c": 19.0,
+  "f": 4.6,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   }
+  ]
+ },
+ {
+  "id": "bukayla",
+  "ar": [
+   "بكيلة",
+   "بكيله"
+  ],
+  "en": "Al-Bukayla (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 327,
+  "p": 4.8,
+  "c": 59.3,
+  "f": 5.5,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 169
+   }
+  ]
+ },
+ {
+  "id": "tatmaj",
+  "ar": [
+   "تطماج",
+   "مثقلة"
+  ],
+  "en": "Tatmaj/Muthagala (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 140,
+  "p": 5.2,
+  "c": 10.7,
+  "f": 7.4,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   }
+  ]
+ },
+ {
+  "id": "jabreg",
+  "ar": [
+   "جبرق",
+   "يبرق",
+   "ورق عنب"
+  ],
+  "en": "Al-Jabreg (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 125,
+  "p": 6.2,
+  "c": 8.0,
+  "f": 6.3,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 418
+   }
+  ]
+ },
+ {
+  "id": "hamees-meat",
+  "ar": [
+   "حميس لحم"
+  ],
+  "en": "Hamees (Meat Hamees) (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 170,
+  "p": 9.6,
+  "c": 2.0,
+  "f": 13.7,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 182
+   }
+  ]
+ },
+ {
+  "id": "fateet",
+  "ar": [
+   "فتيت"
+  ],
+  "en": "Fateet (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 154,
+  "p": 6.0,
+  "c": 21.7,
+  "f": 2.6,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 432
+   }
+  ]
+ },
+ {
+  "id": "faqa-hamsa",
+  "ar": [
+   "حمسة فقع",
+   "فقع محمس",
+   "فقع"
+  ],
+  "en": "Faqa’ Hamsa (Desert Truffle) (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 172,
+  "p": 2.7,
+  "c": 7.7,
+  "f": 13.4,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 125
+   }
+  ]
+ },
+ {
+  "id": "samh-bread",
+  "ar": [
+   "خبز سمح"
+  ],
+  "en": "Samh Bread (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 169,
+  "p": 9.3,
+  "c": 25.0,
+  "f": 1.5,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 300
+   }
+  ]
+ },
+ {
+  "id": "shurak-bread",
+  "ar": [
+   "خبز شراك",
+   "شراك"
+  ],
+  "en": "Shurak Bread (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 247,
+  "p": 10.7,
+  "c": 42.3,
+  "f": 1.2,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 253
+   }
+  ]
+ },
+ {
+  "id": "ghamoos",
+  "ar": [
+   "غموس تمر",
+   "غموس سمح"
+  ],
+  "en": "Date and Samh Ghamoos (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 325,
+  "p": 3.8,
+  "c": 65.7,
+  "f": 2.5,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 81
+   }
+  ]
+ },
+ {
+  "id": "iqt",
+  "ar": [
+   "اقط مهروس",
+   "إقط",
+   "اقط"
+  ],
+  "en": "Mashed Dried Yogurt Iqt (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 116,
+  "p": 11.6,
+  "c": 9.3,
+  "f": 2.0,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 183
+   }
+  ]
+ },
+ {
+  "id": "trunj",
+  "ar": [
+   "ترنج مملح",
+   "ترنج"
+  ],
+  "en": "Salted Mashed Citron (Trunj) (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 21,
+  "p": 0.7,
+  "c": 3.3,
+  "f": 0.4,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 295
+   }
+  ]
+ },
+ {
+  "id": "marsah",
+  "ar": [
+   "مرصة",
+   "مرسة",
+   "مرصه"
+  ],
+  "en": "Marsah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 251,
+  "p": 5.8,
+  "c": 44.3,
+  "f": 4.5,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 353
+   }
+  ]
+ },
+ {
+  "id": "watermelon-grilled",
+  "ar": [
+   "حبحب مشوي"
+  ],
+  "en": "Grilled Watermelon (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 55,
+  "p": 0.8,
+  "c": 5.0,
+  "f": 2.8,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 455
+   }
+  ]
+ },
+ {
+  "id": "mahshoush",
+  "ar": [
+   "محشوش",
+   "محشوش لحم"
+  ],
+  "en": "Meat Mahshoush / Hamees (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 540,
+  "p": 17.2,
+  "c": 7.3,
+  "f": 49.7,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 355
+   }
+  ]
+ },
+ {
+  "id": "lobia-stew",
+  "ar": [
+   "مرق لوبيا",
+   "لوبيا بالمرق"
+  ],
+  "en": "Black-Eyed Pea Stew (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 127,
+  "p": 3.5,
+  "c": 12.7,
+  "f": 5.4,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   }
+  ]
+ },
+ {
+  "id": "guar-beans",
+  "ar": [
+   "جوار",
+   "فاصوليا جوار"
+  ],
+  "en": "Guar Beans (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 147,
+  "p": 2.2,
+  "c": 17.7,
+  "f": 6.8,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 151
+   }
+  ]
+ },
+ {
+  "id": "lahouh",
+  "ar": [
+   "لحوح"
+  ],
+  "en": "Lahouh (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 127,
+  "p": 6.8,
+  "c": 18.0,
+  "f": 2.3,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 213
+   }
+  ]
+ },
+ {
+  "id": "maghsh",
+  "ar": [
+   "مغش",
+   "مسقوط"
+  ],
+  "en": "Meat Maghsh / Masqut (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 172,
+  "p": 13.6,
+  "c": 0.2,
+  "f": 12.4,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 208
+   }
+  ]
+ },
+ {
+  "id": "kanad-mkashan",
+  "ar": [
+   "كنعد مكشن",
+   "سمك مكشن"
+  ],
+  "en": "Kan’ad Mkashan / (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 357,
+  "p": 14.8,
+  "c": 3.0,
+  "f": 30.6,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 272
+   }
+  ]
+ },
+ {
+  "id": "fattah-ghee",
+  "ar": [
+   "فتة سمن",
+   "فتة بر"
+  ],
+  "en": "Whole Wheat and Ghee / (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 212,
+  "p": 7.7,
+  "c": 29.7,
+  "f": 4.9,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 171
+   }
+  ]
+ },
+ {
+  "id": "osab",
+  "ar": [
+   "عصب",
+   "معاصيب"
+  ],
+  "en": "Osab (Ma’aseeb) (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 303,
+  "p": 6.6,
+  "c": 4.3,
+  "f": 29.3,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 128
+   }
+  ]
+ },
+ {
+  "id": "bormah-meat",
+  "ar": [
+   "برمة لحم",
+   "برمة"
+  ],
+  "en": "Meat Bormah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 46,
+  "p": 5.2,
+  "c": 0,
+  "f": 2.8,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 258
+   }
+  ]
+ },
+ {
+  "id": "bormah-chicken",
+  "ar": [
+   "برمة دجاج"
+  ],
+  "en": "Chicken Bormah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 31,
+  "p": 3.7,
+  "c": 2.7,
+  "f": 0.6,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 266
+   }
+  ]
+ },
+ {
+  "id": "cornbread",
+  "ar": [
+   "خبز ذرة"
+  ],
+  "en": "Cornbread (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 205,
+  "p": 7.7,
+  "c": 36.0,
+  "f": 1.5,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 150
+   }
+  ]
+ },
+ {
+  "id": "raqsh",
+  "ar": [
+   "رقش",
+   "شطف"
+  ],
+  "en": "Ruqsh / Shataf (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 210,
+  "p": 8.6,
+  "c": 35.7,
+  "f": 1.6,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 106
+   }
+  ]
+ },
+ {
+  "id": "mardhoufah",
+  "ar": [
+   "مرضوفة",
+   "مرضوفه"
+  ],
+  "en": "Mardhoufah (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 316,
+  "p": 6.5,
+  "c": 24.7,
+  "f": 20.0,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 119
+   }
+  ]
+ },
+ {
+  "id": "maasoubah-corn-meat",
+  "ar": [
+   "معصوبة ذرة لحم",
+   "معصوبة ذرة"
+  ],
+  "en": "Corn Ma’asoubah with (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 51,
+  "p": 2.4,
+  "c": 4.3,
+  "f": 2.4,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 368
+   }
+  ]
+ },
+ {
+  "id": "maasoubah-corn-chicken",
+  "ar": [
+   "معصوبة ذرة دجاج"
+  ],
+  "en": "Corn Ma’asoubah with (SFDA recipe)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 42,
+  "p": 3.1,
+  "c": 4.0,
+  "f": 1.1,
+  "src": "هيئة الغذاء والدواء 2026",
+  "url": "https://www.sfda.gov.sa/sites/default/files/2026-04/SFCT-E.pdf",
+  "est": false,
+  "pp": [
+   {
+    "n": "زبدية",
+    "g": 250
+   },
+   {
+    "n": "صحن",
+    "g": 350
+   },
+   {
+    "n": "حصة",
+    "g": 384
+   }
+  ]
  }
 ]

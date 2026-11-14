@@ -5,7 +5,7 @@
 
 import { FOODS, PORTIONS } from "../../lib/foods.js";
 import { authRoutes, currentUser, gz, gunz } from "../../lib/auth.js";
-const VER = "0.11.0";
+const VER = "0.12.0";
 const LIMITS = { ai: 150, feedback: 20, ch: 600, mail: 30, push: 300, auth: 120, log: 60 }; // per IP per day (soft)
 const MAX_BODY = 7 * 1024 * 1024;
 

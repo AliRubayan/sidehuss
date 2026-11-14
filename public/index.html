@@ -982,7 +982,7 @@ const SALAH_CAT = {n:"صلاة",c:"var(--salah)"};
 const COFFEES = [{name:"قهوة مثلجة",mg:250},{name:"إسبريسو",mg:65},{name:"قهوة عربية",mg:30}];
 const FOODDB = [
   [["مسحب ١٠","مسحب 10","مسحب عشر"],{kcal:1284,protein:0,carbs:0,fat:0,src:"البيك"}],[["مسحب حراق"],{kcal:935,protein:0,carbs:0,fat:0,src:"البيك"}],[["مسحب"],{kcal:1006,protein:0,carbs:0,fat:0,src:"البيك ٧ قطع"}],
-  [["شاورما","shawarma"],{kcal:550,protein:30,carbs:48,fat:24}],[["كبسة","مندي","kabsa"],{kcal:720,protein:38,carbs:85,fat:24}],[["برجر","burger"],{kcal:650,protein:32,carbs:45,fat:35}],
+  [["شاورما","shawarma"],{kcal:550,protein:30,carbs:48,fat:24}],[["كبسة","kabsa"],{kcal:655,protein:29,carbs:88,fat:20,src:"هيئة الغذاء · صحن 350 غ"}],[["مندي"],{kcal:720,protein:38,carbs:85,fat:24}],[["جريش"],{kcal:408,protein:21,carbs:35,fat:19,src:"هيئة الغذاء · زبدية 250 غ"}],[["سليق"],{kcal:511,protein:29,carbs:64,fat:15,src:"هيئة الغذاء · صحن 350 غ"}],[["مرقوق"],{kcal:245,protein:15,carbs:26,fat:6,src:"هيئة الغذاء · زبدية 250 غ"}],[["برجر","burger"],{kcal:650,protein:32,carbs:45,fat:35}],
   [["دجاج","chicken"],{kcal:330,protein:50,carbs:2,fat:12}],[["رز","أرز","rice"],{kcal:260,protein:5,carbs:57,fat:1}],[["بيض","egg"],{kcal:155,protein:13,carbs:1,fat:11}],
   [["بروتين","shake"],{kcal:160,protein:30,carbs:5,fat:2}],[["سلطة","salad"],{kcal:180,protein:5,carbs:12,fat:12}],[["بيتزا","pizza"],{kcal:570,protein:24,carbs:70,fat:20}],
   [["شوفان","oats"],{kcal:300,protein:10,carbs:54,fat:6}],[["موز","banana"],{kcal:105,protein:1,carbs:27,fat:0}],[["تمر","date"],{kcal:200,protein:2,carbs:53,fat:0}],
@@ -1113,7 +1113,7 @@ function buildDemo(p){
 }
 
 /* ================= server (optional: the app works without it) ================= */
-const APP_VER="0.11.0";
+const APP_VER="0.12.0";
 let SRV={ok:false,ai:false,mail:null};
 async function api(path,body,opt={}){
   const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),opt.timeout||45000), h={};
