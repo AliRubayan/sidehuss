@@ -9,6 +9,14 @@ compatibility_date = "2026-11-01"
 binding = "KV"
 id = "__KV_ID__"
 
+[[d1_databases]]
+binding = "DB"
+database_name = "routine-db"
+database_id = "__D1_ID__"
+migrations_dir = "migrations"
+
 [vars]
 DEEPSEEK_MODEL = "deepseek-flash"
+GOOGLE_CLIENT_ID = "968218936989-oc0vae9dm4nogfk2qhepfq6lu3t8av5v.apps.googleusercontent.com"
+APPLE_SERVICES_ID = ""
 MAIL_DOMAIN = "__MAIL_DOMAIN__"

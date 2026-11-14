@@ -7,6 +7,15 @@ export default {
 
 async function run(env) {
   const v = await env.KV.get("vapid", "json"); if (!v) return;
+  if (env.DB) {
+    const now = Date.now(), jobs = (await env.DB.prepare("SELECT id, ep, msg FROM push_jobs WHERE at <= ? AND cancelled = 0 LIMIT 500").bind(now + 20000).all()).results || [];
+    if (jobs.length) await env.DB.prepare(`DELETE FROM push_jobs WHERE id IN (${jobs.map(() => "?").join(",")})`).bind(...jobs.map(j => j.id)).run();
+    await env.DB.prepare("DELETE FROM push_jobs WHERE cancelled = 1 OR at < ?").bind(now - 864e5).run();
+    for (const j of jobs) {
+      await env.DB.prepare("INSERT OR REPLACE INTO push_msgs (eph, msg, at) VALUES (?,?,?)").bind(await hashEp(j.ep), j.msg, now).run();
+      try { const r = await sendPush(v, j.ep); if (r.status === 404 || r.status === 410) console.log("subscription gone"); } catch (e) { console.log("push failed", e.message); }
+    }
+  }
   const now = Math.floor(Date.now() / 60000);
   for (let b = now - 3; b <= now; b++) {
     const list = await env.KV.get(`pq:${b}`, "json"); if (!list || !list.length) continue;

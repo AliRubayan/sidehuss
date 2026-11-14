@@ -22,3 +22,12 @@
 - `public/` التطبيق (ملف واحد + manifest + service worker)
 - `functions/api/` الـ API (DeepSeek، التحديات، الملاحظات، الإيميل)
 - `email-worker/` يستقبل إيميلات بلاك بورد المحوّلة ويطلع منها المهام
+
+
+## 0.11: الحسابات وقاعدة البيانات
+- **الدخول:** بأبل أو قوقل (`/api/auth/*`). تحتاج `GOOGLE_CLIENT_ID` و`APPLE_SERVICES_ID` في `wrangler.toml`.
+- **قاعدة البيانات:** Cloudflare D1 باسم `routine-db`. تنسوّى تلقائياً من النشر، والجداول في `migrations/`. لازم مفتاح Cloudflare يكون فيه صلاحية **D1 Edit**.
+- **التزامن:** كل مستخدم له نسخة بيانات مضغوطة مع رقم نسخة. إذا جوالين عدّلوا بنفس الوقت تندمج التعديلات، وفيه نسخة يومية لآخر ١٤ يوم.
+- **التنبيهات:** `cron-worker/` يرسلها كل دقيقة من جدول `push_jobs`.
+- **قائمة الأكل:** عدّل `data/foods-sa.json` وبعدها شغّل `python3 scripts/build-foods.py`.
+- **الإحصاءات:** `/api/admin/stats?key=ADMIN_KEY` تعطيك عدد المستخدمين والأخطاء.

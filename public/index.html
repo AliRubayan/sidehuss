@@ -843,6 +843,12 @@ body.fblack .fov{background:#000}
 #ob.prem .ovol{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px} #ob.prem .ovol span{display:flex;align-items:center;gap:6px;background:var(--card2);border-radius:10px;padding:7px 8px;font-size:12px} #ob.prem .ovol i{width:7px;height:7px;border-radius:50%;flex:none} #ob.prem .ovol b{margin-inline-start:auto;font-size:13px}
 #ob.prem .oadv{display:block;margin:16px auto 4px;color:var(--gold);font-size:13px}
 #ob.prem .odays small{display:block;font-size:10px;opacity:.7}
+
+/* account */
+.lbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;border-radius:14px;border:0;font:inherit;font-size:16px;font-weight:600;margin-top:10px}
+.lbtn.apple{background:#000;color:#fff} .lbtn.google{background:#fff;color:#1f1f1f;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.ologin{margin-top:22px;width:100%}
+.acct .gr b{font-size:15px}
 </style>
 </head>
 <body>
@@ -1023,7 +1029,10 @@ function untilText(p){
 /* ================= storage (this browser only) ================= */
 const KEY=new URLSearchParams(location.search).has("demo")?"routine.demo.v3":"routine.v1"; const IS_DEMO=KEY==="routine.demo.v3";
 function load(){ try{ const v=localStorage.getItem(KEY); return v?JSON.parse(v):null; }catch(e){ return null; } }
-function save(){ try{ localStorage.setItem(KEY,JSON.stringify(A)); }catch(e){} }
+const TOKEN_KEY="routine.token", RID_KEY="routine.rid";
+let TOKEN=(()=>{ try{ return localStorage.getItem(TOKEN_KEY); }catch(e){ return null; } })(), ME=null, syncT=null, syncBusy=false;
+function rawSave(){ try{ localStorage.setItem(KEY,JSON.stringify(A)); }catch(e){} }
+function save(){ rawSave(); if(TOKEN&&A&&A.onboarded&&!IS_DEMO){ A._dirty=true; rawSave(); clearTimeout(syncT); syncT=setTimeout(syncPush,2500); } }
 let A = load();
 function defaultProfile(){ return {name:"",goal:"muscle",split:"ap",days:[0,1,3,4],weight:85,height:178,gymTime:"19:30",conn:{health:true,ical:true,unimail:true,screentime:true,notif:true,claude:false},freq:2,vol:12,age:21,sex:"m",level:"mid",uni:true,city:"riyadh",salah:true,gymAfter:"Isha",studyAfter:null,sessMin:60,where:"gym",inj:[],life:"student",wake:"09:00",bedT:"23:30"}; }
 /* ===== food targets =====
@@ -1064,11 +1073,13 @@ function buildFresh(p){
   p.days.forEach(dow=>events.push({id:id++,title:"النادي",cat:"gym",dow,start:p.gymTime,dur:75,main:true}));
   return {v:3,onboarded:true,profile:p,log:[],days:{},events,nextId:id,tasks:[],taskId:1,focus:[],challenges:[],finance:null,examMode:false,ttImported:events.some(e=>e.cat==="uni"),foods:[],uid:A&&A.uid||uidNew(),createdAt:TODAY};
 }
+/* ids unique across devices (counters would clash when two phones sync) */
+let _nc=0; const nid=()=>Date.now()*100+(_nc++%100);
 const uidNew=()=>"u"+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 function applyProfile(p){ // re-running setup keeps your data and only refreshes the schedule it made
   A.profile=p; A.events=A.events.filter(e=>!(e.cat==="uni"&&e.fromPhoto!==undefined)&&!e.main);
   const ev=uniEvents(p,A.nextId); A.nextId+=ev.length; A.events.push(...ev); if(!p.gymTime) p.gymTime=autoGymTime(p);
-  p.days.forEach(dow=>A.events.push({id:A.nextId++,title:"النادي",cat:"gym",dow,start:p.gymTime,dur:75,main:true})); }
+  p.days.forEach(dow=>A.events.push({id:nid(),title:"النادي",cat:"gym",dow,start:p.gymTime,dur:75,main:true})); }
 function buildDemo(p){
   seed=11;
   const S=SPLITS[p.split], names=Object.keys(S.sessions), log=[], days={};
@@ -1102,14 +1113,62 @@ function buildDemo(p){
 }
 
 /* ================= server (optional: the app works without it) ================= */
-const APP_VER="0.10.0";
+const APP_VER="0.11.0";
 let SRV={ok:false,ai:false,mail:null};
 async function api(path,body,opt={}){
-  const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),opt.timeout||45000);
-  try{ const r=await fetch("/api/"+path,{method:body?"POST":"GET",headers:body?{"content-type":"application/json"}:{},body:body?JSON.stringify(body):undefined,signal:ctl.signal});
-    const j=await r.json().catch(()=>({})); if(!r.ok) throw Object.assign(new Error(j.error||("HTTP "+r.status)),{code:j.code||r.status}); return j; }
+  const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),opt.timeout||45000), h={};
+  if(body) h["content-type"]="application/json"; if(TOKEN) h.authorization="Bearer "+TOKEN;
+  try{ const r=await fetch("/api/"+path,{method:opt.method||(body?"POST":"GET"),headers:h,body:body?JSON.stringify(body):undefined,signal:ctl.signal});
+    const j=await r.json().catch(()=>({})); if(!r.ok) throw Object.assign(new Error(j.error||("HTTP "+r.status)),{code:j.conflict?409:(j.code||r.status),status:r.status,data:j}); return j; }
   finally{ clearTimeout(to); } }
-function srvCheck(){ if(location.protocol==="file:") return; api("health",null,{timeout:8000}).then(j=>{ SRV={ok:true,ai:!!j.ai,mail:j.mail||null}; planPushes(); }).catch(()=>{}); }
+function srvCheck(){ if(location.protocol==="file:") return; api("health",null,{timeout:8000}).then(j=>{ SRV={ok:true,ai:!!j.ai,mail:j.mail||null,db:!!j.db,login:j.login||{}}; planPushes(); if(!$("#ob").hidden&&obStep===0) drawOb(); }).catch(()=>{}); }
+/* ===== account (Apple / Google) and sync between your phones =====
+   The phone keeps working offline from its own copy. Every change is sent to your account a few seconds later.
+   If two phones changed things at the same time, both sets of changes are kept (merged by item). */
+const LOCAL_ONLY=["pushIds","mailPulled","snooze"];
+function docOf(a){ const o={}; for(const k in a) if(!LOCAL_ONLY.includes(k)&&!k.startsWith("_")) o[k]=a[k]; return o; }
+function setToken(t){ TOKEN=t; try{ t?localStorage.setItem(TOKEN_KEY,t):localStorage.removeItem(TOKEN_KEY); }catch(e){} }
+function adopt(doc,rev){ const keep={}; if(A) LOCAL_ONLY.forEach(k=>{ if(A[k]!==undefined) keep[k]=A[k]; }); A={...doc,...keep,_rev:rev,_dirty:false,_owner:ME?ME.id:(A&&A._owner)}; rawSave(); }
+const isObj=x=>x&&typeof x==="object"&&!Array.isArray(x);
+const itemKey=x=>!isObj(x)?JSON.stringify(x):x.id!=null?"i"+x.id:x.code?"c"+x.code:x.t?"t"+x.t+"|"+(x.ex||"")+"|"+(x.set||""):x.date&&x.m?"m"+x.date+x.m:JSON.stringify(x);
+function mergeArr(a,b){ const m=new Map(); a.forEach(x=>m.set(itemKey(x),x)); b.forEach(x=>m.set(itemKey(x),x)); return [...m.values()]; }
+function mergeDoc(srv,loc){ const out=JSON.parse(JSON.stringify(srv));
+  for(const k of Object.keys(loc)){ const a=srv[k], b=loc[k];
+    if(Array.isArray(a)&&Array.isArray(b)) out[k]=mergeArr(a,b);
+    else if(k==="days"&&isObj(a)&&isObj(b)){ out.days={...a}; for(const d in b){ const x=a[d], y=b[d]; if(!x){ out.days[d]=y; continue; } const z={...x,...y};
+        if((x.items||y.items)){ z.items=mergeArr(x.items||[],y.items||[]); if(z.items.length) ["kcal","protein","carbs","fat"].forEach(f=>z[f]=z.items.reduce((s,i)=>s+(i[f]||0),0)); }
+        z.foods=[...new Set([...(x.foods||[]),...(y.foods||[])])]; out.days[d]=z; } }
+    else if(isObj(a)&&isObj(b)) out[k]={...a,...b};
+    else out[k]=b; }
+  if(out.log) out.log.sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:(x.t||0)-(y.t||0)||(x.set||0)-(y.set||0));
+  return out; }
+async function syncPush(){ if(!TOKEN||!A||!A.onboarded||IS_DEMO) return; if(syncBusy){ clearTimeout(syncT); syncT=setTimeout(syncPush,1500); return; } syncBusy=true;
+  try{ const r=await api("sync",{base:A._rev||0,doc:docOf(A),device:(navigator.userAgent.match(/iPhone|iPad|Android|Mac|Windows/)||["web"])[0]},{method:"PUT",timeout:30000}); A._rev=r.rev; A._dirty=false; A._syncedAt=Date.now(); rawSave(); }
+  catch(e){ if(e.code===409&&e.data&&e.data.doc){ adopt(mergeDoc(e.data.doc,docOf(A)),e.data.rev); A._dirty=true; rawSave(); syncBusy=false; render(); return syncPush(); }
+    if(e.code==="race"){ syncT=setTimeout(syncPush,2000); } if(e.code==="auth") signedOut(); }
+  syncBusy=false; }
+async function syncPull(){ if(!TOKEN||IS_DEMO) return null; try{ const r=await api("sync?rev="+((A&&A._rev)||0),null,{timeout:20000}); if(r.same||!r.doc) return r;
+    if(A&&A._dirty&&A.onboarded){ adopt(mergeDoc(r.doc,docOf(A)),r.rev); A._dirty=true; rawSave(); syncPush(); } else adopt(r.doc,r.rev);
+    if(A.onboarded&&$("#ob").hidden){ planAll(true); render(); } return r; }catch(e){ if(e.code==="auth") signedOut(); return null; } }
+function signIn(p){ const rid=Math.random().toString(36).slice(2)+Date.now().toString(36); try{ localStorage.setItem(RID_KEY,rid+"|"+Date.now()); }catch(e){} location.href=`/api/auth/start?p=${p}&rid=${rid}`; }
+async function claimLogin(){ let rid=null; try{ const v=(localStorage.getItem(RID_KEY)||"").split("|"); if(v[0]&&Date.now()-(+v[1]||0)<15*60000) rid=v[0]; else localStorage.removeItem(RID_KEY); }catch(e){} if(!rid||TOKEN) return false;
+  try{ const r=await api("auth/claim",{rid},{timeout:10000}); if(r.token){ try{ localStorage.removeItem(RID_KEY); }catch(e){} setToken(r.token); await afterSignIn(); return true; } }catch(e){} return false; }
+async function afterSignIn(){
+  try{ ME=(await api("me")).user; }catch(e){ if(e.code==="auth") setToken(null); return; }
+  const r=await api("sync").catch(()=>({doc:null}));
+  if(r.doc&&r.doc.onboarded){ const guest=A&&A.onboarded&&!A._owner&&!IS_DEMO;
+    adopt(guest?mergeDoc(r.doc,docOf(A)):r.doc,r.rev); A._owner=ME.id; if(guest){ A._dirty=true; rawSave(); syncPush(); } else rawSave();
+    $("#ob").hidden=true; document.body.classList.remove("obon"); session=null; draft={}; planAll(true); route(); toast(`هلا${ME.name?" "+ME.name.split(" ")[0]:""}! رجّعنا بياناتك`); }
+  else if(A&&A.onboarded&&!IS_DEMO){ A._owner=ME.id; A._rev=r.rev||0; rawSave(); syncPush(); render(); toast("حفظنا بياناتك في حسابك ✓"); }
+  else if(!$("#ob").hidden){ if(obP&&ME.name&&!obP.name) obP.name=ME.name.split(" ")[0]; obStep=Math.max(obStep,1); drawOb(); }
+}
+function signedOut(){ setToken(null); ME=null; toast("انتهت جلستك، سجّل دخولك من ملفك"); }
+async function doLogout(){ try{ if(A&&A._dirty) await syncPush(); await api("auth/logout",{}); }catch(e){} setToken(null); try{ localStorage.removeItem(KEY); }catch(e){} location.replace(location.pathname); }
+async function doDeleteAccount(){ try{ await api("account",null,{method:"DELETE"}); }catch(e){ toast(netMsg(e)); return; } setToken(null); try{ localStorage.removeItem(KEY); }catch(e){} location.replace(location.pathname); }
+function loginButtons(cls){ const L=SRV.login||{}; return `${L.apple?`<button type="button" class="lbtn apple ${cls||""}" data-login="apple"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>متابعة مع Apple</button>`:""}${L.google?`<button type="button" class="lbtn google ${cls||""}" data-login="google"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9c-.3 1.4-1 2.5-2.2 3.3v2.7h3.6c2-1.9 3.2-4.7 3.2-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8C3.9 20.6 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.8 14.2c-.2-.7-.4-1.4-.4-2.2s.1-1.5.4-2.2V7H2.1C1.4 8.5 1 10.2 1 12s.4 3.5 1.1 5l3.7-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2C17.5 2.1 15 1 12 1 7.7 1 3.9 3.4 2.1 7l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>متابعة مع Google</button>`:""}`; }
+/* send app errors to the server (a few per session) so they get fixed */
+let _errN=0; function reportErr(msg,stack){ if(_errN++>4||!SRV.ok) return; api("log",{msg:String(msg).slice(0,400),stack:String(stack||"").slice(0,2000),ver:APP_VER,uid:A&&A.uid,ua:navigator.userAgent,view},{timeout:8000}).catch(()=>{}); }
+window.addEventListener("error",e=>reportErr(e.message,e.error&&e.error.stack)); window.addEventListener("unhandledrejection",e=>reportErr(e.reason&&e.reason.message||e.reason,e.reason&&e.reason.stack));
 /* reminders at your anchors (gym time, study after prayer), only once notifications are on; cancelled when you do it */
 function planPushes(){ if(!A||!A.onboarded||!SRV.ok||!("Notification" in window)||Notification.permission!=="granted") return; const p=P(); A.pushIds=A.pushIds||{};
   Object.keys(A.pushIds).filter(k=>/-\d{4}-/.test(k)&&!k.endsWith(TODAY)).forEach(k=>delete A.pushIds[k]);
@@ -1411,7 +1470,7 @@ function openCourseEditor(list,msg){
   draw(); sheet(true); $("#sheetBody").onchange=null;
   $("#sheetBody").oninput=e=>ceInput(e.target,list);
   $("#sheetBody").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.close!==undefined){ sheet(false); return; } if(ceClick(b,list)){ msg=""; draw(); return; }
-    if(b.id==="ceSave"){ const ok=list.filter(c=>c.t.trim()&&c.ds.length); sheet(false); change(()=>{ A.events=A.events.filter(e=>!(e.cat==="uni")); ok.forEach(c=>c.ds.forEach(dow=>A.events.push({id:A.nextId++,title:c.t.trim(),cat:"uni",dow,start:c.st,dur:c.du||75,fromPhoto:true}))); A.ttImported=true; P().courses=ok; },`حفظنا ${ok.length} مواد`); } };
+    if(b.id==="ceSave"){ const ok=list.filter(c=>c.t.trim()&&c.ds.length); sheet(false); change(()=>{ A.events=A.events.filter(e=>!(e.cat==="uni")); ok.forEach(c=>c.ds.forEach(dow=>A.events.push({id:nid(),title:c.t.trim(),cat:"uni",dow,start:c.st,dur:c.du||75,fromPhoto:true}))); A.ttImported=true; P().courses=ok; },`حفظنا ${ok.length} مواد`); } };
 }
 function importTimetableDemo(){
   toast("جاري قراءة الجدول…");
@@ -1420,7 +1479,7 @@ function importTimetableDemo(){
     draw(); sheet(true); $("#sheetBody").onchange=null;
     $("#sheetBody").oninput=e=>ceInput(e.target,list);
     $("#sheetBody").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.close!==undefined){ sheet(false); return; } if(ceClick(b,list)){ draw(); return; }
-      if(b.id==="ceSave"){ const ok=list.filter(c=>c.t.trim()&&c.ds.length); sheet(false); change(()=>{ A.events=A.events.filter(e=>!(e.cat==="uni")); ok.forEach(c=>c.ds.forEach(dow=>A.events.push({id:A.nextId++,title:c.t.trim(),cat:"uni",dow,start:c.st,dur:c.du,fromPhoto:true}))); A.ttImported=true; },`حفظنا ${ok.length} مواد`); } }; },1400);
+      if(b.id==="ceSave"){ const ok=list.filter(c=>c.t.trim()&&c.ds.length); sheet(false); change(()=>{ A.events=A.events.filter(e=>!(e.cat==="uni")); ok.forEach(c=>c.ds.forEach(dow=>A.events.push({id:nid(),title:c.t.trim(),cat:"uni",dow,start:c.st,dur:c.du,fromPhoto:true}))); A.ttImported=true; },`حفظنا ${ok.length} مواد`); } }; },1400);
 }
 /* ===== free time: between classes, prayers and the gym, from when you wake to bed ===== */
 const nowMin=()=>{ const d=new Date(); return d.getHours()*60+d.getMinutes(); };
@@ -1467,7 +1526,7 @@ const estK=cat=>((A.estK||{})[cat]||1);
 const leadDays=t=>t.type==="quiz"?2:Math.max(2,Math.ceil((t.est||60)/120));
 function addTaskDraft(d,src){ if(A.tasks.some(t=>!t.done&&t.title.trim()===String(d.title).trim()&&t.due===(d.due||TODAY))) return; const est=Math.max(5,Math.round((d.est||15)*(d.est>=45?estK(d.cat):1)/5)*5), due=d.due||TODAY;
   const start=(d.type==="assignment"||d.type==="quiz"||est>=90)&&due>addDays(TODAY,1)?[TODAY,addDays(due,-leadDays({...d,est}))].sort().pop():TODAY;
-  A.tasks.push({id:A.taskId++,title:d.title,cat:d.cat||"study",due,time:d.time||null,est,type:d.type||"task",repeat:d.repeat||null,start:start>due?due:start,done:false,src:src||null,created:TODAY}); }
+  A.tasks.push({id:nid(),title:d.title,cat:d.cat||"study",due,time:d.time||null,est,type:d.type||"task",repeat:d.repeat||null,start:start>due?due:start,done:false,src:src||null,created:TODAY}); }
 function addExam(x){ A.exams=A.exams||[]; if(A.exams.some(e=>e.course===x.course&&e.date===x.date)) return; A.exams.push({id:"x"+Date.now().toString(36)+Math.round(Math.random()*99),course:x.course,date:x.date,time:x.time||null}); }
 const daysTo=d=>Math.round((D(d)-D(TODAY))/864e5);
 function dueText(t){ if(!t||!t.due) return ""; const n=daysTo(t.due), tm=t.time?` · ${t12p(t.time)}`:"";
@@ -1478,7 +1537,7 @@ function todayTasks(){ return A.tasks.filter(t=>!t.done&&(t.start||t.due||TODAY)
 function nextRepeat(t){ const r=t.repeat||{}; if(r.every==="day") return addDays(TODAY,1); if(r.after) return addDays(TODAY,r.after); if(r.dows&&r.dows.length){ for(let i=1;i<=7;i++){ const d=addDays(TODAY,i); if(r.dows.includes(D(d).getDay())) return d; } } return addDays(TODAY,7); }
 function taskDoneHook(t){
   const act=focusedOn(t.id); if(t.est&&act>=15){ A.estK=A.estK||{}; const r=Math.max(.5,Math.min(3,act/t.est)); A.estK[t.cat]=Math.round(((A.estK[t.cat]||1)*.7+r*.3)*100)/100; t.actual=act; }
-  const root=t.repeatOf||t.id; if(t.repeat&&!A.tasks.some(x=>!x.done&&(x.repeatOf===root||x.id===root)&&x!==t)){ const nd=nextRepeat(t); A.tasks.push({...t,id:A.taskId++,done:false,doneAt:null,due:nd,start:nd,repeatOf:root,note:"",actual:null}); } }
+  const root=t.repeatOf||t.id; if(t.repeat&&!A.tasks.some(x=>!x.done&&(x.repeatOf===root||x.id===root)&&x!==t)){ const nd=nextRepeat(t); A.tasks.push({...t,id:nid(),done:false,doneAt:null,due:nd,start:nd,repeatOf:root,note:"",actual:null}); } }
 function rollTask(t){ t.start=addDays(TODAY,1); if(!t.src&&t.due<=TODAY) t.due=addDays(TODAY,1); }
 /* ===== planner: exam reviews spaced out, then tasks earliest-deadline-first into your free time ===== */
 const EXAM_OFFS=[1,2,4,7,10,14,21,28];
@@ -1493,7 +1552,7 @@ function planAll(force){
   A.events=A.events.filter(e=>!(e.auto==="task"||e.auto==="exam")||e.date<TODAY||(e.date===TODAY&&hmToMin(e.start)<=nm));
   const len=A.examLen||60, dayCap=Math.max(120,Math.round((p.studyH||10)*60/5)), used={};
   const place=(d,dur,minLen,endAt,ev)=>{ if((used[d]||0)+dur>dayCap+60) return false; const g=freeGaps(d,minLen,endAt)[0]; if(!g) return false; const du=Math.min(dur,g[1]-g[0]-10); if(du<minLen-5) return false;
-    A.events.push({id:A.nextId++,cat:"study",date:d,start:minToHm(g[0]+5),dur:du,...ev}); used[d]=(used[d]||0)+du; return du; };
+    A.events.push({id:nid(),cat:"study",date:d,start:minToHm(g[0]+5),dur:du,...ev}); used[d]=(used[d]||0)+du; return du; };
   A.exams.filter(x=>x.date>TODAY).forEach(x=>{ const n=daysTo(x.date), offs=EXAM_OFFS.filter(o=>o<=n), far=Math.max(...offs);
     offs.forEach(o=>{ const d=addDays(x.date,-o); if(A.events.some(e=>e.auto==="exam"&&e.exam===x.id&&e.date===d)) return;
       place(d,len,40,null,{auto:"exam",exam:x.id,title:`${o===far&&offs.length>2?"مراجعة أولى":o<=2?"حل أسئلة سابقة":"اختبر نفسك"} · ${x.course}`}); }); });
@@ -1866,7 +1925,7 @@ function openEvent(e){
     if(b.dataset.cat){ st.cat=b.dataset.cat; draw(); } if(b.dataset.dur){ st.dur=+b.dataset.dur; draw(); } if(b.dataset.shift){ st.start=b.dataset.shift; draw(); }
     if(b.id==="evRep"){ st.weekly=!st.weekly; draw(); } if(b.dataset.close!==undefined) sheet(false);
     if(b.id==="evSave"){ const title=(st.title||CATS[st.cat].n).trim(), base=st.date||calSel;
-      change(()=>{ const rec={id:isNew?A.nextId++:e.id,title,cat:st.cat,start:st.start,dur:st.dur,main:e.main}; if(st.weekly) rec.dow=D(base).getDay(); else rec.date=base;
+      change(()=>{ const rec={id:isNew?nid():e.id,title,cat:st.cat,start:st.start,dur:st.dur,main:e.main}; if(st.weekly) rec.dow=D(base).getDay(); else rec.date=base;
         if(isNew) A.events.push(rec); else A.events=A.events.map(x=>x.id===e.id?rec:x); },`${title} · ${t12p(st.start)}${st.weekly?" كل أسبوع":""}`); sheet(false); }
     if(b.id==="evDel"){ change(()=>{ A.events=A.events.filter(x=>x.id!==e.id); },`حذفنا ${st.title}`); sheet(false); } };
 }
@@ -2444,7 +2503,7 @@ function runMcpDemo(){
   const next=()=>{ i++; if(i<steps.length){ draw(false); setTimeout(next,850); } else {
       addExam({course:"تفاضل",date:addDays(TODAY,4)}); planAll(true);
       const sat=addDays(TODAY,(6-D(TODAY).getDay()+7)%7||7);
-      A.tasks.push({id:A.taskId++,title:"مراجعة تفاضل شاملة",cat:"study",due:sat,done:false,src:"Claude"});
+      A.tasks.push({id:nid(),title:"مراجعة تفاضل شاملة",cat:"study",due:sat,done:false,src:"Claude"});
       A.claudeLog=[{t:"فعّل وضع الاختبارات ورتّب المذاكرة",d:TODAY},{t:"أضاف مهمة: مراجعة تفاضل شاملة",d:TODAY},...(A.claudeLog||[])];
       save(); render(); sheet(true); i=steps.length; draw(true); } };
   setTimeout(next,850);
@@ -2640,11 +2699,24 @@ function openFeedback(){
       try{ await api("feedback",{kind,text,name:P().name||"",uid:A.uid,ver:APP_VER,ua:navigator.userAgent.slice(0,160),view}); window._fbDraft=""; sheet(false); toast("وصلت ملاحظتك، شكراً 🤍"); }
       catch(err){ const body=encodeURIComponent(`[روتين ${APP_VER} · ${kind}]\n${text}`); sheet(false); location.href=`mailto:?subject=${encodeURIComponent("ملاحظات روتين")}&body=${body}`; } } };
 }
+async function openSnapshots(){
+  $("#sheetBody").innerHTML=`<h3><span>نسخ حسابك</span><button type="button" data-back>رجوع</button></h3><p class="hint"><span class="spin" style="width:13px;height:13px"></span> نجيب النسخ…</p>`;
+  $("#sheetBody").onclick=e=>{ if(e.target.closest("[data-back]")) openProfile(); };
+  let days=[]; try{ days=(await api("sync/snapshots")).days||[]; }catch(e){ $("#sheetBody").innerHTML+=`<p class="hint" style="color:var(--bad)">${esc(netMsg(e))}</p>`; return; }
+  $("#sheetBody").innerHTML=`<h3><span>نسخ حسابك</span><button type="button" data-back>رجوع</button></h3><p class="hint" style="margin-top:-6px">نحفظ نسخة من بياناتك كل يوم ونخليها ١٤ يوم. اختر يوم ترجع له.</p>
+    <div class="group">${days.map(d=>`<button type="button" class="gr" data-snap="${d.day}" style="width:100%;border:0;background:none;color:inherit;text-align:start"><span>${d.day===TODAY?"اليوم":longDate(d.day)}</span><span style="color:var(--faint)">‹</span></button>`).join("")||'<div class="gr">ما فيه نسخ للحين</div>'}</div>`;
+  $("#sheetBody").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.back!==undefined){ openProfile(); return; }
+    if(b.dataset.snap) confirmInline(`نرجّع بياناتك مثل ما كانت ${b.dataset.snap===TODAY?"اليوم":longDate(b.dataset.snap)}. أي شي بعدها ينمسح.`,async()=>{ try{ const r=await api("sync/snapshot",{day:b.dataset.snap}); const rev=A._rev; adopt(r.doc,rev); A._dirty=true; rawSave(); await syncPush(); sheet(false); planAll(true); render(); toast("رجّعنا النسخة ✓"); }catch(x){ toast(netMsg(x)); } }); };
+}
 function openProfile(){
   const p=P();
+  const L=SRV.login||{};
   $("#sheetBody").innerHTML=`<h3><span>${esc(p.name||"الملف الشخصي")}</span><button type="button" data-close>تم</button></h3>
+    ${TOKEN?`<div class="group acct"><div class="gr"><span style="flex:1"><b>${esc((ME&&(ME.email||ME.name))||"حسابك")}</b><small style="display:block;color:var(--muted);font-size:12px">${A._dirty?"فيه تغييرات تنتظر النت":A._syncedAt?"محفوظ في حسابك · آخر حفظ "+new Date(A._syncedAt).toLocaleTimeString("ar-SA",{hour:"numeric",minute:"2-digit"}):"محفوظ في حسابك"}</small></span><button type="button" class="tap small tinted" id="syncNow">حدّث</button></div>
+      <button type="button" class="gr" id="snaps" style="width:100%;border:0;background:none;color:inherit;text-align:start"><span>رجّع نسخة من آخر ١٤ يوم</span><span style="color:var(--faint)">‹</span></button></div>`
+    :(L.apple||L.google)&&!IS_DEMO?`<div class="card" style="margin-bottom:12px"><b>احفظ بياناتك في حساب</b><p class="hint" style="margin:4px 0 10px">عشان ما تضيع لو غيّرت جوالك، وتقدر تفتحها من أي جهاز.</p>${loginButtons()}</div>`:""}
     <div class="group"><div class="gr"><span>الهدف</span><span style="color:var(--muted)">${GOALS[p.goal].t}</span></div><div class="gr"><span>التقسيمة</span><span style="color:var(--muted)">${SPLITS[p.split].name}</span></div>
-      <div class="gr"><span>كل عضلة</span><span style="color:var(--muted)">${["مرة","مرتين","٣ مرات"][(p.freq||2)-1]} · ${p.vol||12} مجموعة بالأسبوع</span></div><div class="gr"><span>أيام النادي</span><span style="color:var(--muted)">${p.days.map(d=>DAYS[d]).join("، ")}</span></div>
+      <div class="gr"><span>حجم التمرين</span><span style="color:var(--muted)">تلقائي من مستواك وإحساسك</span></div><div class="gr"><span>أيام النادي</span><span style="color:var(--muted)">${p.days.map(d=>DAYS[d]).join("، ")}</span></div>
       ${IS_DEMO?`<div class="gr"><span>النوم</span><div class="pseg">${[["iphone","الآيفون"],["manual","يدوي"]].map(([k,n])=>`<button type="button" class="${(p.sleepSrc||"iphone")===k?"on":""}" data-pslp="${k}" style="min-width:58px;font-family:inherit;font-size:13px">${n}</button>`).join("")}</div></div>`:""}<div class="gr"><span>أوقات الصلاة</span><button type="button" class="sw ${p.salah!==false?"on":""}" id="pfSalah" role="switch" aria-checked="${p.salah!==false}" aria-label="أوقات الصلاة"><i></i></button></div>
       <div class="gr"><span>المدينة</span><select id="pfCity" aria-label="المدينة">${Object.entries(CITIES).map(([k,c])=>`<option value="${k}" ${(p.city||"riyadh")===k?"selected":""}>${c[0]}</option>`).join("")}</select></div></div>
     <div class="cgh">أهدافك بالأسبوع</div>${weekGoalsHTML(p,"pwg")}
@@ -2658,13 +2730,18 @@ function openProfile(){
       <button type="button" class="conn" id="restore" style="width:100%;border:0;background:none;text-align:start;color:inherit">${ico("scan","var(--uni)")}<span class="tx" style="flex:1"><b>استرجع نسخة</b><span>من ملف حفظته قبل</span></span><span style="color:var(--faint)">‹</span></button>
       <button type="button" class="conn" id="feedback" style="width:100%;border:0;background:none;text-align:start;color:inherit">${ico("spark","var(--flame)")}<span class="tx" style="flex:1"><b>أرسل ملاحظاتك</b><span>وش عجبك، وش ضايقك، وش ناقص</span></span><span style="color:var(--faint)">‹</span></button></div>
     <button type="button" class="tap block tinted" id="replay">عدّل إعداداتك من البداية</button>
-    <button type="button" class="tap block" id="wipe" style="margin-top:8px;background:transparent;color:var(--bad)">احذف كل بياناتي</button>
-    <p class="hint" style="text-align:center">روتين ${APP_VER} · نسخة تجريبية للمختبرين · بياناتك على جوالك</p>`;
+    ${TOKEN?`<button type="button" class="tap block" id="logout" style="margin-top:8px;background:transparent">تسجيل خروج</button><button type="button" class="tap block" id="delAcc" style="margin-top:4px;background:transparent;color:var(--bad)">احذف حسابي وكل بياناتي</button>`:`<button type="button" class="tap block" id="wipe" style="margin-top:8px;background:transparent;color:var(--bad)">احذف كل بياناتي</button>`}
+    <p class="hint" style="text-align:center">روتين ${APP_VER} · <a href="/privacy.html" target="_blank" rel="noopener">الخصوصية</a> · <a href="/terms.html" target="_blank" rel="noopener">الشروط</a></p>`;
   sheet(true);
   $("#sheetBody").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.close!==undefined) sheet(false);
-    if(b.dataset.pwg){ const k=b.dataset.pwg; setWeekGoal(p,k,+b.dataset.d); if(k==="gymDays"){ A.events=A.events.filter(e=>!e.main); p.days.forEach(dow=>A.events.push({id:A.nextId++,title:"النادي",cat:"gym",dow,start:p.gymTime||"19:30",dur:75,main:true})); } save(); render(); openProfile(); return; }
+    if(b.dataset.pwg){ const k=b.dataset.pwg; setWeekGoal(p,k,+b.dataset.d); if(k==="gymDays"){ A.events=A.events.filter(e=>!e.main); p.days.forEach(dow=>A.events.push({id:nid(),title:"النادي",cat:"gym",dow,start:p.gymTime||"19:30",dur:75,main:true})); } save(); render(); openProfile(); return; }
     if(b.dataset.pslp){ p.sleepSrc=b.dataset.pslp; save(); render(); openProfile(); return; }
     if(b.dataset.pg){ const k=b.dataset.pg, d=+b.dataset.d; if(k==="weight") p.weight=Math.max(35,p.weight+d); else if(k==="height") p.height=Math.max(120,p.height+d); else { p.tg=p.tg||{}; const lim={protein:[40,300],water:[1,6],steps:[2000,30000]}[k]; p.tg[k]=Math.round(Math.min(lim[1],Math.max(lim[0],G()[k]+d))*100)/100; } save(); render(); openProfile(); return; }
+    if(b.dataset.login){ signIn(b.dataset.login); return; }
+    if(b.id==="syncNow"){ b.innerHTML='<span class="spin"></span>'; (A._dirty?syncPush():syncPull()).finally(()=>{ toast("محفوظ ✓"); openProfile(); }); return; }
+    if(b.id==="logout"){ confirmInline("نطلعك من حسابك ونمسح بياناتك من هالجوال. بياناتك تبقى محفوظة في حسابك وترجع لما تدخل.",()=>doLogout()); return; }
+    if(b.id==="delAcc"){ confirmInline("نحذف حسابك وكل بياناتك من السيرفر ومن هالجوال نهائياً. ما نقدر نرجّعها بعدين.",()=>doDeleteAccount(),true); return; }
+    if(b.id==="snaps"){ openSnapshots(); return; }
     if(b.id==="openInt") openIntegrations(); if(b.id==="backup") doBackup(); if(b.id==="restore") $("#restoreFile").click(); if(b.id==="feedback") openFeedback(); if(b.id==="wipe") openWipe();
     if(b.id==="pfSalah"){ p.salah=p.salah===false; save(); render(); openProfile(); }
     if(b.id==="replay"){ sheet(false); startOnboarding(); } };
@@ -2730,7 +2807,10 @@ function drawAnalyzing(){
 function drawOb(){
   const p=obP; let body="", cta="التالي", ok=true;
   const top=obStep===0?"":`<div class="ob-top"><button type="button" class="ob-back" data-ob="back" aria-label="رجوع">›</button><div class="obbar"><i style="width:${obStep/(OB_STEPS-1)*100}%"></i></div></div>`;
-  if(obStep===0){ body=`<div class="owel"><div class="opalm">${treeSVG(1,false)}</div><div class="obrand">روتين</div><h2>يومك كله<br>في مكان واحد</h2><p class="lead">النادي، المذاكرة، الأكل، والصلاة.</p></div>`; cta="ابدأ"; }
+  if(obStep===0){ const L=SRV.login||{}, any=(L.apple||L.google)&&!IS_DEMO&&!TOKEN;
+    body=`<div class="owel"><div class="opalm">${treeSVG(1,false)}</div><div class="obrand">روتين</div><h2>يومك كله<br>في مكان واحد</h2><p class="lead">النادي، المذاكرة، الأكل، والصلاة.</p>
+      ${any?`<div class="ologin">${loginButtons()}<p class="ohint" style="text-align:center">بياناتك تنحفظ في حسابك وترجع لك لو غيّرت جوالك.</p></div>`:""}${TOKEN&&ME?`<p class="ohint" style="text-align:center">دخلت باسم ${esc(ME.email||ME.name||"حسابك")} ✓</p>`:""}</div>`;
+    cta=any?"ابدأ بدون حساب":"ابدأ"; }
   if(obStep===1){ body=`<h2>عرّفنا عليك</h2>
       <input type="text" id="obName" class="oname" placeholder="اسمك" value="${esc(p.name)}" aria-label="الاسم" autocomplete="given-name">
       <div class="orow2">${pickTile("data-sex","m",(p.sex||"m")==="m","ذكر")}${pickTile("data-sex","f",p.sex==="f","أنثى")}</div>
@@ -2826,7 +2906,7 @@ $("#ob").addEventListener("change",e=>{ const t=e.target, p=obP; if(!p) return;
   if(t.dataset.pexs){ const [si,ei]=t.dataset.pexs.split("|").map(Number), n=Object.keys(p.plan.sessions)[si]; p.plan.sessions[n][ei].orig=t.value; drawOb(); }
   if(t.dataset.padd!==undefined&&t.value){ const n=Object.keys(p.plan.sessions)[+t.dataset.padd]; p.plan.sessions[n].push({orig:t.value,sets:3}); drawOb(); } });
 $("#ob").addEventListener("input",e=>{ if(obP&&obP.tt==="review"&&obP.courses) ceInput(e.target,obP.courses); });
-$("#ob").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const p=obP;
+$("#ob").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const p=obP; if(b.dataset.login){ signIn(b.dataset.login); return; }
   const nm=$("#obName"); if(nm) p.name=nm.value.trim(); const tm=$("#obTime"); if(tm) p.gymTime=tm.value||p.gymTime; const cy=$("#obCity"); if(cy){ if(cy.value==="off") p.salah=false; else { p.salah=true; p.city=cy.value; } }
   document.querySelectorAll("#ob [data-tgin]").forEach(inp=>{ const k=inp.dataset.tgin, v=parseFloat(String(inp.value).replace(/[^\d.]/g,"")); if(!v) return; if(k==="weight"||k==="height"||k==="age") p[k]=v; else if(v!==goals(p)[k]){ p.tg=p.tg||{}; p.tg[k]=v; } });
   if(b.dataset.wh){ openWheel(b.dataset.wh); return; } if(b.dataset.pedit!==undefined){ p._edit=!p._edit; if(p._edit&&!p.plan) p.plan={split:p.split,custom:true,sessions:JSON.parse(JSON.stringify(planSets(p).plan))}; drawOb(); return; } if(b.dataset.goto){ obStep=+b.dataset.goto; drawOb(); return; } if(b.dataset.hp){ const k=b.dataset.hp, v=+b.dataset.v; if(k==="ses"){ p.days=[...DAYPAT[v]]; p.splitPicked=false; }  p.plan=null; drawOb(); return; }
@@ -2860,7 +2940,7 @@ $("#ob").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b
   if(b.dataset.nses){ obP.days=[...DAYPAT[+b.dataset.nses]]; obP.splitPicked=false; obP.plan=null; const r=rankSplits(obP); if(r[0]) obP.split=r[0].k; drawOb(); return; } if(b.dataset.vol){ obP.vol=+b.dataset.vol; drawOb(); return; } if(b.dataset.freq){ obP.freq=+b.dataset.freq; const r=rankSplits(obP); if(r[0]) obP.split=r[0].k; drawOb(); return; } if(b.dataset.ob==="next"&&obStep===3&&!obAnalyzing){ obAnalyzing=true; drawAnalyzing(); return; }
   if(b.dataset.ob==="next"){
     const inst=navigator.standalone||matchMedia("(display-mode: standalone)").matches;
-    if(obStep===7||(obStep===6&&inst)){ if(A&&A.onboarded) applyProfile(p); else A=IS_DEMO?buildDemo(p):buildFresh(p); if(!A.uid) A.uid=uidNew(); save(); session=null; openEx=null; draft={}; wDraft=null;
+    if(obStep===7||(obStep===6&&inst)){ if(A&&A.onboarded) applyProfile(p); else A=IS_DEMO?buildDemo(p):buildFresh(p); if(!A.uid) A.uid=uidNew(); if(ME) A._owner=ME.id; planAll(true); save(); session=null; openEx=null; draft={}; wDraft=null;
       $("#ob").hidden=true; document.body.classList.remove("obon"); location.hash="#today"; route(); toast(p.name?`هلا ${p.name}، يلا نبدأ`:"يلا نبدأ"); const j=sessionStorage.getItem("routine.join"); if(j){ sessionStorage.removeItem("routine.join"); setTimeout(()=>openJoin(j),400); } return; }
     obStep++; drawOb(); } });
 
@@ -2911,7 +2991,7 @@ document.querySelector(".app").addEventListener("click",e=>{
   if(t.id==="openCh") openChList(); if(t.id==="newCh") openChallenge(); if(t.id==="joinCh") openJoin(); if(ds.chshare) shareChallenge(ds.chshare); if(ds.copy){ copyText(ds.copy,"نسخنا الكود، أرسله لأصحابك"); }
   if(t.id==="askBtn") openSanad(); if(t.id==="scanBtn") openScan();
   if(t.closest&&t.closest("#balBtn")) openBalance(); if(t.id==="pickTask") openTaskPick(); if(t.id==="studyHand") openStudyHand();
-  if(t.id==="bbSync"){ if(IS_DEMO&&!A.mailCode){ toast("نقرأ إيميلات بلاك بورد…"); setTimeout(()=>{ if(A.bbSynced){ toast("كل شي محدّث ✓"); return; } change(()=>{ A.bbSynced=true; [["واجب ٣ تفاضل وتكامل",2],["كويز فيزياء أونلاين",1],["مشروع البرمجة: المرحلة ١",5],["قراءة الفصل ٤ كتابة تقنية",3]].forEach(([tt,dd])=>A.tasks.push({id:A.taskId++,title:tt,cat:"uni",due:addDays(TODAY,dd),done:false,src:"إيميل الجامعة"})); },"لقينا ٤ واجبات في إيميلك"); },1200); }
+  if(t.id==="bbSync"){ if(IS_DEMO&&!A.mailCode){ toast("نقرأ إيميلات بلاك بورد…"); setTimeout(()=>{ if(A.bbSynced){ toast("كل شي محدّث ✓"); return; } change(()=>{ A.bbSynced=true; [["واجب ٣ تفاضل وتكامل",2],["كويز فيزياء أونلاين",1],["مشروع البرمجة: المرحلة ١",5],["قراءة الفصل ٤ كتابة تقنية",3]].forEach(([tt,dd])=>A.tasks.push({id:nid(),title:tt,cat:"uni",due:addDays(TODAY,dd),done:false,src:"إيميل الجامعة"})); },"لقينا ٤ واجبات في إيميلك"); },1200); }
     else if(A.mailCode){ pullInbox(true).then(n=>{ toast(n?`أضفنا ${n} ${n>2?"مهام":"مهمة"} من إيميلك`:"ما فيه شي جديد"); if(view==="focus") renderFocus(); }); } else openMailSetup(); }
   if(t.id==="upSt"&&A.finance) openAccPick(); else if(t.id==="upSt") $("#stFile").click(); if(t.id==="addAcc") openAccPick(); if(ds.mback!==undefined) renderMoney(); if(t.id==="pairsBtn") openPairs(); if(t.id==="otherBtn") openRecat([...new Set(finAccounts().flatMap(a=>a.txs).filter(x=>x.cat==="other").map(x=>x.desc))]); if(ds.recat) openRecat(ds.recat); if(ds.setbal) openSetBal(+ds.setbal); if(ds.macc){ mAcc=ds.macc==="all"?"all":+ds.macc; renderMoney(); } if(t.id==="demoSt") loadStatement(null); if(ds.mt){ mTab=ds.mt; renderMoney(); }
 });
@@ -2928,9 +3008,9 @@ document.addEventListener("change",e=>{ const t=e.target;
 document.addEventListener("submit",e=>{ e.preventDefault(); if(e.target.id==="sanadForm") return;
   if(e.target.id==="foodForm"){ const q=$("#foodIn").value.trim(); if(q) openFoodReview(q); }
   if(e.target.id==="smartForm"){ const q=$("#smartIn").value.trim(); if(q) smartSubmit(q); }
-  if(e.target.id==="taskForm"){ const q=$("#taskIn").value.trim(); if(!q) return; change(()=>{ A.tasks.push({id:A.taskId++,title:q,cat:window._tc||"study",due:addDays(TODAY,+(window._td||0)),done:false}); },`أضفنا: ${q}`); } });
+  if(e.target.id==="taskForm"){ const q=$("#taskIn").value.trim(); if(!q) return; change(()=>{ A.tasks.push({id:nid(),title:q,cat:window._tc||"study",due:addDays(TODAY,+(window._td||0)),done:false}); },`أضفنا: ${q}`); } });
 $("#toastUndo").addEventListener("click",()=>{ const u=tUndo; tUndo=null; $("#toast").classList.remove("show"); if(u) u(); });
-document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&iso(new Date())!==TODAY) location.reload(); });
+document.addEventListener("visibilitychange",()=>{ if(document.hidden){ if(TOKEN&&A&&A._dirty){ clearTimeout(syncT); syncPush(); } return; } if(iso(new Date())!==TODAY){ location.reload(); return; } if(TOKEN) syncPull(); else claimLogin(); });
 window.addEventListener("hashchange",()=>{ const sc=$("#scroller"); if(sc) sc.scrollTop=0; route(); });
 function tick(){ const d=new Date(); $("#clock").textContent=(d.getHours()%12||12)+":"+pad(d.getMinutes()); }
 tick(); setInterval(()=>{ tick(); if(A&&view==="today"&&!$("#sheet").classList.contains("on")&&!document.activeElement.matches("input")) renderToday(); },60000);
@@ -2941,6 +3021,11 @@ if(!A||!A.onboarded||A.v!==3){ A=null; startOnboarding(); } else { if(!A.uid) A.
     if(act==="workout") location.hash="#workout"; if(act==="focus") location.hash="#focus"; if(act==="food"){ location.hash="#today"; setTimeout(()=>{ const i=$("#smartIn"); if(i) i.focus(); },300); }
     if(tg) setTimeout(()=>{ location.hash="#focus"; openTogether(tg); },500); } }
 srvCheck(); setTimeout(()=>pullInbox(false),1500);
+/* account: finish a sign-in that just happened, or refresh from the account */
+{ const q=new URLSearchParams(location.search); if(q.has("signedin")) history.replaceState(null,"",location.pathname+location.hash);
+  if(location.protocol!=="file:"&&!IS_DEMO){ if(TOKEN){ if(q.has("signedin")||!A||!A._owner) afterSignIn(); else { api("me").then(r=>{ ME=r.user; }).catch(e=>{ if(e.code==="auth") signedOut(); }); syncPull().then(()=>{ if(A&&A._dirty) syncPush(); }); } }
+    else claimLogin(); } }
+setInterval(()=>{ if(!document.hidden){ if(!TOKEN) claimLogin(); } },4000);
 { const j=new URLSearchParams(location.search).get("join"); if(j&&A&&A.onboarded){ history.replaceState(null,"",location.pathname+location.hash); setTimeout(()=>openJoin(j),400); } else if(j) sessionStorage.setItem("routine.join",j); }
 if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>

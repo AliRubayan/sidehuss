@@ -4,8 +4,9 @@
 // Nobody's workout, food, or money data is stored here.
 
 import { FOODS, PORTIONS } from "../../lib/foods.js";
-const VER = "0.10.0";
-const LIMITS = { ai: 120, feedback: 20, ch: 600, mail: 30, push: 300 }; // per IP per day (soft)
+import { authRoutes, currentUser, gz, gunz } from "../../lib/auth.js";
+const VER = "0.11.0";
+const LIMITS = { ai: 150, feedback: 20, ch: 600, mail: 30, push: 300, auth: 120, log: 60 }; // per IP per day (soft)
 const MAX_BODY = 7 * 1024 * 1024;
 
 export async function onRequest(ctx) {
@@ -15,14 +16,68 @@ export async function onRequest(ctx) {
   if (method === "OPTIONS") return new Response(null, { status: 204 });
   try {
     if (method === "GET" && path === "health")
-      return json({ ok: true, ver: VER, ai: !!env.DEEPSEEK_API_KEY, mail: env.MAIL_DOMAIN || null });
+      return json({ ok: true, ver: VER, ai: !!env.DEEPSEEK_API_KEY, mail: env.MAIL_DOMAIN && env.MAIL_DOMAIN !== "__MAIL_DOMAIN__" ? env.MAIL_DOMAIN : null, db: !!env.DB,
+        login: { google: !!(env.DB && env.GOOGLE_CLIENT_ID), apple: !!(env.DB && env.APPLE_SERVICES_ID) } });
 
-    if (method === "POST") {
+    // ---------- sign in ----------
+    if (path.startsWith("auth/")) {
+      if (path === "auth/claim" && !(await limit(env, request.headers.get("cf-connecting-ip") || "local", "auth"))) return err(429, "limit");
+      const r = await authRoutes(path, request, env); if (r) return r;
+    }
+
+    if (method === "POST" || method === "PUT") {
       const len = +request.headers.get("content-length") || 0;
       if (len > MAX_BODY) return err(413, "too_big", "الملف كبير، جرّب صورة أصغر");
     }
-    const body = method === "POST" ? await request.json().catch(() => ({})) : null;
     const ip = request.headers.get("cf-connecting-ip") || "local";
+    const body = (method === "POST" || method === "PUT") && !path.startsWith("auth/") ? await request.json().catch(() => ({})) : null;
+
+    // ---------- your account and data (needs sign in) ----------
+    if (path === "me" || path.startsWith("sync") || path === "account" || path === "auth/logout") {
+      const me = await currentUser(request, env); if (!me) return err(401, "auth", "سجّل دخولك مرة ثانية");
+      const db = env.DB, uid = me.id;
+      if (path === "me" && method === "GET") { const d = await db.prepare("SELECT rev, updated, size FROM docs WHERE user_id = ?").bind(uid).first(); return json({ user: { id: uid, email: me.email, name: me.name, provider: me.provider }, doc: d || null }); }
+      if (path === "auth/logout" && method === "POST") { await db.prepare("DELETE FROM sessions WHERE hash = ?").bind(me.tokenHash).run(); return json({ ok: true }); }
+      if (path === "account" && method === "DELETE") {
+        await db.batch(["DELETE FROM docs WHERE user_id = ?", "DELETE FROM doc_snapshots WHERE user_id = ?", "DELETE FROM sessions WHERE user_id = ?", "DELETE FROM users WHERE id = ?"].map(q => db.prepare(q).bind(uid)));
+        return json({ ok: true });
+      }
+      if (path === "sync" && method === "GET") {
+        const have = +new URL(request.url).searchParams.get("rev") || 0, d = await db.prepare("SELECT rev, data, updated FROM docs WHERE user_id = ?").bind(uid).first();
+        if (!d) return json({ rev: 0, doc: null });
+        if (d.rev === have) return json({ rev: d.rev, same: true });
+        return json({ rev: d.rev, updated: d.updated, doc: JSON.parse(await gunz(d.data)) });
+      }
+      if (path === "sync" && method === "PUT") {
+        if (!body || typeof body.doc !== "object" || !body.doc) return err(400, "doc");
+        const base = +body.base || 0, cur = await db.prepare("SELECT rev FROM docs WHERE user_id = ?").bind(uid).first();
+        if (cur && cur.rev !== base) { const d = await db.prepare("SELECT rev, data FROM docs WHERE user_id = ?").bind(uid).first(); return json({ conflict: true, rev: d.rev, doc: JSON.parse(await gunz(d.data)) }, 409); }
+        const txt = JSON.stringify(body.doc); if (txt.length > 8e6) return err(413, "too_big", "بياناتك كبيرة، تواصل معنا");
+        const data = await gz(txt), rev = (cur ? cur.rev : 0) + 1, now = Date.now(), day = new Date(now + 3 * 3600e3).toISOString().slice(0, 10);
+        const ok = await db.prepare(cur ? "UPDATE docs SET rev = ?, data = ?, size = ?, updated = ?, device = ? WHERE user_id = ? AND rev = ?" : "INSERT INTO docs (rev, data, size, updated, device, user_id) VALUES (?,?,?,?,?,?)")
+          .bind(...(cur ? [rev, data, txt.length, now, clip(body.device, 40), uid, base] : [rev, data, txt.length, now, clip(body.device, 40), uid])).run();
+        if (cur && !(ok.meta && ok.meta.changes)) return err(409, "race", "حاول مرة ثانية");
+        await db.batch([db.prepare("INSERT OR REPLACE INTO doc_snapshots (user_id, day, rev, data) VALUES (?,?,?,?)").bind(uid, day, rev, data),
+          db.prepare("DELETE FROM doc_snapshots WHERE user_id = ? AND day < ?").bind(uid, new Date(now - 14 * 864e5).toISOString().slice(0, 10))]);
+        return json({ rev, updated: now });
+      }
+      if (path === "sync/snapshots" && method === "GET") { const r = await db.prepare("SELECT day, rev FROM doc_snapshots WHERE user_id = ? ORDER BY day DESC").bind(uid).all(); return json({ days: r.results || [] }); }
+      if (path === "sync/snapshot" && method === "POST") { const r = await db.prepare("SELECT data FROM doc_snapshots WHERE user_id = ? AND day = ?").bind(uid, clip(body.day, 10)).first(); if (!r) return err(404, "none"); return json({ doc: JSON.parse(await gunz(r.data)) }); }
+      return err(404, "not_found");
+    }
+
+    // ---------- app errors (so we can fix them) ----------
+    if (method === "POST" && path === "log") {
+      if (!env.DB || !(await limit(env, ip, "log"))) return json({ ok: false });
+      await env.DB.prepare("INSERT INTO errors (at, uid, ver, msg, stack, ua, view) VALUES (?,?,?,?,?,?,?)").bind(Date.now(), clip(body.uid, 40), clip(body.ver, 12), clip(body.msg, 400), clip(body.stack, 2000), clip(body.ua, 200), clip(body.view, 20)).run();
+      return json({ ok: true });
+    }
+    if (method === "GET" && path === "admin/stats") {
+      const key = new URL(request.url).searchParams.get("key"); if (!env.ADMIN_KEY || key !== env.ADMIN_KEY || !env.DB) return err(403, "forbidden");
+      const day = Date.now() - 864e5, q = (sql, ...a) => env.DB.prepare(sql).bind(...a).first();
+      return json({ users: (await q("SELECT COUNT(*) n FROM users")).n, active24h: (await q("SELECT COUNT(*) n FROM users WHERE last_seen > ?", day)).n, synced24h: (await q("SELECT COUNT(*) n FROM docs WHERE updated > ?", day)).n,
+        errors24h: (await q("SELECT COUNT(*) n FROM errors WHERE at > ?", day)).n, lastErrors: (await env.DB.prepare("SELECT at, ver, view, msg FROM errors ORDER BY id DESC LIMIT 30").all()).results });
+    }
 
     // ---------- AI ----------
     if (method === "POST" && path.startsWith("ai/")) {
@@ -152,20 +207,25 @@ export async function onRequest(ctx) {
     if (path.startsWith("push")) {
       if (method === "GET" && path === "push/key") return json({ key: (await vapid(env)).pub });
       if (method === "GET" && path === "push/msg") {
-        const ep = new URL(request.url).searchParams.get("ep") || "";
-        return json((await kv(env).get(`pm:${await hashEp(ep)}`, "json")) || { t: "روتين", b: "" });
+        const ep = new URL(request.url).searchParams.get("ep") || "", h = await hashEp(ep);
+        if (env.DB) { const r = await env.DB.prepare("SELECT msg FROM push_msgs WHERE eph = ?").bind(h).first(); return json(r ? JSON.parse(r.msg) : { t: "روتين", b: "" }); }
+        return json((await kv(env).get(`pm:${h}`, "json")) || { t: "روتين", b: "" });
       }
       if (!(await limit(env, ip, "push"))) return err(429, "limit");
       if (method === "POST" && path === "push/at") {
         const ep = clip(body.sub && body.sub.endpoint, 600); if (!/^https:\/\//.test(ep)) return err(400, "sub");
         const at = +body.at || 0; if (at < Date.now() - 60000 || at > Date.now() + 7 * 864e5) return err(400, "at");
-        const m = body.msg || {}, id = rand(10), bucket = Math.floor(at / 60000);
-        const list = (await kv(env).get(`pq:${bucket}`, "json")) || [];
-        list.push({ id, ep, msg: { t: clip(m.t, 60), b: clip(m.b, 140), url: clip(m.url, 80) || "./", tag: clip(m.tag, 30) } });
-        await kv(env).put(`pq:${bucket}`, JSON.stringify(list), { expirationTtl: 8 * 86400 });
+        const m = body.msg || {}, id = rand(10), msg = { t: clip(m.t, 60), b: clip(m.b, 140), url: clip(m.url, 80) || "./", tag: clip(m.tag, 30) };
+        if (env.DB) { await env.DB.prepare("INSERT INTO push_jobs (id, at, ep, msg) VALUES (?,?,?,?)").bind(id, at, ep, JSON.stringify(msg)).run(); return json({ id }); }
+        const bucket = Math.floor(at / 60000), list = (await kv(env).get(`pq:${bucket}`, "json")) || [];
+        list.push({ id, ep, msg }); await kv(env).put(`pq:${bucket}`, JSON.stringify(list), { expirationTtl: 8 * 86400 });
         return json({ id });
       }
-      if (method === "POST" && path === "push/cancel") { const id = clip(body.id, 12); if (id) await kv(env).put(`px:${id}`, "1", { expirationTtl: 8 * 86400 }); return json({ ok: true }); }
+      if (method === "POST" && path === "push/cancel") {
+        const id = clip(body.id, 12); if (!id) return json({ ok: true });
+        if (env.DB) await env.DB.prepare("UPDATE push_jobs SET cancelled = 1 WHERE id = ?").bind(id).run(); else await kv(env).put(`px:${id}`, "1", { expirationTtl: 8 * 86400 });
+        return json({ ok: true });
+      }
     }
 
     // ---------- challenges with friends ----------
@@ -337,16 +397,29 @@ Return JSON only: {"items":[{"type":"vol","m":"chest|back|sdelt|rdelt|biceps|tri
 }
 
 // ---------------- helpers ----------------
-async function deepseek(env, messages, maxTokens) {
+let MODEL_CACHE = null;
+async function pickModel(env, want) {
   const base = (env.DEEPSEEK_BASE || "https://api.deepseek.com").replace(/\/$/, "");
+  try { const r = await fetch(base + "/models", { headers: { authorization: "Bearer " + env.DEEPSEEK_API_KEY } }); const ids = ((await r.json()).data || []).map(x => x.id);
+    const pick = (want === "vision" ? ids.find(i => /vision/.test(i)) : null) || ids.find(i => /flash/.test(i) && !/vision/.test(i)) || ids.find(i => /flash/.test(i)) || ids[0];
+    if (pick && want !== "vision") { MODEL_CACHE = pick; if (env.KV) await env.KV.put("ds_model", pick, { expirationTtl: 86400 }); } return pick; } catch (e) { return null; }
+}
+async function deepseek(env, messages, maxTokens, retry) {
+  const base = (env.DEEPSEEK_BASE || "https://api.deepseek.com").replace(/\/$/, "");
+  if (!retry && !MODEL_CACHE && env.KV) MODEL_CACHE = await env.KV.get("ds_model").catch(() => null);
   const r = await fetch(base + "/chat/completions", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer " + env.DEEPSEEK_API_KEY },
-    body: JSON.stringify({ model: env.DEEPSEEK_MODEL || "deepseek-flash", messages, temperature: 0.1, max_tokens: maxTokens, response_format: { type: "json_object" } })
+    body: JSON.stringify({ model: retry || MODEL_CACHE || env.DEEPSEEK_MODEL || "deepseek-flash", messages, temperature: 0.1, max_tokens: maxTokens, response_format: { type: "json_object" } })
   });
   if (!r.ok) {
     const t = await r.text().catch(() => "");
     console.log("deepseek error", r.status, t.slice(0, 300));
+    if (r.status === 400 && !retry && /model|image/i.test(t)) {
+      // the model name changed or this model can't read images: ask DeepSeek which models exist and retry once
+      const want = /image/i.test(t) ? "vision" : "flash", m = await pickModel(env, want);
+      if (m) return deepseek(env, messages, maxTokens, m);
+    }
     if (r.status === 402) throw pub(503, "ai_balance", "رصيد الذكاء الاصطناعي خلص");
     throw pub(502, "ai_error", "الذكاء الاصطناعي ما رد، جرّب بعد شوي");
   }
@@ -356,6 +429,14 @@ async function deepseek(env, messages, maxTokens) {
 }
 const kv = env => { if (!env.KV) throw pub(503, "kv_off", "التخزين مو مفعّل"); return env.KV; };
 async function limit(env, ip, bucket) {
+  if (env.DB) {
+    const k = `${bucket}:${today()}:${ip}`;
+    try {
+      const r = await env.DB.prepare("INSERT INTO rate (k, n, exp) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n").bind(k, Date.now() + 26 * 3600e3).first();
+      if (Math.random() < .01) await env.DB.prepare("DELETE FROM rate WHERE exp < ?").bind(Date.now()).run();
+      return (r ? r.n : 1) <= LIMITS[bucket];
+    } catch (e) { console.log("rate", e.message); return true; }
+  }
   if (!env.KV) return true;
   const k = `rl:${bucket}:${today()}:${ip}`, n = +(await env.KV.get(k)) || 0;
   if (n >= LIMITS[bucket]) return false;

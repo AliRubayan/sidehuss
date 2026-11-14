@@ -24,6 +24,26 @@ jobs:
           if [ -z "$ID" ]; then npx wrangler kv namespace create routine-kv; ID=$(npx wrangler kv namespace list | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const l=JSON.parse(s.slice(s.indexOf("[")));console.log(l.find(x=>x.title==="routine-kv").id)})'); fi
           sed -i "s/__KV_ID__/$ID/" wrangler.toml email-worker/wrangler.toml cron-worker/wrangler.toml
           sed -i "s/__MAIL_DOMAIN__/${MAIL_DOMAIN}/" wrangler.toml
+      - name: D1 database (create once) + schema
+        id: d1
+        continue-on-error: true
+        run: |
+          ID=$(npx wrangler d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const l=JSON.parse(s.slice(s.indexOf("[")));const n=l.find(x=>x.name==="routine-db");console.log(n?n.uuid:"")})')
+          if [ -z "$ID" ]; then npx wrangler d1 create routine-db; ID=$(npx wrangler d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const l=JSON.parse(s.slice(s.indexOf("[")));console.log(l.find(x=>x.name==="routine-db").uuid)})'); fi
+          test -n "$ID"
+          sed -i "s/__D1_ID__/$ID/" wrangler.toml cron-worker/wrangler.toml
+          for f in migrations/*.sql; do npx wrangler d1 execute routine-db --remote --yes --file "$f"; done
+      - name: Without D1, deploy without accounts
+        if: steps.d1.outcome != 'success'
+        run: |
+          python3 - <<'PY'
+          import re
+          for f in ["wrangler.toml", "cron-worker/wrangler.toml"]:
+              s = open(f).read()
+              s = re.sub(r"\[\[d1_databases\]\][^\[]*", "", s)
+              open(f, "w").write(s)
+          PY
+          echo "::warning::D1 not available: the Cloudflare token needs D1 Edit permission. Accounts and sync are off."
       - name: Pages project (create once)
         run: npx wrangler pages project create routine --production-branch main || true
       - name: Secrets
