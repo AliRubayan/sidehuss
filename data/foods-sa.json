@@ -1,3539 +1,6985 @@
 [
-{
-"id": "kabsa-chicken",
-"ar": [
-"كبسة دجاج",
-"كبسه دجاج",
-"كبسة",
-"رز بدجاج"
-],
-"en": "Chicken kabsa",
-"unit": "100 غ",
-"g": 100,
-"kcal": 108,
-"p": 5.1,
-"c": 14.6,
-"f": 3.3,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "kabsa-meat",
-"ar": [
-"كبسة لحم",
-"كبسه لحم",
-"رز بلحم"
-],
-"en": "Meat kabsa",
-"unit": "100 غ",
-"g": 100,
-"kcal": 137,
-"p": 7.3,
-"c": 15.6,
-"f": 5.0,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "mandi",
-"ar": [
-"مندي",
-"مندي دجاج",
-"رز مندي"
-],
-"en": "Mandi",
-"unit": "100 غ",
-"g": 100,
-"kcal": 104,
-"p": 5.4,
-"c": 11.2,
-"f": 3.9,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "jareesh",
-"ar": [
-"جريش",
-"جريشة"
-],
-"en": "Jareesh",
-"unit": "100 غ",
-"g": 100,
-"kcal": 120,
-"p": 5.1,
-"c": 15.7,
-"f": 3.9,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "margoog",
-"ar": [
-"مرقوق",
-"مرقوق خضار"
-],
-"en": "Margoog",
-"unit": "100 غ",
-"g": 100,
-"kcal": 89,
-"p": 4.1,
-"c": 11.0,
-"f": 3.6,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "saleeg",
-"ar": [
-"سليق",
-"سليك"
-],
-"en": "Saleeg",
-"unit": "100 غ",
-"g": 100,
-"kcal": 112,
-"p": 6.5,
-"c": 11.1,
-"f": 4.3,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "mutabbaq",
-"ar": [
-"مطبق",
-"مطبق لحم",
-"مطبق بيض"
-],
-"en": "Mutabbaq",
-"unit": "100 غ",
-"g": 100,
-"kcal": 157,
-"p": 7.0,
-"c": 15.9,
-"f": 6.9,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "hasawi-rice",
-"ar": [
-"رز حساوي",
-"عيش حساوي",
-"رز احمر"
-],
-"en": "Hasawi rice",
-"unit": "100 غ",
-"g": 100,
-"kcal": 135,
-"p": 7.1,
-"c": 17.0,
-"f": 4.5,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "masoob",
-"ar": [
-"معصوب",
-"معصوب موز"
-],
-"en": "Masoob",
-"unit": "100 غ",
-"g": 100,
-"kcal": 180,
-"p": 3.8,
-"c": 35.1,
-"f": 4.0,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "areekah",
-"ar": [
-"عريكة",
-"عريكه"
-],
-"en": "Areekah",
-"unit": "100 غ",
-"g": 100,
-"kcal": 307,
-"p": 5.6,
-"c": 50.2,
-"f": 10.3,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "aseedah",
-"ar": [
-"عصيدة",
-"عصيده",
-"عصيدة جنوبية"
-],
-"en": "Southern aseedah",
-"unit": "100 غ",
-"g": 100,
-"kcal": 252,
-"p": 4.2,
-"c": 48.2,
-"f": 6.1,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "haneeth",
-"ar": [
-"حنيذ",
-"لحم حنيذ"
-],
-"en": "Haneeth",
-"unit": "100 غ",
-"g": 100,
-"kcal": 125,
-"p": 13.0,
-"c": 12.4,
-"f": 2.0,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "mansaf",
-"ar": [
-"منسف"
-],
-"en": "Mansaf",
-"unit": "100 غ",
-"g": 100,
-"kcal": 240,
-"p": 12.3,
-"c": 16.2,
-"f": 13.2,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "saqu",
-"ar": [
-"ساقو",
-"صاقو"
-],
-"en": "Saqu",
-"unit": "100 غ",
-"g": 100,
-"kcal": 250,
-"p": 9.9,
-"c": 37.1,
-"f": 7.0,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "jamriyah",
-"ar": [
-"جمرية",
-"جمريه"
-],
-"en": "Jamriyah",
-"unit": "100 غ",
-"g": 100,
-"kcal": 242,
-"p": 5.2,
-"c": 35.7,
-"f": 9.7,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "marasee",
-"ar": [
-"مراصيع",
-"مراصيع حائل"
-],
-"en": "Marasee",
-"unit": "100 غ",
-"g": 100,
-"kcal": 231,
-"p": 7.3,
-"c": 41.1,
-"f": 4.5,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "hininy",
-"ar": [
-"حنيني",
-"حنيني تمر"
-],
-"en": "Hininy",
-"unit": "100 غ",
-"g": 100,
-"kcal": 196,
-"p": 3.4,
-"c": 37.5,
-"f": 5.1,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "sayadiyah",
-"ar": [
-"صيادية",
-"صياديه",
-"رز سمك"
-],
-"en": "Sayadiyah",
-"unit": "100 غ",
-"g": 100,
-"kcal": 173,
-"p": 9.4,
-"c": 26.6,
-"f": 2.8,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "mantu",
-"ar": [
-"منتو",
-"مانتو"
-],
-"en": "Mantu",
-"unit": "100 غ",
-"g": 100,
-"kcal": 161,
-"p": 6.3,
-"c": 21.4,
-"f": 5.3,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "kbebah-hail",
-"ar": [
-"كبيبة حائل",
-"كبيبة"
-],
-"en": "Kbebah Hail",
-"unit": "100 غ",
-"g": 100,
-"kcal": 127,
-"p": 5.0,
-"c": 18.0,
-"f": 4.1,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "shish-barak",
-"ar": [
-"شيش برك"
-],
-"en": "Shish barak",
-"unit": "100 غ",
-"g": 100,
-"kcal": 126,
-"p": 4.6,
-"c": 13.8,
-"f": 5.4,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "madoos",
-"ar": [
-"مدوس",
-"مدّوس"
-],
-"en": "Madoos",
-"unit": "100 غ",
-"g": 100,
-"kcal": 126,
-"p": 4.0,
-"c": 18.3,
-"f": 4.1,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "temmn",
-"ar": [
-"تمن",
-"تمن عراقي"
-],
-"en": "Temmn",
-"unit": "100 غ",
-"g": 100,
-"kcal": 118,
-"p": 5.7,
-"c": 14.7,
-"f": 4.0,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "raqsh",
-"ar": [
-"رقش"
-],
-"en": "Raqsh",
-"unit": "100 غ",
-"g": 100,
-"kcal": 116,
-"p": 7.2,
-"c": 5.9,
-"f": 7.2,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "tharid",
-"ar": [
-"ثريد",
-"فتة ثريد"
-],
-"en": "Tharid",
-"unit": "100 غ",
-"g": 100,
-"kcal": 99,
-"p": 5.8,
-"c": 9.2,
-"f": 4.5,
-"src": "Basaqr 2025 (Frontiers in Nutrition)",
-"url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
-"est": false
-},
-{
-"id": "almarai-laban-ff",
-"ar": [
-"لبن المراعي كامل الدسم",
-"لبن كامل الدسم",
-"لبن"
-],
-"en": "Almarai fresh laban full fat",
-"unit": "كوب 250 مل",
-"g": 250,
-"kcal": 156,
-"p": 8.0,
-"c": 11.6,
-"f": 8.6,
-"src": "Almarai",
-"url": "https://www.almarai.com/en/brands/almarai/liquid-dairy/fresh-laban/fresh-laban-full-fat",
-"est": false
-},
-{
-"id": "almarai-laban-lf",
-"ar": [
-"لبن المراعي قليل الدسم",
-"لبن قليل الدسم",
-"لبن لايت"
-],
-"en": "Almarai fresh laban low fat",
-"unit": "كوب 250 مل",
-"g": 250,
-"kcal": 107,
-"p": 8.0,
-"c": 12.0,
-"f": 3.0,
-"src": "Almarai",
-"url": "https://www.almarai.com/en/brands/almarai/liquid-dairy/fresh-laban/fresh-laban-low-fat",
-"est": false
-},
-{
-"id": "almarai-milk-ff",
-"ar": [
-"حليب المراعي كامل الدسم",
-"حليب كامل الدسم",
-"حليب"
-],
-"en": "Almarai fresh milk full fat",
-"unit": "كوب 250 مل",
-"g": 250,
-"kcal": 152,
-"p": 8.0,
-"c": 12.0,
-"f": 8.0,
-"src": "Almarai",
-"url": "https://www.almarai.com/en/brands/almarai/liquid-dairy/fresh-milk/fresh-milk-full-fat",
-"est": false
-},
-{
-"id": "almarai-milk-lf",
-"ar": [
-"حليب المراعي قليل الدسم",
-"حليب قليل الدسم",
-"حليب لايت"
-],
-"en": "Almarai fresh milk low fat",
-"unit": "كوب 250 مل",
-"g": 250,
-"kcal": 107,
-"p": 8.0,
-"c": 12.0,
-"f": 3.0,
-"src": "Almarai",
-"url": "https://www.almarai.com/en/brands/almarai/liquid-dairy/fresh-milk/fresh-milk-low-fat",
-"est": true
-},
-{
-"id": "almarai-milk-skim",
-"ar": [
-"حليب المراعي خالي الدسم",
-"حليب خالي الدسم",
-"حليب سكيم"
-],
-"en": "Almarai fresh milk fat free",
-"unit": "كوب 250 مل",
-"g": 250,
-"kcal": 85,
-"p": 9.0,
-"c": 12.0,
-"f": 0.0,
-"src": "Almarai",
-"url": "https://www.almarai.com/en/brands/almarai/liquid-dairy/fresh-milk/fresh-milk-fat-free",
-"est": false
-},
-{
-"id": "almarai-ayran",
-"ar": [
-"عيران المراعي",
-"عيران",
-"لبن عيران"
-],
-"en": "Almarai laban ayran",
-"unit": "علبة 180 مل",
-"g": 180,
-"kcal": 78,
-"p": 4.5,
-"c": 6.6,
-"f": 2.0,
-"src": "Almarai",
-"url": "https://www.almarai.com/en/brands/almarai/liquid-dairy/fresh-laban/laban-ayran",
-"est": false
-},
-{
-"id": "almarai-protein-choc",
-"ar": [
-"حليب بروتين المراعي شوكولاتة",
-"حليب بروتين شوكولا",
-"بروتين ملك شوكولاتة"
-],
-"en": "Almarai protein milk chocolate",
-"unit": "علبة 400 مل",
-"g": 400,
-"kcal": 292,
-"p": 34.0,
-"c": 38.4,
-"f": 1.6,
-"src": "Almarai",
-"url": "https://www.almarai.com/en/brands/almarai/liquid-dairy/protein-milk/protein-milk-chocolate",
-"est": false
-},
-{
-"id": "almarai-protein-van",
-"ar": [
-"حليب بروتين المراعي فانيلا",
-"بروتين ملك فانيلا"
-],
-"en": "Almarai protein milk vanilla",
-"unit": "علبة 400 مل",
-"g": 400,
-"kcal": 288,
-"p": 34.0,
-"c": 37.6,
-"f": 1.2,
-"src": "Almarai",
-"url": "https://www.almarai.com/en/brands/almarai/liquid-dairy/protein-milk/protein-milk-vanilla",
-"est": false
-},
-{
-"id": "almarai-muscle-milk",
-"ar": [
-"مسل ملك المراعي",
-"ماسل ملك شوكولاتة",
-"حليب عضلات"
-],
-"en": "Almarai Muscle Milk chocolate",
-"unit": "علبة 400 مل",
-"g": 400,
-"kcal": 272,
-"p": 40.0,
-"c": 24.4,
-"f": 1.2,
-"src": "Almarai",
-"url": "https://www.almarai.com/en/brands/almarai/liquid-dairy/protein-milk/muscle-milk-chocolate",
-"est": false
-},
-{
-"id": "almarai-date-milk",
-"ar": [
-"حليب بالتمر المراعي",
-"حليب تمر"
-],
-"en": "Almarai date flavored milk",
-"unit": "علبة 225 مل",
-"g": 225,
-"kcal": 200,
-"p": 7.9,
-"c": 30.0,
-"f": 5.3,
-"src": "Almarai",
-"url": "https://www.almarai.com/en/brands/almarai/liquid-dairy/fresh-flavored-milk/date-fresh-flavored-milk",
-"est": false
-},
-{
-"id": "almarai-choc-milk",
-"ar": [
-"حليب شوكولاتة المراعي",
-"حليب بالشوكولاتة",
-"حليب شوكولا"
-],
-"en": "Almarai double chocolate milk",
-"unit": "علبة 225 مل",
-"g": 225,
-"kcal": 201,
-"p": 7.6,
-"c": 30.0,
-"f": 5.7,
-"src": "Almarai",
-"url": "https://www.almarai.com/en/brands/almarai/liquid-dairy/fresh-flavored-milk/double-chocolate-fresh-flavored-milk",
-"est": false
-},
-{
-"id": "almarai-labneh-ff",
-"ar": [
-"لبنة المراعي",
-"لبنة كاملة الدسم",
-"لبنه"
-],
-"en": "Almarai full fat labneh",
-"unit": "حصة 55 غ (ملعقتين كبار تقريباً)",
-"g": 55,
-"kcal": 109,
-"p": 3.0,
-"c": 4.0,
-"f": 7.0,
-"src": "Almarai",
-"url": "https://www.almarai.com/en/brands/almarai/dips/labneh/full-fat-labneh",
-"est": false
-},
-{
-"id": "almarai-hummus",
-"ar": [
-"حمص المراعي",
-"حمص علبة",
-"حمص بالطحينة"
-],
-"en": "Almarai hummus",
-"unit": "حصة 50 غ",
-"g": 50,
-"kcal": 109,
-"p": 4.0,
-"c": 7.0,
-"f": 7.0,
-"src": "Almarai",
-"url": "https://www.almarai.com/en/brands/almarai/dips/hummus/hummus",
-"est": false
-},
-{
-"id": "almarai-oj",
-"ar": [
-"عصير برتقال المراعي",
-"عصير برتقال",
-"عصير المراعي برتقال"
-],
-"en": "Almarai orange juice",
-"unit": "علبة 200 مل",
-"g": 200,
-"kcal": 92,
-"p": 1.0,
-"c": 22.0,
-"f": 0.0,
-"src": "Almarai",
-"url": "https://www.almarai.com/en/brands/almarai/juices/orange-juices/orange",
-"est": false
-},
-{
-"id": "chicken-breast-roasted",
-"ar": [
-"صدر دجاج مشوي",
-"صدر دجاج",
-"دجاج مشوي بدون جلد",
-"صدور دجاج"
-],
-"en": "Chicken breast, meat only, roasted",
-"unit": "100 غ",
-"g": 100,
-"kcal": 165,
-"p": 31.0,
-"c": 0.0,
-"f": 3.6,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Chicken%20breast%2C%20meat%20only%2C%20roasted",
-"est": false
-},
-{
-"id": "chicken-breast-raw",
-"ar": [
-"صدر دجاج نيء",
-"صدر دجاج ني"
-],
-"en": "Chicken breast, meat only, raw",
-"unit": "100 غ",
-"g": 100,
-"kcal": 120,
-"p": 22.5,
-"c": 0.0,
-"f": 2.6,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Chicken%20breast%2C%20meat%20only%2C%20raw",
-"est": false
-},
-{
-"id": "chicken-thigh-roasted",
-"ar": [
-"فخذ دجاج مشوي",
-"ورك دجاج",
-"فخذ دجاج"
-],
-"en": "Chicken thigh, meat only, roasted",
-"unit": "100 غ",
-"g": 100,
-"kcal": 209,
-"p": 26.0,
-"c": 0.0,
-"f": 10.9,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Chicken%20thigh%2C%20meat%20only%2C%20roasted",
-"est": false
-},
-{
-"id": "chicken-drumstick-roasted",
-"ar": [
-"دبوس دجاج",
-"ساق دجاج مشوي"
-],
-"en": "Chicken drumstick, meat only, roasted",
-"unit": "100 غ",
-"g": 100,
-"kcal": 172,
-"p": 28.3,
-"c": 0.0,
-"f": 5.7,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Chicken%20drumstick%2C%20meat%20only%2C%20roasted",
-"est": false
-},
-{
-"id": "chicken-whole-roasted",
-"ar": [
-"دجاج مشوي بالجلد",
-"دجاج شواية",
-"فروج مشوي",
-"دجاج فحم"
-],
-"en": "Chicken, meat and skin, roasted",
-"unit": "100 غ",
-"g": 100,
-"kcal": 239,
-"p": 27.3,
-"c": 0.0,
-"f": 13.6,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Chicken%2C%20meat%20and%20skin%2C%20roasted",
-"est": false
-},
-{
-"id": "chicken-breast-fried-batter",
-"ar": [
-"قطعة صدر بروستد",
-"صدر بروستد",
-"دجاج مقلي صدر"
-],
-"en": "Chicken breast, meat and skin, fried, batter",
-"unit": "قطعة (نص صدر)",
-"g": 140,
-"kcal": 364,
-"p": 34.7,
-"c": 12.6,
-"f": 18.5,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Chicken%20breast%2C%20meat%20and%20skin%2C%20fried%2C%20batter",
-"est": false
-},
-{
-"id": "chicken-thigh-fried-batter",
-"ar": [
-"قطعة فخذ بروستد",
-"فخذ بروستد",
-"دجاج مقلي فخذ"
-],
-"en": "Chicken thigh, meat and skin, fried, batter",
-"unit": "قطعة (فخذ)",
-"g": 86,
-"kcal": 238,
-"p": 18.6,
-"c": 7.8,
-"f": 14.2,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Chicken%20thigh%2C%20meat%20and%20skin%2C%20fried%2C%20batter",
-"est": false
-},
-{
-"id": "beef-ground-85-cooked",
-"ar": [
-"لحم مفروم مطبوخ",
-"مفروم بقري",
-"لحم مفروم"
-],
-"en": "Beef, ground, 85% lean, pan-browned",
-"unit": "100 غ",
-"g": 100,
-"kcal": 250,
-"p": 25.9,
-"c": 0.0,
-"f": 15.4,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Beef%2C%20ground%2C%2085%25%20lean%2C%20pan-browned",
-"est": false
-},
-{
-"id": "lamb-cooked",
-"ar": [
-"لحم غنم مطبوخ",
-"لحم خروف",
-"لحم حاشي",
-"لحم",
-"لحم مطبوخ"
-],
-"en": "Lamb, composite cuts, lean and fat, cooked",
-"unit": "100 غ",
-"g": 100,
-"kcal": 294,
-"p": 24.5,
-"c": 0.0,
-"f": 20.9,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Lamb%2C%20composite%20cuts%2C%20lean%20and%20fat%2C%20cooked",
-"est": false
-},
-{
-"id": "lamb-leg-roasted",
-"ar": [
-"فخذ غنم",
-"لحم فخذ مشوي"
-],
-"en": "Lamb leg, lean and fat, roasted",
-"unit": "100 غ",
-"g": 100,
-"kcal": 258,
-"p": 25.6,
-"c": 0.0,
-"f": 16.5,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Lamb%20leg%2C%20lean%20and%20fat%2C%20roasted",
-"est": false
-},
-{
-"id": "lamb-ground-cooked",
-"ar": [
-"مفروم غنم",
-"كباب مفروم غنم"
-],
-"en": "Lamb, ground, broiled",
-"unit": "100 غ",
-"g": 100,
-"kcal": 283,
-"p": 24.8,
-"c": 0.0,
-"f": 19.7,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Lamb%2C%20ground%2C%20broiled",
-"est": false
-},
-{
-"id": "beef-liver-fried",
-"ar": [
-"كبدة",
-"كبده",
-"كبدة مقلية"
-],
-"en": "Beef liver, pan-fried",
-"unit": "100 غ",
-"g": 100,
-"kcal": 175,
-"p": 26.5,
-"c": 5.2,
-"f": 4.7,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Beef%20liver%2C%20pan-fried",
-"est": false
-},
-{
-"id": "tuna-water",
-"ar": [
-"تونة بالماء",
-"تونه بالماء",
-"تونة لايت"
-],
-"en": "Tuna, light, canned in water, drained",
-"unit": "علبة مصفاة",
-"g": 120,
-"kcal": 139,
-"p": 30.6,
-"c": 0.0,
-"f": 1.0,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Tuna%2C%20light%2C%20canned%20in%20water%2C%20drained",
-"est": true
-},
-{
-"id": "tuna-oil",
-"ar": [
-"تونة بالزيت",
-"تونه",
-"تونة"
-],
-"en": "Tuna, light, canned in oil, drained",
-"unit": "علبة مصفاة",
-"g": 120,
-"kcal": 238,
-"p": 34.9,
-"c": 0.0,
-"f": 9.8,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Tuna%2C%20light%2C%20canned%20in%20oil%2C%20drained",
-"est": true
-},
-{
-"id": "salmon-cooked",
-"ar": [
-"سلمون",
-"سالمون مشوي"
-],
-"en": "Salmon, Atlantic, farmed, cooked",
-"unit": "100 غ",
-"g": 100,
-"kcal": 206,
-"p": 22.1,
-"c": 0.0,
-"f": 12.4,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Salmon%2C%20Atlantic%2C%20farmed%2C%20cooked",
-"est": false
-},
-{
-"id": "shrimp-cooked",
-"ar": [
-"روبيان",
-"جمبري",
-"ربيان"
-],
-"en": "Shrimp, cooked",
-"unit": "100 غ",
-"g": 100,
-"kcal": 99,
-"p": 24.0,
-"c": 0.2,
-"f": 0.3,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Shrimp%2C%20cooked",
-"est": false
-},
-{
-"id": "grouper-cooked",
-"ar": [
-"هامور",
-"سمك هامور مشوي"
-],
-"en": "Grouper, cooked, dry heat",
-"unit": "100 غ",
-"g": 100,
-"kcal": 118,
-"p": 24.8,
-"c": 0.0,
-"f": 1.3,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Grouper%2C%20cooked%2C%20dry%20heat",
-"est": false
-},
-{
-"id": "tilapia-cooked",
-"ar": [
-"بلطي",
-"سمك بلطي",
-"تلابيا"
-],
-"en": "Tilapia, cooked, dry heat",
-"unit": "100 غ",
-"g": 100,
-"kcal": 128,
-"p": 26.2,
-"c": 0.0,
-"f": 2.7,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Tilapia%2C%20cooked%2C%20dry%20heat",
-"est": false
-},
-{
-"id": "sardines-oil",
-"ar": [
-"سردين",
-"سردين بالزيت"
-],
-"en": "Sardines, canned in oil, drained",
-"unit": "علبة",
-"g": 92,
-"kcal": 191,
-"p": 22.6,
-"c": 0.0,
-"f": 10.6,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Sardines%2C%20canned%20in%20oil%2C%20drained",
-"est": false
-},
-{
-"id": "egg-whole",
-"ar": [
-"بيضة",
-"بيض",
-"بيض نيء"
-],
-"en": "Egg, whole, raw, large",
-"unit": "حبة كبيرة",
-"g": 50,
-"kcal": 72,
-"p": 6.3,
-"c": 0.3,
-"f": 4.8,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Egg%2C%20whole%2C%20raw%2C%20large",
-"est": false
-},
-{
-"id": "egg-boiled",
-"ar": [
-"بيضة مسلوقة",
-"بيض مسلوق",
-"بيض مسلوق"
-],
-"en": "Egg, whole, hard-boiled",
-"unit": "حبة كبيرة",
-"g": 50,
-"kcal": 78,
-"p": 6.3,
-"c": 0.6,
-"f": 5.3,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Egg%2C%20whole%2C%20hard-boiled",
-"est": false
-},
-{
-"id": "egg-fried",
-"ar": [
-"بيضة مقلية",
-"بيض مقلي",
-"عيون"
-],
-"en": "Egg, whole, fried",
-"unit": "حبة كبيرة",
-"g": 46,
-"kcal": 90,
-"p": 6.3,
-"c": 0.4,
-"f": 6.8,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Egg%2C%20whole%2C%20fried",
-"est": false
-},
-{
-"id": "egg-white",
-"ar": [
-"بياض بيض",
-"بياض البيض"
-],
-"en": "Egg white, raw, large",
-"unit": "بياض بيضة",
-"g": 33,
-"kcal": 17,
-"p": 3.6,
-"c": 0.2,
-"f": 0.1,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Egg%20white%2C%20raw%2C%20large",
-"est": false
-},
-{
-"id": "milk-whole",
-"ar": [
-"حليب كامل الدسم (عام)",
-"حليب بقر"
-],
-"en": "Milk, whole, 3.25%",
-"unit": "كوب",
-"g": 244,
-"kcal": 149,
-"p": 7.8,
-"c": 11.7,
-"f": 8.1,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Milk%2C%20whole%2C%203.25%25",
-"est": false
-},
-{
-"id": "milk-evaporated",
-"ar": [
-"حليب مبخر",
-"حليب ابو قوس",
-"حليب علب"
-],
-"en": "Milk, evaporated, whole",
-"unit": "ملعقة كبيرة",
-"g": 15,
-"kcal": 20,
-"p": 1.0,
-"c": 1.5,
-"f": 1.1,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Milk%2C%20evaporated%2C%20whole",
-"est": false
-},
-{
-"id": "milk-condensed",
-"ar": [
-"حليب مكثف محلى",
-"حليب مكثف"
-],
-"en": "Milk, sweetened condensed",
-"unit": "ملعقة كبيرة",
-"g": 19,
-"kcal": 61,
-"p": 1.5,
-"c": 10.3,
-"f": 1.7,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Milk%2C%20sweetened%20condensed",
-"est": false
-},
-{
-"id": "yogurt-whole",
-"ar": [
-"زبادي",
-"روب",
-"زبادي كامل الدسم"
-],
-"en": "Yogurt, plain, whole milk",
-"unit": "علبة 170 غ",
-"g": 170,
-"kcal": 104,
-"p": 6.0,
-"c": 8.0,
-"f": 5.6,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Yogurt%2C%20plain%2C%20whole%20milk",
-"est": false
-},
-{
-"id": "greek-yogurt-nonfat",
-"ar": [
-"زبادي يوناني",
-"قريك يوقرت",
-"زبادي يوناني خالي الدسم"
-],
-"en": "Greek yogurt, plain, nonfat",
-"unit": "علبة 170 غ",
-"g": 170,
-"kcal": 100,
-"p": 17.3,
-"c": 6.1,
-"f": 0.7,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Greek%20yogurt%2C%20plain%2C%20nonfat",
-"est": false
-},
-{
-"id": "cottage-cheese",
-"ar": [
-"جبنة قريش",
-"كوتج تشيز",
-"جبن قريش"
-],
-"en": "Cottage cheese, lowfat 2%",
-"unit": "نص كوب",
-"g": 113,
-"kcal": 92,
-"p": 11.9,
-"c": 5.4,
-"f": 2.6,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Cottage%20cheese%2C%20lowfat%202%25",
-"est": false
-},
-{
-"id": "cheddar",
-"ar": [
-"جبنة شيدر",
-"شيدر"
-],
-"en": "Cheese, cheddar",
-"unit": "شريحة",
-"g": 28,
-"kcal": 113,
-"p": 7.0,
-"c": 0.4,
-"f": 9.3,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Cheese%2C%20cheddar",
-"est": false
-},
-{
-"id": "feta",
-"ar": [
-"جبنة فيتا",
-"جبنة بيضاء",
-"فيتا"
-],
-"en": "Cheese, feta",
-"unit": "قطعة 28 غ",
-"g": 28,
-"kcal": 74,
-"p": 4.0,
-"c": 1.1,
-"f": 6.0,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Cheese%2C%20feta",
-"est": false
-},
-{
-"id": "mozzarella",
-"ar": [
-"موزاريلا",
-"جبنة موزاريلا"
-],
-"en": "Cheese, mozzarella, whole milk",
-"unit": "28 غ",
-"g": 28,
-"kcal": 84,
-"p": 6.2,
-"c": 0.6,
-"f": 6.3,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Cheese%2C%20mozzarella%2C%20whole%20milk",
-"est": false
-},
-{
-"id": "cream-cheese",
-"ar": [
-"جبنة كريمي",
-"كريم تشيز",
-"جبنة دهن"
-],
-"en": "Cream cheese",
-"unit": "ملعقة كبيرة",
-"g": 14.5,
-"kcal": 50,
-"p": 0.9,
-"c": 0.6,
-"f": 5.0,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Cream%20cheese",
-"est": false
-},
-{
-"id": "butter",
-"ar": [
-"زبدة",
-"زبده"
-],
-"en": "Butter, salted",
-"unit": "ملعقة كبيرة",
-"g": 14.2,
-"kcal": 102,
-"p": 0.1,
-"c": 0.0,
-"f": 11.5,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Butter%2C%20salted",
-"est": false
-},
-{
-"id": "ghee",
-"ar": [
-"سمن",
-"سمن بلدي",
-"سمن بقري"
-],
-"en": "Butter oil, anhydrous (ghee)",
-"unit": "ملعقة كبيرة",
-"g": 12.8,
-"kcal": 112,
-"p": 0.0,
-"c": 0.0,
-"f": 12.7,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Butter%20oil%2C%20anhydrous",
-"est": false
-},
-{
-"id": "olive-oil",
-"ar": [
-"زيت زيتون",
-"زيت زيتون"
-],
-"en": "Oil, olive",
-"unit": "ملعقة كبيرة",
-"g": 13.5,
-"kcal": 119,
-"p": 0.0,
-"c": 0.0,
-"f": 13.5,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Oil%2C%20olive",
-"est": false
-},
-{
-"id": "veg-oil",
-"ar": [
-"زيت",
-"زيت نباتي",
-"زيت دوار الشمس",
-"زيت ذرة"
-],
-"en": "Oil, vegetable",
-"unit": "ملعقة كبيرة",
-"g": 13.6,
-"kcal": 120,
-"p": 0.0,
-"c": 0.0,
-"f": 13.6,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Oil%2C%20vegetable",
-"est": false
-},
-{
-"id": "rice-white-cooked",
-"ar": [
-"رز ابيض",
-"رز مطبوخ",
-"عيش",
-"رز بسمتي",
-"رز"
-],
-"en": "Rice, white, long-grain, cooked",
-"unit": "كوب",
-"g": 158,
-"kcal": 205,
-"p": 4.3,
-"c": 44.6,
-"f": 0.5,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Rice%2C%20white%2C%20long-grain%2C%20cooked",
-"est": false
-},
-{
-"id": "rice-brown-cooked",
-"ar": [
-"رز بني",
-"رز اسمر"
-],
-"en": "Rice, brown, long-grain, cooked",
-"unit": "كوب",
-"g": 195,
-"kcal": 216,
-"p": 5.1,
-"c": 44.9,
-"f": 1.8,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Rice%2C%20brown%2C%20long-grain%2C%20cooked",
-"est": false
-},
-{
-"id": "pasta-cooked",
-"ar": [
-"مكرونة",
-"معكرونة",
-"باستا",
-"مكرونه"
-],
-"en": "Pasta, cooked, enriched",
-"unit": "كوب",
-"g": 140,
-"kcal": 221,
-"p": 8.1,
-"c": 43.3,
-"f": 1.3,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Pasta%2C%20cooked%2C%20enriched",
-"est": false
-},
-{
-"id": "bulgur-cooked",
-"ar": [
-"برغل",
-"برغل مطبوخ"
-],
-"en": "Bulgur, cooked",
-"unit": "كوب",
-"g": 182,
-"kcal": 151,
-"p": 5.6,
-"c": 33.9,
-"f": 0.4,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Bulgur%2C%20cooked",
-"est": false
-},
-{
-"id": "quinoa-cooked",
-"ar": [
-"كينوا",
-"كينوا مطبوخة"
-],
-"en": "Quinoa, cooked",
-"unit": "كوب",
-"g": 185,
-"kcal": 222,
-"p": 8.1,
-"c": 39.4,
-"f": 3.5,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Quinoa%2C%20cooked",
-"est": false
-},
-{
-"id": "oats-dry",
-"ar": [
-"شوفان",
-"شوفان ناشف",
-"اوتس"
-],
-"en": "Oats, rolled, dry",
-"unit": "نص كوب",
-"g": 40,
-"kcal": 152,
-"p": 5.3,
-"c": 27.1,
-"f": 2.6,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Oats%2C%20rolled%2C%20dry",
-"est": false
-},
-{
-"id": "oatmeal-water",
-"ar": [
-"شوفان مطبوخ بالماء",
-"عصيدة شوفان"
-],
-"en": "Oatmeal, cooked with water",
-"unit": "كوب",
-"g": 234,
-"kcal": 166,
-"p": 5.8,
-"c": 28.1,
-"f": 3.5,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Oatmeal%2C%20cooked%20with%20water",
-"est": false
-},
-{
-"id": "cornflakes",
-"ar": [
-"كورن فليكس",
-"رقائق ذرة"
-],
-"en": "Corn flakes cereal",
-"unit": "كوب",
-"g": 28,
-"kcal": 100,
-"p": 2.1,
-"c": 23.5,
-"f": 0.1,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Corn%20flakes%20cereal",
-"est": false
-},
-{
-"id": "bread-white",
-"ar": [
-"توست ابيض",
-"خبز توست",
-"توست"
-],
-"en": "Bread, white, commercial",
-"unit": "شريحة",
-"g": 25,
-"kcal": 66,
-"p": 1.9,
-"c": 12.7,
-"f": 0.8,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Bread%2C%20white%2C%20commercial",
-"est": false
-},
-{
-"id": "bread-ww",
-"ar": [
-"توست بر",
-"خبز بر",
-"توست اسمر",
-"خبز اسمر"
-],
-"en": "Bread, whole-wheat, commercial",
-"unit": "شريحة",
-"g": 28,
-"kcal": 71,
-"p": 3.5,
-"c": 12.0,
-"f": 1.0,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Bread%2C%20whole-wheat%2C%20commercial",
-"est": false
-},
-{
-"id": "pita-white",
-"ar": [
-"خبز عربي",
-"خبز لبناني",
-"خبز بيتا",
-"رغيف"
-],
-"en": "Pita, white",
-"unit": "رغيف كبير",
-"g": 60,
-"kcal": 165,
-"p": 5.5,
-"c": 33.4,
-"f": 0.7,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Pita%2C%20white",
-"est": false
-},
-{
-"id": "pita-ww",
-"ar": [
-"خبز عربي بر",
-"خبز بر عربي",
-"رغيف بر"
-],
-"en": "Pita, whole-wheat",
-"unit": "رغيف كبير",
-"g": 64,
-"kcal": 170,
-"p": 6.3,
-"c": 35.2,
-"f": 1.7,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Pita%2C%20whole-wheat",
-"est": false
-},
-{
-"id": "bagel",
-"ar": [
-"بيقل",
-"بيغل",
-"خبز سميت"
-],
-"en": "Bagel, plain",
-"unit": "حبة",
-"g": 105,
-"kcal": 270,
-"p": 10.5,
-"c": 53.0,
-"f": 1.7,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Bagel%2C%20plain",
-"est": true
-},
-{
-"id": "croissant",
-"ar": [
-"كرواسون",
-"كرواسان",
-"كروسان"
-],
-"en": "Croissant, butter",
-"unit": "حبة وسط",
-"g": 57,
-"kcal": 231,
-"p": 4.7,
-"c": 26.1,
-"f": 12.0,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Croissant%2C%20butter",
-"est": false
-},
-{
-"id": "potato-baked",
-"ar": [
-"بطاطس مشوية",
-"بطاطا بالفرن"
-],
-"en": "Potato, baked, flesh and skin",
-"unit": "حبة وسط",
-"g": 173,
-"kcal": 161,
-"p": 4.3,
-"c": 36.7,
-"f": 0.2,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Potato%2C%20baked%2C%20flesh%20and%20skin",
-"est": false
-},
-{
-"id": "potato-boiled",
-"ar": [
-"بطاطس مسلوقة",
-"بطاطا مسلوقة"
-],
-"en": "Potato, boiled, flesh",
-"unit": "حبة وسط",
-"g": 167,
-"kcal": 145,
-"p": 3.2,
-"c": 33.6,
-"f": 0.2,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Potato%2C%20boiled%2C%20flesh",
-"est": false
-},
-{
-"id": "fries",
-"ar": [
-"بطاطس مقلية",
-"بطاطس",
-"فرايز",
-"بطاطا مقلية"
-],
-"en": "French fries, fast food",
-"unit": "حصة وسط",
-"g": 117,
-"kcal": 365,
-"p": 4.0,
-"c": 48.4,
-"f": 17.2,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=French%20fries%2C%20fast%20food",
-"est": false
-},
-{
-"id": "sweet-potato-baked",
-"ar": [
-"بطاطا حلوة",
-"بطاطا حلوه"
-],
-"en": "Sweet potato, baked",
-"unit": "حبة وسط",
-"g": 114,
-"kcal": 103,
-"p": 2.3,
-"c": 23.6,
-"f": 0.2,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Sweet%20potato%2C%20baked",
-"est": false
-},
-{
-"id": "chickpeas-cooked",
-"ar": [
-"حمص حب",
-"نخي",
-"حمص مسلوق",
-"بليلة"
-],
-"en": "Chickpeas, cooked",
-"unit": "كوب",
-"g": 164,
-"kcal": 269,
-"p": 14.6,
-"c": 44.9,
-"f": 4.3,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Chickpeas%2C%20cooked",
-"est": false
-},
-{
-"id": "lentils-cooked",
-"ar": [
-"عدس",
-"عدس مطبوخ",
-"عدس مسلوق"
-],
-"en": "Lentils, cooked",
-"unit": "كوب",
-"g": 198,
-"kcal": 230,
-"p": 17.8,
-"c": 39.8,
-"f": 0.8,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Lentils%2C%20cooked",
-"est": false
-},
-{
-"id": "fava-canned",
-"ar": [
-"فول معلب",
-"فول مدمس علبة",
-"فول"
-],
-"en": "Fava (broad) beans, canned",
-"unit": "كوب",
-"g": 256,
-"kcal": 182,
-"p": 14.1,
-"c": 31.7,
-"f": 0.5,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Fava",
-"est": false
-},
-{
-"id": "kidney-beans",
-"ar": [
-"فاصوليا حمراء",
-"فاصوليا"
-],
-"en": "Kidney beans, cooked",
-"unit": "كوب",
-"g": 177,
-"kcal": 225,
-"p": 15.4,
-"c": 40.4,
-"f": 0.9,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Kidney%20beans%2C%20cooked",
-"est": false
-},
-{
-"id": "hummus-commercial",
-"ar": [
-"حمص بطحينة",
-"حمص"
-],
-"en": "Hummus, commercial",
-"unit": "ملعقة كبيرة",
-"g": 15,
-"kcal": 25,
-"p": 1.2,
-"c": 2.1,
-"f": 1.4,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Hummus%2C%20commercial",
-"est": false
-},
-{
-"id": "falafel",
-"ar": [
-"فلافل",
-"طعمية",
-"فلافل حبة"
-],
-"en": "Falafel",
-"unit": "حبة",
-"g": 17,
-"kcal": 57,
-"p": 2.3,
-"c": 5.4,
-"f": 3.0,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Falafel",
-"est": false
-},
-{
-"id": "peanut-butter",
-"ar": [
-"زبدة فول سوداني",
-"زبدة الفول السوداني",
-"بينت بتر"
-],
-"en": "Peanut butter, smooth",
-"unit": "ملعقة كبيرة",
-"g": 16,
-"kcal": 94,
-"p": 4.0,
-"c": 3.2,
-"f": 8.1,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Peanut%20butter%2C%20smooth",
-"est": false
-},
-{
-"id": "tahini",
-"ar": [
-"طحينة",
-"طحينه",
-"طحينية"
-],
-"en": "Tahini",
-"unit": "ملعقة كبيرة",
-"g": 15,
-"kcal": 89,
-"p": 2.5,
-"c": 3.2,
-"f": 8.1,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Tahini",
-"est": false
-},
-{
-"id": "almonds",
-"ar": [
-"لوز",
-"لوز نيء"
-],
-"en": "Almonds",
-"unit": "حفنة 28 غ",
-"g": 28,
-"kcal": 162,
-"p": 5.9,
-"c": 6.0,
-"f": 14.0,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Almonds",
-"est": false
-},
-{
-"id": "walnuts",
-"ar": [
-"عين جمل",
-"جوز"
-],
-"en": "Walnuts",
-"unit": "حفنة 28 غ",
-"g": 28,
-"kcal": 183,
-"p": 4.3,
-"c": 3.8,
-"f": 18.3,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Walnuts",
-"est": false
-},
-{
-"id": "pistachios",
-"ar": [
-"فستق",
-"فستق حلبي"
-],
-"en": "Pistachios, raw",
-"unit": "حفنة 28 غ",
-"g": 28,
-"kcal": 157,
-"p": 5.7,
-"c": 7.6,
-"f": 12.7,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Pistachios%2C%20raw",
-"est": false
-},
-{
-"id": "cashews",
-"ar": [
-"كاجو",
-"كاشو"
-],
-"en": "Cashews, raw",
-"unit": "حفنة 28 غ",
-"g": 28,
-"kcal": 155,
-"p": 5.1,
-"c": 8.5,
-"f": 12.3,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Cashews%2C%20raw",
-"est": false
-},
-{
-"id": "banana",
-"ar": [
-"موز",
-"موزة",
-"موزه"
-],
-"en": "Banana",
-"unit": "حبة وسط",
-"g": 118,
-"kcal": 105,
-"p": 1.3,
-"c": 26.9,
-"f": 0.4,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Banana",
-"est": false
-},
-{
-"id": "apple",
-"ar": [
-"تفاح",
-"تفاحة",
-"تفاحه"
-],
-"en": "Apple, with skin",
-"unit": "حبة وسط",
-"g": 182,
-"kcal": 95,
-"p": 0.5,
-"c": 25.1,
-"f": 0.4,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Apple%2C%20with%20skin",
-"est": false
-},
-{
-"id": "orange",
-"ar": [
-"برتقال",
-"برتقالة",
-"برتقاله"
-],
-"en": "Orange",
-"unit": "حبة وسط",
-"g": 131,
-"kcal": 62,
-"p": 1.2,
-"c": 15.5,
-"f": 0.1,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Orange",
-"est": false
-},
-{
-"id": "watermelon",
-"ar": [
-"حبحب",
-"بطيخ احمر",
-"جح"
-],
-"en": "Watermelon",
-"unit": "كوب مقطع",
-"g": 152,
-"kcal": 46,
-"p": 0.9,
-"c": 11.6,
-"f": 0.3,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Watermelon",
-"est": false
-},
-{
-"id": "mango",
-"ar": [
-"مانجو",
-"منقا",
-"مانقو"
-],
-"en": "Mango",
-"unit": "كوب مقطع",
-"g": 165,
-"kcal": 99,
-"p": 1.3,
-"c": 24.8,
-"f": 0.7,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Mango",
-"est": false
-},
-{
-"id": "grapes",
-"ar": [
-"عنب"
-],
-"en": "Grapes",
-"unit": "كوب",
-"g": 151,
-"kcal": 104,
-"p": 1.1,
-"c": 27.3,
-"f": 0.3,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Grapes",
-"est": false
-},
-{
-"id": "strawberries",
-"ar": [
-"فراولة",
-"فراوله"
-],
-"en": "Strawberries",
-"unit": "كوب",
-"g": 152,
-"kcal": 49,
-"p": 1.1,
-"c": 11.7,
-"f": 0.5,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Strawberries",
-"est": false
-},
-{
-"id": "pomegranate",
-"ar": [
-"رمان",
-"رمانة"
-],
-"en": "Pomegranate",
-"unit": "حبة",
-"g": 282,
-"kcal": 234,
-"p": 4.8,
-"c": 52.7,
-"f": 3.4,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Pomegranate",
-"est": false
-},
-{
-"id": "pear",
-"ar": [
-"كمثرى",
-"اجاص"
-],
-"en": "Pear",
-"unit": "حبة وسط",
-"g": 178,
-"kcal": 101,
-"p": 0.7,
-"c": 27.1,
-"f": 0.2,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Pear",
-"est": false
-},
-{
-"id": "peach",
-"ar": [
-"خوخ",
-"دراق"
-],
-"en": "Peach",
-"unit": "حبة وسط",
-"g": 150,
-"kcal": 58,
-"p": 1.4,
-"c": 14.2,
-"f": 0.4,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Peach",
-"est": false
-},
-{
-"id": "kiwi",
-"ar": [
-"كيوي"
-],
-"en": "Kiwifruit",
-"unit": "حبة",
-"g": 69,
-"kcal": 42,
-"p": 0.8,
-"c": 10.1,
-"f": 0.3,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Kiwifruit",
-"est": false
-},
-{
-"id": "pineapple",
-"ar": [
-"اناناس",
-"أناناس"
-],
-"en": "Pineapple",
-"unit": "كوب مقطع",
-"g": 165,
-"kcal": 82,
-"p": 0.8,
-"c": 21.6,
-"f": 0.2,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Pineapple",
-"est": false
-},
-{
-"id": "cantaloupe",
-"ar": [
-"شمام",
-"كنتالوب"
-],
-"en": "Cantaloupe",
-"unit": "كوب مقطع",
-"g": 160,
-"kcal": 54,
-"p": 1.3,
-"c": 13.1,
-"f": 0.3,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Cantaloupe",
-"est": false
-},
-{
-"id": "blueberries",
-"ar": [
-"توت ازرق",
-"بلوبيري"
-],
-"en": "Blueberries",
-"unit": "كوب",
-"g": 148,
-"kcal": 84,
-"p": 1.0,
-"c": 21.5,
-"f": 0.4,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Blueberries",
-"est": false
-},
-{
-"id": "figs-dried",
-"ar": [
-"تين مجفف",
-"تين ناشف"
-],
-"en": "Figs, dried",
-"unit": "حبة",
-"g": 8.4,
-"kcal": 21,
-"p": 0.3,
-"c": 5.4,
-"f": 0.1,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Figs%2C%20dried",
-"est": false
-},
-{
-"id": "raisins",
-"ar": [
-"زبيب"
-],
-"en": "Raisins",
-"unit": "حفنة 28 غ",
-"g": 28,
-"kcal": 84,
-"p": 0.9,
-"c": 22.2,
-"f": 0.1,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Raisins",
-"est": false
-},
-{
-"id": "dates-medjool",
-"ar": [
-"تمر مجدول",
-"مجدول",
-"مجهول"
-],
-"en": "Dates, Medjool",
-"unit": "حبة",
-"g": 24,
-"kcal": 66,
-"p": 0.4,
-"c": 18.0,
-"f": 0.0,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Dates%2C%20Medjool",
-"est": false
-},
-{
-"id": "dates-deglet",
-"ar": [
-"تمر",
-"تمرة",
-"تمره",
-"تمر دقلة"
-],
-"en": "Dates, Deglet Noor",
-"unit": "حبة",
-"g": 7.1,
-"kcal": 20,
-"p": 0.2,
-"c": 5.3,
-"f": 0.0,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Dates%2C%20Deglet%20Noor",
-"est": false
-},
-{
-"id": "dates-sukkari",
-"ar": [
-"تمر سكري",
-"سكري",
-"سكري مفتل"
-],
-"en": "Dates, Sukkari (Deglet Noor values, Saudi piece weight)",
-"unit": "حبة",
-"g": 11,
-"kcal": 31,
-"p": 0.3,
-"c": 8.2,
-"f": 0.0,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Dates%2C%20Sukkari",
-"est": true
-},
-{
-"id": "dates-khalas",
-"ar": [
-"تمر خلاص",
-"خلاص"
-],
-"en": "Dates, Khalas (Deglet Noor values, Saudi piece weight)",
-"unit": "حبة",
-"g": 9,
-"kcal": 25,
-"p": 0.2,
-"c": 6.8,
-"f": 0.0,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Dates%2C%20Khalas",
-"est": true
-},
-{
-"id": "dates-ajwa",
-"ar": [
-"تمر عجوة",
-"عجوة",
-"عجوه"
-],
-"en": "Dates, Ajwa (Deglet Noor values, Saudi piece weight)",
-"unit": "حبة",
-"g": 8,
-"kcal": 23,
-"p": 0.2,
-"c": 6.0,
-"f": 0.0,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Dates%2C%20Ajwa",
-"est": true
-},
-{
-"id": "dates-saqai",
-"ar": [
-"تمر صقعي",
-"صقعي"
-],
-"en": "Dates, Saqi (Deglet Noor values, Saudi piece weight)",
-"unit": "حبة",
-"g": 10,
-"kcal": 28,
-"p": 0.2,
-"c": 7.5,
-"f": 0.0,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Dates%2C%20Saqi",
-"est": true
-},
-{
-"id": "avocado",
-"ar": [
-"افوكادو",
-"أفوكادو"
-],
-"en": "Avocado",
-"unit": "نص حبة",
-"g": 100,
-"kcal": 160,
-"p": 2.0,
-"c": 8.5,
-"f": 14.7,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Avocado",
-"est": false
-},
-{
-"id": "cucumber",
-"ar": [
-"خيار",
-"خياره"
-],
-"en": "Cucumber, with peel",
-"unit": "حبة",
-"g": 201,
-"kcal": 30,
-"p": 1.4,
-"c": 7.2,
-"f": 0.2,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Cucumber%2C%20with%20peel",
-"est": false
-},
-{
-"id": "tomato",
-"ar": [
-"طماط",
-"طماطم",
-"بندورة"
-],
-"en": "Tomato, raw",
-"unit": "حبة وسط",
-"g": 123,
-"kcal": 22,
-"p": 1.1,
-"c": 4.8,
-"f": 0.2,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Tomato%2C%20raw",
-"est": false
-},
-{
-"id": "lettuce",
-"ar": [
-"خس",
-"خس روماني"
-],
-"en": "Lettuce, romaine",
-"unit": "كوب",
-"g": 47,
-"kcal": 8,
-"p": 0.6,
-"c": 1.6,
-"f": 0.1,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Lettuce%2C%20romaine",
-"est": false
-},
-{
-"id": "carrot",
-"ar": [
-"جزر",
-"جزرة"
-],
-"en": "Carrot, raw",
-"unit": "حبة وسط",
-"g": 61,
-"kcal": 25,
-"p": 0.5,
-"c": 5.9,
-"f": 0.1,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Carrot%2C%20raw",
-"est": false
-},
-{
-"id": "broccoli-cooked",
-"ar": [
-"بروكلي",
-"بروكلي مسلوق"
-],
-"en": "Broccoli, cooked",
-"unit": "كوب",
-"g": 156,
-"kcal": 55,
-"p": 3.7,
-"c": 11.2,
-"f": 0.6,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Broccoli%2C%20cooked",
-"est": false
-},
-{
-"id": "spinach-raw",
-"ar": [
-"سبانخ"
-],
-"en": "Spinach, raw",
-"unit": "كوب",
-"g": 30,
-"kcal": 7,
-"p": 0.9,
-"c": 1.1,
-"f": 0.1,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Spinach%2C%20raw",
-"est": false
-},
-{
-"id": "onion",
-"ar": [
-"بصل",
-"بصلة"
-],
-"en": "Onion, raw",
-"unit": "حبة وسط",
-"g": 110,
-"kcal": 44,
-"p": 1.2,
-"c": 10.2,
-"f": 0.1,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Onion%2C%20raw",
-"est": false
-},
-{
-"id": "bell-pepper",
-"ar": [
-"فلفل رومي",
-"فلفل حلو",
-"فلفل بارد"
-],
-"en": "Sweet red pepper, raw",
-"unit": "حبة",
-"g": 119,
-"kcal": 37,
-"p": 1.2,
-"c": 7.1,
-"f": 0.4,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Sweet%20red%20pepper%2C%20raw",
-"est": false
-},
-{
-"id": "okra-cooked",
-"ar": [
-"بامية",
-"باميه"
-],
-"en": "Okra, cooked (plain)",
-"unit": "كوب",
-"g": 160,
-"kcal": 35,
-"p": 3.0,
-"c": 7.2,
-"f": 0.3,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Okra%2C%20cooked",
-"est": false
-},
-{
-"id": "eggplant-cooked",
-"ar": [
-"باذنجان",
-"بتنجان"
-],
-"en": "Eggplant, cooked (plain)",
-"unit": "كوب",
-"g": 99,
-"kcal": 35,
-"p": 0.8,
-"c": 8.6,
-"f": 0.2,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Eggplant%2C%20cooked",
-"est": false
-},
-{
-"id": "zucchini-cooked",
-"ar": [
-"كوسة",
-"كوسا"
-],
-"en": "Zucchini, cooked (plain)",
-"unit": "كوب",
-"g": 180,
-"kcal": 27,
-"p": 2.0,
-"c": 4.9,
-"f": 0.7,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Zucchini%2C%20cooked",
-"est": false
-},
-{
-"id": "peas-cooked",
-"ar": [
-"بازلاء",
-"بسلة",
-"بازيلا"
-],
-"en": "Green peas, cooked",
-"unit": "كوب",
-"g": 160,
-"kcal": 134,
-"p": 8.6,
-"c": 25.0,
-"f": 0.3,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Green%20peas%2C%20cooked",
-"est": false
-},
-{
-"id": "corn-cooked",
-"ar": [
-"ذرة",
-"ذره",
-"عرنوس ذرة"
-],
-"en": "Sweet corn, cooked",
-"unit": "كوب",
-"g": 164,
-"kcal": 157,
-"p": 5.6,
-"c": 34.4,
-"f": 2.5,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Sweet%20corn%2C%20cooked",
-"est": false
-},
-{
-"id": "mushroom",
-"ar": [
-"فطر",
-"مشروم"
-],
-"en": "Mushrooms, white, raw",
-"unit": "كوب",
-"g": 70,
-"kcal": 15,
-"p": 2.2,
-"c": 2.3,
-"f": 0.2,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Mushrooms%2C%20white%2C%20raw",
-"est": false
-},
-{
-"id": "sugar",
-"ar": [
-"سكر",
-"ملعقة سكر"
-],
-"en": "Sugar, granulated",
-"unit": "ملعقة صغيرة",
-"g": 4.2,
-"kcal": 16,
-"p": 0.0,
-"c": 4.2,
-"f": 0.0,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Sugar%2C%20granulated",
-"est": false
-},
-{
-"id": "honey",
-"ar": [
-"عسل",
-"عسل سدر"
-],
-"en": "Honey",
-"unit": "ملعقة كبيرة",
-"g": 21,
-"kcal": 64,
-"p": 0.1,
-"c": 17.3,
-"f": 0.0,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Honey",
-"est": false
-},
-{
-"id": "chocolate-dark",
-"ar": [
-"شوكولاتة داكنة",
-"شوكولاته غامقة",
-"دارك شوكليت"
-],
-"en": "Chocolate, dark 70-85%",
-"unit": "مربع 10 غ",
-"g": 10,
-"kcal": 60,
-"p": 0.8,
-"c": 4.6,
-"f": 4.3,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Chocolate%2C%20dark%2070-85%25",
-"est": false
-},
-{
-"id": "chocolate-milk-bar",
-"ar": [
-"شوكولاتة حليب",
-"شوكولاته",
-"شوكليت"
-],
-"en": "Chocolate, milk",
-"unit": "لوح 43 غ",
-"g": 43,
-"kcal": 230,
-"p": 3.3,
-"c": 25.5,
-"f": 12.8,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Chocolate%2C%20milk",
-"est": false
-},
-{
-"id": "ice-cream-vanilla",
-"ar": [
-"ايس كريم",
-"آيس كريم",
-"بوظة"
-],
-"en": "Ice cream, vanilla",
-"unit": "نص كوب",
-"g": 66,
-"kcal": 137,
-"p": 2.3,
-"c": 15.6,
-"f": 7.3,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Ice%20cream%2C%20vanilla",
-"est": false
-},
-{
-"id": "potato-chips",
-"ar": [
-"شيبس",
-"بطاطس شيبس",
-"تشيبس"
-],
-"en": "Potato chips, salted",
-"unit": "كيس 28 غ",
-"g": 28,
-"kcal": 150,
-"p": 2.0,
-"c": 14.8,
-"f": 9.7,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Potato%20chips%2C%20salted",
-"est": false
-},
-{
-"id": "coffee-black",
-"ar": [
-"قهوة سوداء",
-"امريكانو",
-"قهوة امريكية",
-"بلاك كوفي"
-],
-"en": "Coffee, brewed",
-"unit": "كوب",
-"g": 237,
-"kcal": 2,
-"p": 0.2,
-"c": 0.0,
-"f": 0.0,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Coffee%2C%20brewed",
-"est": false
-},
-{
-"id": "tea-plain",
-"ar": [
-"شاي بدون سكر",
-"شاي سادة",
-"شاي"
-],
-"en": "Tea, brewed",
-"unit": "كوب",
-"g": 237,
-"kcal": 2,
-"p": 0.0,
-"c": 0.7,
-"f": 0.0,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Tea%2C%20brewed",
-"est": false
-},
-{
-"id": "water",
-"ar": [
-"ماء",
-"مويه",
-"موية"
-],
-"en": "Water",
-"unit": "كوب",
-"g": 240,
-"kcal": 0,
-"p": 0.0,
-"c": 0.0,
-"f": 0.0,
-"src": "USDA",
-"url": "https://fdc.nal.usda.gov/food-search?query=Water",
-"est": false
-},
-{
-"id": "harees",
-"ar": [
-"هريس",
-"هريسة",
-"هريسه"
-],
-"en": "Harees (wheat & meat)",
-"unit": "100 غ",
-"g": 100,
-"kcal": 130,
-"p": 7.0,
-"c": 15.0,
-"f": 4.5,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "qursan",
-"ar": [
-"قرصان",
-"قريصان"
-],
-"en": "Qursan",
-"unit": "100 غ",
-"g": 100,
-"kcal": 100,
-"p": 4.0,
-"c": 13.0,
-"f": 3.5,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "mathlootha",
-"ar": [
-"مثلوثة",
-"مثلوثه"
-],
-"en": "Mathlootha",
-"unit": "100 غ",
-"g": 100,
-"kcal": 125,
-"p": 5.5,
-"c": 17.0,
-"f": 4.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "ful-medames",
-"ar": [
-"فول مدمس",
-"فول بالزيت",
-"صحن فول",
-"فول مطعم"
-],
-"en": "Ful medames (restaurant, with oil)",
-"unit": "100 غ",
-"g": 100,
-"kcal": 130,
-"p": 6.0,
-"c": 14.0,
-"f": 6.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "shakshuka",
-"ar": [
-"شكشوكة",
-"شكشوكه"
-],
-"en": "Shakshuka",
-"unit": "100 غ",
-"g": 100,
-"kcal": 110,
-"p": 6.0,
-"c": 5.0,
-"f": 7.5,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "tamees",
-"ar": [
-"تميس",
-"خبز تميس",
-"تميسة"
-],
-"en": "Tamees bread",
-"unit": "حبة",
-"g": 150,
-"kcal": 410,
-"p": 13.0,
-"c": 80.0,
-"f": 4.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "samoli",
-"ar": [
-"صامولي",
-"خبز صامولي",
-"صمولي"
-],
-"en": "Samoli roll",
-"unit": "حبة",
-"g": 70,
-"kcal": 190,
-"p": 7.5,
-"c": 36.0,
-"f": 1.7,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "shaboura",
-"ar": [
-"شابورة",
-"شابوره",
-"بقسماط"
-],
-"en": "Shaboura rusk",
-"unit": "حبة",
-"g": 10,
-"kcal": 40,
-"p": 1.1,
-"c": 7.2,
-"f": 0.8,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "tamees-cheese",
-"ar": [
-"تميس بالجبن",
-"تميس جبن"
-],
-"en": "Tamees with cheese spread",
-"unit": "حبة",
-"g": 180,
-"kcal": 520,
-"p": 17.0,
-"c": 84.0,
-"f": 13.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "shawarma-chicken",
-"ar": [
-"شاورما دجاج",
-"شاورمه دجاج",
-"ساندويتش شاورما",
-"شاورما"
-],
-"en": "Chicken shawarma sandwich (regular)",
-"unit": "ساندويتش",
-"g": 180,
-"kcal": 350,
-"p": 20.0,
-"c": 35.0,
-"f": 14.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "shawarma-meat",
-"ar": [
-"شاورما لحم",
-"شاورمه لحم"
-],
-"en": "Meat shawarma sandwich (regular)",
-"unit": "ساندويتش",
-"g": 180,
-"kcal": 390,
-"p": 20.0,
-"c": 34.0,
-"f": 19.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "shawarma-plate",
-"ar": [
-"صحن شاورما",
-"شاورما عربي",
-"عربي دجاج"
-],
-"en": "Shawarma arabi plate (bread, fries, garlic)",
-"unit": "صحن",
-"g": 450,
-"kcal": 800,
-"p": 35.0,
-"c": 80.0,
-"f": 38.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "falafel-sandwich",
-"ar": [
-"ساندويتش فلافل",
-"ساندويتش طعمية"
-],
-"en": "Falafel sandwich",
-"unit": "ساندويتش",
-"g": 200,
-"kcal": 420,
-"p": 13.0,
-"c": 52.0,
-"f": 18.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "samboosa-meat",
-"ar": [
-"سمبوسة لحم",
-"سمبوسه لحم",
-"سمبوسك لحم"
-],
-"en": "Samboosa, meat, fried",
-"unit": "حبة",
-"g": 35,
-"kcal": 110,
-"p": 4.0,
-"c": 9.0,
-"f": 7.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "samboosa-cheese",
-"ar": [
-"سمبوسة جبن",
-"سمبوسه جبن"
-],
-"en": "Samboosa, cheese, fried",
-"unit": "حبة",
-"g": 35,
-"kcal": 105,
-"p": 3.0,
-"c": 9.0,
-"f": 6.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "samboosa-veg",
-"ar": [
-"سمبوسة خضار",
-"سمبوسه خضار"
-],
-"en": "Samboosa, vegetable, fried",
-"unit": "حبة",
-"g": 35,
-"kcal": 90,
-"p": 1.5,
-"c": 11.0,
-"f": 4.5,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "luqaimat",
-"ar": [
-"لقيمات",
-"لقيمة",
-"عوامة"
-],
-"en": "Luqaimat with syrup",
-"unit": "حبة",
-"g": 12,
-"kcal": 45,
-"p": 0.5,
-"c": 6.5,
-"f": 2.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "kunafa",
-"ar": [
-"كنافة",
-"كنافه"
-],
-"en": "Kunafa (cheese)",
-"unit": "100 غ",
-"g": 100,
-"kcal": 330,
-"p": 7.0,
-"c": 38.0,
-"f": 17.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "basbousa",
-"ar": [
-"بسبوسة",
-"بسبوسه",
-"هريسة حلوى"
-],
-"en": "Basbousa",
-"unit": "قطعة",
-"g": 60,
-"kcal": 210,
-"p": 3.0,
-"c": 33.0,
-"f": 8.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "maamoul",
-"ar": [
-"معمول",
-"معمول تمر"
-],
-"en": "Maamoul, date",
-"unit": "حبة",
-"g": 30,
-"kcal": 130,
-"p": 1.8,
-"c": 19.0,
-"f": 5.5,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "kleija",
-"ar": [
-"كليجا",
-"كليجة"
-],
-"en": "Kleija",
-"unit": "حبة",
-"g": 30,
-"kcal": 125,
-"p": 2.0,
-"c": 20.0,
-"f": 4.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "karak",
-"ar": [
-"كرك",
-"شاي كرك",
-"شاي حليب"
-],
-"en": "Karak tea (evaporated milk + sugar)",
-"unit": "كوب 150 مل",
-"g": 150,
-"kcal": 110,
-"p": 3.5,
-"c": 15.0,
-"f": 4.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "arabic-coffee",
-"ar": [
-"قهوة عربية",
-"قهوه",
-"قهوة سعودية",
-"فنجال قهوة"
-],
-"en": "Arabic (Saudi) coffee",
-"unit": "فنجال",
-"g": 30,
-"kcal": 2,
-"p": 0.1,
-"c": 0.3,
-"f": 0.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "tea-sugar",
-"ar": [
-"شاي بسكر",
-"شاي احمر بسكر",
-"بيالة شاي"
-],
-"en": "Tea with 2 tsp sugar",
-"unit": "بيالة",
-"g": 100,
-"kcal": 33,
-"p": 0.0,
-"c": 8.4,
-"f": 0.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "cappuccino",
-"ar": [
-"كابتشينو",
-"كابوتشينو"
-],
-"en": "Cappuccino (whole milk, no sugar)",
-"unit": "كوب وسط 350 مل",
-"g": 350,
-"kcal": 130,
-"p": 7.0,
-"c": 10.0,
-"f": 7.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "latte",
-"ar": [
-"لاتيه",
-"لاتيه حار",
-"لاتيه مثلج"
-],
-"en": "Latte (whole milk, no sugar)",
-"unit": "كوب وسط 350 مل",
-"g": 350,
-"kcal": 190,
-"p": 10.0,
-"c": 15.0,
-"f": 10.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "spanish-latte",
-"ar": [
-"سبانش لاتيه",
-"اسبانش لاتيه"
-],
-"en": "Spanish latte (condensed milk)",
-"unit": "كوب وسط 350 مل",
-"g": 350,
-"kcal": 280,
-"p": 10.0,
-"c": 38.0,
-"f": 10.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "cola-can",
-"ar": [
-"بيبسي",
-"كوكاكولا",
-"كولا",
-"ببسي"
-],
-"en": "Cola, regular",
-"unit": "علبة 330 مل",
-"g": 330,
-"kcal": 139,
-"p": 0.0,
-"c": 35.0,
-"f": 0.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "cola-zero",
-"ar": [
-"بيبسي دايت",
-"كولا زيرو",
-"دايت",
-"بيبسي بلاك"
-],
-"en": "Cola, zero sugar",
-"unit": "علبة 330 مل",
-"g": 330,
-"kcal": 1,
-"p": 0.0,
-"c": 0.0,
-"f": 0.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "energy-drink",
-"ar": [
-"ريد بول",
-"مشروب طاقة",
-"كودريد"
-],
-"en": "Energy drink, regular",
-"unit": "علبة 250 مل",
-"g": 250,
-"kcal": 115,
-"p": 0.0,
-"c": 27.5,
-"f": 0.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "whey-scoop",
-"ar": [
-"واي بروتين",
-"سكوب بروتين",
-"بروتين باودر",
-"واي"
-],
-"en": "Whey protein powder (typical label)",
-"unit": "سكوب",
-"g": 30,
-"kcal": 120,
-"p": 24.0,
-"c": 3.0,
-"f": 1.5,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "protein-bar",
-"ar": [
-"بروتين بار",
-"لوح بروتين"
-],
-"en": "Protein bar (typical label)",
-"unit": "لوح",
-"g": 60,
-"kcal": 210,
-"p": 20.0,
-"c": 22.0,
-"f": 7.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "indomie",
-"ar": [
-"اندومي",
-"إندومي",
-"نودلز"
-],
-"en": "Instant fried noodles (typical pack)",
-"unit": "كيس",
-"g": 80,
-"kcal": 370,
-"p": 7.5,
-"c": 50.0,
-"f": 15.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "triangle-cheese",
-"ar": [
-"جبن مثلثات",
-"جبنة مثلثات",
-"كيري",
-"بوك"
-],
-"en": "Processed cheese triangle (typical)",
-"unit": "قطعة",
-"g": 17,
-"kcal": 45,
-"p": 1.8,
-"c": 0.9,
-"f": 3.8,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "zaatar-manakish",
-"ar": [
-"فطيرة زعتر",
-"مناقيش زعتر",
-"فطاير زعتر"
-],
-"en": "Zaatar manakish",
-"unit": "حبة",
-"g": 100,
-"kcal": 320,
-"p": 7.0,
-"c": 40.0,
-"f": 15.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "cheese-fatayer",
-"ar": [
-"فطيرة جبن",
-"فطاير جبن"
-],
-"en": "Cheese fatayer",
-"unit": "حبة",
-"g": 80,
-"kcal": 250,
-"p": 9.0,
-"c": 28.0,
-"f": 11.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "spinach-fatayer",
-"ar": [
-"فطيرة سبانخ",
-"فطاير سبانخ"
-],
-"en": "Spinach fatayer",
-"unit": "حبة",
-"g": 70,
-"kcal": 170,
-"p": 4.0,
-"c": 22.0,
-"f": 7.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "lentil-soup",
-"ar": [
-"شوربة عدس",
-"شوربه عدس"
-],
-"en": "Lentil soup",
-"unit": "زبدية 250 مل",
-"g": 250,
-"kcal": 180,
-"p": 9.0,
-"c": 26.0,
-"f": 4.5,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "oats-soup",
-"ar": [
-"شوربة شوفان",
-"شوربة حب",
-"شوربه حب"
-],
-"en": "Oat/wheat soup with meat",
-"unit": "زبدية 250 مل",
-"g": 250,
-"kcal": 160,
-"p": 8.0,
-"c": 20.0,
-"f": 5.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "fattoush",
-"ar": [
-"فتوش"
-],
-"en": "Fattoush (with dressing & fried bread)",
-"unit": "صحن",
-"g": 200,
-"kcal": 200,
-"p": 3.0,
-"c": 18.0,
-"f": 13.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "tabbouleh",
-"ar": [
-"تبولة",
-"تبوله"
-],
-"en": "Tabbouleh",
-"unit": "صحن",
-"g": 150,
-"kcal": 180,
-"p": 3.0,
-"c": 14.0,
-"f": 13.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "salad-green",
-"ar": [
-"سلطة خضراء",
-"سلطة",
-"سلطه"
-],
-"en": "Green salad with 1 tbsp oil",
-"unit": "صحن",
-"g": 150,
-"kcal": 150,
-"p": 1.5,
-"c": 7.0,
-"f": 13.5,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "mutabbal",
-"ar": [
-"متبل",
-"بابا غنوج"
-],
-"en": "Mutabbal",
-"unit": "ملعقة كبيرة",
-"g": 20,
-"kcal": 30,
-"p": 0.6,
-"c": 1.5,
-"f": 2.5,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "grilled-kebab",
-"ar": [
-"كباب مشوي",
-"كباب لحم",
-"سيخ كباب"
-],
-"en": "Grilled minced-meat kebab",
-"unit": "سيخ",
-"g": 100,
-"kcal": 280,
-"p": 20.0,
-"c": 3.0,
-"f": 21.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "shish-tawook",
-"ar": [
-"شيش طاووق",
-"شيش طاووق دجاج",
-"تكا دجاج"
-],
-"en": "Shish tawook (grilled chicken skewer)",
-"unit": "سيخ",
-"g": 120,
-"kcal": 220,
-"p": 30.0,
-"c": 3.0,
-"f": 10.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "chicken-burger-generic",
-"ar": [
-"برجر دجاج",
-"ساندويتش دجاج كرسبي"
-],
-"en": "Crispy chicken burger (generic)",
-"unit": "ساندويتش",
-"g": 200,
-"kcal": 500,
-"p": 22.0,
-"c": 48.0,
-"f": 24.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "beef-burger-generic",
-"ar": [
-"برجر لحم",
-"همبرجر",
-"برقر"
-],
-"en": "Beef burger, single patty (generic)",
-"unit": "ساندويتش",
-"g": 200,
-"kcal": 500,
-"p": 26.0,
-"c": 40.0,
-"f": 25.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "pizza-margherita-slice",
-"ar": [
-"بيتزا",
-"شريحة بيتزا",
-"بيتزا مارغريتا"
-],
-"en": "Pizza, cheese, regular crust",
-"unit": "شريحة",
-"g": 107,
-"kcal": 285,
-"p": 12.0,
-"c": 36.0,
-"f": 10.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-},
-{
-"id": "broast-meal-generic",
-"ar": [
-"وجبة بروستد",
-"بروستد 4 قطع",
-"بروست"
-],
-"en": "Broasted chicken meal 4 pcs + fries + bun + garlic (generic)",
-"unit": "وجبة",
-"g": 650,
-"kcal": 1350,
-"p": 70.0,
-"c": 95.0,
-"f": 75.0,
-"src": "تقدير روتين (وصفة نموذجية)",
-"url": "",
-"est": true
-}
+ {
+  "id": "kabsa-chicken",
+  "ar": [
+   "كبسة دجاج",
+   "كبسه دجاج",
+   "كبسة",
+   "رز بدجاج"
+  ],
+  "en": "Chicken kabsa",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 108,
+  "p": 5.1,
+  "c": 14.6,
+  "f": 3.3,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "kabsa-meat",
+  "ar": [
+   "كبسة لحم",
+   "كبسه لحم",
+   "رز بلحم"
+  ],
+  "en": "Meat kabsa",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 137,
+  "p": 7.3,
+  "c": 15.6,
+  "f": 5.0,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "mandi",
+  "ar": [
+   "مندي",
+   "مندي دجاج",
+   "رز مندي"
+  ],
+  "en": "Mandi",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 104,
+  "p": 5.4,
+  "c": 11.2,
+  "f": 3.9,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "jareesh",
+  "ar": [
+   "جريش",
+   "جريشة"
+  ],
+  "en": "Jareesh",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 120,
+  "p": 5.1,
+  "c": 15.7,
+  "f": 3.9,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "margoog",
+  "ar": [
+   "مرقوق",
+   "مرقوق خضار"
+  ],
+  "en": "Margoog",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 89,
+  "p": 4.1,
+  "c": 11.0,
+  "f": 3.6,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "saleeg",
+  "ar": [
+   "سليق",
+   "سليك"
+  ],
+  "en": "Saleeg",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 112,
+  "p": 6.5,
+  "c": 11.1,
+  "f": 4.3,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "mutabbaq",
+  "ar": [
+   "مطبق",
+   "مطبق لحم",
+   "مطبق بيض"
+  ],
+  "en": "Mutabbaq",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 157,
+  "p": 7.0,
+  "c": 15.9,
+  "f": 6.9,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "hasawi-rice",
+  "ar": [
+   "رز حساوي",
+   "عيش حساوي",
+   "رز احمر"
+  ],
+  "en": "Hasawi rice",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 135,
+  "p": 7.1,
+  "c": 17.0,
+  "f": 4.5,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "masoob",
+  "ar": [
+   "معصوب",
+   "معصوب موز"
+  ],
+  "en": "Masoob",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 180,
+  "p": 3.8,
+  "c": 35.1,
+  "f": 4.0,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "areekah",
+  "ar": [
+   "عريكة",
+   "عريكه"
+  ],
+  "en": "Areekah",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 307,
+  "p": 5.6,
+  "c": 50.2,
+  "f": 10.3,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "aseedah",
+  "ar": [
+   "عصيدة",
+   "عصيده",
+   "عصيدة جنوبية"
+  ],
+  "en": "Southern aseedah",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 252,
+  "p": 4.2,
+  "c": 48.2,
+  "f": 6.1,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "haneeth",
+  "ar": [
+   "حنيذ",
+   "لحم حنيذ"
+  ],
+  "en": "Haneeth",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 125,
+  "p": 13.0,
+  "c": 12.4,
+  "f": 2.0,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "mansaf",
+  "ar": [
+   "منسف"
+  ],
+  "en": "Mansaf",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 240,
+  "p": 12.3,
+  "c": 16.2,
+  "f": 13.2,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "saqu",
+  "ar": [
+   "ساقو",
+   "صاقو"
+  ],
+  "en": "Saqu",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 250,
+  "p": 9.9,
+  "c": 37.1,
+  "f": 7.0,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "jamriyah",
+  "ar": [
+   "جمرية",
+   "جمريه"
+  ],
+  "en": "Jamriyah",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 242,
+  "p": 5.2,
+  "c": 35.7,
+  "f": 9.7,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "marasee",
+  "ar": [
+   "مراصيع",
+   "مراصيع حائل"
+  ],
+  "en": "Marasee",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 231,
+  "p": 7.3,
+  "c": 41.1,
+  "f": 4.5,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "hininy",
+  "ar": [
+   "حنيني",
+   "حنيني تمر"
+  ],
+  "en": "Hininy",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 196,
+  "p": 3.4,
+  "c": 37.5,
+  "f": 5.1,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "sayadiyah",
+  "ar": [
+   "صيادية",
+   "صياديه",
+   "رز سمك"
+  ],
+  "en": "Sayadiyah",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 173,
+  "p": 9.4,
+  "c": 26.6,
+  "f": 2.8,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "mantu",
+  "ar": [
+   "منتو",
+   "مانتو"
+  ],
+  "en": "Mantu",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 161,
+  "p": 6.3,
+  "c": 21.4,
+  "f": 5.3,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "kbebah-hail",
+  "ar": [
+   "كبيبة حائل",
+   "كبيبة"
+  ],
+  "en": "Kbebah Hail",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 127,
+  "p": 5.0,
+  "c": 18.0,
+  "f": 4.1,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "shish-barak",
+  "ar": [
+   "شيش برك"
+  ],
+  "en": "Shish barak",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 126,
+  "p": 4.6,
+  "c": 13.8,
+  "f": 5.4,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "madoos",
+  "ar": [
+   "مدوس",
+   "مدّوس"
+  ],
+  "en": "Madoos",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 126,
+  "p": 4.0,
+  "c": 18.3,
+  "f": 4.1,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "temmn",
+  "ar": [
+   "تمن",
+   "تمن عراقي"
+  ],
+  "en": "Temmn",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 118,
+  "p": 5.7,
+  "c": 14.7,
+  "f": 4.0,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "raqsh",
+  "ar": [
+   "رقش"
+  ],
+  "en": "Raqsh",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 116,
+  "p": 7.2,
+  "c": 5.9,
+  "f": 7.2,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "tharid",
+  "ar": [
+   "ثريد",
+   "فتة ثريد"
+  ],
+  "en": "Tharid",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 99,
+  "p": 5.8,
+  "c": 9.2,
+  "f": 4.5,
+  "src": "Basaqr 2025 (Frontiers in Nutrition)",
+  "url": "https://www.frontiersin.org/articles/10.3389/fnut.2025.1658078/full",
+  "est": false
+ },
+ {
+  "id": "almarai-laban-ff",
+  "ar": [
+   "لبن المراعي كامل الدسم",
+   "لبن كامل الدسم",
+   "لبن"
+  ],
+  "en": "Almarai fresh laban full fat",
+  "unit": "كوب 250 مل",
+  "g": 250,
+  "kcal": 156,
+  "p": 8.0,
+  "c": 11.6,
+  "f": 8.6,
+  "src": "Almarai",
+  "url": "https://www.almarai.com/en/brands/almarai/liquid-dairy/fresh-laban/fresh-laban-full-fat",
+  "est": false
+ },
+ {
+  "id": "almarai-laban-lf",
+  "ar": [
+   "لبن المراعي قليل الدسم",
+   "لبن قليل الدسم",
+   "لبن لايت"
+  ],
+  "en": "Almarai fresh laban low fat",
+  "unit": "كوب 250 مل",
+  "g": 250,
+  "kcal": 107,
+  "p": 8.0,
+  "c": 12.0,
+  "f": 3.0,
+  "src": "Almarai",
+  "url": "https://www.almarai.com/en/brands/almarai/liquid-dairy/fresh-laban/fresh-laban-low-fat",
+  "est": false
+ },
+ {
+  "id": "almarai-milk-ff",
+  "ar": [
+   "حليب المراعي كامل الدسم",
+   "حليب كامل الدسم",
+   "حليب"
+  ],
+  "en": "Almarai fresh milk full fat",
+  "unit": "كوب 250 مل",
+  "g": 250,
+  "kcal": 152,
+  "p": 8.0,
+  "c": 12.0,
+  "f": 8.0,
+  "src": "Almarai",
+  "url": "https://www.almarai.com/en/brands/almarai/liquid-dairy/fresh-milk/fresh-milk-full-fat",
+  "est": false
+ },
+ {
+  "id": "almarai-milk-lf",
+  "ar": [
+   "حليب المراعي قليل الدسم",
+   "حليب قليل الدسم",
+   "حليب لايت"
+  ],
+  "en": "Almarai fresh milk low fat",
+  "unit": "كوب 250 مل",
+  "g": 250,
+  "kcal": 107,
+  "p": 8.0,
+  "c": 12.0,
+  "f": 3.0,
+  "src": "Almarai",
+  "url": "https://www.almarai.com/en/brands/almarai/liquid-dairy/fresh-milk/fresh-milk-low-fat",
+  "est": true
+ },
+ {
+  "id": "almarai-milk-skim",
+  "ar": [
+   "حليب المراعي خالي الدسم",
+   "حليب خالي الدسم",
+   "حليب سكيم"
+  ],
+  "en": "Almarai fresh milk fat free",
+  "unit": "كوب 250 مل",
+  "g": 250,
+  "kcal": 85,
+  "p": 9.0,
+  "c": 12.0,
+  "f": 0.0,
+  "src": "Almarai",
+  "url": "https://www.almarai.com/en/brands/almarai/liquid-dairy/fresh-milk/fresh-milk-fat-free",
+  "est": false
+ },
+ {
+  "id": "almarai-ayran",
+  "ar": [
+   "عيران المراعي",
+   "عيران",
+   "لبن عيران"
+  ],
+  "en": "Almarai laban ayran",
+  "unit": "علبة 180 مل",
+  "g": 180,
+  "kcal": 78,
+  "p": 4.5,
+  "c": 6.6,
+  "f": 2.0,
+  "src": "Almarai",
+  "url": "https://www.almarai.com/en/brands/almarai/liquid-dairy/fresh-laban/laban-ayran",
+  "est": false
+ },
+ {
+  "id": "almarai-protein-choc",
+  "ar": [
+   "حليب بروتين المراعي شوكولاتة",
+   "حليب بروتين شوكولا",
+   "بروتين ملك شوكولاتة"
+  ],
+  "en": "Almarai protein milk chocolate",
+  "unit": "علبة 400 مل",
+  "g": 400,
+  "kcal": 292,
+  "p": 34.0,
+  "c": 38.4,
+  "f": 1.6,
+  "src": "Almarai",
+  "url": "https://www.almarai.com/en/brands/almarai/liquid-dairy/protein-milk/protein-milk-chocolate",
+  "est": false
+ },
+ {
+  "id": "almarai-protein-van",
+  "ar": [
+   "حليب بروتين المراعي فانيلا",
+   "بروتين ملك فانيلا"
+  ],
+  "en": "Almarai protein milk vanilla",
+  "unit": "علبة 400 مل",
+  "g": 400,
+  "kcal": 288,
+  "p": 34.0,
+  "c": 37.6,
+  "f": 1.2,
+  "src": "Almarai",
+  "url": "https://www.almarai.com/en/brands/almarai/liquid-dairy/protein-milk/protein-milk-vanilla",
+  "est": false
+ },
+ {
+  "id": "almarai-muscle-milk",
+  "ar": [
+   "مسل ملك المراعي",
+   "ماسل ملك شوكولاتة",
+   "حليب عضلات"
+  ],
+  "en": "Almarai Muscle Milk chocolate",
+  "unit": "علبة 400 مل",
+  "g": 400,
+  "kcal": 272,
+  "p": 40.0,
+  "c": 24.4,
+  "f": 1.2,
+  "src": "Almarai",
+  "url": "https://www.almarai.com/en/brands/almarai/liquid-dairy/protein-milk/muscle-milk-chocolate",
+  "est": false
+ },
+ {
+  "id": "almarai-date-milk",
+  "ar": [
+   "حليب بالتمر المراعي",
+   "حليب تمر"
+  ],
+  "en": "Almarai date flavored milk",
+  "unit": "علبة 225 مل",
+  "g": 225,
+  "kcal": 200,
+  "p": 7.9,
+  "c": 30.0,
+  "f": 5.3,
+  "src": "Almarai",
+  "url": "https://www.almarai.com/en/brands/almarai/liquid-dairy/fresh-flavored-milk/date-fresh-flavored-milk",
+  "est": false
+ },
+ {
+  "id": "almarai-choc-milk",
+  "ar": [
+   "حليب شوكولاتة المراعي",
+   "حليب بالشوكولاتة",
+   "حليب شوكولا"
+  ],
+  "en": "Almarai double chocolate milk",
+  "unit": "علبة 225 مل",
+  "g": 225,
+  "kcal": 201,
+  "p": 7.6,
+  "c": 30.0,
+  "f": 5.7,
+  "src": "Almarai",
+  "url": "https://www.almarai.com/en/brands/almarai/liquid-dairy/fresh-flavored-milk/double-chocolate-fresh-flavored-milk",
+  "est": false
+ },
+ {
+  "id": "almarai-labneh-ff",
+  "ar": [
+   "لبنة المراعي",
+   "لبنة كاملة الدسم",
+   "لبنه"
+  ],
+  "en": "Almarai full fat labneh",
+  "unit": "حصة 55 غ (ملعقتين كبار تقريباً)",
+  "g": 55,
+  "kcal": 109,
+  "p": 3.0,
+  "c": 4.0,
+  "f": 7.0,
+  "src": "Almarai",
+  "url": "https://www.almarai.com/en/brands/almarai/dips/labneh/full-fat-labneh",
+  "est": false
+ },
+ {
+  "id": "almarai-hummus",
+  "ar": [
+   "حمص المراعي",
+   "حمص علبة",
+   "حمص بالطحينة"
+  ],
+  "en": "Almarai hummus",
+  "unit": "حصة 50 غ",
+  "g": 50,
+  "kcal": 109,
+  "p": 4.0,
+  "c": 7.0,
+  "f": 7.0,
+  "src": "Almarai",
+  "url": "https://www.almarai.com/en/brands/almarai/dips/hummus/hummus",
+  "est": false
+ },
+ {
+  "id": "almarai-oj",
+  "ar": [
+   "عصير برتقال المراعي",
+   "عصير برتقال",
+   "عصير المراعي برتقال"
+  ],
+  "en": "Almarai orange juice",
+  "unit": "علبة 200 مل",
+  "g": 200,
+  "kcal": 92,
+  "p": 1.0,
+  "c": 22.0,
+  "f": 0.0,
+  "src": "Almarai",
+  "url": "https://www.almarai.com/en/brands/almarai/juices/orange-juices/orange",
+  "est": false
+ },
+ {
+  "id": "chicken-breast-roasted",
+  "ar": [
+   "صدر دجاج مشوي",
+   "صدر دجاج",
+   "دجاج مشوي بدون جلد",
+   "صدور دجاج"
+  ],
+  "en": "Chicken breast, meat only, roasted",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 165,
+  "p": 31.0,
+  "c": 0.0,
+  "f": 3.6,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Chicken%20breast%2C%20meat%20only%2C%20roasted",
+  "est": false
+ },
+ {
+  "id": "chicken-breast-raw",
+  "ar": [
+   "صدر دجاج نيء",
+   "صدر دجاج ني"
+  ],
+  "en": "Chicken breast, meat only, raw",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 120,
+  "p": 22.5,
+  "c": 0.0,
+  "f": 2.6,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Chicken%20breast%2C%20meat%20only%2C%20raw",
+  "est": false
+ },
+ {
+  "id": "chicken-thigh-roasted",
+  "ar": [
+   "فخذ دجاج مشوي",
+   "ورك دجاج",
+   "فخذ دجاج"
+  ],
+  "en": "Chicken thigh, meat only, roasted",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 209,
+  "p": 26.0,
+  "c": 0.0,
+  "f": 10.9,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Chicken%20thigh%2C%20meat%20only%2C%20roasted",
+  "est": false
+ },
+ {
+  "id": "chicken-drumstick-roasted",
+  "ar": [
+   "دبوس دجاج",
+   "ساق دجاج مشوي"
+  ],
+  "en": "Chicken drumstick, meat only, roasted",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 155,
+  "p": 24.2,
+  "c": 0.0,
+  "f": 5.7,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 05073)",
+  "est": false
+ },
+ {
+  "id": "chicken-whole-roasted",
+  "ar": [
+   "دجاج مشوي بالجلد",
+   "دجاج شواية",
+   "فروج مشوي",
+   "دجاج فحم"
+  ],
+  "en": "Chicken, meat and skin, roasted",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 239,
+  "p": 27.3,
+  "c": 0.0,
+  "f": 13.6,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Chicken%2C%20meat%20and%20skin%2C%20roasted",
+  "est": false
+ },
+ {
+  "id": "chicken-breast-fried-batter",
+  "ar": [
+   "قطعة صدر بروستد",
+   "صدر بروستد",
+   "دجاج مقلي صدر"
+  ],
+  "en": "Chicken breast, meat and skin, fried, batter",
+  "unit": "قطعة (نص صدر)",
+  "g": 140,
+  "kcal": 364,
+  "p": 34.7,
+  "c": 12.6,
+  "f": 18.5,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Chicken%20breast%2C%20meat%20and%20skin%2C%20fried%2C%20batter",
+  "est": false
+ },
+ {
+  "id": "chicken-thigh-fried-batter",
+  "ar": [
+   "قطعة فخذ بروستد",
+   "فخذ بروستد",
+   "دجاج مقلي فخذ"
+  ],
+  "en": "Chicken thigh, meat and skin, fried, batter",
+  "unit": "قطعة (فخذ)",
+  "g": 86,
+  "kcal": 238,
+  "p": 18.6,
+  "c": 7.8,
+  "f": 14.2,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Chicken%20thigh%2C%20meat%20and%20skin%2C%20fried%2C%20batter",
+  "est": false
+ },
+ {
+  "id": "beef-ground-85-cooked",
+  "ar": [
+   "لحم مفروم مطبوخ",
+   "مفروم بقري",
+   "لحم مفروم"
+  ],
+  "en": "Beef, ground, 85% lean, pan-browned",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 256,
+  "p": 27.7,
+  "c": 0.0,
+  "f": 15.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 23570)",
+  "est": false
+ },
+ {
+  "id": "lamb-cooked",
+  "ar": [
+   "لحم غنم مطبوخ",
+   "لحم خروف",
+   "لحم حاشي",
+   "لحم",
+   "لحم مطبوخ"
+  ],
+  "en": "Lamb, composite cuts, lean and fat, cooked",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 294,
+  "p": 24.5,
+  "c": 0.0,
+  "f": 20.9,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Lamb%2C%20composite%20cuts%2C%20lean%20and%20fat%2C%20cooked",
+  "est": false
+ },
+ {
+  "id": "lamb-leg-roasted",
+  "ar": [
+   "فخذ غنم",
+   "لحم فخذ مشوي"
+  ],
+  "en": "Lamb leg, lean and fat, roasted",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 258,
+  "p": 25.6,
+  "c": 0.0,
+  "f": 16.5,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Lamb%20leg%2C%20lean%20and%20fat%2C%20roasted",
+  "est": false
+ },
+ {
+  "id": "lamb-ground-cooked",
+  "ar": [
+   "مفروم غنم",
+   "كباب مفروم غنم"
+  ],
+  "en": "Lamb, ground, broiled",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 283,
+  "p": 24.8,
+  "c": 0.0,
+  "f": 19.7,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Lamb%2C%20ground%2C%20broiled",
+  "est": false
+ },
+ {
+  "id": "beef-liver-fried",
+  "ar": [
+   "كبدة",
+   "كبده",
+   "كبدة مقلية"
+  ],
+  "en": "Beef liver, pan-fried",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 175,
+  "p": 26.5,
+  "c": 5.2,
+  "f": 4.7,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Beef%20liver%2C%20pan-fried",
+  "est": false
+ },
+ {
+  "id": "tuna-water",
+  "ar": [
+   "تونة بالماء",
+   "تونه بالماء",
+   "تونة لايت"
+  ],
+  "en": "Tuna, light, canned in water, drained",
+  "unit": "علبة مصفاة",
+  "g": 120,
+  "kcal": 139,
+  "p": 30.6,
+  "c": 0.0,
+  "f": 1.0,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Tuna%2C%20light%2C%20canned%20in%20water%2C%20drained",
+  "est": true
+ },
+ {
+  "id": "tuna-oil",
+  "ar": [
+   "تونة بالزيت",
+   "تونه",
+   "تونة"
+  ],
+  "en": "Tuna, light, canned in oil, drained",
+  "unit": "علبة مصفاة",
+  "g": 120,
+  "kcal": 238,
+  "p": 34.9,
+  "c": 0.0,
+  "f": 9.8,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Tuna%2C%20light%2C%20canned%20in%20oil%2C%20drained",
+  "est": true
+ },
+ {
+  "id": "salmon-cooked",
+  "ar": [
+   "سلمون",
+   "سالمون مشوي"
+  ],
+  "en": "Salmon, Atlantic, farmed, cooked",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 206,
+  "p": 22.1,
+  "c": 0.0,
+  "f": 12.4,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Salmon%2C%20Atlantic%2C%20farmed%2C%20cooked",
+  "est": false
+ },
+ {
+  "id": "shrimp-cooked",
+  "ar": [
+   "روبيان",
+   "جمبري",
+   "ربيان"
+  ],
+  "en": "Shrimp, cooked",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 99,
+  "p": 24.0,
+  "c": 0.2,
+  "f": 0.3,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Shrimp%2C%20cooked",
+  "est": false
+ },
+ {
+  "id": "grouper-cooked",
+  "ar": [
+   "هامور",
+   "سمك هامور مشوي"
+  ],
+  "en": "Grouper, cooked, dry heat",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 118,
+  "p": 24.8,
+  "c": 0.0,
+  "f": 1.3,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Grouper%2C%20cooked%2C%20dry%20heat",
+  "est": false
+ },
+ {
+  "id": "tilapia-cooked",
+  "ar": [
+   "بلطي",
+   "سمك بلطي",
+   "تلابيا"
+  ],
+  "en": "Tilapia, cooked, dry heat",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 128,
+  "p": 26.2,
+  "c": 0.0,
+  "f": 2.7,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Tilapia%2C%20cooked%2C%20dry%20heat",
+  "est": false
+ },
+ {
+  "id": "sardines-oil",
+  "ar": [
+   "سردين",
+   "سردين بالزيت"
+  ],
+  "en": "Sardines, canned in oil, drained",
+  "unit": "علبة",
+  "g": 92,
+  "kcal": 191,
+  "p": 22.6,
+  "c": 0.0,
+  "f": 10.6,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Sardines%2C%20canned%20in%20oil%2C%20drained",
+  "est": false
+ },
+ {
+  "id": "egg-whole",
+  "ar": [
+   "بيضة",
+   "بيض",
+   "بيض نيء"
+  ],
+  "en": "Egg, whole, raw, large",
+  "unit": "حبة كبيرة",
+  "g": 50,
+  "kcal": 72,
+  "p": 6.3,
+  "c": 0.3,
+  "f": 4.8,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Egg%2C%20whole%2C%20raw%2C%20large",
+  "est": false
+ },
+ {
+  "id": "egg-boiled",
+  "ar": [
+   "بيضة مسلوقة",
+   "بيض مسلوق"
+  ],
+  "en": "Egg, whole, hard-boiled",
+  "unit": "حبة كبيرة",
+  "g": 50,
+  "kcal": 78,
+  "p": 6.3,
+  "c": 0.6,
+  "f": 5.3,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Egg%2C%20whole%2C%20hard-boiled",
+  "est": false
+ },
+ {
+  "id": "egg-fried",
+  "ar": [
+   "بيضة مقلية",
+   "بيض مقلي",
+   "عيون"
+  ],
+  "en": "Egg, whole, fried",
+  "unit": "حبة كبيرة",
+  "g": 46,
+  "kcal": 90,
+  "p": 6.3,
+  "c": 0.4,
+  "f": 6.8,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Egg%2C%20whole%2C%20fried",
+  "est": false
+ },
+ {
+  "id": "egg-white",
+  "ar": [
+   "بياض بيض",
+   "بياض البيض"
+  ],
+  "en": "Egg white, raw, large",
+  "unit": "بياض بيضة",
+  "g": 33,
+  "kcal": 17,
+  "p": 3.6,
+  "c": 0.2,
+  "f": 0.1,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Egg%20white%2C%20raw%2C%20large",
+  "est": false
+ },
+ {
+  "id": "milk-whole",
+  "ar": [
+   "حليب كامل الدسم (عام)",
+   "حليب بقر"
+  ],
+  "en": "Milk, whole, 3.25%",
+  "unit": "كوب",
+  "g": 244,
+  "kcal": 149,
+  "p": 7.8,
+  "c": 11.7,
+  "f": 8.1,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Milk%2C%20whole%2C%203.25%25",
+  "est": false
+ },
+ {
+  "id": "milk-evaporated",
+  "ar": [
+   "حليب مبخر",
+   "حليب ابو قوس",
+   "حليب علب"
+  ],
+  "en": "Milk, evaporated, whole",
+  "unit": "ملعقة كبيرة",
+  "g": 15,
+  "kcal": 20,
+  "p": 1.0,
+  "c": 1.5,
+  "f": 1.1,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Milk%2C%20evaporated%2C%20whole",
+  "est": false
+ },
+ {
+  "id": "milk-condensed",
+  "ar": [
+   "حليب مكثف محلى",
+   "حليب مكثف"
+  ],
+  "en": "Milk, sweetened condensed",
+  "unit": "ملعقة كبيرة",
+  "g": 19,
+  "kcal": 61,
+  "p": 1.5,
+  "c": 10.3,
+  "f": 1.7,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Milk%2C%20sweetened%20condensed",
+  "est": false
+ },
+ {
+  "id": "yogurt-whole",
+  "ar": [
+   "زبادي",
+   "روب",
+   "زبادي كامل الدسم"
+  ],
+  "en": "Yogurt, plain, whole milk",
+  "unit": "علبة 170 غ",
+  "g": 170,
+  "kcal": 104,
+  "p": 6.0,
+  "c": 8.0,
+  "f": 5.6,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Yogurt%2C%20plain%2C%20whole%20milk",
+  "est": false
+ },
+ {
+  "id": "greek-yogurt-nonfat",
+  "ar": [
+   "زبادي يوناني",
+   "قريك يوقرت",
+   "زبادي يوناني خالي الدسم"
+  ],
+  "en": "Greek yogurt, plain, nonfat",
+  "unit": "علبة 170 غ",
+  "g": 170,
+  "kcal": 100,
+  "p": 17.3,
+  "c": 6.1,
+  "f": 0.7,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Greek%20yogurt%2C%20plain%2C%20nonfat",
+  "est": false
+ },
+ {
+  "id": "cottage-cheese",
+  "ar": [
+   "جبنة قريش",
+   "كوتج تشيز",
+   "جبن قريش"
+  ],
+  "en": "Cottage cheese, lowfat 2%",
+  "unit": "نص كوب",
+  "g": 113,
+  "kcal": 92,
+  "p": 11.9,
+  "c": 5.4,
+  "f": 2.6,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Cottage%20cheese%2C%20lowfat%202%25",
+  "est": false
+ },
+ {
+  "id": "cheddar",
+  "ar": [
+   "جبنة شيدر",
+   "شيدر"
+  ],
+  "en": "Cheese, cheddar",
+  "unit": "شريحة",
+  "g": 28,
+  "kcal": 113,
+  "p": 6.4,
+  "c": 0.9,
+  "f": 9.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 01009)",
+  "est": false
+ },
+ {
+  "id": "feta",
+  "ar": [
+   "جبنة فيتا",
+   "جبنة بيضاء",
+   "فيتا"
+  ],
+  "en": "Cheese, feta",
+  "unit": "قطعة 28 غ",
+  "g": 28,
+  "kcal": 74,
+  "p": 4.0,
+  "c": 1.1,
+  "f": 6.0,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Cheese%2C%20feta",
+  "est": false
+ },
+ {
+  "id": "mozzarella",
+  "ar": [
+   "موزاريلا",
+   "جبنة موزاريلا"
+  ],
+  "en": "Cheese, mozzarella, whole milk",
+  "unit": "28 غ",
+  "g": 28,
+  "kcal": 84,
+  "p": 6.2,
+  "c": 0.6,
+  "f": 6.3,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Cheese%2C%20mozzarella%2C%20whole%20milk",
+  "est": false
+ },
+ {
+  "id": "cream-cheese",
+  "ar": [
+   "جبنة كريمي",
+   "كريم تشيز",
+   "جبنة دهن"
+  ],
+  "en": "Cream cheese",
+  "unit": "ملعقة كبيرة",
+  "g": 14.5,
+  "kcal": 50,
+  "p": 0.9,
+  "c": 0.6,
+  "f": 5.0,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Cream%20cheese",
+  "est": false
+ },
+ {
+  "id": "butter",
+  "ar": [
+   "زبدة",
+   "زبده"
+  ],
+  "en": "Butter, salted",
+  "unit": "ملعقة كبيرة",
+  "g": 14.2,
+  "kcal": 102,
+  "p": 0.1,
+  "c": 0.0,
+  "f": 11.5,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Butter%2C%20salted",
+  "est": false
+ },
+ {
+  "id": "ghee",
+  "ar": [
+   "سمن",
+   "سمن بلدي",
+   "سمن بقري"
+  ],
+  "en": "Butter oil, anhydrous (ghee)",
+  "unit": "ملعقة كبيرة",
+  "g": 12.8,
+  "kcal": 112,
+  "p": 0.0,
+  "c": 0.0,
+  "f": 12.7,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Butter%20oil%2C%20anhydrous",
+  "est": false
+ },
+ {
+  "id": "olive-oil",
+  "ar": [
+   "زيت زيتون"
+  ],
+  "en": "Oil, olive",
+  "unit": "ملعقة كبيرة",
+  "g": 13.5,
+  "kcal": 119,
+  "p": 0.0,
+  "c": 0.0,
+  "f": 13.5,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Oil%2C%20olive",
+  "est": false
+ },
+ {
+  "id": "veg-oil",
+  "ar": [
+   "زيت",
+   "زيت نباتي",
+   "زيت دوار الشمس",
+   "زيت ذرة"
+  ],
+  "en": "Oil, vegetable",
+  "unit": "ملعقة كبيرة",
+  "g": 13.6,
+  "kcal": 120,
+  "p": 0.0,
+  "c": 0.0,
+  "f": 13.6,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Oil%2C%20vegetable",
+  "est": false
+ },
+ {
+  "id": "rice-white-cooked",
+  "ar": [
+   "رز ابيض",
+   "رز مطبوخ",
+   "عيش",
+   "رز بسمتي",
+   "رز"
+  ],
+  "en": "Rice, white, long-grain, cooked",
+  "unit": "كوب",
+  "g": 158,
+  "kcal": 205,
+  "p": 4.3,
+  "c": 44.6,
+  "f": 0.5,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Rice%2C%20white%2C%20long-grain%2C%20cooked",
+  "est": false
+ },
+ {
+  "id": "rice-brown-cooked",
+  "ar": [
+   "رز بني",
+   "رز اسمر"
+  ],
+  "en": "Rice, brown, long-grain, cooked",
+  "unit": "كوب",
+  "g": 195,
+  "kcal": 240,
+  "p": 5.3,
+  "c": 49.9,
+  "f": 1.9,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 20037)",
+  "est": false
+ },
+ {
+  "id": "pasta-cooked",
+  "ar": [
+   "مكرونة",
+   "معكرونة",
+   "باستا",
+   "مكرونه"
+  ],
+  "en": "Pasta, cooked, enriched",
+  "unit": "كوب",
+  "g": 140,
+  "kcal": 221,
+  "p": 8.1,
+  "c": 43.3,
+  "f": 1.3,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Pasta%2C%20cooked%2C%20enriched",
+  "est": false
+ },
+ {
+  "id": "bulgur-cooked",
+  "ar": [
+   "برغل",
+   "برغل مطبوخ"
+  ],
+  "en": "Bulgur, cooked",
+  "unit": "كوب",
+  "g": 182,
+  "kcal": 151,
+  "p": 5.6,
+  "c": 33.9,
+  "f": 0.4,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Bulgur%2C%20cooked",
+  "est": false
+ },
+ {
+  "id": "quinoa-cooked",
+  "ar": [
+   "كينوا",
+   "كينوا مطبوخة"
+  ],
+  "en": "Quinoa, cooked",
+  "unit": "كوب",
+  "g": 185,
+  "kcal": 222,
+  "p": 8.1,
+  "c": 39.4,
+  "f": 3.5,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Quinoa%2C%20cooked",
+  "est": false
+ },
+ {
+  "id": "oats-dry",
+  "ar": [
+   "شوفان",
+   "شوفان ناشف",
+   "اوتس"
+  ],
+  "en": "Oats, rolled, dry",
+  "unit": "نص كوب",
+  "g": 40,
+  "kcal": 152,
+  "p": 5.3,
+  "c": 27.1,
+  "f": 2.6,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Oats%2C%20rolled%2C%20dry",
+  "est": false
+ },
+ {
+  "id": "oatmeal-water",
+  "ar": [
+   "شوفان مطبوخ بالماء",
+   "عصيدة شوفان"
+  ],
+  "en": "Oatmeal, cooked with water",
+  "unit": "كوب",
+  "g": 234,
+  "kcal": 159,
+  "p": 5.5,
+  "c": 27.3,
+  "f": 3.2,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 08123)",
+  "est": false
+ },
+ {
+  "id": "cornflakes",
+  "ar": [
+   "كورن فليكس",
+   "رقائق ذرة"
+  ],
+  "en": "Corn flakes cereal",
+  "unit": "كوب",
+  "g": 28,
+  "kcal": 100,
+  "p": 2.1,
+  "c": 23.5,
+  "f": 0.1,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Corn%20flakes%20cereal",
+  "est": false
+ },
+ {
+  "id": "bread-white",
+  "ar": [
+   "توست ابيض",
+   "خبز توست",
+   "توست"
+  ],
+  "en": "Bread, white, commercial",
+  "unit": "شريحة",
+  "g": 25,
+  "kcal": 66,
+  "p": 2.2,
+  "c": 12.4,
+  "f": 0.8,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 18069)",
+  "est": false
+ },
+ {
+  "id": "bread-ww",
+  "ar": [
+   "توست بر",
+   "خبز بر",
+   "توست اسمر",
+   "خبز اسمر"
+  ],
+  "en": "Bread, whole-wheat, commercial",
+  "unit": "شريحة",
+  "g": 28,
+  "kcal": 71,
+  "p": 3.5,
+  "c": 12.0,
+  "f": 1.0,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Bread%2C%20whole-wheat%2C%20commercial",
+  "est": false
+ },
+ {
+  "id": "pita-white",
+  "ar": [
+   "خبز عربي",
+   "خبز لبناني",
+   "خبز بيتا",
+   "رغيف"
+  ],
+  "en": "Pita, white",
+  "unit": "رغيف كبير",
+  "g": 60,
+  "kcal": 165,
+  "p": 5.5,
+  "c": 33.4,
+  "f": 0.7,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Pita%2C%20white",
+  "est": false
+ },
+ {
+  "id": "pita-ww",
+  "ar": [
+   "خبز عربي بر",
+   "خبز بر عربي",
+   "رغيف بر"
+  ],
+  "en": "Pita, whole-wheat",
+  "unit": "رغيف كبير",
+  "g": 64,
+  "kcal": 170,
+  "p": 6.3,
+  "c": 35.2,
+  "f": 1.7,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Pita%2C%20whole-wheat",
+  "est": false
+ },
+ {
+  "id": "bagel",
+  "ar": [
+   "بيقل",
+   "بيغل",
+   "خبز سميت"
+  ],
+  "en": "Bagel, plain",
+  "unit": "حبة",
+  "g": 105,
+  "kcal": 270,
+  "p": 10.5,
+  "c": 53.0,
+  "f": 1.7,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Bagel%2C%20plain",
+  "est": true
+ },
+ {
+  "id": "croissant",
+  "ar": [
+   "كرواسون",
+   "كرواسان",
+   "كروسان"
+  ],
+  "en": "Croissant, butter",
+  "unit": "حبة وسط",
+  "g": 57,
+  "kcal": 231,
+  "p": 4.7,
+  "c": 26.1,
+  "f": 12.0,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Croissant%2C%20butter",
+  "est": false
+ },
+ {
+  "id": "potato-baked",
+  "ar": [
+   "بطاطس مشوية",
+   "بطاطا بالفرن"
+  ],
+  "en": "Potato, baked, flesh and skin",
+  "unit": "حبة وسط",
+  "g": 173,
+  "kcal": 161,
+  "p": 4.3,
+  "c": 36.7,
+  "f": 0.2,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Potato%2C%20baked%2C%20flesh%20and%20skin",
+  "est": false
+ },
+ {
+  "id": "potato-boiled",
+  "ar": [
+   "بطاطس مسلوقة",
+   "بطاطا مسلوقة"
+  ],
+  "en": "Potato, boiled, flesh",
+  "unit": "حبة وسط",
+  "g": 167,
+  "kcal": 145,
+  "p": 3.2,
+  "c": 33.6,
+  "f": 0.2,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Potato%2C%20boiled%2C%20flesh",
+  "est": false
+ },
+ {
+  "id": "fries",
+  "ar": [
+   "بطاطس مقلية",
+   "بطاطس",
+   "فرايز",
+   "بطاطا مقلية"
+  ],
+  "en": "French fries, fast food",
+  "unit": "حصة وسط",
+  "g": 117,
+  "kcal": 365,
+  "p": 4.0,
+  "c": 48.4,
+  "f": 17.2,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=French%20fries%2C%20fast%20food",
+  "est": false
+ },
+ {
+  "id": "sweet-potato-baked",
+  "ar": [
+   "بطاطا حلوة",
+   "بطاطا حلوه"
+  ],
+  "en": "Sweet potato, baked",
+  "unit": "حبة وسط",
+  "g": 114,
+  "kcal": 103,
+  "p": 2.3,
+  "c": 23.6,
+  "f": 0.2,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Sweet%20potato%2C%20baked",
+  "est": false
+ },
+ {
+  "id": "chickpeas-cooked",
+  "ar": [
+   "حمص حب",
+   "نخي",
+   "حمص مسلوق",
+   "بليلة"
+  ],
+  "en": "Chickpeas, cooked",
+  "unit": "كوب",
+  "g": 164,
+  "kcal": 269,
+  "p": 14.6,
+  "c": 44.9,
+  "f": 4.3,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Chickpeas%2C%20cooked",
+  "est": false
+ },
+ {
+  "id": "lentils-cooked",
+  "ar": [
+   "عدس",
+   "عدس مطبوخ",
+   "عدس مسلوق"
+  ],
+  "en": "Lentils, cooked",
+  "unit": "كوب",
+  "g": 198,
+  "kcal": 230,
+  "p": 17.8,
+  "c": 39.8,
+  "f": 0.8,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Lentils%2C%20cooked",
+  "est": false
+ },
+ {
+  "id": "fava-canned",
+  "ar": [
+   "فول معلب",
+   "فول مدمس علبة",
+   "فول"
+  ],
+  "en": "Fava (broad) beans, canned",
+  "unit": "كوب",
+  "g": 256,
+  "kcal": 182,
+  "p": 14.1,
+  "c": 31.7,
+  "f": 0.5,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Fava",
+  "est": false
+ },
+ {
+  "id": "kidney-beans",
+  "ar": [
+   "فاصوليا حمراء",
+   "فاصوليا"
+  ],
+  "en": "Kidney beans, cooked",
+  "unit": "كوب",
+  "g": 177,
+  "kcal": 225,
+  "p": 15.4,
+  "c": 40.4,
+  "f": 0.9,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Kidney%20beans%2C%20cooked",
+  "est": false
+ },
+ {
+  "id": "hummus-commercial",
+  "ar": [
+   "حمص بطحينة",
+   "حمص"
+  ],
+  "en": "Hummus, commercial",
+  "unit": "ملعقة كبيرة",
+  "g": 15,
+  "kcal": 25,
+  "p": 1.2,
+  "c": 2.1,
+  "f": 1.4,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Hummus%2C%20commercial",
+  "est": false
+ },
+ {
+  "id": "falafel",
+  "ar": [
+   "فلافل",
+   "طعمية",
+   "فلافل حبة"
+  ],
+  "en": "Falafel",
+  "unit": "حبة",
+  "g": 17,
+  "kcal": 57,
+  "p": 2.3,
+  "c": 5.4,
+  "f": 3.0,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Falafel",
+  "est": false
+ },
+ {
+  "id": "peanut-butter",
+  "ar": [
+   "زبدة فول سوداني",
+   "زبدة الفول السوداني",
+   "بينت بتر"
+  ],
+  "en": "Peanut butter, smooth",
+  "unit": "ملعقة كبيرة",
+  "g": 16,
+  "kcal": 96,
+  "p": 3.6,
+  "c": 3.6,
+  "f": 8.2,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 16398)",
+  "est": false
+ },
+ {
+  "id": "tahini",
+  "ar": [
+   "طحينة",
+   "طحينه",
+   "طحينية"
+  ],
+  "en": "Tahini",
+  "unit": "ملعقة كبيرة",
+  "g": 15,
+  "kcal": 89,
+  "p": 2.5,
+  "c": 3.2,
+  "f": 8.1,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Tahini",
+  "est": false
+ },
+ {
+  "id": "almonds",
+  "ar": [
+   "لوز",
+   "لوز نيء"
+  ],
+  "en": "Almonds",
+  "unit": "حفنة 28 غ",
+  "g": 28,
+  "kcal": 162,
+  "p": 5.9,
+  "c": 6.0,
+  "f": 14.0,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Almonds",
+  "est": false
+ },
+ {
+  "id": "walnuts",
+  "ar": [
+   "عين جمل",
+   "جوز"
+  ],
+  "en": "Walnuts",
+  "unit": "حفنة 28 غ",
+  "g": 28,
+  "kcal": 183,
+  "p": 4.3,
+  "c": 3.8,
+  "f": 18.3,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Walnuts",
+  "est": false
+ },
+ {
+  "id": "pistachios",
+  "ar": [
+   "فستق",
+   "فستق حلبي"
+  ],
+  "en": "Pistachios, raw",
+  "unit": "حفنة 28 غ",
+  "g": 28,
+  "kcal": 157,
+  "p": 5.7,
+  "c": 7.6,
+  "f": 12.7,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Pistachios%2C%20raw",
+  "est": false
+ },
+ {
+  "id": "cashews",
+  "ar": [
+   "كاجو",
+   "كاشو"
+  ],
+  "en": "Cashews, raw",
+  "unit": "حفنة 28 غ",
+  "g": 28,
+  "kcal": 155,
+  "p": 5.1,
+  "c": 8.5,
+  "f": 12.3,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Cashews%2C%20raw",
+  "est": false
+ },
+ {
+  "id": "banana",
+  "ar": [
+   "موز",
+   "موزة",
+   "موزه"
+  ],
+  "en": "Banana",
+  "unit": "حبة وسط",
+  "g": 118,
+  "kcal": 105,
+  "p": 1.3,
+  "c": 26.9,
+  "f": 0.4,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Banana",
+  "est": false
+ },
+ {
+  "id": "apple",
+  "ar": [
+   "تفاح",
+   "تفاحة",
+   "تفاحه"
+  ],
+  "en": "Apple, with skin",
+  "unit": "حبة وسط",
+  "g": 182,
+  "kcal": 95,
+  "p": 0.5,
+  "c": 25.1,
+  "f": 0.4,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Apple%2C%20with%20skin",
+  "est": false
+ },
+ {
+  "id": "orange",
+  "ar": [
+   "برتقال",
+   "برتقالة",
+   "برتقاله"
+  ],
+  "en": "Orange",
+  "unit": "حبة وسط",
+  "g": 131,
+  "kcal": 62,
+  "p": 1.2,
+  "c": 15.5,
+  "f": 0.1,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Orange",
+  "est": false
+ },
+ {
+  "id": "watermelon",
+  "ar": [
+   "حبحب",
+   "بطيخ احمر",
+   "جح"
+  ],
+  "en": "Watermelon",
+  "unit": "كوب مقطع",
+  "g": 152,
+  "kcal": 46,
+  "p": 0.9,
+  "c": 11.6,
+  "f": 0.3,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Watermelon",
+  "est": false
+ },
+ {
+  "id": "mango",
+  "ar": [
+   "مانجو",
+   "منقا",
+   "مانقو"
+  ],
+  "en": "Mango",
+  "unit": "كوب مقطع",
+  "g": 165,
+  "kcal": 99,
+  "p": 1.3,
+  "c": 24.8,
+  "f": 0.7,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Mango",
+  "est": false
+ },
+ {
+  "id": "grapes",
+  "ar": [
+   "عنب"
+  ],
+  "en": "Grapes",
+  "unit": "كوب",
+  "g": 151,
+  "kcal": 104,
+  "p": 1.1,
+  "c": 27.3,
+  "f": 0.3,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Grapes",
+  "est": false
+ },
+ {
+  "id": "strawberries",
+  "ar": [
+   "فراولة",
+   "فراوله"
+  ],
+  "en": "Strawberries",
+  "unit": "كوب",
+  "g": 152,
+  "kcal": 49,
+  "p": 1.1,
+  "c": 11.7,
+  "f": 0.5,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Strawberries",
+  "est": false
+ },
+ {
+  "id": "pomegranate",
+  "ar": [
+   "رمان",
+   "رمانة"
+  ],
+  "en": "Pomegranate",
+  "unit": "حبة",
+  "g": 282,
+  "kcal": 234,
+  "p": 4.8,
+  "c": 52.7,
+  "f": 3.4,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Pomegranate",
+  "est": false
+ },
+ {
+  "id": "pear",
+  "ar": [
+   "كمثرى",
+   "اجاص"
+  ],
+  "en": "Pear",
+  "unit": "حبة وسط",
+  "g": 178,
+  "kcal": 101,
+  "p": 0.7,
+  "c": 27.1,
+  "f": 0.2,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Pear",
+  "est": false
+ },
+ {
+  "id": "peach",
+  "ar": [
+   "خوخ",
+   "دراق"
+  ],
+  "en": "Peach",
+  "unit": "حبة وسط",
+  "g": 150,
+  "kcal": 58,
+  "p": 1.4,
+  "c": 14.2,
+  "f": 0.4,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Peach",
+  "est": false
+ },
+ {
+  "id": "kiwi",
+  "ar": [
+   "كيوي"
+  ],
+  "en": "Kiwifruit",
+  "unit": "حبة",
+  "g": 69,
+  "kcal": 42,
+  "p": 0.8,
+  "c": 10.1,
+  "f": 0.3,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Kiwifruit",
+  "est": false
+ },
+ {
+  "id": "pineapple",
+  "ar": [
+   "اناناس",
+   "أناناس"
+  ],
+  "en": "Pineapple",
+  "unit": "كوب مقطع",
+  "g": 165,
+  "kcal": 82,
+  "p": 0.8,
+  "c": 21.6,
+  "f": 0.2,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Pineapple",
+  "est": false
+ },
+ {
+  "id": "cantaloupe",
+  "ar": [
+   "شمام",
+   "كنتالوب"
+  ],
+  "en": "Cantaloupe",
+  "unit": "كوب مقطع",
+  "g": 160,
+  "kcal": 54,
+  "p": 1.3,
+  "c": 13.1,
+  "f": 0.3,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Cantaloupe",
+  "est": false
+ },
+ {
+  "id": "blueberries",
+  "ar": [
+   "توت ازرق",
+   "بلوبيري"
+  ],
+  "en": "Blueberries",
+  "unit": "كوب",
+  "g": 148,
+  "kcal": 84,
+  "p": 1.0,
+  "c": 21.5,
+  "f": 0.4,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Blueberries",
+  "est": false
+ },
+ {
+  "id": "figs-dried",
+  "ar": [
+   "تين مجفف",
+   "تين ناشف"
+  ],
+  "en": "Figs, dried",
+  "unit": "حبة",
+  "g": 8.4,
+  "kcal": 21,
+  "p": 0.3,
+  "c": 5.4,
+  "f": 0.1,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Figs%2C%20dried",
+  "est": false
+ },
+ {
+  "id": "raisins",
+  "ar": [
+   "زبيب"
+  ],
+  "en": "Raisins",
+  "unit": "حفنة 28 غ",
+  "g": 28,
+  "kcal": 84,
+  "p": 0.9,
+  "c": 22.2,
+  "f": 0.1,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Raisins",
+  "est": false
+ },
+ {
+  "id": "dates-medjool",
+  "ar": [
+   "تمر مجدول",
+   "مجدول",
+   "مجهول"
+  ],
+  "en": "Dates, Medjool",
+  "unit": "حبة",
+  "g": 24,
+  "kcal": 66,
+  "p": 0.4,
+  "c": 18.0,
+  "f": 0.0,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Dates%2C%20Medjool",
+  "est": false
+ },
+ {
+  "id": "dates-deglet",
+  "ar": [
+   "تمر",
+   "تمرة",
+   "تمره",
+   "تمر دقلة"
+  ],
+  "en": "Dates, Deglet Noor",
+  "unit": "حبة",
+  "g": 7.1,
+  "kcal": 20,
+  "p": 0.2,
+  "c": 5.3,
+  "f": 0.0,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Dates%2C%20Deglet%20Noor",
+  "est": false
+ },
+ {
+  "id": "dates-sukkari",
+  "ar": [
+   "تمر سكري",
+   "سكري",
+   "سكري مفتل"
+  ],
+  "en": "Dates, Sukkari (Deglet Noor values, Saudi piece weight)",
+  "unit": "حبة",
+  "g": 11,
+  "kcal": 31,
+  "p": 0.3,
+  "c": 8.2,
+  "f": 0.0,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Dates%2C%20Sukkari",
+  "est": true
+ },
+ {
+  "id": "dates-khalas",
+  "ar": [
+   "تمر خلاص",
+   "خلاص"
+  ],
+  "en": "Dates, Khalas (Deglet Noor values, Saudi piece weight)",
+  "unit": "حبة",
+  "g": 9,
+  "kcal": 25,
+  "p": 0.2,
+  "c": 6.8,
+  "f": 0.0,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Dates%2C%20Khalas",
+  "est": true
+ },
+ {
+  "id": "dates-ajwa",
+  "ar": [
+   "تمر عجوة",
+   "عجوة",
+   "عجوه"
+  ],
+  "en": "Dates, Ajwa (Deglet Noor values, Saudi piece weight)",
+  "unit": "حبة",
+  "g": 8,
+  "kcal": 23,
+  "p": 0.2,
+  "c": 6.0,
+  "f": 0.0,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Dates%2C%20Ajwa",
+  "est": true
+ },
+ {
+  "id": "dates-saqai",
+  "ar": [
+   "تمر صقعي",
+   "صقعي"
+  ],
+  "en": "Dates, Saqi (Deglet Noor values, Saudi piece weight)",
+  "unit": "حبة",
+  "g": 10,
+  "kcal": 28,
+  "p": 0.2,
+  "c": 7.5,
+  "f": 0.0,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Dates%2C%20Saqi",
+  "est": true
+ },
+ {
+  "id": "avocado",
+  "ar": [
+   "افوكادو",
+   "أفوكادو"
+  ],
+  "en": "Avocado",
+  "unit": "نص حبة",
+  "g": 100,
+  "kcal": 160,
+  "p": 2.0,
+  "c": 8.5,
+  "f": 14.7,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Avocado",
+  "est": false
+ },
+ {
+  "id": "cucumber",
+  "ar": [
+   "خيار",
+   "خياره"
+  ],
+  "en": "Cucumber, with peel",
+  "unit": "حبة",
+  "g": 201,
+  "kcal": 30,
+  "p": 1.4,
+  "c": 7.2,
+  "f": 0.2,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Cucumber%2C%20with%20peel",
+  "est": false
+ },
+ {
+  "id": "tomato",
+  "ar": [
+   "طماط",
+   "طماطم",
+   "بندورة"
+  ],
+  "en": "Tomato, raw",
+  "unit": "حبة وسط",
+  "g": 123,
+  "kcal": 22,
+  "p": 1.1,
+  "c": 4.8,
+  "f": 0.2,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Tomato%2C%20raw",
+  "est": false
+ },
+ {
+  "id": "lettuce",
+  "ar": [
+   "خس",
+   "خس روماني"
+  ],
+  "en": "Lettuce, romaine",
+  "unit": "كوب",
+  "g": 47,
+  "kcal": 8,
+  "p": 0.6,
+  "c": 1.6,
+  "f": 0.1,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Lettuce%2C%20romaine",
+  "est": false
+ },
+ {
+  "id": "carrot",
+  "ar": [
+   "جزر",
+   "جزرة"
+  ],
+  "en": "Carrot, raw",
+  "unit": "حبة وسط",
+  "g": 61,
+  "kcal": 25,
+  "p": 0.5,
+  "c": 5.9,
+  "f": 0.1,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Carrot%2C%20raw",
+  "est": false
+ },
+ {
+  "id": "broccoli-cooked",
+  "ar": [
+   "بروكلي",
+   "بروكلي مسلوق"
+  ],
+  "en": "Broccoli, cooked",
+  "unit": "كوب",
+  "g": 156,
+  "kcal": 55,
+  "p": 3.7,
+  "c": 11.2,
+  "f": 0.6,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Broccoli%2C%20cooked",
+  "est": false
+ },
+ {
+  "id": "spinach-raw",
+  "ar": [
+   "سبانخ"
+  ],
+  "en": "Spinach, raw",
+  "unit": "كوب",
+  "g": 30,
+  "kcal": 7,
+  "p": 0.9,
+  "c": 1.1,
+  "f": 0.1,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Spinach%2C%20raw",
+  "est": false
+ },
+ {
+  "id": "onion",
+  "ar": [
+   "بصل",
+   "بصلة"
+  ],
+  "en": "Onion, raw",
+  "unit": "حبة وسط",
+  "g": 110,
+  "kcal": 44,
+  "p": 1.2,
+  "c": 10.2,
+  "f": 0.1,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Onion%2C%20raw",
+  "est": false
+ },
+ {
+  "id": "bell-pepper",
+  "ar": [
+   "فلفل رومي",
+   "فلفل حلو",
+   "فلفل بارد"
+  ],
+  "en": "Sweet red pepper, raw",
+  "unit": "حبة",
+  "g": 119,
+  "kcal": 37,
+  "p": 1.2,
+  "c": 7.1,
+  "f": 0.4,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Sweet%20red%20pepper%2C%20raw",
+  "est": false
+ },
+ {
+  "id": "okra-cooked",
+  "ar": [
+   "بامية",
+   "باميه"
+  ],
+  "en": "Okra, cooked (plain)",
+  "unit": "كوب",
+  "g": 160,
+  "kcal": 35,
+  "p": 3.0,
+  "c": 7.2,
+  "f": 0.3,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Okra%2C%20cooked",
+  "est": false
+ },
+ {
+  "id": "eggplant-cooked",
+  "ar": [
+   "باذنجان",
+   "بتنجان"
+  ],
+  "en": "Eggplant, cooked (plain)",
+  "unit": "كوب",
+  "g": 99,
+  "kcal": 35,
+  "p": 0.8,
+  "c": 8.6,
+  "f": 0.2,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Eggplant%2C%20cooked",
+  "est": false
+ },
+ {
+  "id": "zucchini-cooked",
+  "ar": [
+   "كوسة",
+   "كوسا"
+  ],
+  "en": "Zucchini, cooked (plain)",
+  "unit": "كوب",
+  "g": 180,
+  "kcal": 27,
+  "p": 2.0,
+  "c": 4.9,
+  "f": 0.7,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Zucchini%2C%20cooked",
+  "est": false
+ },
+ {
+  "id": "peas-cooked",
+  "ar": [
+   "بازلاء",
+   "بسلة",
+   "بازيلا"
+  ],
+  "en": "Green peas, cooked",
+  "unit": "كوب",
+  "g": 160,
+  "kcal": 134,
+  "p": 8.6,
+  "c": 25.0,
+  "f": 0.3,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Green%20peas%2C%20cooked",
+  "est": false
+ },
+ {
+  "id": "corn-cooked",
+  "ar": [
+   "ذرة",
+   "ذره",
+   "عرنوس ذرة"
+  ],
+  "en": "Sweet corn, cooked",
+  "unit": "كوب",
+  "g": 164,
+  "kcal": 157,
+  "p": 5.6,
+  "c": 34.4,
+  "f": 2.5,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Sweet%20corn%2C%20cooked",
+  "est": false
+ },
+ {
+  "id": "mushroom",
+  "ar": [
+   "فطر",
+   "مشروم"
+  ],
+  "en": "Mushrooms, white, raw",
+  "unit": "كوب",
+  "g": 70,
+  "kcal": 15,
+  "p": 2.2,
+  "c": 2.3,
+  "f": 0.2,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Mushrooms%2C%20white%2C%20raw",
+  "est": false
+ },
+ {
+  "id": "sugar",
+  "ar": [
+   "سكر",
+   "ملعقة سكر"
+  ],
+  "en": "Sugar, granulated",
+  "unit": "ملعقة صغيرة",
+  "g": 4.2,
+  "kcal": 16,
+  "p": 0.0,
+  "c": 4.2,
+  "f": 0.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 19335)",
+  "est": false
+ },
+ {
+  "id": "honey",
+  "ar": [
+   "عسل",
+   "عسل سدر"
+  ],
+  "en": "Honey",
+  "unit": "ملعقة كبيرة",
+  "g": 21,
+  "kcal": 64,
+  "p": 0.1,
+  "c": 17.3,
+  "f": 0.0,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Honey",
+  "est": false
+ },
+ {
+  "id": "chocolate-dark",
+  "ar": [
+   "شوكولاتة داكنة",
+   "شوكولاته غامقة",
+   "دارك شوكليت"
+  ],
+  "en": "Chocolate, dark 70-85%",
+  "unit": "مربع 10 غ",
+  "g": 10,
+  "kcal": 60,
+  "p": 0.8,
+  "c": 4.6,
+  "f": 4.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 19904)",
+  "est": false
+ },
+ {
+  "id": "chocolate-milk-bar",
+  "ar": [
+   "شوكولاتة حليب",
+   "شوكولاته",
+   "شوكليت"
+  ],
+  "en": "Chocolate, milk",
+  "unit": "لوح 43 غ",
+  "g": 43,
+  "kcal": 230,
+  "p": 3.3,
+  "c": 25.5,
+  "f": 12.8,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Chocolate%2C%20milk",
+  "est": false
+ },
+ {
+  "id": "ice-cream-vanilla",
+  "ar": [
+   "ايس كريم",
+   "آيس كريم",
+   "بوظة"
+  ],
+  "en": "Ice cream, vanilla",
+  "unit": "نص كوب",
+  "g": 66,
+  "kcal": 137,
+  "p": 2.3,
+  "c": 15.6,
+  "f": 7.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 19095)",
+  "est": false
+ },
+ {
+  "id": "potato-chips",
+  "ar": [
+   "شيبس",
+   "بطاطس شيبس",
+   "تشيبس"
+  ],
+  "en": "Potato chips, salted",
+  "unit": "كيس 28 غ",
+  "g": 28,
+  "kcal": 150,
+  "p": 2.0,
+  "c": 14.8,
+  "f": 9.7,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Potato%20chips%2C%20salted",
+  "est": false
+ },
+ {
+  "id": "coffee-black",
+  "ar": [
+   "قهوة سوداء",
+   "امريكانو",
+   "قهوة امريكية",
+   "بلاك كوفي"
+  ],
+  "en": "Coffee, brewed",
+  "unit": "كوب",
+  "g": 237,
+  "kcal": 2,
+  "p": 0.2,
+  "c": 0.0,
+  "f": 0.0,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Coffee%2C%20brewed",
+  "est": false
+ },
+ {
+  "id": "tea-plain",
+  "ar": [
+   "شاي بدون سكر",
+   "شاي سادة",
+   "شاي"
+  ],
+  "en": "Tea, brewed",
+  "unit": "كوب",
+  "g": 237,
+  "kcal": 2,
+  "p": 0.0,
+  "c": 0.7,
+  "f": 0.0,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Tea%2C%20brewed",
+  "est": false
+ },
+ {
+  "id": "water",
+  "ar": [
+   "ماء",
+   "مويه",
+   "موية"
+  ],
+  "en": "Water",
+  "unit": "كوب",
+  "g": 240,
+  "kcal": 0,
+  "p": 0.0,
+  "c": 0.0,
+  "f": 0.0,
+  "src": "USDA",
+  "url": "https://fdc.nal.usda.gov/food-search?query=Water",
+  "est": false
+ },
+ {
+  "id": "harees",
+  "ar": [
+   "هريس",
+   "هريسة",
+   "هريسه"
+  ],
+  "en": "Harees (wheat & meat)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 130,
+  "p": 7.0,
+  "c": 15.0,
+  "f": 4.5,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "qursan",
+  "ar": [
+   "قرصان",
+   "قريصان"
+  ],
+  "en": "Qursan",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 100,
+  "p": 4.0,
+  "c": 13.0,
+  "f": 3.5,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "mathlootha",
+  "ar": [
+   "مثلوثة",
+   "مثلوثه"
+  ],
+  "en": "Mathlootha",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 125,
+  "p": 5.5,
+  "c": 17.0,
+  "f": 4.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "ful-medames",
+  "ar": [
+   "فول مدمس",
+   "فول بالزيت",
+   "صحن فول",
+   "فول مطعم"
+  ],
+  "en": "Ful medames (restaurant, with oil)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 130,
+  "p": 6.0,
+  "c": 14.0,
+  "f": 6.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "shakshuka",
+  "ar": [
+   "شكشوكة",
+   "شكشوكه"
+  ],
+  "en": "Shakshuka",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 110,
+  "p": 6.0,
+  "c": 5.0,
+  "f": 7.5,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "tamees",
+  "ar": [
+   "تميس",
+   "خبز تميس",
+   "تميسة"
+  ],
+  "en": "Tamees bread",
+  "unit": "حبة",
+  "g": 150,
+  "kcal": 410,
+  "p": 13.0,
+  "c": 80.0,
+  "f": 4.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "samoli",
+  "ar": [
+   "صامولي",
+   "خبز صامولي",
+   "صمولي"
+  ],
+  "en": "Samoli roll",
+  "unit": "حبة",
+  "g": 70,
+  "kcal": 190,
+  "p": 7.5,
+  "c": 36.0,
+  "f": 1.7,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "shaboura",
+  "ar": [
+   "شابورة",
+   "شابوره",
+   "بقسماط"
+  ],
+  "en": "Shaboura rusk",
+  "unit": "حبة",
+  "g": 10,
+  "kcal": 40,
+  "p": 1.1,
+  "c": 7.2,
+  "f": 0.8,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "tamees-cheese",
+  "ar": [
+   "تميس بالجبن",
+   "تميس جبن"
+  ],
+  "en": "Tamees with cheese spread",
+  "unit": "حبة",
+  "g": 180,
+  "kcal": 520,
+  "p": 17.0,
+  "c": 84.0,
+  "f": 13.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "shawarma-chicken",
+  "ar": [
+   "شاورما دجاج",
+   "شاورمه دجاج",
+   "ساندويتش شاورما",
+   "شاورما"
+  ],
+  "en": "Chicken shawarma sandwich (regular)",
+  "unit": "ساندويتش",
+  "g": 180,
+  "kcal": 350,
+  "p": 20.0,
+  "c": 35.0,
+  "f": 14.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "shawarma-meat",
+  "ar": [
+   "شاورما لحم",
+   "شاورمه لحم"
+  ],
+  "en": "Meat shawarma sandwich (regular)",
+  "unit": "ساندويتش",
+  "g": 180,
+  "kcal": 390,
+  "p": 20.0,
+  "c": 34.0,
+  "f": 19.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "shawarma-plate",
+  "ar": [
+   "صحن شاورما",
+   "شاورما عربي",
+   "عربي دجاج"
+  ],
+  "en": "Shawarma arabi plate (bread, fries, garlic)",
+  "unit": "صحن",
+  "g": 450,
+  "kcal": 800,
+  "p": 35.0,
+  "c": 80.0,
+  "f": 38.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "falafel-sandwich",
+  "ar": [
+   "ساندويتش فلافل",
+   "ساندويتش طعمية"
+  ],
+  "en": "Falafel sandwich",
+  "unit": "ساندويتش",
+  "g": 200,
+  "kcal": 420,
+  "p": 13.0,
+  "c": 52.0,
+  "f": 18.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "samboosa-meat",
+  "ar": [
+   "سمبوسة لحم",
+   "سمبوسه لحم",
+   "سمبوسك لحم"
+  ],
+  "en": "Samboosa, meat, fried",
+  "unit": "حبة",
+  "g": 35,
+  "kcal": 110,
+  "p": 4.0,
+  "c": 9.0,
+  "f": 7.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "samboosa-cheese",
+  "ar": [
+   "سمبوسة جبن",
+   "سمبوسه جبن"
+  ],
+  "en": "Samboosa, cheese, fried",
+  "unit": "حبة",
+  "g": 35,
+  "kcal": 105,
+  "p": 3.0,
+  "c": 9.0,
+  "f": 6.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "samboosa-veg",
+  "ar": [
+   "سمبوسة خضار",
+   "سمبوسه خضار"
+  ],
+  "en": "Samboosa, vegetable, fried",
+  "unit": "حبة",
+  "g": 35,
+  "kcal": 90,
+  "p": 1.5,
+  "c": 11.0,
+  "f": 4.5,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "luqaimat",
+  "ar": [
+   "لقيمات",
+   "لقيمة",
+   "عوامة"
+  ],
+  "en": "Luqaimat with syrup",
+  "unit": "حبة",
+  "g": 12,
+  "kcal": 45,
+  "p": 0.5,
+  "c": 6.5,
+  "f": 2.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "kunafa",
+  "ar": [
+   "كنافة",
+   "كنافه"
+  ],
+  "en": "Kunafa (cheese)",
+  "unit": "100 غ",
+  "g": 100,
+  "kcal": 330,
+  "p": 7.0,
+  "c": 38.0,
+  "f": 17.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "basbousa",
+  "ar": [
+   "بسبوسة",
+   "بسبوسه",
+   "هريسة حلوى"
+  ],
+  "en": "Basbousa",
+  "unit": "قطعة",
+  "g": 60,
+  "kcal": 210,
+  "p": 3.0,
+  "c": 33.0,
+  "f": 8.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "maamoul",
+  "ar": [
+   "معمول",
+   "معمول تمر"
+  ],
+  "en": "Maamoul, date",
+  "unit": "حبة",
+  "g": 30,
+  "kcal": 130,
+  "p": 1.8,
+  "c": 19.0,
+  "f": 5.5,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "kleija",
+  "ar": [
+   "كليجا",
+   "كليجة"
+  ],
+  "en": "Kleija",
+  "unit": "حبة",
+  "g": 30,
+  "kcal": 125,
+  "p": 2.0,
+  "c": 20.0,
+  "f": 4.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "karak",
+  "ar": [
+   "كرك",
+   "شاي كرك",
+   "شاي حليب"
+  ],
+  "en": "Karak tea (evaporated milk + sugar)",
+  "unit": "كوب 150 مل",
+  "g": 150,
+  "kcal": 110,
+  "p": 3.5,
+  "c": 15.0,
+  "f": 4.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "arabic-coffee",
+  "ar": [
+   "قهوة عربية",
+   "قهوه",
+   "قهوة سعودية",
+   "فنجال قهوة"
+  ],
+  "en": "Arabic (Saudi) coffee",
+  "unit": "فنجال",
+  "g": 30,
+  "kcal": 2,
+  "p": 0.1,
+  "c": 0.3,
+  "f": 0.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "tea-sugar",
+  "ar": [
+   "شاي بسكر",
+   "شاي احمر بسكر",
+   "بيالة شاي"
+  ],
+  "en": "Tea with 2 tsp sugar",
+  "unit": "بيالة",
+  "g": 100,
+  "kcal": 33,
+  "p": 0.0,
+  "c": 8.4,
+  "f": 0.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "cappuccino",
+  "ar": [
+   "كابتشينو",
+   "كابوتشينو"
+  ],
+  "en": "Cappuccino (whole milk, no sugar)",
+  "unit": "كوب وسط 350 مل",
+  "g": 350,
+  "kcal": 130,
+  "p": 7.0,
+  "c": 10.0,
+  "f": 7.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "latte",
+  "ar": [
+   "لاتيه",
+   "لاتيه حار",
+   "لاتيه مثلج"
+  ],
+  "en": "Latte (whole milk, no sugar)",
+  "unit": "كوب وسط 350 مل",
+  "g": 350,
+  "kcal": 190,
+  "p": 10.0,
+  "c": 15.0,
+  "f": 10.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "spanish-latte",
+  "ar": [
+   "سبانش لاتيه",
+   "اسبانش لاتيه"
+  ],
+  "en": "Spanish latte (condensed milk)",
+  "unit": "كوب وسط 350 مل",
+  "g": 350,
+  "kcal": 280,
+  "p": 10.0,
+  "c": 38.0,
+  "f": 10.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "protein-bar",
+  "ar": [
+   "بروتين بار",
+   "لوح بروتين"
+  ],
+  "en": "Protein bar (typical label)",
+  "unit": "لوح",
+  "g": 60,
+  "kcal": 210,
+  "p": 20.0,
+  "c": 22.0,
+  "f": 7.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "triangle-cheese",
+  "ar": [
+   "جبن مثلثات",
+   "جبنة مثلثات",
+   "كيري",
+   "بوك"
+  ],
+  "en": "Processed cheese triangle (typical)",
+  "unit": "قطعة",
+  "g": 17,
+  "kcal": 45,
+  "p": 1.8,
+  "c": 0.9,
+  "f": 3.8,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "zaatar-manakish",
+  "ar": [
+   "فطيرة زعتر",
+   "مناقيش زعتر",
+   "فطاير زعتر"
+  ],
+  "en": "Zaatar manakish",
+  "unit": "حبة",
+  "g": 100,
+  "kcal": 320,
+  "p": 7.0,
+  "c": 40.0,
+  "f": 15.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "cheese-fatayer",
+  "ar": [
+   "فطيرة جبن",
+   "فطاير جبن"
+  ],
+  "en": "Cheese fatayer",
+  "unit": "حبة",
+  "g": 80,
+  "kcal": 250,
+  "p": 9.0,
+  "c": 28.0,
+  "f": 11.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "spinach-fatayer",
+  "ar": [
+   "فطيرة سبانخ",
+   "فطاير سبانخ"
+  ],
+  "en": "Spinach fatayer",
+  "unit": "حبة",
+  "g": 70,
+  "kcal": 170,
+  "p": 4.0,
+  "c": 22.0,
+  "f": 7.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "lentil-soup",
+  "ar": [
+   "شوربة عدس",
+   "شوربه عدس"
+  ],
+  "en": "Lentil soup",
+  "unit": "زبدية 250 مل",
+  "g": 250,
+  "kcal": 180,
+  "p": 9.0,
+  "c": 26.0,
+  "f": 4.5,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "oats-soup",
+  "ar": [
+   "شوربة شوفان",
+   "شوربة حب",
+   "شوربه حب"
+  ],
+  "en": "Oat/wheat soup with meat",
+  "unit": "زبدية 250 مل",
+  "g": 250,
+  "kcal": 160,
+  "p": 8.0,
+  "c": 20.0,
+  "f": 5.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "fattoush",
+  "ar": [
+   "فتوش"
+  ],
+  "en": "Fattoush (with dressing & fried bread)",
+  "unit": "صحن",
+  "g": 200,
+  "kcal": 200,
+  "p": 3.0,
+  "c": 18.0,
+  "f": 13.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "tabbouleh",
+  "ar": [
+   "تبولة",
+   "تبوله"
+  ],
+  "en": "Tabbouleh",
+  "unit": "صحن",
+  "g": 150,
+  "kcal": 180,
+  "p": 3.0,
+  "c": 14.0,
+  "f": 13.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "salad-green",
+  "ar": [
+   "سلطة خضراء",
+   "سلطة",
+   "سلطه"
+  ],
+  "en": "Green salad with 1 tbsp oil",
+  "unit": "صحن",
+  "g": 150,
+  "kcal": 150,
+  "p": 1.5,
+  "c": 7.0,
+  "f": 13.5,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "mutabbal",
+  "ar": [
+   "متبل",
+   "بابا غنوج"
+  ],
+  "en": "Mutabbal",
+  "unit": "ملعقة كبيرة",
+  "g": 20,
+  "kcal": 30,
+  "p": 0.6,
+  "c": 1.5,
+  "f": 2.5,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "grilled-kebab",
+  "ar": [
+   "كباب مشوي",
+   "كباب لحم",
+   "سيخ كباب"
+  ],
+  "en": "Grilled minced-meat kebab",
+  "unit": "سيخ",
+  "g": 100,
+  "kcal": 280,
+  "p": 20.0,
+  "c": 3.0,
+  "f": 21.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "shish-tawook",
+  "ar": [
+   "شيش طاووق",
+   "شيش طاووق دجاج",
+   "تكا دجاج"
+  ],
+  "en": "Shish tawook (grilled chicken skewer)",
+  "unit": "سيخ",
+  "g": 120,
+  "kcal": 220,
+  "p": 30.0,
+  "c": 3.0,
+  "f": 10.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "chicken-burger-generic",
+  "ar": [
+   "برجر دجاج",
+   "ساندويتش دجاج كرسبي"
+  ],
+  "en": "Crispy chicken burger (generic)",
+  "unit": "ساندويتش",
+  "g": 200,
+  "kcal": 500,
+  "p": 22.0,
+  "c": 48.0,
+  "f": 24.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "beef-burger-generic",
+  "ar": [
+   "برجر لحم",
+   "همبرجر",
+   "برقر"
+  ],
+  "en": "Beef burger, single patty (generic)",
+  "unit": "ساندويتش",
+  "g": 200,
+  "kcal": 500,
+  "p": 26.0,
+  "c": 40.0,
+  "f": 25.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "pizza-margherita-slice",
+  "ar": [
+   "بيتزا",
+   "شريحة بيتزا",
+   "بيتزا مارغريتا"
+  ],
+  "en": "Pizza, cheese, regular crust",
+  "unit": "شريحة",
+  "g": 107,
+  "kcal": 285,
+  "p": 12.0,
+  "c": 36.0,
+  "f": 10.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "broast-meal-generic",
+  "ar": [
+   "وجبة بروستد",
+   "بروستد 4 قطع",
+   "بروست"
+  ],
+  "en": "Broasted chicken meal 4 pcs + fries + bun + garlic (generic)",
+  "unit": "وجبة",
+  "g": 650,
+  "kcal": 1350,
+  "p": 70.0,
+  "c": 95.0,
+  "f": 75.0,
+  "src": "تقدير روتين (وصفة نموذجية)",
+  "url": "",
+  "est": true
+ },
+ {
+  "id": "chicken-wing-roasted",
+  "ar": [
+   "جناح دجاج مشوي",
+   "أجنحة دجاج",
+   "وينقز مشوية"
+  ],
+  "en": "Chicken, broilers or fryers, wing, meat and skin, cooked, roasted",
+  "unit": "جناح",
+  "g": 85.0,
+  "kcal": 216,
+  "p": 20.2,
+  "c": 0.0,
+  "f": 14.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 05103)",
+  "est": false
+ },
+ {
+  "id": "chicken-liver",
+  "ar": [
+   "كبدة دجاج",
+   "كبد دجاج"
+  ],
+  "en": "Chicken, liver, all classes, cooked, simmered",
+  "unit": "100 غ",
+  "g": 100.0,
+  "kcal": 167,
+  "p": 24.5,
+  "c": 0.9,
+  "f": 6.5,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 05028)",
+  "est": false
+ },
+ {
+  "id": "chicken-rotisserie-breast",
+  "ar": [
+   "صدر دجاج مشوي على الفحم",
+   "دجاج مشوي صدر",
+   "شواية صدر"
+  ],
+  "en": "Chicken, broiler, rotisserie, BBQ, breast meat only",
+  "unit": "100 غ",
+  "g": 100.0,
+  "kcal": 144,
+  "p": 28.0,
+  "c": 0.0,
+  "f": 3.6,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 05000)",
+  "est": false
+ },
+ {
+  "id": "chicken-nuggets-frozen",
+  "ar": [
+   "ناقتس دجاج",
+   "نقتس",
+   "قطع دجاج مقرمشة"
+  ],
+  "en": "Chicken, nuggets, white meat, precooked, frozen, not reheated",
+  "unit": "قطعة",
+  "g": 20.0,
+  "kcal": 52,
+  "p": 2.9,
+  "c": 3.2,
+  "f": 3.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 22975)",
+  "est": false
+ },
+ {
+  "id": "turkey-breast-deli",
+  "ar": [
+   "شرائح ديك رومي",
+   "تيركي مدخن",
+   "حبش"
+  ],
+  "en": "Turkey breast, sliced, prepackaged",
+  "unit": "شريحة",
+  "g": 15.0,
+  "kcal": 15,
+  "p": 2.4,
+  "c": 0.4,
+  "f": 0.4,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 07081)",
+  "est": false
+ },
+ {
+  "id": "beef-sirloin-steak",
+  "ar": [
+   "ستيك سيرلوين",
+   "ستيك لحم",
+   "ستيك"
+  ],
+  "en": "Beef, top sirloin, steak, separable lean and fat, trimmed to 1/8\" fat, choice, cooked, broiled",
+  "unit": "100 غ",
+  "g": 100.0,
+  "kcal": 257,
+  "p": 26.8,
+  "c": 0.0,
+  "f": 15.8,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 13932)",
+  "est": false
+ },
+ {
+  "id": "beef-ribeye-steak",
+  "ar": [
+   "ستيك ريب آي",
+   "ريب اي"
+  ],
+  "en": "Beef, rib eye, small end (ribs 10-12), separable lean and fat, trimmed to 0\" fat, all grades, cooked, broiled",
+  "unit": "100 غ",
+  "g": 100.0,
+  "kcal": 249,
+  "p": 27.3,
+  "c": 0.0,
+  "f": 14.7,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 13952)",
+  "est": false
+ },
+ {
+  "id": "beef-tenderloin",
+  "ar": [
+   "تندرلوين",
+   "فيليه لحم",
+   "ستيك فيليه"
+  ],
+  "en": "Beef, tenderloin, steak, separable lean only, trimmed to 1/8\" fat, select, cooked, broiled",
+  "unit": "100 غ",
+  "g": 100.0,
+  "kcal": 194,
+  "p": 29.1,
+  "c": 0.0,
+  "f": 7.8,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 23587)",
+  "est": false
+ },
+ {
+  "id": "beef-stew-cooked",
+  "ar": [
+   "لحم مطبوخ قطع",
+   "لحم مرق",
+   "لحم إيدام"
+  ],
+  "en": "Beef, chuck for stew, separable lean and fat, select, cooked, braised",
+  "unit": "100 غ",
+  "g": 100.0,
+  "kcal": 186,
+  "p": 32.3,
+  "c": 0.0,
+  "f": 6.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 23091)",
+  "est": false
+ },
+ {
+  "id": "goat-roasted",
+  "ar": [
+   "لحم ماعز",
+   "لحم تيس",
+   "لحم عتود",
+   "لحم سخل"
+  ],
+  "en": "Game meat, goat, cooked, roasted",
+  "unit": "100 غ",
+  "g": 100.0,
+  "kcal": 143,
+  "p": 27.1,
+  "c": 0.0,
+  "f": 3.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 17169)",
+  "est": false
+ },
+ {
+  "id": "lamb-shoulder-roasted",
+  "ar": [
+   "كتف خروف",
+   "كتف لحم غنم",
+   "لحم كتف"
+  ],
+  "en": "Lamb, domestic, shoulder, whole (arm and blade), separable lean and fat, trimmed to 1/8\" fat, choice, cooked, roasted",
+  "unit": "100 غ",
+  "g": 100.0,
+  "kcal": 269,
+  "p": 22.7,
+  "c": 0.0,
+  "f": 19.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 17245)",
+  "est": false
+ },
+ {
+  "id": "lamb-chops",
+  "ar": [
+   "ريش غنم",
+   "ريش لحم",
+   "كستليتة"
+  ],
+  "en": "Lamb, domestic, loin, separable lean and fat, trimmed to 1/4\" fat, choice, cooked, broiled",
+  "unit": "100 غ",
+  "g": 100.0,
+  "kcal": 316,
+  "p": 25.2,
+  "c": 0.0,
+  "f": 23.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 17024)",
+  "est": false
+ },
+ {
+  "id": "lamb-liver",
+  "ar": [
+   "كبدة غنم",
+   "كبد خروف",
+   "معلاق"
+  ],
+  "en": "Lamb, variety meats and by-products, liver, cooked, braised",
+  "unit": "100 غ",
+  "g": 100.0,
+  "kcal": 220,
+  "p": 30.6,
+  "c": 2.5,
+  "f": 8.8,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 17200)",
+  "est": false
+ },
+ {
+  "id": "beef-sausage",
+  "ar": [
+   "سجق لحم",
+   "سجق بقري",
+   "نقانق لحم"
+  ],
+  "en": "Beef sausage, fresh, cooked",
+  "unit": "حبة",
+  "g": 43.0,
+  "kcal": 143,
+  "p": 7.8,
+  "c": 0.2,
+  "f": 12.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 07956)",
+  "est": false
+ },
+ {
+  "id": "frankfurter-beef",
+  "ar": [
+   "هوت دوق",
+   "نقانق",
+   "سوسيج"
+  ],
+  "en": "Frankfurter, beef, heated",
+  "unit": "حبة",
+  "g": 48.0,
+  "kcal": 155,
+  "p": 5.6,
+  "c": 1.3,
+  "f": 14.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 07945)",
+  "est": false
+ },
+ {
+  "id": "bologna-beef",
+  "ar": [
+   "مرتديلا",
+   "بولونيا لحم"
+  ],
+  "en": "Bologna, beef",
+  "unit": "شريحة",
+  "g": 30.0,
+  "kcal": 90,
+  "p": 3.3,
+  "c": 1.3,
+  "f": 7.8,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 07007)",
+  "est": false
+ },
+ {
+  "id": "salami-beef",
+  "ar": [
+   "سلامي لحم",
+   "سلامي"
+  ],
+  "en": "Salami, cooked, beef",
+  "unit": "شريحة",
+  "g": 26.0,
+  "kcal": 68,
+  "p": 3.3,
+  "c": 0.5,
+  "f": 5.8,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 07068)",
+  "est": false
+ },
+ {
+  "id": "chicken-nuggets-mcd",
+  "ar": [
+   "ماك ناقتس",
+   "تشكن ماك ناقتس"
+  ],
+  "en": "McDONALD'S, Chicken McNUGGETS",
+  "unit": "٤ قطع",
+  "g": 64.0,
+  "kcal": 193,
+  "p": 10.1,
+  "c": 9.7,
+  "f": 12.7,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21309)",
+  "est": false
+ },
+ {
+  "id": "kingfish-cooked",
+  "ar": [
+   "كنعد",
+   "سمك كنعد",
+   "كنعت",
+   "سمك ملك"
+  ],
+  "en": "Fish, mackerel, king, cooked, dry heat",
+  "unit": "100 غ",
+  "g": 100.0,
+  "kcal": 134,
+  "p": 26.0,
+  "c": 0.0,
+  "f": 2.6,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 15200)",
+  "est": false
+ },
+ {
+  "id": "snapper-cooked",
+  "ar": [
+   "سمك حريد",
+   "سمك نجل",
+   "سمك سنابر",
+   "نجل"
+  ],
+  "en": "Fish, snapper, mixed species, cooked, dry heat",
+  "unit": "100 غ",
+  "g": 100.0,
+  "kcal": 128,
+  "p": 26.3,
+  "c": 0.0,
+  "f": 1.7,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 15102)",
+  "est": false
+ },
+ {
+  "id": "seabass-cooked",
+  "ar": [
+   "سمك قاروص",
+   "سي باس",
+   "قاروص"
+  ],
+  "en": "Fish, sea bass, mixed species, cooked, dry heat",
+  "unit": "100 غ",
+  "g": 100.0,
+  "kcal": 124,
+  "p": 23.6,
+  "c": 0.0,
+  "f": 2.6,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 15092)",
+  "est": false
+ },
+ {
+  "id": "cod-cooked",
+  "ar": [
+   "سمك قد",
+   "فيليه سمك أبيض",
+   "سمك أبيض"
+  ],
+  "en": "Fish, cod, Atlantic, cooked, dry heat",
+  "unit": "100 غ",
+  "g": 100.0,
+  "kcal": 105,
+  "p": 22.8,
+  "c": 0.0,
+  "f": 0.9,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 15016)",
+  "est": false
+ },
+ {
+  "id": "tuna-fresh-cooked",
+  "ar": [
+   "تونة طازجة",
+   "سمك تونة مشوي"
+  ],
+  "en": "Fish, tuna, yellowfin, fresh, cooked, dry heat",
+  "unit": "100 غ",
+  "g": 100.0,
+  "kcal": 130,
+  "p": 29.1,
+  "c": 0.0,
+  "f": 0.6,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 15221)",
+  "est": false
+ },
+ {
+  "id": "salmon-canned",
+  "ar": [
+   "سلمون معلب"
+  ],
+  "en": "Fish, salmon, pink, canned, drained solids",
+  "unit": "100 غ",
+  "g": 100.0,
+  "kcal": 138,
+  "p": 23.1,
+  "c": 0.0,
+  "f": 5.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 15260)",
+  "est": false
+ },
+ {
+  "id": "calamari-fried",
+  "ar": [
+   "كاليماري",
+   "حبار مقلي",
+   "سبيط مقلي"
+  ],
+  "en": "Mollusks, squid, mixed species, cooked, fried",
+  "unit": "100 غ",
+  "g": 100.0,
+  "kcal": 175,
+  "p": 17.9,
+  "c": 7.8,
+  "f": 7.5,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 15176)",
+  "est": false
+ },
+ {
+  "id": "crab-cooked",
+  "ar": [
+   "سلطعون",
+   "قبقب",
+   "كابوريا"
+  ],
+  "en": "Crustaceans, crab, blue, cooked, moist heat",
+  "unit": "100 غ",
+  "g": 100.0,
+  "kcal": 83,
+  "p": 17.9,
+  "c": 0.0,
+  "f": 0.7,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 15140)",
+  "est": false
+ },
+ {
+  "id": "shrimp-fried",
+  "ar": [
+   "روبيان مقلي",
+   "جمبري مقلي",
+   "روبيان مقرمش"
+  ],
+  "en": "Fast foods, shrimp, breaded and fried",
+  "unit": "100 غ",
+  "g": 100.0,
+  "kcal": 308,
+  "p": 7.8,
+  "c": 28.0,
+  "f": 18.9,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21059)",
+  "est": false
+ },
+ {
+  "id": "milk-1",
+  "ar": [
+   "حليب ١٪"
+  ],
+  "en": "Milk, lowfat, fluid, 1% milkfat, with added vitamin A and vitamin D",
+  "unit": "كوب",
+  "g": 244.0,
+  "kcal": 102,
+  "p": 8.2,
+  "c": 12.2,
+  "f": 2.4,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 01082)",
+  "est": false
+ },
+ {
+  "id": "milk-2",
+  "ar": [
+   "حليب ٢٪",
+   "حليب نص دسم"
+  ],
+  "en": "Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D",
+  "unit": "كوب",
+  "g": 244.0,
+  "kcal": 122,
+  "p": 8.1,
+  "c": 11.7,
+  "f": 4.8,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 01079)",
+  "est": false
+ },
+ {
+  "id": "milk-skim",
+  "ar": [
+   "حليب خالي الدسم USDA"
+  ],
+  "en": "Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)",
+  "unit": "كوب",
+  "g": 245.0,
+  "kcal": 83,
+  "p": 8.3,
+  "c": 12.2,
+  "f": 0.2,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 01085)",
+  "est": false
+ },
+ {
+  "id": "milk-choc",
+  "ar": [
+   "حليب شوكولاتة"
+  ],
+  "en": "Milk, chocolate, fluid, commercial, reduced fat, with added calcium",
+  "unit": "كوب",
+  "g": 250.0,
+  "kcal": 195,
+  "p": 7.5,
+  "c": 30.3,
+  "f": 4.8,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 01202)",
+  "est": false
+ },
+ {
+  "id": "laban",
+  "ar": [
+   "لبن أمريكي",
+   "باترميلك",
+   "لبن USDA"
+  ],
+  "en": "Milk, buttermilk, fluid, cultured, lowfat",
+  "unit": "كوب",
+  "g": 245.0,
+  "kcal": 98,
+  "p": 8.1,
+  "c": 11.7,
+  "f": 2.2,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 01088)",
+  "est": false
+ },
+ {
+  "id": "kefir",
+  "ar": [
+   "كفير"
+  ],
+  "en": "Kefir, lowfat, plain, LIFEWAY",
+  "unit": "كوب",
+  "g": 244.0,
+  "kcal": 100,
+  "p": 9.2,
+  "c": 10.9,
+  "f": 2.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 01289)",
+  "est": false
+ },
+ {
+  "id": "yogurt-lowfat",
+  "ar": [
+   "زبادي قليل الدسم",
+   "زبادي لايت"
+  ],
+  "en": "Yogurt, plain, low fat, 12 grams protein per 8 ounce",
+  "unit": "علبة 170 غ",
+  "g": 170.0,
+  "kcal": 107,
+  "p": 8.9,
+  "c": 12.0,
+  "f": 2.6,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 01117)",
+  "est": false
+ },
+ {
+  "id": "greek-yogurt-lowfat",
+  "ar": [
+   "زبادي يوناني قليل الدسم",
+   "يوناني لايت"
+  ],
+  "en": "Yogurt, Greek, plain, lowfat",
+  "unit": "علبة 170 غ",
+  "g": 170.0,
+  "kcal": 124,
+  "p": 16.9,
+  "c": 6.7,
+  "f": 3.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 01287)",
+  "est": false
+ },
+ {
+  "id": "cheese-slice",
+  "ar": [
+   "شريحة جبن",
+   "جبن شرائح",
+   "جبن توست"
+  ],
+  "en": "Cheese, pasteurized process, American, low fat",
+  "unit": "شريحة",
+  "g": 21.0,
+  "kcal": 38,
+  "p": 5.2,
+  "c": 0.7,
+  "f": 1.5,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 43275)",
+  "est": false
+ },
+ {
+  "id": "cheese-spread",
+  "ar": [
+   "جبن كريمي سبريد",
+   "جبن قابل للدهن"
+  ],
+  "en": "Cheese spread, pasteurized process, American",
+  "unit": "ملعقة كبيرة",
+  "g": 16.0,
+  "kcal": 46,
+  "p": 2.6,
+  "c": 1.4,
+  "f": 3.4,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 01048)",
+  "est": false
+ },
+ {
+  "id": "parmesan",
+  "ar": [
+   "بارميزان",
+   "جبن بارميزان"
+  ],
+  "en": "Cheese, parmesan, grated",
+  "unit": "ملعقة كبيرة",
+  "g": 5.0,
+  "kcal": 21,
+  "p": 1.4,
+  "c": 0.7,
+  "f": 1.4,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 01032)",
+  "est": false
+ },
+ {
+  "id": "ricotta",
+  "ar": [
+   "ريكوتا"
+  ],
+  "en": "Cheese, ricotta, whole milk",
+  "unit": "نص كوب",
+  "g": 124.0,
+  "kcal": 216,
+  "p": 14.0,
+  "c": 3.8,
+  "f": 16.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 01036)",
+  "est": false
+ },
+ {
+  "id": "mozzarella-light",
+  "ar": [
+   "موزاريلا لايت",
+   "موزريلا قليلة الدسم"
+  ],
+  "en": "Cheese, mozzarella, low moisture, part-skim",
+  "unit": "28 غ",
+  "g": 28.0,
+  "kcal": 83,
+  "p": 6.7,
+  "c": 1.6,
+  "f": 5.5,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 01029)",
+  "est": false
+ },
+ {
+  "id": "gouda",
+  "ar": [
+   "جودا",
+   "جبن جودا"
+  ],
+  "en": "Cheese, gouda",
+  "unit": "شريحة",
+  "g": 28.0,
+  "kcal": 100,
+  "p": 7.0,
+  "c": 0.6,
+  "f": 7.7,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 01022)",
+  "est": false
+ },
+ {
+  "id": "edam",
+  "ar": [
+   "جبن ايدام",
+   "جبن أحمر",
+   "جبن إيدام"
+  ],
+  "en": "Cheese, edam",
+  "unit": "شريحة",
+  "g": 28.0,
+  "kcal": 100,
+  "p": 7.0,
+  "c": 0.4,
+  "f": 7.8,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 01018)",
+  "est": false
+ },
+ {
+  "id": "cream-heavy",
+  "ar": [
+   "كريمة طبخ",
+   "قشطة سائلة",
+   "كريمة خفق"
+  ],
+  "en": "Cream, fluid, heavy whipping",
+  "unit": "ملعقة كبيرة",
+  "g": 15.0,
+  "kcal": 51,
+  "p": 0.4,
+  "c": 0.4,
+  "f": 5.4,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 01053)",
+  "est": false
+ },
+ {
+  "id": "sour-cream",
+  "ar": [
+   "قشطة حامضة",
+   "ساور كريم"
+  ],
+  "en": "Cream, sour, cultured",
+  "unit": "ملعقة كبيرة",
+  "g": 12.0,
+  "kcal": 24,
+  "p": 0.3,
+  "c": 0.6,
+  "f": 2.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 01056)",
+  "est": false
+ },
+ {
+  "id": "whipped-cream",
+  "ar": [
+   "كريمة مخفوقة",
+   "كريمة بخاخ"
+  ],
+  "en": "Cream, whipped, cream topping, pressurized",
+  "unit": "ملعقة كبيرة",
+  "g": 3.0,
+  "kcal": 8,
+  "p": 0.1,
+  "c": 0.4,
+  "f": 0.7,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 01054)",
+  "est": false
+ },
+ {
+  "id": "egg-scrambled",
+  "ar": [
+   "بيض مخفوق",
+   "بيض مقلي مخفوق",
+   "بيض مقلقل",
+   "سكرامبل"
+  ],
+  "en": "Egg, whole, cooked, scrambled",
+  "unit": "بيضة",
+  "g": 61.0,
+  "kcal": 91,
+  "p": 6.1,
+  "c": 1.0,
+  "f": 6.7,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 01132)",
+  "est": false
+ },
+ {
+  "id": "omelet",
+  "ar": [
+   "عجة",
+   "أومليت",
+   "اومليت"
+  ],
+  "en": "Egg, whole, cooked, omelet",
+  "unit": "بيضة",
+  "g": 61.0,
+  "kcal": 94,
+  "p": 6.4,
+  "c": 0.4,
+  "f": 7.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 01130)",
+  "est": false
+ },
+ {
+  "id": "tortilla-flour",
+  "ar": [
+   "تورتيلا",
+   "خبز تورتيلا",
+   "خبز صاج",
+   "شراك"
+  ],
+  "en": "Tortillas, ready-to-bake or -fry, flour, refrigerated",
+  "unit": "رغيف",
+  "g": 48.0,
+  "kcal": 147,
+  "p": 3.9,
+  "c": 23.7,
+  "f": 3.8,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 18364)",
+  "est": false
+ },
+ {
+  "id": "naan",
+  "ar": [
+   "نان",
+   "خبز نان",
+   "خبز تنور"
+  ],
+  "en": "Bread, naan, plain, commercially prepared, refrigerated",
+  "unit": "حبة",
+  "g": 90.0,
+  "kcal": 262,
+  "p": 8.7,
+  "c": 45.4,
+  "f": 5.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 28307)",
+  "est": false
+ },
+ {
+  "id": "english-muffin",
+  "ar": [
+   "مافن انجليزي"
+  ],
+  "en": "English muffins, plain, enriched, with ca prop (includes sourdough)",
+  "unit": "حبة",
+  "g": 57.0,
+  "kcal": 129,
+  "p": 5.1,
+  "c": 25.2,
+  "f": 1.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 18258)",
+  "est": false
+ },
+ {
+  "id": "burger-bun",
+  "ar": [
+   "خبز برجر",
+   "صمونة برجر",
+   "خبز هوت دوق"
+  ],
+  "en": "Rolls, hamburger or hotdog, plain",
+  "unit": "حبة",
+  "g": 44.0,
+  "kcal": 123,
+  "p": 4.3,
+  "c": 22.1,
+  "f": 1.7,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 18350)",
+  "est": false
+ },
+ {
+  "id": "crackers-saltine",
+  "ar": [
+   "بسكويت مالح",
+   "كراكرز",
+   "بسكويت ساده"
+  ],
+  "en": "Crackers, saltines (includes oyster, soda, soup)",
+  "unit": "قطعة",
+  "g": 3.0,
+  "kcal": 12,
+  "p": 0.3,
+  "c": 2.2,
+  "f": 0.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 18228)",
+  "est": false
+ },
+ {
+  "id": "crackers-ww",
+  "ar": [
+   "كراكرز بر",
+   "بسكويت قمح كامل"
+  ],
+  "en": "Crackers, whole-wheat",
+  "unit": "٢٨ غ",
+  "g": 28.0,
+  "kcal": 120,
+  "p": 3.0,
+  "c": 19.5,
+  "f": 4.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 18235)",
+  "est": false
+ },
+ {
+  "id": "rice-medium",
+  "ar": [
+   "رز مصري",
+   "رز حبة متوسطة",
+   "رز كالروز"
+  ],
+  "en": "Rice, white, medium-grain, enriched, cooked",
+  "unit": "كوب",
+  "g": 186.0,
+  "kcal": 242,
+  "p": 4.4,
+  "c": 53.2,
+  "f": 0.4,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 20051)",
+  "est": false
+ },
+ {
+  "id": "couscous",
+  "ar": [
+   "كسكس",
+   "كسكسي"
+  ],
+  "en": "Couscous, cooked",
+  "unit": "كوب",
+  "g": 157.0,
+  "kcal": 176,
+  "p": 6.0,
+  "c": 36.5,
+  "f": 0.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 20029)",
+  "est": false
+ },
+ {
+  "id": "noodles-egg",
+  "ar": [
+   "نودلز بيض",
+   "شعيرية مطبوخة",
+   "معكرونة بيض"
+  ],
+  "en": "Noodles, egg, enriched, cooked",
+  "unit": "كوب",
+  "g": 160.0,
+  "kcal": 221,
+  "p": 7.3,
+  "c": 40.3,
+  "f": 3.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 20110)",
+  "est": false
+ },
+ {
+  "id": "pasta-ww",
+  "ar": [
+   "مكرونة بر",
+   "باستا قمح كامل",
+   "مكرونة أسمر"
+  ],
+  "en": "Pasta, whole-wheat, cooked",
+  "unit": "كوب",
+  "g": 117.0,
+  "kcal": 174,
+  "p": 7.0,
+  "c": 35.2,
+  "f": 2.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 20125)",
+  "est": false
+ },
+ {
+  "id": "ramen-dry",
+  "ar": [
+   "اندومي",
+   "إندومي",
+   "نودلز سريعة",
+   "ماجي نودلز"
+  ],
+  "en": "Soup, ramen noodle, any flavor, dry",
+  "unit": "كيس",
+  "g": 85.0,
+  "kcal": 374,
+  "p": 8.6,
+  "c": 51.2,
+  "f": 15.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 06583)",
+  "est": false
+ },
+ {
+  "id": "granola",
+  "ar": [
+   "جرانولا",
+   "قرانولا"
+  ],
+  "en": "Cereals ready-to-eat, granola, homemade",
+  "unit": "ربع كوب",
+  "g": 30.0,
+  "kcal": 147,
+  "p": 4.1,
+  "c": 16.2,
+  "f": 7.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 08037)",
+  "est": false
+ },
+ {
+  "id": "raisin-bran",
+  "ar": [
+   "رايزن بران",
+   "كورن فليكس بالزبيب"
+  ],
+  "en": "Cereals ready-to-eat, KELLOGG, KELLOGG'S RAISIN BRAN",
+  "unit": "كوب",
+  "g": 59.0,
+  "kcal": 188,
+  "p": 4.6,
+  "c": 45.6,
+  "f": 1.6,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 08060)",
+  "est": false
+ },
+ {
+  "id": "cheerios",
+  "ar": [
+   "تشيريوز",
+   "شيريوز"
+  ],
+  "en": "Cereals ready-to-eat, GENERAL MILLS, CHEERIOS",
+  "unit": "كوب",
+  "g": 28.0,
+  "kcal": 105,
+  "p": 3.4,
+  "c": 20.5,
+  "f": 1.9,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 08013)",
+  "est": false
+ },
+ {
+  "id": "frosted-flakes",
+  "ar": [
+   "فروستيز",
+   "كورن فليكس محلى"
+  ],
+  "en": "Cereals ready-to-eat, KELLOGG, KELLOGG'S FROSTED FLAKES",
+  "unit": "كوب",
+  "g": 31.0,
+  "kcal": 114,
+  "p": 1.2,
+  "c": 27.7,
+  "f": 0.5,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 08069)",
+  "est": false
+ },
+ {
+  "id": "oats-instant-water",
+  "ar": [
+   "شوفان بالماي",
+   "شوفان سريع مطبوخ"
+  ],
+  "en": "Cereals, oats, instant, fortified, plain, prepared with water (boiling water added or microwaved)",
+  "unit": "كوب",
+  "g": 234.0,
+  "kcal": 159,
+  "p": 5.5,
+  "c": 27.3,
+  "f": 3.2,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 08123)",
+  "est": false
+ },
+ {
+  "id": "pancakes",
+  "ar": [
+   "بان كيك",
+   "بانكيك",
+   "فطيرة بانكيك"
+  ],
+  "en": "Pancakes, plain, prepared from recipe",
+  "unit": "حبة",
+  "g": 38.0,
+  "kcal": 86,
+  "p": 2.4,
+  "c": 10.8,
+  "f": 3.7,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 18293)",
+  "est": false
+ },
+ {
+  "id": "waffles",
+  "ar": [
+   "وافل",
+   "وافلز"
+  ],
+  "en": "Waffles, plain, prepared from recipe",
+  "unit": "حبة",
+  "g": 75.0,
+  "kcal": 218,
+  "p": 5.9,
+  "c": 24.7,
+  "f": 10.6,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 18367)",
+  "est": false
+ },
+ {
+  "id": "french-toast",
+  "ar": [
+   "فرنش توست",
+   "توست فرنسي"
+  ],
+  "en": "French toast, prepared from recipe, made with low fat (2%) milk",
+  "unit": "شريحة",
+  "g": 65.0,
+  "kcal": 149,
+  "p": 5.0,
+  "c": 16.2,
+  "f": 7.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 18269)",
+  "est": false
+ },
+ {
+  "id": "muffin-blueberry",
+  "ar": [
+   "مافن",
+   "مافن توت",
+   "كب كيك"
+  ],
+  "en": "Muffins, blueberry, commercially prepared (Includes mini-muffins)",
+  "unit": "حبة",
+  "g": 31.0,
+  "kcal": 116,
+  "p": 1.4,
+  "c": 16.4,
+  "f": 5.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 18274)",
+  "est": false
+ },
+ {
+  "id": "donut-glazed",
+  "ar": [
+   "دونات",
+   "دونتس",
+   "دونات مغطى"
+  ],
+  "en": "Doughnuts, yeast-leavened, glazed, enriched (includes honey buns)",
+  "unit": "حبة",
+  "g": 13.0,
+  "kcal": 55,
+  "p": 0.8,
+  "c": 6.2,
+  "f": 3.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 18255)",
+  "est": false
+ },
+ {
+  "id": "cake-chocolate",
+  "ar": [
+   "كيكة شوكولاتة",
+   "كيك شوكولاته",
+   "كيك"
+  ],
+  "en": "Cake, chocolate, commercially prepared with chocolate frosting, in-store bakery",
+  "unit": "قطعة",
+  "g": 138.0,
+  "kcal": 537,
+  "p": 4.8,
+  "c": 72.9,
+  "f": 27.7,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 18096)",
+  "est": false
+ },
+ {
+  "id": "cheesecake",
+  "ar": [
+   "تشيز كيك",
+   "تشيزكيك"
+  ],
+  "en": "Cheesecake commercially prepared",
+  "unit": "قطعة",
+  "g": 80.0,
+  "kcal": 257,
+  "p": 4.4,
+  "c": 20.4,
+  "f": 18.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 18147)",
+  "est": false
+ },
+ {
+  "id": "brownie",
+  "ar": [
+   "براونيز",
+   "براوني"
+  ],
+  "en": "Cookies, brownies, commercially prepared",
+  "unit": "قطعة",
+  "g": 56.0,
+  "kcal": 227,
+  "p": 2.7,
+  "c": 35.8,
+  "f": 9.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 18151)",
+  "est": false
+ },
+ {
+  "id": "cookie-chocchip",
+  "ar": [
+   "كوكيز",
+   "كوكيز شوكولاتة",
+   "بسكويت رقائق شوكولاتة"
+  ],
+  "en": "Cookies, chocolate chip, commercially prepared, regular, lower fat",
+  "unit": "حبة",
+  "g": 34.0,
+  "kcal": 153,
+  "p": 2.0,
+  "c": 22.9,
+  "f": 6.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 18158)",
+  "est": false
+ },
+ {
+  "id": "oreo",
+  "ar": [
+   "اوريو",
+   "أوريو",
+   "بسكويت محشي شوكولاتة"
+  ],
+  "en": "Cookies, chocolate sandwich, with creme filling, regular",
+  "unit": "حبة",
+  "g": 12.0,
+  "kcal": 56,
+  "p": 0.6,
+  "c": 8.5,
+  "f": 2.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 18166)",
+  "est": false
+ },
+ {
+  "id": "vanilla-wafers",
+  "ar": [
+   "بسكويت ويفر",
+   "بسكويت شاي",
+   "بسكويت ماري"
+  ],
+  "en": "Cookies, vanilla wafers, lower fat",
+  "unit": "حبة",
+  "g": 4.0,
+  "kcal": 18,
+  "p": 0.2,
+  "c": 2.9,
+  "f": 0.6,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 18212)",
+  "est": false
+ },
+ {
+  "id": "puff-pastry",
+  "ar": [
+   "معجنات عجينة منفوخة",
+   "بف باستري",
+   "فطائر بف"
+  ],
+  "en": "Puff pastry, frozen, ready-to-bake, baked",
+  "unit": "قطعة",
+  "g": 40.0,
+  "kcal": 223,
+  "p": 3.0,
+  "c": 18.3,
+  "f": 15.4,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 18211)",
+  "est": false
+ },
+ {
+  "id": "pizza-frozen",
+  "ar": [
+   "بيتزا مجمدة",
+   "بيتزا جبن"
+  ],
+  "en": "Pizza, cheese topping, regular crust, frozen, cooked",
+  "unit": "شريحة",
+  "g": 81.0,
+  "kcal": 217,
+  "p": 8.4,
+  "c": 23.5,
+  "f": 9.9,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21224)",
+  "est": false
+ },
+ {
+  "id": "black-beans",
+  "ar": [
+   "فاصوليا سوداء"
+  ],
+  "en": "Beans, black, mature seeds, cooked, boiled, without salt",
+  "unit": "كوب",
+  "g": 172.0,
+  "kcal": 227,
+  "p": 15.2,
+  "c": 40.8,
+  "f": 0.9,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 16015)",
+  "est": false
+ },
+ {
+  "id": "white-beans",
+  "ar": [
+   "فاصوليا بيضاء",
+   "فاصوليا ناشفة"
+  ],
+  "en": "Beans, white, mature seeds, cooked, boiled, without salt",
+  "unit": "كوب",
+  "g": 179.0,
+  "kcal": 249,
+  "p": 17.4,
+  "c": 44.9,
+  "f": 0.6,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 16050)",
+  "est": false
+ },
+ {
+  "id": "split-peas",
+  "ar": [
+   "بازلاء مجروشة",
+   "شوربة بازلاء"
+  ],
+  "en": "Peas, split, mature seeds, cooked, boiled, without salt",
+  "unit": "كوب",
+  "g": 196.0,
+  "kcal": 231,
+  "p": 16.3,
+  "c": 41.4,
+  "f": 0.8,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 16086)",
+  "est": false
+ },
+ {
+  "id": "edamame",
+  "ar": [
+   "ادامامي",
+   "إدامامي"
+  ],
+  "en": "Edamame, frozen, prepared",
+  "unit": "كوب",
+  "g": 155.0,
+  "kcal": 188,
+  "p": 18.5,
+  "c": 13.8,
+  "f": 8.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 11212)",
+  "est": false
+ },
+ {
+  "id": "tofu",
+  "ar": [
+   "توفو"
+  ],
+  "en": "Tofu, raw, firm, prepared with calcium sulfate",
+  "unit": "100 غ",
+  "g": 100.0,
+  "kcal": 144,
+  "p": 17.3,
+  "c": 2.8,
+  "f": 8.7,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 16426)",
+  "est": false
+ },
+ {
+  "id": "peanuts-roasted",
+  "ar": [
+   "فول سوداني",
+   "فستق عبيد",
+   "فول سوداني محمص"
+  ],
+  "en": "Peanuts, all types, oil-roasted, with salt",
+  "unit": "حفنة 28 غ",
+  "g": 28.0,
+  "kcal": 168,
+  "p": 7.8,
+  "c": 4.3,
+  "f": 14.7,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 16089)",
+  "est": false
+ },
+ {
+  "id": "sunflower-seeds",
+  "ar": [
+   "فصفص",
+   "بذور دوار الشمس",
+   "حب شمسي",
+   "لب أبيض"
+  ],
+  "en": "Seeds, sunflower seed kernels, dry roasted, with salt added",
+  "unit": "ربع كوب",
+  "g": 32.0,
+  "kcal": 186,
+  "p": 6.2,
+  "c": 7.7,
+  "f": 15.9,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 12537)",
+  "est": false
+ },
+ {
+  "id": "pumpkin-seeds",
+  "ar": [
+   "حب قرع",
+   "بذور يقطين",
+   "لب قرع"
+  ],
+  "en": "Seeds, pumpkin and squash seed kernels, dried",
+  "unit": "حفنة 28 غ",
+  "g": 28.0,
+  "kcal": 157,
+  "p": 8.5,
+  "c": 3.0,
+  "f": 13.7,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 12014)",
+  "est": false
+ },
+ {
+  "id": "sesame-seeds",
+  "ar": [
+   "سمسم",
+   "بذور سمسم"
+  ],
+  "en": "Seeds, sesame seeds, whole, dried",
+  "unit": "ملعقة كبيرة",
+  "g": 9.0,
+  "kcal": 52,
+  "p": 1.6,
+  "c": 2.1,
+  "f": 4.5,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 12023)",
+  "est": false
+ },
+ {
+  "id": "hazelnuts",
+  "ar": [
+   "بندق"
+  ],
+  "en": "Nuts, hazelnuts or filberts",
+  "unit": "حفنة 28 غ",
+  "g": 28.0,
+  "kcal": 176,
+  "p": 4.2,
+  "c": 4.7,
+  "f": 17.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 12120)",
+  "est": false
+ },
+ {
+  "id": "macadamia",
+  "ar": [
+   "مكاديميا"
+  ],
+  "en": "Nuts, macadamia nuts, raw",
+  "unit": "حفنة 28 غ",
+  "g": 28.0,
+  "kcal": 201,
+  "p": 2.2,
+  "c": 3.9,
+  "f": 21.2,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 12131)",
+  "est": false
+ },
+ {
+  "id": "pecans",
+  "ar": [
+   "جوز بيكان",
+   "بيكان"
+  ],
+  "en": "Nuts, pecans",
+  "unit": "حفنة 28 غ",
+  "g": 28.0,
+  "kcal": 193,
+  "p": 2.6,
+  "c": 3.9,
+  "f": 20.2,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 12142)",
+  "est": false
+ },
+ {
+  "id": "mixed-nuts",
+  "ar": [
+   "مكسرات مشكلة",
+   "مكسرات"
+  ],
+  "en": "Nuts, mixed nuts, dry roasted, with peanuts, with salt added",
+  "unit": "حفنة 28 غ",
+  "g": 28.0,
+  "kcal": 166,
+  "p": 4.8,
+  "c": 7.1,
+  "f": 14.4,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 12635)",
+  "est": false
+ },
+ {
+  "id": "chia",
+  "ar": [
+   "بذور شيا",
+   "شيا"
+  ],
+  "en": "Seeds, chia seeds, dried",
+  "unit": "ملعقة كبيرة",
+  "g": 12.0,
+  "kcal": 58,
+  "p": 2.0,
+  "c": 5.1,
+  "f": 3.7,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 12006)",
+  "est": false
+ },
+ {
+  "id": "flaxseed",
+  "ar": [
+   "بذور كتان",
+   "كتان"
+  ],
+  "en": "Seeds, flaxseed",
+  "unit": "ملعقة كبيرة",
+  "g": 10.0,
+  "kcal": 53,
+  "p": 1.8,
+  "c": 2.9,
+  "f": 4.2,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 12220)",
+  "est": false
+ },
+ {
+  "id": "coconut-dried",
+  "ar": [
+   "جوز هند مبشور",
+   "نارجيل"
+  ],
+  "en": "Nuts, coconut meat, dried (desiccated), not sweetened",
+  "unit": "ملعقة كبيرة",
+  "g": 5.0,
+  "kcal": 33,
+  "p": 0.3,
+  "c": 1.2,
+  "f": 3.2,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 12108)",
+  "est": false
+ },
+ {
+  "id": "apricot",
+  "ar": [
+   "مشمش"
+  ],
+  "en": "Apricots, raw",
+  "unit": "حبة",
+  "g": 35.0,
+  "kcal": 17,
+  "p": 0.5,
+  "c": 3.9,
+  "f": 0.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 09021)",
+  "est": false
+ },
+ {
+  "id": "apricot-dried",
+  "ar": [
+   "مشمش مجفف",
+   "قمر الدين"
+  ],
+  "en": "Apricots, dried, sulfured, uncooked",
+  "unit": "حبة",
+  "g": 7.0,
+  "kcal": 17,
+  "p": 0.2,
+  "c": 4.4,
+  "f": 0.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 09032)",
+  "est": false
+ },
+ {
+  "id": "plum",
+  "ar": [
+   "برقوق",
+   "خوخ أحمر"
+  ],
+  "en": "Plums, raw",
+  "unit": "حبة",
+  "g": 66.0,
+  "kcal": 30,
+  "p": 0.5,
+  "c": 7.5,
+  "f": 0.2,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 09279)",
+  "est": false
+ },
+ {
+  "id": "cherries",
+  "ar": [
+   "كرز"
+  ],
+  "en": "Cherries, sweet, raw",
+  "unit": "كوب",
+  "g": 138.0,
+  "kcal": 87,
+  "p": 1.5,
+  "c": 22.1,
+  "f": 0.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 09070)",
+  "est": false
+ },
+ {
+  "id": "fig-fresh",
+  "ar": [
+   "تين",
+   "تين طازج"
+  ],
+  "en": "Figs, raw",
+  "unit": "حبة",
+  "g": 50.0,
+  "kcal": 37,
+  "p": 0.4,
+  "c": 9.6,
+  "f": 0.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 09089)",
+  "est": false
+ },
+ {
+  "id": "guava",
+  "ar": [
+   "جوافة",
+   "جوافه"
+  ],
+  "en": "Guavas, common, raw",
+  "unit": "حبة",
+  "g": 55.0,
+  "kcal": 37,
+  "p": 1.4,
+  "c": 7.9,
+  "f": 0.5,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 09139)",
+  "est": false
+ },
+ {
+  "id": "papaya",
+  "ar": [
+   "بابايا"
+  ],
+  "en": "Papayas, raw",
+  "unit": "كوب مقطع",
+  "g": 145.0,
+  "kcal": 62,
+  "p": 0.7,
+  "c": 15.7,
+  "f": 0.4,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 09226)",
+  "est": false
+ },
+ {
+  "id": "lemon",
+  "ar": [
+   "ليمون",
+   "عصير ليمون"
+  ],
+  "en": "Lemons, raw, without peel",
+  "unit": "حبة",
+  "g": 58.0,
+  "kcal": 17,
+  "p": 0.6,
+  "c": 5.4,
+  "f": 0.2,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 09150)",
+  "est": false
+ },
+ {
+  "id": "lime",
+  "ar": [
+   "لومي أخضر",
+   "ليم"
+  ],
+  "en": "Limes, raw",
+  "unit": "حبة",
+  "g": 67.0,
+  "kcal": 20,
+  "p": 0.5,
+  "c": 7.1,
+  "f": 0.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 09159)",
+  "est": false
+ },
+ {
+  "id": "grapefruit",
+  "ar": [
+   "جريب فروت",
+   "قريب فروت"
+  ],
+  "en": "Grapefruit, raw, pink and red, all areas",
+  "unit": "نص حبة",
+  "g": 123.0,
+  "kcal": 52,
+  "p": 0.9,
+  "c": 13.1,
+  "f": 0.2,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 09112)",
+  "est": false
+ },
+ {
+  "id": "mandarin",
+  "ar": [
+   "يوسفي",
+   "يوسف أفندي",
+   "ماندرين",
+   "كلمنتينا"
+  ],
+  "en": "Tangerines, (mandarin oranges), raw",
+  "unit": "حبة",
+  "g": 88.0,
+  "kcal": 47,
+  "p": 0.7,
+  "c": 11.7,
+  "f": 0.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 09218)",
+  "est": false
+ },
+ {
+  "id": "raspberries",
+  "ar": [
+   "توت أحمر",
+   "راسبيري"
+  ],
+  "en": "Raspberries, raw",
+  "unit": "كوب",
+  "g": 123.0,
+  "kcal": 64,
+  "p": 1.5,
+  "c": 14.7,
+  "f": 0.8,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 09302)",
+  "est": false
+ },
+ {
+  "id": "blackberries",
+  "ar": [
+   "توت أسود",
+   "بلاك بيري"
+  ],
+  "en": "Blackberries, raw",
+  "unit": "كوب",
+  "g": 144.0,
+  "kcal": 62,
+  "p": 2.0,
+  "c": 13.8,
+  "f": 0.7,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 09042)",
+  "est": false
+ },
+ {
+  "id": "cranberries-dried",
+  "ar": [
+   "كرانبيري مجفف",
+   "توت بري مجفف"
+  ],
+  "en": "Cranberries, dried, sweetened",
+  "unit": "ربع كوب",
+  "g": 40.0,
+  "kcal": 123,
+  "p": 0.1,
+  "c": 33.1,
+  "f": 0.4,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 09079)",
+  "est": false
+ },
+ {
+  "id": "prunes",
+  "ar": [
+   "برقوق مجفف",
+   "قراصيا"
+  ],
+  "en": "Plums, dried (prunes), uncooked",
+  "unit": "حبة",
+  "g": 9.5,
+  "kcal": 23,
+  "p": 0.2,
+  "c": 6.1,
+  "f": 0.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 09291)",
+  "est": false
+ },
+ {
+  "id": "honeydew",
+  "ar": [
+   "شمام أخضر",
+   "هني ديو"
+  ],
+  "en": "Melons, honeydew, raw",
+  "unit": "كوب مقطع",
+  "g": 170.0,
+  "kcal": 61,
+  "p": 0.9,
+  "c": 15.5,
+  "f": 0.2,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 09184)",
+  "est": false
+ },
+ {
+  "id": "fruit-cocktail",
+  "ar": [
+   "فواكه مشكلة معلبة",
+   "كوكتيل فواكه"
+  ],
+  "en": "Fruit cocktail, canned, heavy syrup, drained",
+  "unit": "نص كوب",
+  "g": 120.0,
+  "kcal": 84,
+  "p": 0.6,
+  "c": 22.6,
+  "f": 0.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 09351)",
+  "est": false
+ },
+ {
+  "id": "coconut-water",
+  "ar": [
+   "ماء جوز الهند"
+  ],
+  "en": "Beverages, Coconut water, ready-to-drink, unsweetened",
+  "unit": "كوب",
+  "g": 245.0,
+  "kcal": 44,
+  "p": 0.5,
+  "c": 10.4,
+  "f": 0.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 14090)",
+  "est": false
+ },
+ {
+  "id": "olives-black",
+  "ar": [
+   "زيتون أسود"
+  ],
+  "en": "Olives, ripe, canned (small-extra large)",
+  "unit": "حبة",
+  "g": 4.4,
+  "kcal": 5,
+  "p": 0.0,
+  "c": 0.3,
+  "f": 0.5,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 09193)",
+  "est": false
+ },
+ {
+  "id": "olives-green",
+  "ar": [
+   "زيتون أخضر",
+   "زيتون"
+  ],
+  "en": "Olives, pickled, canned or bottled, green",
+  "unit": "حبة",
+  "g": 2.7,
+  "kcal": 4,
+  "p": 0.0,
+  "c": 0.1,
+  "f": 0.4,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 09195)",
+  "est": false
+ },
+ {
+  "id": "cabbage",
+  "ar": [
+   "ملفوف",
+   "كرنب",
+   "ملفوف ني"
+  ],
+  "en": "Cabbage, raw",
+  "unit": "كوب",
+  "g": 89.0,
+  "kcal": 22,
+  "p": 1.1,
+  "c": 5.2,
+  "f": 0.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 11109)",
+  "est": false
+ },
+ {
+  "id": "cauliflower",
+  "ar": [
+   "زهرة",
+   "قرنبيط",
+   "زهره"
+  ],
+  "en": "Cauliflower, raw",
+  "unit": "كوب",
+  "g": 107.0,
+  "kcal": 27,
+  "p": 2.1,
+  "c": 5.3,
+  "f": 0.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 11135)",
+  "est": false
+ },
+ {
+  "id": "green-beans",
+  "ar": [
+   "فاصوليا خضراء",
+   "فاصوليا خضرا مطبوخة"
+  ],
+  "en": "Beans, snap, green, cooked, boiled, drained, without salt",
+  "unit": "كوب",
+  "g": 125.0,
+  "kcal": 44,
+  "p": 2.4,
+  "c": 9.8,
+  "f": 0.4,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 11053)",
+  "est": false
+ },
+ {
+  "id": "green-pepper",
+  "ar": [
+   "فلفل أخضر",
+   "فلفل رومي أخضر"
+  ],
+  "en": "Peppers, sweet, green, raw",
+  "unit": "حبة",
+  "g": 119.0,
+  "kcal": 24,
+  "p": 1.0,
+  "c": 5.5,
+  "f": 0.2,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 11333)",
+  "est": false
+ },
+ {
+  "id": "garlic",
+  "ar": [
+   "ثوم",
+   "فص ثوم"
+  ],
+  "en": "Garlic, raw",
+  "unit": "فص",
+  "g": 3.0,
+  "kcal": 4,
+  "p": 0.2,
+  "c": 1.0,
+  "f": 0.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 11215)",
+  "est": false
+ },
+ {
+  "id": "mashed-potatoes",
+  "ar": [
+   "بطاطس مهروسة",
+   "بطاطا مهروسة",
+   "بيوريه"
+  ],
+  "en": "Potatoes, mashed, home-prepared, whole milk and butter added",
+  "unit": "كوب",
+  "g": 210.0,
+  "kcal": 237,
+  "p": 3.9,
+  "c": 35.3,
+  "f": 8.9,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 11934)",
+  "est": false
+ },
+ {
+  "id": "beets",
+  "ar": [
+   "شمندر",
+   "بنجر",
+   "شوندر"
+  ],
+  "en": "Beets, cooked, boiled, drained",
+  "unit": "كوب",
+  "g": 170.0,
+  "kcal": 75,
+  "p": 2.9,
+  "c": 16.9,
+  "f": 0.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 11081)",
+  "est": false
+ },
+ {
+  "id": "celery",
+  "ar": [
+   "كرفس"
+  ],
+  "en": "Celery, raw",
+  "unit": "عود",
+  "g": 64.0,
+  "kcal": 10,
+  "p": 0.4,
+  "c": 1.9,
+  "f": 0.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 11143)",
+  "est": false
+ },
+ {
+  "id": "radish",
+  "ar": [
+   "فجل"
+  ],
+  "en": "Radishes, raw",
+  "unit": "حبة",
+  "g": 4.5,
+  "kcal": 1,
+  "p": 0.0,
+  "c": 0.2,
+  "f": 0.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 11429)",
+  "est": false
+ },
+ {
+  "id": "iceberg",
+  "ar": [
+   "خس أمريكي",
+   "آيسبيرج"
+  ],
+  "en": "Lettuce, iceberg (includes crisphead types), raw",
+  "unit": "كوب",
+  "g": 72.0,
+  "kcal": 10,
+  "p": 0.6,
+  "c": 2.1,
+  "f": 0.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 11252)",
+  "est": false
+ },
+ {
+  "id": "parsley",
+  "ar": [
+   "بقدونس",
+   "بقدونس مفروم"
+  ],
+  "en": "Parsley, fresh",
+  "unit": "كوب",
+  "g": 60.0,
+  "kcal": 22,
+  "p": 1.8,
+  "c": 3.8,
+  "f": 0.5,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 11297)",
+  "est": false
+ },
+ {
+  "id": "mint",
+  "ar": [
+   "نعناع",
+   "نعناع طازج"
+  ],
+  "en": "Spearmint, fresh",
+  "unit": "ملعقة كبيرة",
+  "g": 2.0,
+  "kcal": 1,
+  "p": 0.1,
+  "c": 0.2,
+  "f": 0.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 02065)",
+  "est": false
+ },
+ {
+  "id": "cilantro",
+  "ar": [
+   "كزبرة خضراء",
+   "كزبرة"
+  ],
+  "en": "Coriander (cilantro) leaves, raw",
+  "unit": "ربع كوب",
+  "g": 4.0,
+  "kcal": 1,
+  "p": 0.1,
+  "c": 0.1,
+  "f": 0.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 11165)",
+  "est": false
+ },
+ {
+  "id": "jalapeno",
+  "ar": [
+   "هالبينو",
+   "فلفل حار أخضر",
+   "شطة خضراء"
+  ],
+  "en": "Peppers, jalapeno, raw",
+  "unit": "حبة",
+  "g": 14.0,
+  "kcal": 4,
+  "p": 0.1,
+  "c": 0.9,
+  "f": 0.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 11979)",
+  "est": false
+ },
+ {
+  "id": "pumpkin-cooked",
+  "ar": [
+   "قرع",
+   "يقطين مطبوخ",
+   "قرع عسلي"
+  ],
+  "en": "Pumpkin, cooked, boiled, drained, without salt",
+  "unit": "كوب",
+  "g": 245.0,
+  "kcal": 49,
+  "p": 1.8,
+  "c": 12.0,
+  "f": 0.2,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 11423)",
+  "est": false
+ },
+ {
+  "id": "mixed-veg",
+  "ar": [
+   "خضار مشكلة",
+   "خضار مجمدة"
+  ],
+  "en": "Vegetables, mixed, frozen, cooked, boiled, drained, without salt",
+  "unit": "كوب",
+  "g": 182.0,
+  "kcal": 118,
+  "p": 5.2,
+  "c": 23.8,
+  "f": 0.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 11584)",
+  "est": false
+ },
+ {
+  "id": "molokhia",
+  "ar": [
+   "ملوخية",
+   "ملوخيه"
+  ],
+  "en": "Jute, potherb, cooked, boiled, drained, without salt",
+  "unit": "كوب",
+  "g": 87.0,
+  "kcal": 32,
+  "p": 3.2,
+  "c": 6.3,
+  "f": 0.2,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 11232)",
+  "est": false
+ },
+ {
+  "id": "grape-leaves",
+  "ar": [
+   "ورق عنب"
+  ],
+  "en": "Grape leaves, raw",
+  "unit": "ورقة",
+  "g": 3.0,
+  "kcal": 3,
+  "p": 0.2,
+  "c": 0.5,
+  "f": 0.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 11974)",
+  "est": false
+ },
+ {
+  "id": "artichoke",
+  "ar": [
+   "خرشوف",
+   "أرضي شوكي"
+  ],
+  "en": "Artichokes, (globe or french), cooked, boiled, drained, without salt",
+  "unit": "حبة",
+  "g": 120.0,
+  "kcal": 64,
+  "p": 3.5,
+  "c": 14.3,
+  "f": 0.4,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 11008)",
+  "est": false
+ },
+ {
+  "id": "asparagus",
+  "ar": [
+   "هليون",
+   "اسبرجس"
+  ],
+  "en": "Asparagus, cooked, boiled, drained",
+  "unit": "كوب",
+  "g": 180.0,
+  "kcal": 40,
+  "p": 4.3,
+  "c": 7.4,
+  "f": 0.4,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 11012)",
+  "est": false
+ },
+ {
+  "id": "kale",
+  "ar": [
+   "كيل",
+   "كرنب أجعد"
+  ],
+  "en": "Kale, raw",
+  "unit": "كوب",
+  "g": 16.0,
+  "kcal": 8,
+  "p": 0.7,
+  "c": 1.4,
+  "f": 0.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 11233)",
+  "est": false
+ },
+ {
+  "id": "ketchup",
+  "ar": [
+   "كاتشب",
+   "كتشب",
+   "صلصة طماطم"
+  ],
+  "en": "Catsup",
+  "unit": "ملعقة كبيرة",
+  "g": 17.0,
+  "kcal": 17,
+  "p": 0.2,
+  "c": 4.7,
+  "f": 0.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 11935)",
+  "est": false
+ },
+ {
+  "id": "mayonnaise",
+  "ar": [
+   "مايونيز",
+   "مايونيز عادي"
+  ],
+  "en": "Salad dressing, mayonnaise, regular",
+  "unit": "ملعقة كبيرة",
+  "g": 13.8,
+  "kcal": 94,
+  "p": 0.1,
+  "c": 0.1,
+  "f": 10.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 04025)",
+  "est": false
+ },
+ {
+  "id": "mustard",
+  "ar": [
+   "مستردة",
+   "خردل"
+  ],
+  "en": "Mustard, prepared, yellow",
+  "unit": "ملعقة صغيرة",
+  "g": 5.0,
+  "kcal": 3,
+  "p": 0.2,
+  "c": 0.3,
+  "f": 0.2,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 02046)",
+  "est": false
+ },
+ {
+  "id": "ranch",
+  "ar": [
+   "رانش",
+   "صوص رانش"
+  ],
+  "en": "Salad dressing, ranch dressing, regular",
+  "unit": "ملعقة كبيرة",
+  "g": 15.0,
+  "kcal": 64,
+  "p": 0.2,
+  "c": 0.9,
+  "f": 6.7,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 04639)",
+  "est": false
+ },
+ {
+  "id": "bbq-sauce",
+  "ar": [
+   "صوص باربكيو",
+   "باربكيو"
+  ],
+  "en": "Sauce, barbecue",
+  "unit": "ملعقة كبيرة",
+  "g": 17.0,
+  "kcal": 29,
+  "p": 0.1,
+  "c": 6.9,
+  "f": 0.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 06150)",
+  "est": false
+ },
+ {
+  "id": "soy-sauce",
+  "ar": [
+   "صويا صوص",
+   "صلصة الصويا"
+  ],
+  "en": "Soy sauce made from soy and wheat (shoyu)",
+  "unit": "ملعقة كبيرة",
+  "g": 16.0,
+  "kcal": 8,
+  "p": 1.3,
+  "c": 0.8,
+  "f": 0.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 16123)",
+  "est": false
+ },
+ {
+  "id": "sriracha",
+  "ar": [
+   "سريراتشا",
+   "صوص حار"
+  ],
+  "en": "Sauce, hot chile, sriracha",
+  "unit": "ملعقة صغيرة",
+  "g": 6.5,
+  "kcal": 6,
+  "p": 0.1,
+  "c": 1.2,
+  "f": 0.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 06631)",
+  "est": false
+ },
+ {
+  "id": "tomato-paste",
+  "ar": [
+   "معجون طماطم",
+   "صلصة طماطم مركزة"
+  ],
+  "en": "Tomato products, canned, paste, without salt added",
+  "unit": "ملعقة كبيرة",
+  "g": 16.0,
+  "kcal": 13,
+  "p": 0.7,
+  "c": 3.0,
+  "f": 0.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 11546)",
+  "est": false
+ },
+ {
+  "id": "italian-dressing",
+  "ar": [
+   "صوص سلطة ايطالي",
+   "تتبيلة سلطة"
+  ],
+  "en": "Salad dressing, italian dressing, commercial, regular",
+  "unit": "ملعقة كبيرة",
+  "g": 14.7,
+  "kcal": 35,
+  "p": 0.1,
+  "c": 1.8,
+  "f": 3.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 04114)",
+  "est": false
+ },
+ {
+  "id": "jam",
+  "ar": [
+   "مربى",
+   "مربى فراولة",
+   "مربى مشمش"
+  ],
+  "en": "Jams and preserves",
+  "unit": "ملعقة كبيرة",
+  "g": 20.0,
+  "kcal": 56,
+  "p": 0.1,
+  "c": 13.8,
+  "f": 0.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 19297)",
+  "est": false
+ },
+ {
+  "id": "nutella",
+  "ar": [
+   "نوتيلا",
+   "شوكولاتة دهن",
+   "نوتيلا شوكولاتة"
+  ],
+  "en": "Chocolate-flavored hazelnut spread",
+  "unit": "ملعقة كبيرة",
+  "g": 37.0,
+  "kcal": 200,
+  "p": 2.0,
+  "c": 23.0,
+  "f": 11.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 19125)",
+  "est": false
+ },
+ {
+  "id": "maple-syrup",
+  "ar": [
+   "شراب قيقب",
+   "ميبل سيرب",
+   "شيرة"
+  ],
+  "en": "Syrups, maple",
+  "unit": "ملعقة كبيرة",
+  "g": 20.0,
+  "kcal": 52,
+  "p": 0.0,
+  "c": 13.4,
+  "f": 0.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 19353)",
+  "est": false
+ },
+ {
+  "id": "hummus-home",
+  "ar": [
+   "حمص بيتي",
+   "متبل حمص"
+  ],
+  "en": "Hummus, home prepared",
+  "unit": "ملعقة كبيرة",
+  "g": 15.0,
+  "kcal": 27,
+  "p": 0.7,
+  "c": 3.0,
+  "f": 1.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 16137)",
+  "est": false
+ },
+ {
+  "id": "orange-juice-fresh",
+  "ar": [
+   "عصير برتقال فريش",
+   "عصير برتقال طازج",
+   "برتقال فريش"
+  ],
+  "en": "Orange juice, raw",
+  "unit": "كوب",
+  "g": 248.0,
+  "kcal": 112,
+  "p": 1.7,
+  "c": 25.8,
+  "f": 0.5,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 09206)",
+  "est": false
+ },
+ {
+  "id": "apple-juice",
+  "ar": [
+   "عصير تفاح"
+  ],
+  "en": "Apple juice, canned or bottled, unsweetened, without added ascorbic acid",
+  "unit": "كوب",
+  "g": 248.0,
+  "kcal": 114,
+  "p": 0.2,
+  "c": 28.0,
+  "f": 0.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 09016)",
+  "est": false
+ },
+ {
+  "id": "mango-nectar",
+  "ar": [
+   "عصير مانجو",
+   "مانجو نكتار"
+  ],
+  "en": "Mango nectar, canned",
+  "unit": "كوب",
+  "g": 251.0,
+  "kcal": 128,
+  "p": 0.3,
+  "c": 32.9,
+  "f": 0.2,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 09436)",
+  "est": false
+ },
+ {
+  "id": "cola",
+  "ar": [
+   "بيبسي",
+   "كوكا كولا",
+   "كولا",
+   "مشروب غازي"
+  ],
+  "en": "Beverages, carbonated, cola, regular",
+  "unit": "علبة 355 مل",
+  "g": 370.0,
+  "kcal": 155,
+  "p": 0.0,
+  "c": 38.3,
+  "f": 0.9,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 14148)",
+  "est": false
+ },
+ {
+  "id": "cola-diet",
+  "ar": [
+   "بيبسي دايت",
+   "كولا دايت",
+   "زيرو"
+  ],
+  "en": "Beverages, carbonated, low calorie, cola or pepper-type, with aspartame, without caffeine",
+  "unit": "علبة 355 مل",
+  "g": 355.0,
+  "kcal": 4,
+  "p": 0.4,
+  "c": 0.4,
+  "f": 0.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 14146)",
+  "est": false
+ },
+ {
+  "id": "lemon-lime-soda",
+  "ar": [
+   "سفن أب",
+   "سبرايت",
+   "ميرندا ليمون"
+  ],
+  "en": "Beverages, carbonated, lemon-lime soda, no caffeine",
+  "unit": "علبة 355 مل",
+  "g": 368.0,
+  "kcal": 151,
+  "p": 0.3,
+  "c": 38.3,
+  "f": 0.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 14144)",
+  "est": false
+ },
+ {
+  "id": "red-bull",
+  "ar": [
+   "ريد بول",
+   "مشروب طاقة",
+   "ردبل"
+  ],
+  "en": "Beverages, Energy drink, RED BULL",
+  "unit": "علبة 250 مل",
+  "g": 260.0,
+  "kcal": 112,
+  "p": 1.2,
+  "c": 26.6,
+  "f": 0.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 14154)",
+  "est": false
+ },
+ {
+  "id": "red-bull-sf",
+  "ar": [
+   "ريد بول بدون سكر",
+   "مشروب طاقة دايت"
+  ],
+  "en": "Beverages, Energy drink, RED BULL, sugar free, with added caffeine, niacin, pantothenic acid, vitamins B6 and B12",
+  "unit": "علبة 250 مل",
+  "g": 250.0,
+  "kcal": 12,
+  "p": 0.6,
+  "c": 1.8,
+  "f": 0.2,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 14156)",
+  "est": false
+ },
+ {
+  "id": "iced-tea-lemon",
+  "ar": [
+   "شاي مثلج",
+   "ايس تي",
+   "شاي ليمون معلب"
+  ],
+  "en": "Beverages, tea, black, ready-to-drink, lemon, sweetened",
+  "unit": "علبة 340 مل",
+  "g": 340.0,
+  "kcal": 153,
+  "p": 0.0,
+  "c": 36.7,
+  "f": 0.7,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 14199)",
+  "est": false
+ },
+ {
+  "id": "milkshake-choc",
+  "ar": [
+   "ميلك شيك شوكولاتة",
+   "ميلك شيك"
+  ],
+  "en": "Milk shakes, thick chocolate",
+  "unit": "كوب كبير",
+  "g": 300.0,
+  "kcal": 357,
+  "p": 9.1,
+  "c": 63.4,
+  "f": 8.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 01110)",
+  "est": false
+ },
+ {
+  "id": "espresso",
+  "ar": [
+   "اسبريسو",
+   "إسبريسو"
+  ],
+  "en": "Beverages, coffee, brewed, espresso, restaurant-prepared",
+  "unit": "شوت 30 مل",
+  "g": 30.0,
+  "kcal": 3,
+  "p": 0.0,
+  "c": 0.5,
+  "f": 0.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 14210)",
+  "est": false
+ },
+ {
+  "id": "whey-isolate",
+  "ar": [
+   "واي بروتين",
+   "بروتين باودر",
+   "سكوب بروتين",
+   "بروتين ايزوليت"
+  ],
+  "en": "Beverages, Whey protein powder isolate",
+  "unit": "سكوب",
+  "g": 30.0,
+  "kcal": 108,
+  "p": 17.4,
+  "c": 8.7,
+  "f": 0.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 14058)",
+  "est": false
+ },
+ {
+  "id": "popcorn-air",
+  "ar": [
+   "فشار",
+   "بوب كورن"
+  ],
+  "en": "Snacks, popcorn, air-popped",
+  "unit": "كوب",
+  "g": 8.0,
+  "kcal": 31,
+  "p": 1.0,
+  "c": 6.2,
+  "f": 0.4,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 19034)",
+  "est": false
+ },
+ {
+  "id": "popcorn-micro",
+  "ar": [
+   "فشار مايكرويف",
+   "بوب كورن بالزبدة"
+  ],
+  "en": "Snacks, popcorn, oil-popped, microwave, regular flavor, no trans fat",
+  "unit": "كوب",
+  "g": 11.0,
+  "kcal": 64,
+  "p": 0.8,
+  "c": 5.0,
+  "f": 4.8,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 19035)",
+  "est": false
+ },
+ {
+  "id": "pretzels",
+  "ar": [
+   "بريتزل",
+   "بريتزل مملح"
+  ],
+  "en": "Snacks, pretzels, hard, plain, salted",
+  "unit": "حفنة 28 غ",
+  "g": 28.0,
+  "kcal": 108,
+  "p": 2.8,
+  "c": 22.5,
+  "f": 0.8,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 19047)",
+  "est": false
+ },
+ {
+  "id": "tortilla-chips",
+  "ar": [
+   "دوريتوس",
+   "تورتيلا شيبس",
+   "ناتشوز"
+  ],
+  "en": "Snacks, tortilla chips, plain, white corn, salted",
+  "unit": "كيس 28 غ",
+  "g": 28.0,
+  "kcal": 132,
+  "p": 2.0,
+  "c": 19.0,
+  "f": 5.8,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 19056)",
+  "est": false
+ },
+ {
+  "id": "granola-bar",
+  "ar": [
+   "جرانولا بار",
+   "بار شوفان"
+  ],
+  "en": "Snacks, granola bars, hard, plain",
+  "unit": "حبة",
+  "g": 21.0,
+  "kcal": 99,
+  "p": 2.1,
+  "c": 13.5,
+  "f": 4.2,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 19015)",
+  "est": false
+ },
+ {
+  "id": "snickers",
+  "ar": [
+   "سنكرز",
+   "سنيكرز"
+  ],
+  "en": "Candies, MARS SNACKFOOD US, SNICKERS Bar",
+  "unit": "حبة 52 غ",
+  "g": 52.0,
+  "kcal": 255,
+  "p": 3.9,
+  "c": 32.0,
+  "f": 12.4,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 19155)",
+  "est": false
+ },
+ {
+  "id": "mms",
+  "ar": [
+   "ام اند ام",
+   "إم آند إمز",
+   "ام ام"
+  ],
+  "en": "Candies, MARS SNACKFOOD US, M&M's Milk Chocolate Candies",
+  "unit": "كيس 48 غ",
+  "g": 48.0,
+  "kcal": 236,
+  "p": 2.1,
+  "c": 34.2,
+  "f": 10.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 19141)",
+  "est": false
+ },
+ {
+  "id": "kitkat",
+  "ar": [
+   "كيت كات",
+   "كتكات"
+  ],
+  "en": "Candies, KIT KAT Wafer Bar",
+  "unit": "حبة 42 غ",
+  "g": 42.0,
+  "kcal": 218,
+  "p": 2.7,
+  "c": 27.1,
+  "f": 10.9,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 19109)",
+  "est": false
+ },
+ {
+  "id": "twix",
+  "ar": [
+   "تويكس"
+  ],
+  "en": "Candies, MARS SNACKFOOD US, TWIX Caramel Cookie Bars",
+  "unit": "حبة 50 غ",
+  "g": 50.0,
+  "kcal": 251,
+  "p": 2.5,
+  "c": 32.4,
+  "f": 12.4,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 19160)",
+  "est": false
+ },
+ {
+  "id": "gummies",
+  "ar": [
+   "حلاو جيلي",
+   "جيلي بينز",
+   "حلاوة جيلاتين",
+   "هاريبو"
+  ],
+  "en": "Candies, gumdrops, starch jelly pieces",
+  "unit": "حفنة 28 غ",
+  "g": 28.0,
+  "kcal": 111,
+  "p": 0.0,
+  "c": 27.7,
+  "f": 0.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 19106)",
+  "est": false
+ },
+ {
+  "id": "halva",
+  "ar": [
+   "حلاوة طحينية",
+   "حلاوة",
+   "طحينية حلاوة"
+  ],
+  "en": "Candies, halavah, plain",
+  "unit": "قطعة 30 غ",
+  "g": 30.0,
+  "kcal": 141,
+  "p": 3.7,
+  "c": 18.1,
+  "f": 6.5,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 19117)",
+  "est": false
+ },
+ {
+  "id": "marshmallow",
+  "ar": [
+   "خطمي",
+   "مارشملو",
+   "مارشميلو"
+  ],
+  "en": "Candies, marshmallows",
+  "unit": "حبة",
+  "g": 7.0,
+  "kcal": 22,
+  "p": 0.1,
+  "c": 5.7,
+  "f": 0.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 19116)",
+  "est": false
+ },
+ {
+  "id": "ice-cream-choc",
+  "ar": [
+   "آيسكريم شوكولاتة",
+   "ايس كريم شوكولاته"
+  ],
+  "en": "Ice creams, chocolate",
+  "unit": "نص كوب",
+  "g": 66.0,
+  "kcal": 143,
+  "p": 2.5,
+  "c": 18.6,
+  "f": 7.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 19270)",
+  "est": false
+ },
+ {
+  "id": "frozen-yogurt",
+  "ar": [
+   "فروزن يوقرت",
+   "زبادي مثلج"
+  ],
+  "en": "Frozen yogurts, vanilla, soft-serve",
+  "unit": "نص كوب",
+  "g": 72.0,
+  "kcal": 114,
+  "p": 2.9,
+  "c": 17.4,
+  "f": 4.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 19293)",
+  "est": false
+ },
+ {
+  "id": "pudding-choc",
+  "ar": [
+   "بودينق شوكولاتة",
+   "بودنج"
+  ],
+  "en": "Puddings, chocolate, ready-to-eat",
+  "unit": "علبة",
+  "g": 113.0,
+  "kcal": 160,
+  "p": 2.4,
+  "c": 26.0,
+  "f": 5.2,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 19183)",
+  "est": false
+ },
+ {
+  "id": "jelly",
+  "ar": [
+   "جيلي",
+   "جلي فواكه"
+  ],
+  "en": "Gelatin desserts, dry mix, prepared with water",
+  "unit": "نص كوب",
+  "g": 135.0,
+  "kcal": 84,
+  "p": 1.6,
+  "c": 19.2,
+  "f": 0.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 19173)",
+  "est": false
+ },
+ {
+  "id": "mcd-bigmac",
+  "ar": [
+   "بيق ماك",
+   "بيغ ماك",
+   "بق ماك"
+  ],
+  "en": "McDONALD'S, BIG MAC",
+  "unit": "ساندويتش",
+  "g": 219.0,
+  "kcal": 563,
+  "p": 25.9,
+  "c": 44.0,
+  "f": 32.8,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21237)",
+  "est": false
+ },
+ {
+  "id": "mcd-qp-cheese",
+  "ar": [
+   "كوارتر باوندر",
+   "كوارتر باوندر بالجبن"
+  ],
+  "en": "McDONALD'S, QUARTER POUNDER with Cheese",
+  "unit": "ساندويتش",
+  "g": 199.0,
+  "kcal": 513,
+  "p": 29.0,
+  "c": 39.7,
+  "f": 28.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21235)",
+  "est": false
+ },
+ {
+  "id": "mcd-cheeseburger",
+  "ar": [
+   "تشيز برجر ماكدونالدز",
+   "تشيز برقر"
+  ],
+  "en": "McDONALD'S, Cheeseburger",
+  "unit": "ساندويتش",
+  "g": 119.0,
+  "kcal": 313,
+  "p": 15.4,
+  "c": 33.1,
+  "f": 14.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21233)",
+  "est": false
+ },
+ {
+  "id": "mcd-hamburger",
+  "ar": [
+   "هامبرجر ماكدونالدز",
+   "همبرقر"
+  ],
+  "en": "McDONALD'S, Hamburger",
+  "unit": "ساندويتش",
+  "g": 95.0,
+  "kcal": 251,
+  "p": 12.3,
+  "c": 28.8,
+  "f": 9.6,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21228)",
+  "est": false
+ },
+ {
+  "id": "mcd-mcchicken",
+  "ar": [
+   "ماك تشيكن",
+   "ماك دجاج"
+  ],
+  "en": "McDONALD'S, McCHICKEN Sandwich",
+  "unit": "ساندويتش",
+  "g": 131.0,
+  "kcal": 358,
+  "p": 13.7,
+  "c": 36.6,
+  "f": 17.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21355)",
+  "est": false
+ },
+ {
+  "id": "mcd-filetofish",
+  "ar": [
+   "فيليه أو فيش",
+   "ساندويتش سمك ماك"
+  ],
+  "en": "McDONALD'S, FILET-O-FISH",
+  "unit": "ساندويتش",
+  "g": 134.0,
+  "kcal": 378,
+  "p": 15.1,
+  "c": 35.4,
+  "f": 19.6,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21232)",
+  "est": false
+ },
+ {
+  "id": "mcd-fries",
+  "ar": [
+   "بطاطس ماكدونالدز",
+   "فرايز ماك"
+  ],
+  "en": "McDONALD'S, french fries",
+  "unit": "وسط",
+  "g": 117.0,
+  "kcal": 378,
+  "p": 4.0,
+  "c": 49.8,
+  "f": 18.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21238)",
+  "est": false
+ },
+ {
+  "id": "mcd-eggmcmuffin",
+  "ar": [
+   "ايق ماك مافن",
+   "مافن بيض"
+  ],
+  "en": "McDONALD'S, Egg McMUFFIN",
+  "unit": "حبة",
+  "g": 126.0,
+  "kcal": 287,
+  "p": 17.2,
+  "c": 27.3,
+  "f": 12.2,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21357)",
+  "est": false
+ },
+ {
+  "id": "mcd-hashbrown",
+  "ar": [
+   "هاش براون",
+   "هاشبراون"
+  ],
+  "en": "McDONALD'S, Hash Brown",
+  "unit": "حبة",
+  "g": 53.0,
+  "kcal": 144,
+  "p": 1.3,
+  "c": 15.1,
+  "f": 8.6,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21319)",
+  "est": false
+ },
+ {
+  "id": "bk-whopper",
+  "ar": [
+   "وبر",
+   "ووبر",
+   "وبر برجر كنج"
+  ],
+  "en": "BURGER KING, WHOPPER, no cheese",
+  "unit": "ساندويتش",
+  "g": 291.0,
+  "kcal": 678,
+  "p": 31.3,
+  "c": 54.0,
+  "f": 37.4,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21252)",
+  "est": false
+ },
+ {
+  "id": "bk-fries",
+  "ar": [
+   "بطاطس برجر كنج"
+  ],
+  "en": "BURGER KING, french fries",
+  "unit": "وسط",
+  "g": 117.0,
+  "kcal": 328,
+  "p": 3.8,
+  "c": 45.3,
+  "f": 14.6,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21249)",
+  "est": false
+ },
+ {
+  "id": "bk-chicken",
+  "ar": [
+   "تشيكن رويال",
+   "ساندويتش دجاج برجر كنج"
+  ],
+  "en": "BURGER KING, Original Chicken Sandwich",
+  "unit": "ساندويتش",
+  "g": 199.0,
+  "kcal": 569,
+  "p": 24.2,
+  "c": 52.2,
+  "f": 29.2,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21259)",
+  "est": false
+ },
+ {
+  "id": "kfc-breast",
+  "ar": [
+   "صدر كنتاكي",
+   "كنتاكي صدر",
+   "دجاج كنتاكي"
+  ],
+  "en": "KFC, Fried Chicken, ORIGINAL RECIPE, Breast, meat and skin with breading",
+  "unit": "قطعة",
+  "g": 212.0,
+  "kcal": 490,
+  "p": 46.5,
+  "c": 13.3,
+  "f": 27.8,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21434)",
+  "est": false
+ },
+ {
+  "id": "kfc-drumstick",
+  "ar": [
+   "دبوس كنتاكي",
+   "ساق كنتاكي"
+  ],
+  "en": "KFC, Fried Chicken, ORIGINAL RECIPE, Drumstick, meat and skin with breading",
+  "unit": "قطعة",
+  "g": 75.0,
+  "kcal": 179,
+  "p": 16.7,
+  "c": 4.0,
+  "f": 10.7,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21435)",
+  "est": false
+ },
+ {
+  "id": "kfc-thigh",
+  "ar": [
+   "فخذ كنتاكي"
+  ],
+  "en": "KFC, Fried Chicken, ORIGINAL RECIPE, Thigh, meat and skin with breading",
+  "unit": "قطعة",
+  "g": 135.0,
+  "kcal": 363,
+  "p": 25.5,
+  "c": 11.4,
+  "f": 23.9,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21436)",
+  "est": false
+ },
+ {
+  "id": "kfc-wing",
+  "ar": [
+   "جناح كنتاكي"
+  ],
+  "en": "KFC, Fried Chicken, ORIGINAL RECIPE, Wing, meat and skin with breading",
+  "unit": "قطعة",
+  "g": 60.0,
+  "kcal": 178,
+  "p": 13.0,
+  "c": 6.0,
+  "f": 11.3,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21437)",
+  "est": false
+ },
+ {
+  "id": "kfc-popcorn",
+  "ar": [
+   "بوب كورن تشيكن",
+   "دجاج بوب كورن"
+  ],
+  "en": "KFC, Popcorn Chicken",
+  "unit": "علبة",
+  "g": 120.0,
+  "kcal": 421,
+  "p": 21.2,
+  "c": 25.4,
+  "f": 26.1,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21422)",
+  "est": false
+ },
+ {
+  "id": "coleslaw",
+  "ar": [
+   "كول سلو",
+   "كولسلو",
+   "سلطة ملفوف"
+  ],
+  "en": "KFC, Coleslaw",
+  "unit": "علبة",
+  "g": 112.0,
+  "kcal": 161,
+  "p": 1.0,
+  "c": 17.5,
+  "f": 9.7,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21420)",
+  "est": false
+ },
+ {
+  "id": "popeyes-breast",
+  "ar": [
+   "صدر بوبايز",
+   "بوبايز صدر"
+  ],
+  "en": "POPEYES, Fried Chicken, Mild, Breast, meat and skin with breading",
+  "unit": "قطعة",
+  "g": 194.0,
+  "kcal": 532,
+  "p": 42.0,
+  "c": 19.1,
+  "f": 32.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21456)",
+  "est": false
+ },
+ {
+  "id": "popeyes-thigh",
+  "ar": [
+   "فخذ بوبايز"
+  ],
+  "en": "POPEYES, Fried Chicken, Mild, Thigh, meat and skin with breading",
+  "unit": "قطعة",
+  "g": 138.0,
+  "kcal": 428,
+  "p": 26.4,
+  "c": 15.5,
+  "f": 29.0,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21458)",
+  "est": false
+ },
+ {
+  "id": "dominos-cheese",
+  "ar": [
+   "بيتزا دومينوز جبن",
+   "دومينوز مارقريتا"
+  ],
+  "en": "DOMINO'S 14\" Cheese Pizza, Classic Hand-Tossed Crust",
+  "unit": "شريحة",
+  "g": 108.0,
+  "kcal": 278,
+  "p": 11.7,
+  "c": 35.9,
+  "f": 9.7,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21277)",
+  "est": false
+ },
+ {
+  "id": "dominos-pepperoni",
+  "ar": [
+   "بيتزا دومينوز ببروني",
+   "ببروني دومينوز"
+  ],
+  "en": "DOMINO'S 14\" Pepperoni Pizza, Classic Hand-Tossed Crust",
+  "unit": "شريحة",
+  "g": 113.0,
+  "kcal": 308,
+  "p": 12.7,
+  "c": 36.0,
+  "f": 12.6,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21280)",
+  "est": false
+ },
+ {
+  "id": "ph-cheese",
+  "ar": [
+   "بيتزا هت جبن",
+   "بيتزا هت مارقريتا"
+  ],
+  "en": "PIZZA HUT 14\" Cheese Pizza, Pan Crust",
+  "unit": "شريحة",
+  "g": 112.0,
+  "kcal": 309,
+  "p": 12.2,
+  "c": 36.8,
+  "f": 12.6,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21294)",
+  "est": false
+ },
+ {
+  "id": "ph-pepperoni",
+  "ar": [
+   "بيتزا هت ببروني",
+   "ببروني بيتزا هت"
+  ],
+  "en": "PIZZA HUT 14\" Pepperoni Pizza, Pan Crust",
+  "unit": "شريحة",
+  "g": 113.0,
+  "kcal": 329,
+  "p": 13.0,
+  "c": 35.9,
+  "f": 14.8,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21297)",
+  "est": false
+ },
+ {
+  "id": "subway-turkey",
+  "ar": [
+   "صب واي تيركي",
+   "ساب وي ديك رومي"
+  ],
+  "en": "SUBWAY, turkey breast sub on white bread with lettuce and tomato",
+  "unit": "٦ إنش",
+  "g": 30.7,
+  "kcal": 45,
+  "p": 2.8,
+  "c": 6.9,
+  "f": 0.7,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21207)",
+  "est": false
+ },
+ {
+  "id": "chicken-tenders",
+  "ar": [
+   "تندرز",
+   "تشيكن تندرز",
+   "ستربس دجاج"
+  ],
+  "en": "Fast foods, chicken tenders",
+  "unit": "قطعة",
+  "g": 35.0,
+  "kcal": 95,
+  "p": 6.7,
+  "c": 6.0,
+  "f": 4.9,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21401)",
+  "est": false
+ },
+ {
+  "id": "fish-sandwich",
+  "ar": [
+   "ساندويتش سمك"
+  ],
+  "en": "Fast foods, fish sandwich, with tartar sauce",
+  "unit": "ساندويتش",
+  "g": 220.0,
+  "kcal": 565,
+  "p": 22.6,
+  "c": 58.7,
+  "f": 27.4,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21105)",
+  "est": false
+ },
+ {
+  "id": "hotdog",
+  "ar": [
+   "هوت دوق ساندويتش"
+  ],
+  "en": "Fast foods, hotdog, plain",
+  "unit": "ساندويتش",
+  "g": 98.0,
+  "kcal": 242,
+  "p": 10.4,
+  "c": 18.0,
+  "f": 14.5,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21118)",
+  "est": false
+ },
+ {
+  "id": "onion-rings",
+  "ar": [
+   "حلقات بصل",
+   "أونيون رينقز"
+  ],
+  "en": "Fast foods, onion rings, breaded and fried",
+  "unit": "حصة",
+  "g": 117.0,
+  "kcal": 481,
+  "p": 4.5,
+  "c": 51.0,
+  "f": 29.5,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21130)",
+  "est": false
+ },
+ {
+  "id": "taco-beef",
+  "ar": [
+   "تاكو لحم",
+   "تاكوز"
+  ],
+  "en": "Fast foods, taco with beef, cheese and lettuce, soft",
+  "unit": "حبة",
+  "g": 102.0,
+  "kcal": 210,
+  "p": 9.4,
+  "c": 20.6,
+  "f": 9.9,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21486)",
+  "est": false
+ },
+ {
+  "id": "croissant-egg-cheese",
+  "ar": [
+   "كرواسون بيض وجبن"
+  ],
+  "en": "Fast foods, croissant, with egg and cheese",
+  "unit": "حبة",
+  "g": 127.0,
+  "kcal": 386,
+  "p": 12.8,
+  "c": 28.5,
+  "f": 24.7,
+  "src": "USDA SR28",
+  "url": "https://fdc.nal.usda.gov (NDB 21011)",
+  "est": false
+ }
 ]

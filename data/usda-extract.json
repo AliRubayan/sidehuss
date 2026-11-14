@@ -1,0 +1,5294 @@
+{
+"01009": {
+"id": "01009",
+"desc": "Cheese, cheddar",
+"grp": "0100",
+"p": 22.87,
+"f": 33.31,
+"c": 3.09,
+"kcal": 404.0,
+"w": [
+[
+1.0,
+"cup, diced",
+132.0
+],
+[
+1.0,
+"cup, melted",
+244.0
+],
+[
+1.0,
+"cup, shredded",
+113.0
+],
+[
+1.0,
+"oz",
+28.35
+],
+[
+1.0,
+"cubic inch",
+17.0
+],
+[
+1.0,
+"slice (1 oz)",
+28.0
+]
+]
+},
+"01018": {
+"id": "01018",
+"desc": "Cheese, edam",
+"grp": "0100",
+"p": 24.99,
+"f": 27.8,
+"c": 1.43,
+"kcal": 357.0,
+"w": [
+[
+1.0,
+"oz",
+28.35
+],
+[
+1.0,
+"package (7 oz)",
+198.0
+]
+]
+},
+"01022": {
+"id": "01022",
+"desc": "Cheese, gouda",
+"grp": "0100",
+"p": 24.94,
+"f": 27.44,
+"c": 2.22,
+"kcal": 356.0,
+"w": [
+[
+1.0,
+"oz",
+28.35
+],
+[
+1.0,
+"package (7 oz)",
+198.0
+]
+]
+},
+"01029": {
+"id": "01029",
+"desc": "Cheese, mozzarella, low moisture, part-skim",
+"grp": "0100",
+"p": 23.75,
+"f": 19.78,
+"c": 5.58,
+"kcal": 295.0,
+"w": [
+[
+1.0,
+"cup, diced",
+132.0
+],
+[
+1.0,
+"cup, shredded",
+113.0
+],
+[
+1.0,
+"oz",
+28.35
+],
+[
+1.0,
+"cubic inch",
+18.0
+],
+[
+1.0,
+"slice (1 oz)",
+28.0
+]
+]
+},
+"01032": {
+"id": "01032",
+"desc": "Cheese, parmesan, grated",
+"grp": "0100",
+"p": 28.42,
+"f": 27.84,
+"c": 13.91,
+"kcal": 420.0,
+"w": [
+[
+1.0,
+"cup",
+100.0
+],
+[
+1.0,
+"tbsp",
+5.0
+],
+[
+1.0,
+"oz",
+28.35
+]
+]
+},
+"01036": {
+"id": "01036",
+"desc": "Cheese, ricotta, whole milk",
+"grp": "0100",
+"p": 11.26,
+"f": 12.98,
+"c": 3.04,
+"kcal": 174.0,
+"w": [
+[
+0.5,
+"cup",
+124.0
+],
+[
+1.0,
+"cup",
+246.0
+]
+]
+},
+"01048": {
+"id": "01048",
+"desc": "Cheese spread, pasteurized process, American",
+"grp": "0100",
+"p": 16.41,
+"f": 21.23,
+"c": 8.73,
+"kcal": 290.0,
+"w": [
+[
+1.0,
+"cup, diced",
+140.0
+],
+[
+1.0,
+"cup",
+244.0
+],
+[
+1.0,
+"jar (5 oz)",
+128.0
+],
+[
+1.0,
+"cubic inch",
+18.0
+],
+[
+1.0,
+"jar (5 oz)",
+142.0
+],
+[
+1.0,
+"slice",
+34.0
+],
+[
+1.0,
+"slice, thin",
+14.0
+]
+]
+},
+"01053": {
+"id": "01053",
+"desc": "Cream, fluid, heavy whipping",
+"grp": "0100",
+"p": 2.84,
+"f": 36.08,
+"c": 2.74,
+"kcal": 340.0,
+"w": [
+[
+1.0,
+"cup, whipped",
+120.0
+],
+[
+1.0,
+"cup, fluid (yields 2 cups whipped)",
+238.0
+],
+[
+1.0,
+"tbsp",
+15.0
+],
+[
+1.0,
+"fl oz",
+29.8
+]
+]
+},
+"01054": {
+"id": "01054",
+"desc": "Cream, whipped, cream topping, pressurized",
+"grp": "0100",
+"p": 3.2,
+"f": 22.22,
+"c": 12.49,
+"kcal": 257.0,
+"w": [
+[
+1.0,
+"cup",
+60.0
+],
+[
+1.0,
+"tbsp",
+3.0
+]
+]
+},
+"01056": {
+"id": "01056",
+"desc": "Cream, sour, cultured",
+"grp": "0100",
+"p": 2.44,
+"f": 19.35,
+"c": 4.63,
+"kcal": 198.0,
+"w": [
+[
+1.0,
+"tbsp",
+12.0
+],
+[
+1.0,
+"cup",
+230.0
+]
+]
+},
+"01079": {
+"id": "01079",
+"desc": "Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D",
+"grp": "0100",
+"p": 3.3,
+"f": 1.98,
+"c": 4.8,
+"kcal": 50.0,
+"w": [
+[
+1.0,
+"cup",
+244.0
+],
+[
+1.0,
+"fl oz",
+30.5
+],
+[
+1.0,
+"quart",
+976.0
+]
+]
+},
+"01082": {
+"id": "01082",
+"desc": "Milk, lowfat, fluid, 1% milkfat, with added vitamin A and vitamin D",
+"grp": "0100",
+"p": 3.37,
+"f": 0.97,
+"c": 4.99,
+"kcal": 42.0,
+"w": [
+[
+1.0,
+"cup",
+244.0
+],
+[
+1.0,
+"fl oz",
+30.5
+],
+[
+1.0,
+"quart",
+976.0
+]
+]
+},
+"01085": {
+"id": "01085",
+"desc": "Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)",
+"grp": "0100",
+"p": 3.37,
+"f": 0.08,
+"c": 4.96,
+"kcal": 34.0,
+"w": [
+[
+1.0,
+"cup",
+245.0
+],
+[
+1.0,
+"fl oz",
+30.6
+],
+[
+1.0,
+"quart",
+980.0
+]
+]
+},
+"01088": {
+"id": "01088",
+"desc": "Milk, buttermilk, fluid, cultured, lowfat",
+"grp": "0100",
+"p": 3.31,
+"f": 0.88,
+"c": 4.79,
+"kcal": 40.0,
+"w": [
+[
+1.0,
+"cup",
+245.0
+],
+[
+1.0,
+"fl oz",
+30.6
+],
+[
+1.0,
+"quart",
+980.0
+]
+]
+},
+"01110": {
+"id": "01110",
+"desc": "Milk shakes, thick chocolate",
+"grp": "0100",
+"p": 3.05,
+"f": 2.7,
+"c": 21.15,
+"kcal": 119.0,
+"w": [
+[
+1.0,
+"fl oz",
+28.4
+],
+[
+1.0,
+"container (10.6 oz)",
+300.0
+]
+]
+},
+"01117": {
+"id": "01117",
+"desc": "Yogurt, plain, low fat, 12 grams protein per 8 ounce",
+"grp": "0100",
+"p": 5.25,
+"f": 1.55,
+"c": 7.04,
+"kcal": 63.0,
+"w": [
+[
+1.0,
+"container (6 oz)",
+170.0
+],
+[
+1.0,
+"container (8 oz)",
+227.0
+],
+[
+0.5,
+"container (4 oz)",
+113.0
+],
+[
+1.0,
+"cup (8 fl oz)",
+245.0
+]
+]
+},
+"01130": {
+"id": "01130",
+"desc": "Egg, whole, cooked, omelet",
+"grp": "0100",
+"p": 10.57,
+"f": 11.66,
+"c": 0.64,
+"kcal": 154.0,
+"w": [
+[
+1.0,
+"tbsp",
+15.0
+],
+[
+1.0,
+"large",
+61.0
+]
+]
+},
+"01132": {
+"id": "01132",
+"desc": "Egg, whole, cooked, scrambled",
+"grp": "0100",
+"p": 9.99,
+"f": 10.98,
+"c": 1.61,
+"kcal": 149.0,
+"w": [
+[
+1.0,
+"large",
+61.0
+],
+[
+1.0,
+"tbsp",
+13.7
+],
+[
+1.0,
+"cup",
+220.0
+]
+]
+},
+"01202": {
+"id": "01202",
+"desc": "Milk, chocolate, fluid, commercial, reduced fat, with added calcium",
+"grp": "0100",
+"p": 2.99,
+"f": 1.9,
+"c": 12.13,
+"kcal": 78.0,
+"w": [
+[
+1.0,
+"cup",
+250.0
+],
+[
+1.0,
+"fl oz",
+31.2
+],
+[
+1.0,
+"quart",
+1000.0
+]
+]
+},
+"01287": {
+"id": "01287",
+"desc": "Yogurt, Greek, plain, lowfat",
+"grp": "0100",
+"p": 9.95,
+"f": 1.92,
+"c": 3.94,
+"kcal": 73.0,
+"w": [
+[
+1.0,
+"container (7 oz)",
+200.0
+]
+]
+},
+"01289": {
+"id": "01289",
+"desc": "Kefir, lowfat, plain, LIFEWAY",
+"grp": "0100",
+"p": 3.79,
+"f": 0.93,
+"c": 4.48,
+"kcal": 41.0
+},
+"02046": {
+"id": "02046",
+"desc": "Mustard, prepared, yellow",
+"grp": "0200",
+"p": 3.74,
+"f": 3.34,
+"c": 5.83,
+"kcal": 60.0,
+"w": [
+[
+1.0,
+"tsp or 1 packet",
+5.0
+],
+[
+1.0,
+"cup",
+249.0
+]
+]
+},
+"02065": {
+"id": "02065",
+"desc": "Spearmint, fresh",
+"grp": "0200",
+"p": 3.29,
+"f": 0.73,
+"c": 8.41,
+"kcal": 44.0,
+"w": [
+[
+2.0,
+"leaves",
+0.3
+],
+[
+2.0,
+"tbsp",
+11.4
+]
+]
+},
+"04025": {
+"id": "04025",
+"desc": "Salad dressing, mayonnaise, regular",
+"grp": "0400",
+"p": 0.96,
+"f": 74.85,
+"c": 0.57,
+"kcal": 680.0,
+"w": [
+[
+1.0,
+"tbsp",
+13.8
+],
+[
+1.0,
+"cup",
+220.0
+],
+[
+1.0,
+"packet",
+10.0
+]
+]
+},
+"04114": {
+"id": "04114",
+"desc": "Salad dressing, italian dressing, commercial, regular",
+"grp": "0400",
+"p": 0.41,
+"f": 21.12,
+"c": 12.12,
+"kcal": 240.0,
+"w": [
+[
+1.0,
+"tbsp",
+14.7
+],
+[
+1.0,
+"cup",
+235.0
+]
+]
+},
+"04639": {
+"id": "04639",
+"desc": "Salad dressing, ranch dressing, regular",
+"grp": "0400",
+"p": 1.32,
+"f": 44.54,
+"c": 5.9,
+"kcal": 430.0,
+"w": [
+[
+1.0,
+"tablespoon",
+15.0
+],
+[
+1.0,
+"serving",
+30.0
+]
+]
+},
+"05000": {
+"id": "05000",
+"desc": "Chicken, broiler, rotisserie, BBQ, breast meat only",
+"grp": "0500",
+"p": 28.04,
+"f": 3.57,
+"c": 0.0,
+"kcal": 144.0,
+"w": [
+[
+3.0,
+"oz",
+85.0
+],
+[
+1.0,
+"breast",
+384.0
+]
+]
+},
+"05028": {
+"id": "05028",
+"desc": "Chicken, liver, all classes, cooked, simmered",
+"grp": "0500",
+"p": 24.46,
+"f": 6.51,
+"c": 0.87,
+"kcal": 167.0,
+"w": [
+[
+1.0,
+"liver",
+44.0
+]
+]
+},
+"05073": {
+"id": "05073",
+"desc": "Chicken, broilers or fryers, dark meat, drumstick, meat only, cooked, roasted",
+"grp": "0500",
+"p": 24.24,
+"f": 5.7,
+"c": 0.0,
+"kcal": 155.0,
+"w": [
+[
+1.0,
+"drumstick without skin",
+96.0
+],
+[
+1.0,
+"drumstick with skin",
+105.0
+]
+]
+},
+"05103": {
+"id": "05103",
+"desc": "Chicken, broilers or fryers, wing, meat and skin, cooked, roasted",
+"grp": "0500",
+"p": 23.79,
+"f": 16.87,
+"c": 0.0,
+"kcal": 254.0,
+"w": [
+[
+1.0,
+"piece",
+85.0
+]
+]
+},
+"06150": {
+"id": "06150",
+"desc": "Sauce, barbecue",
+"grp": "0600",
+"p": 0.82,
+"f": 0.63,
+"c": 40.77,
+"kcal": 172.0,
+"w": [
+[
+1.0,
+"tbsp",
+17.0
+],
+[
+0.5,
+"cup",
+143.0
+],
+[
+1.0,
+"cup",
+279.0
+]
+]
+},
+"06583": {
+"id": "06583",
+"desc": "Soup, ramen noodle, any flavor, dry",
+"grp": "0600",
+"p": 10.17,
+"f": 17.59,
+"c": 60.26,
+"kcal": 440.0,
+"w": [
+[
+1.0,
+"package without flavor packet",
+81.0
+],
+[
+1.0,
+"packet",
+5.8
+]
+]
+},
+"06631": {
+"id": "06631",
+"desc": "Sauce, hot chile, sriracha",
+"grp": "0600",
+"p": 1.93,
+"f": 0.93,
+"c": 19.16,
+"kcal": 93.0,
+"w": [
+[
+1.0,
+"tsp",
+6.5
+]
+]
+},
+"07007": {
+"id": "07007",
+"desc": "Bologna, beef",
+"grp": "0700",
+"p": 10.91,
+"f": 26.13,
+"c": 4.29,
+"kcal": 299.0,
+"w": [
+[
+1.0,
+"slice",
+30.0
+],
+[
+1.0,
+"serving",
+28.0
+]
+]
+},
+"07068": {
+"id": "07068",
+"desc": "Salami, cooked, beef",
+"grp": "0700",
+"p": 12.6,
+"f": 22.2,
+"c": 1.9,
+"kcal": 261.0,
+"w": [
+[
+1.0,
+"slice",
+26.0
+],
+[
+1.0,
+"oz",
+28.35
+]
+]
+},
+"07081": {
+"id": "07081",
+"desc": "Turkey breast, sliced, prepackaged",
+"grp": "0700",
+"p": 16.33,
+"f": 2.37,
+"c": 2.34,
+"kcal": 100.0,
+"w": [
+[
+1.0,
+"slice",
+15.0
+]
+]
+},
+"07945": {
+"id": "07945",
+"desc": "Frankfurter, beef, heated",
+"grp": "0700",
+"p": 11.69,
+"f": 29.36,
+"c": 2.66,
+"kcal": 322.0,
+"w": [
+[
+1.0,
+"frankfurter",
+48.0
+],
+[
+1.0,
+"package",
+451.0
+]
+]
+},
+"07956": {
+"id": "07956",
+"desc": "Beef sausage, fresh, cooked",
+"grp": "0700",
+"p": 18.21,
+"f": 27.98,
+"c": 0.35,
+"kcal": 332.0,
+"w": [
+[
+1.0,
+"serving",
+43.0
+]
+]
+},
+"08013": {
+"id": "08013",
+"desc": "Cereals ready-to-eat, GENERAL MILLS, CHEERIOS",
+"grp": "0800",
+"p": 12.09,
+"f": 6.73,
+"c": 73.23,
+"kcal": 376.0,
+"w": [
+[
+1.0,
+"cup (1 NLEA serving)",
+28.0
+]
+]
+},
+"08037": {
+"id": "08037",
+"desc": "Cereals ready-to-eat, granola, homemade",
+"grp": "0800",
+"p": 13.67,
+"f": 24.31,
+"c": 53.88,
+"kcal": 489.0,
+"w": [
+[
+1.0,
+"cup",
+122.0
+],
+[
+1.0,
+"oz",
+28.35
+]
+]
+},
+"08060": {
+"id": "08060",
+"desc": "Cereals ready-to-eat, KELLOGG, KELLOGG'S RAISIN BRAN",
+"grp": "0800",
+"p": 7.72,
+"f": 2.72,
+"c": 77.29,
+"kcal": 318.0,
+"w": [
+[
+1.0,
+"cup ( 1 NLEA serving)",
+59.0
+]
+]
+},
+"08069": {
+"id": "08069",
+"desc": "Cereals ready-to-eat, KELLOGG, KELLOGG'S FROSTED FLAKES",
+"grp": "0800",
+"p": 3.96,
+"f": 1.68,
+"c": 89.2,
+"kcal": 369.0,
+"w": [
+[
+0.75,
+"cup ( 1 NLEA serving)",
+30.0
+],
+[
+1.0,
+"cup",
+42.0
+]
+]
+},
+"08123": {
+"id": "08123",
+"desc": "Cereals, oats, instant, fortified, plain, prepared with water (boiling water added or microwaved)",
+"grp": "0800",
+"p": 2.37,
+"f": 1.36,
+"c": 11.67,
+"kcal": 68.0,
+"w": [
+[
+1.0,
+"cup, cooked",
+234.0
+],
+[
+1.0,
+"cup, dry, yields",
+501.0
+],
+[
+1.0,
+"oz, dry, yields",
+177.0
+],
+[
+1.0,
+"packet, dry, yields",
+177.0
+]
+]
+},
+"09016": {
+"id": "09016",
+"desc": "Apple juice, canned or bottled, unsweetened, without added ascorbic acid",
+"grp": "0900",
+"p": 0.1,
+"f": 0.13,
+"c": 11.3,
+"kcal": 46.0,
+"w": [
+[
+1.0,
+"cup",
+248.0
+],
+[
+1.0,
+"fl oz",
+31.0
+],
+[
+1.0,
+"drink box (8.45 fl oz)",
+262.0
+]
+]
+},
+"09021": {
+"id": "09021",
+"desc": "Apricots, raw",
+"grp": "0900",
+"p": 1.4,
+"f": 0.39,
+"c": 11.12,
+"kcal": 48.0,
+"w": [
+[
+1.0,
+"cup, halves",
+155.0
+],
+[
+1.0,
+"cup, sliced",
+165.0
+],
+[
+1.0,
+"apricot",
+35.0
+]
+]
+},
+"09032": {
+"id": "09032",
+"desc": "Apricots, dried, sulfured, uncooked",
+"grp": "0900",
+"p": 3.39,
+"f": 0.51,
+"c": 62.64,
+"kcal": 241.0,
+"w": [
+[
+1.0,
+"cup, halves",
+130.0
+],
+[
+1.0,
+"half",
+3.5
+]
+]
+},
+"09042": {
+"id": "09042",
+"desc": "Blackberries, raw",
+"grp": "0900",
+"p": 1.39,
+"f": 0.49,
+"c": 9.61,
+"kcal": 43.0,
+"w": [
+[
+1.0,
+"cup",
+144.0
+]
+]
+},
+"09070": {
+"id": "09070",
+"desc": "Cherries, sweet, raw",
+"grp": "0900",
+"p": 1.06,
+"f": 0.2,
+"c": 16.01,
+"kcal": 63.0,
+"w": [
+[
+1.0,
+"cup, with pits, yields",
+138.0
+],
+[
+1.0,
+"cup, without pits",
+154.0
+],
+[
+1.0,
+"cherry",
+8.2
+],
+[
+1.0,
+"NLEA serving",
+140.0
+]
+]
+},
+"09079": {
+"id": "09079",
+"desc": "Cranberries, dried, sweetened",
+"grp": "0900",
+"p": 0.17,
+"f": 1.09,
+"c": 82.8,
+"kcal": 308.0,
+"w": [
+[
+0.25,
+"cup",
+40.0
+]
+]
+},
+"09089": {
+"id": "09089",
+"desc": "Figs, raw",
+"grp": "0900",
+"p": 0.75,
+"f": 0.3,
+"c": 19.18,
+"kcal": 74.0,
+"w": [
+[
+1.0,
+"large (2-1/2\" dia)",
+64.0
+],
+[
+1.0,
+"medium (2-1/4\" dia)",
+50.0
+],
+[
+1.0,
+"small (1-1/2\" dia)",
+40.0
+]
+]
+},
+"09112": {
+"id": "09112",
+"desc": "Grapefruit, raw, pink and red, all areas",
+"grp": "0900",
+"p": 0.77,
+"f": 0.14,
+"c": 10.66,
+"kcal": 42.0,
+"w": [
+[
+1.0,
+"cup sections, with juice",
+230.0
+],
+[
+0.5,
+"fruit (3-3/4\" dia)",
+123.0
+],
+[
+1.0,
+"NLEA serving",
+154.0
+]
+]
+},
+"09139": {
+"id": "09139",
+"desc": "Guavas, common, raw",
+"grp": "0900",
+"p": 2.55,
+"f": 0.95,
+"c": 14.32,
+"kcal": 68.0,
+"w": [
+[
+1.0,
+"cup",
+165.0
+],
+[
+1.0,
+"fruit, without refuse",
+55.0
+]
+]
+},
+"09150": {
+"id": "09150",
+"desc": "Lemons, raw, without peel",
+"grp": "0900",
+"p": 1.1,
+"f": 0.3,
+"c": 9.32,
+"kcal": 29.0,
+"w": [
+[
+1.0,
+"cup, sections",
+212.0
+],
+[
+1.0,
+"fruit (2-1/8\" dia)",
+58.0
+],
+[
+1.0,
+"fruit (2-3/8\" dia)",
+84.0
+],
+[
+1.0,
+"wedge or slice (1/8 of one 2-1/8\" dia lemon)",
+7.0
+],
+[
+1.0,
+"NLEA serving",
+58.0
+]
+]
+},
+"09159": {
+"id": "09159",
+"desc": "Limes, raw",
+"grp": "0900",
+"p": 0.7,
+"f": 0.2,
+"c": 10.54,
+"kcal": 30.0,
+"w": [
+[
+1.0,
+"fruit (2\" dia)",
+67.0
+],
+[
+1.0,
+"NLEA serving",
+67.0
+]
+]
+},
+"09184": {
+"id": "09184",
+"desc": "Melons, honeydew, raw",
+"grp": "0900",
+"p": 0.54,
+"f": 0.14,
+"c": 9.09,
+"kcal": 36.0,
+"w": [
+[
+1.0,
+"cup, diced (approx 20 pieces per cup)",
+170.0
+],
+[
+1.0,
+"cup, balls",
+177.0
+],
+[
+1.0,
+"melon (5-1/4\" dia)",
+1000.0
+],
+[
+1.0,
+"melon (6\" - 7\" dia)",
+1280.0
+],
+[
+1.0,
+"wedge (1/8 of 5-1/4\" dia melon)",
+125.0
+],
+[
+1.0,
+"wedge (1/8 of 6\" to 7\" dia melon)",
+160.0
+],
+[
+10.0,
+"honeydew balls",
+138.0
+],
+[
+1.0,
+"NLEA serving",
+134.0
+]
+]
+},
+"09193": {
+"id": "09193",
+"desc": "Olives, ripe, canned (small-extra large)",
+"grp": "0900",
+"p": 0.84,
+"f": 10.68,
+"c": 6.26,
+"kcal": 115.0,
+"w": [
+[
+1.0,
+"tbsp",
+8.4
+],
+[
+1.0,
+"large",
+4.4
+],
+[
+1.0,
+"small",
+3.2
+]
+]
+},
+"09195": {
+"id": "09195",
+"desc": "Olives, pickled, canned or bottled, green",
+"grp": "0900",
+"p": 1.03,
+"f": 15.32,
+"c": 3.84,
+"kcal": 145.0,
+"w": [
+[
+1.0,
+"olive",
+2.7
+]
+]
+},
+"09206": {
+"id": "09206",
+"desc": "Orange juice, raw",
+"grp": "0900",
+"p": 0.7,
+"f": 0.2,
+"c": 10.4,
+"kcal": 45.0,
+"w": [
+[
+1.0,
+"cup",
+248.0
+],
+[
+1.0,
+"fl oz",
+31.0
+],
+[
+1.0,
+"fruit yields",
+86.0
+]
+]
+},
+"09218": {
+"id": "09218",
+"desc": "Tangerines, (mandarin oranges), raw",
+"grp": "0900",
+"p": 0.81,
+"f": 0.31,
+"c": 13.34,
+"kcal": 53.0,
+"w": [
+[
+1.0,
+"cup, sections",
+195.0
+],
+[
+1.0,
+"small (2-1/4\" dia)",
+76.0
+],
+[
+1.0,
+"medium (2-1/2\" dia)",
+88.0
+],
+[
+1.0,
+"large (2-3/4\" dia)",
+120.0
+],
+[
+1.0,
+"NLEA serving",
+109.0
+]
+]
+},
+"09226": {
+"id": "09226",
+"desc": "Papayas, raw",
+"grp": "0900",
+"p": 0.47,
+"f": 0.26,
+"c": 10.82,
+"kcal": 43.0,
+"w": [
+[
+1.0,
+"cup 1\" pieces",
+145.0
+],
+[
+1.0,
+"cup, mashed",
+230.0
+],
+[
+1.0,
+"fruit, small",
+157.0
+],
+[
+1.0,
+"fruit, large",
+781.0
+]
+]
+},
+"09279": {
+"id": "09279",
+"desc": "Plums, raw",
+"grp": "0900",
+"p": 0.7,
+"f": 0.28,
+"c": 11.42,
+"kcal": 46.0,
+"w": [
+[
+1.0,
+"cup, sliced",
+165.0
+],
+[
+1.0,
+"fruit (2-1/8\" dia)",
+66.0
+],
+[
+1.0,
+"NLEA serving",
+151.0
+]
+]
+},
+"09291": {
+"id": "09291",
+"desc": "Plums, dried (prunes), uncooked",
+"grp": "0900",
+"p": 2.18,
+"f": 0.38,
+"c": 63.88,
+"kcal": 240.0,
+"w": [
+[
+1.0,
+"cup, pitted",
+174.0
+],
+[
+1.0,
+"prune, pitted",
+9.5
+]
+]
+},
+"09302": {
+"id": "09302",
+"desc": "Raspberries, raw",
+"grp": "0900",
+"p": 1.2,
+"f": 0.65,
+"c": 11.94,
+"kcal": 52.0,
+"w": [
+[
+1.0,
+"cup",
+123.0
+],
+[
+1.0,
+"pint as purchased, yields",
+312.0
+],
+[
+10.0,
+"raspberries",
+19.0
+]
+]
+},
+"09351": {
+"id": "09351",
+"desc": "Fruit cocktail, canned, heavy syrup, drained",
+"grp": "0900",
+"p": 0.47,
+"f": 0.1,
+"c": 18.8,
+"kcal": 70.0,
+"w": [
+[
+1.0,
+"cup",
+214.0
+]
+]
+},
+"09436": {
+"id": "09436",
+"desc": "Mango nectar, canned",
+"grp": "0900",
+"p": 0.11,
+"f": 0.06,
+"c": 13.12,
+"kcal": 51.0,
+"w": [
+[
+1.0,
+"cup",
+251.0
+]
+]
+},
+"11008": {
+"id": "11008",
+"desc": "Artichokes, (globe or french), cooked, boiled, drained, without salt",
+"grp": "1100",
+"p": 2.89,
+"f": 0.34,
+"c": 11.95,
+"kcal": 53.0,
+"w": [
+[
+1.0,
+"artichoke, medium",
+120.0
+],
+[
+0.5,
+"cup hearts",
+84.0
+]
+]
+},
+"11012": {
+"id": "11012",
+"desc": "Asparagus, cooked, boiled, drained",
+"grp": "1100",
+"p": 2.4,
+"f": 0.22,
+"c": 4.11,
+"kcal": 22.0,
+"w": [
+[
+0.5,
+"cup",
+90.0
+],
+[
+4.0,
+"spears (1/2\" base)",
+60.0
+]
+]
+},
+"11053": {
+"id": "11053",
+"desc": "Beans, snap, green, cooked, boiled, drained, without salt",
+"grp": "1100",
+"p": 1.89,
+"f": 0.28,
+"c": 7.88,
+"kcal": 35.0,
+"w": [
+[
+1.0,
+"cup",
+125.0
+]
+]
+},
+"11081": {
+"id": "11081",
+"desc": "Beets, cooked, boiled, drained",
+"grp": "1100",
+"p": 1.68,
+"f": 0.18,
+"c": 9.96,
+"kcal": 44.0,
+"w": [
+[
+0.5,
+"cup slices",
+85.0
+],
+[
+2.0,
+"beets (2\" dia, sphere)",
+100.0
+]
+]
+},
+"11109": {
+"id": "11109",
+"desc": "Cabbage, raw",
+"grp": "1100",
+"p": 1.28,
+"f": 0.1,
+"c": 5.8,
+"kcal": 25.0,
+"w": [
+[
+1.0,
+"cup, chopped",
+89.0
+],
+[
+1.0,
+"cup, shredded",
+70.0
+],
+[
+1.0,
+"head, large (about 7\" dia)",
+1248.0
+],
+[
+1.0,
+"leaf, large",
+33.0
+],
+[
+1.0,
+"head, medium (about 5-3/4\" dia)",
+908.0
+],
+[
+1.0,
+"leaf, medium",
+23.0
+],
+[
+1.0,
+"head, small (about 4-1/2\" dia)",
+714.0
+],
+[
+1.0,
+"leaf",
+15.0
+]
+]
+},
+"11135": {
+"id": "11135",
+"desc": "Cauliflower, raw",
+"grp": "1100",
+"p": 1.92,
+"f": 0.28,
+"c": 4.97,
+"kcal": 25.0,
+"w": [
+[
+1.0,
+"cup chopped (1/2\" pieces)",
+107.0
+],
+[
+1.0,
+"floweret",
+13.0
+],
+[
+1.0,
+"head large (6-7\" dia.)",
+840.0
+],
+[
+1.0,
+"head medium (5-6\" dia.)",
+588.0
+],
+[
+1.0,
+"head small (4\" dia.)",
+265.0
+]
+]
+},
+"11143": {
+"id": "11143",
+"desc": "Celery, raw",
+"grp": "1100",
+"p": 0.69,
+"f": 0.17,
+"c": 2.97,
+"kcal": 16.0,
+"w": [
+[
+1.0,
+"cup chopped",
+101.0
+],
+[
+1.0,
+"NLEA serving",
+110.0
+],
+[
+1.0,
+"tbsp",
+7.5
+],
+[
+1.0,
+"stalk, large (11\"-12\" long)",
+64.0
+],
+[
+1.0,
+"stalk, medium (7-1/2\" - 8\" long)",
+40.0
+],
+[
+1.0,
+"stalk, small (5\" long)",
+17.0
+],
+[
+1.0,
+"strip (4\" long)",
+4.0
+]
+]
+},
+"11165": {
+"id": "11165",
+"desc": "Coriander (cilantro) leaves, raw",
+"grp": "1100",
+"p": 2.13,
+"f": 0.52,
+"c": 3.67,
+"kcal": 23.0,
+"w": [
+[
+0.25,
+"cup",
+4.0
+],
+[
+9.0,
+"sprigs",
+20.0
+]
+]
+},
+"11212": {
+"id": "11212",
+"desc": "Edamame, frozen, prepared",
+"grp": "1100",
+"p": 11.91,
+"f": 5.2,
+"c": 8.91,
+"kcal": 121.0,
+"w": [
+[
+1.0,
+"cup",
+155.0
+]
+]
+},
+"11215": {
+"id": "11215",
+"desc": "Garlic, raw",
+"grp": "1100",
+"p": 6.36,
+"f": 0.5,
+"c": 33.06,
+"kcal": 149.0,
+"w": [
+[
+1.0,
+"cup",
+136.0
+],
+[
+1.0,
+"tsp",
+2.8
+],
+[
+1.0,
+"clove",
+3.0
+],
+[
+3.0,
+"cloves",
+9.0
+]
+]
+},
+"11232": {
+"id": "11232",
+"desc": "Jute, potherb, cooked, boiled, drained, without salt",
+"grp": "1100",
+"p": 3.68,
+"f": 0.2,
+"c": 7.29,
+"kcal": 37.0,
+"w": [
+[
+1.0,
+"cup",
+87.0
+]
+]
+},
+"11233": {
+"id": "11233",
+"desc": "Kale, raw",
+"grp": "1100",
+"p": 4.28,
+"f": 0.93,
+"c": 8.75,
+"kcal": 49.0,
+"w": [
+[
+1.0,
+"cup 1\" pieces, loosely packed",
+16.0
+]
+]
+},
+"11252": {
+"id": "11252",
+"desc": "Lettuce, iceberg (includes crisphead types), raw",
+"grp": "1100",
+"p": 0.9,
+"f": 0.14,
+"c": 2.97,
+"kcal": 14.0,
+"w": [
+[
+1.0,
+"cup shredded",
+72.0
+],
+[
+1.0,
+"cup, chopped (1/2\" pieces, loosely packed)",
+57.0
+],
+[
+1.0,
+"head, large",
+755.0
+],
+[
+1.0,
+"head, medium (6\" dia)",
+539.0
+],
+[
+1.0,
+"head, small",
+324.0
+],
+[
+1.0,
+"leaf, large",
+15.0
+],
+[
+1.0,
+"leaf, medium",
+8.0
+],
+[
+1.0,
+"leaf, small",
+5.0
+],
+[
+1.0,
+"NLEA Serving",
+89.0
+]
+]
+},
+"11297": {
+"id": "11297",
+"desc": "Parsley, fresh",
+"grp": "1100",
+"p": 2.97,
+"f": 0.79,
+"c": 6.33,
+"kcal": 36.0,
+"w": [
+[
+1.0,
+"cup chopped",
+60.0
+],
+[
+1.0,
+"tbsp",
+3.8
+],
+[
+10.0,
+"sprigs",
+10.0
+]
+]
+},
+"11333": {
+"id": "11333",
+"desc": "Peppers, sweet, green, raw",
+"grp": "1100",
+"p": 0.86,
+"f": 0.17,
+"c": 4.64,
+"kcal": 20.0,
+"w": [
+[
+1.0,
+"cup, chopped",
+149.0
+],
+[
+1.0,
+"cup, sliced",
+92.0
+],
+[
+1.0,
+"tbsp",
+9.3
+],
+[
+1.0,
+"large (2-1/4 per lb, approx 3-3/4\" long, 3\" dia)",
+164.0
+],
+[
+1.0,
+"medium (approx 2-3/4\" long, 2-1/2\" dia)",
+119.0
+],
+[
+1.0,
+"ring (3\" dia, 1/4\" thick)",
+10.0
+],
+[
+1.0,
+"small",
+74.0
+],
+[
+10.0,
+"strips",
+27.0
+]
+]
+},
+"11423": {
+"id": "11423",
+"desc": "Pumpkin, cooked, boiled, drained, without salt",
+"grp": "1100",
+"p": 0.72,
+"f": 0.07,
+"c": 4.9,
+"kcal": 20.0,
+"w": [
+[
+1.0,
+"cup, mashed",
+245.0
+]
+]
+},
+"11429": {
+"id": "11429",
+"desc": "Radishes, raw",
+"grp": "1100",
+"p": 0.68,
+"f": 0.1,
+"c": 3.4,
+"kcal": 16.0,
+"w": [
+[
+1.0,
+"cup slices",
+116.0
+],
+[
+1.0,
+"large (1\" to 1-1/4\" dia)",
+9.0
+],
+[
+1.0,
+"medium (3/4\" to 1\" dia)",
+4.5
+],
+[
+1.0,
+"slice",
+1.0
+],
+[
+1.0,
+"small",
+2.0
+],
+[
+0.5,
+"cup slices",
+58.0
+]
+]
+},
+"11546": {
+"id": "11546",
+"desc": "Tomato products, canned, paste, without salt added",
+"grp": "1100",
+"p": 4.32,
+"f": 0.47,
+"c": 18.91,
+"kcal": 82.0,
+"w": [
+[
+0.25,
+"cup",
+66.0
+],
+[
+1.0,
+"cup",
+262.0
+],
+[
+1.0,
+"tbsp",
+16.0
+],
+[
+1.0,
+"can (6 oz)",
+170.0
+]
+]
+},
+"11584": {
+"id": "11584",
+"desc": "Vegetables, mixed, frozen, cooked, boiled, drained, without salt",
+"grp": "1100",
+"p": 2.86,
+"f": 0.15,
+"c": 13.09,
+"kcal": 65.0,
+"w": [
+[
+0.5,
+"cup",
+91.0
+],
+[
+1.0,
+"package (10 oz) yields",
+275.0
+]
+]
+},
+"11934": {
+"id": "11934",
+"desc": "Potatoes, mashed, home-prepared, whole milk and butter added",
+"grp": "1100",
+"p": 1.86,
+"f": 4.22,
+"c": 16.81,
+"kcal": 113.0,
+"w": [
+[
+1.0,
+"cup",
+210.0
+]
+]
+},
+"11935": {
+"id": "11935",
+"desc": "Catsup",
+"grp": "1100",
+"p": 1.04,
+"f": 0.1,
+"c": 27.4,
+"kcal": 101.0,
+"w": [
+[
+1.0,
+"tbsp",
+17.0
+],
+[
+1.0,
+"packet",
+9.0
+],
+[
+1.0,
+"cup",
+240.0
+]
+]
+},
+"11974": {
+"id": "11974",
+"desc": "Grape leaves, raw",
+"grp": "1100",
+"p": 5.6,
+"f": 2.12,
+"c": 17.31,
+"kcal": 93.0,
+"w": [
+[
+1.0,
+"cup",
+14.0
+],
+[
+1.0,
+"leaf",
+3.0
+]
+]
+},
+"11979": {
+"id": "11979",
+"desc": "Peppers, jalapeno, raw",
+"grp": "1100",
+"p": 0.91,
+"f": 0.37,
+"c": 6.5,
+"kcal": 29.0,
+"w": [
+[
+1.0,
+"cup, sliced",
+90.0
+],
+[
+1.0,
+"pepper",
+14.0
+]
+]
+},
+"12006": {
+"id": "12006",
+"desc": "Seeds, chia seeds, dried",
+"grp": "1200",
+"p": 16.54,
+"f": 30.74,
+"c": 42.12,
+"kcal": 486.0,
+"w": [
+[
+1.0,
+"oz",
+28.35
+]
+]
+},
+"12014": {
+"id": "12014",
+"desc": "Seeds, pumpkin and squash seed kernels, dried",
+"grp": "1200",
+"p": 30.23,
+"f": 49.05,
+"c": 10.71,
+"kcal": 559.0,
+"w": [
+[
+1.0,
+"cup",
+129.0
+],
+[
+1.0,
+"oz",
+28.35
+]
+]
+},
+"12023": {
+"id": "12023",
+"desc": "Seeds, sesame seeds, whole, dried",
+"grp": "1200",
+"p": 17.73,
+"f": 49.67,
+"c": 23.45,
+"kcal": 573.0,
+"w": [
+[
+1.0,
+"cup",
+144.0
+],
+[
+1.0,
+"tbsp",
+9.0
+]
+]
+},
+"12108": {
+"id": "12108",
+"desc": "Nuts, coconut meat, dried (desiccated), not sweetened",
+"grp": "1200",
+"p": 6.88,
+"f": 64.53,
+"c": 23.65,
+"kcal": 660.0,
+"w": [
+[
+1.0,
+"oz",
+28.35
+]
+]
+},
+"12120": {
+"id": "12120",
+"desc": "Nuts, hazelnuts or filberts",
+"grp": "1200",
+"p": 14.95,
+"f": 60.75,
+"c": 16.7,
+"kcal": 628.0,
+"w": [
+[
+1.0,
+"cup, chopped",
+115.0
+],
+[
+1.0,
+"cup, ground",
+75.0
+],
+[
+1.0,
+"cup, whole",
+135.0
+],
+[
+1.0,
+"oz (21 whole kernels)",
+28.35
+],
+[
+10.0,
+"nuts",
+14.0
+]
+]
+},
+"12131": {
+"id": "12131",
+"desc": "Nuts, macadamia nuts, raw",
+"grp": "1200",
+"p": 7.91,
+"f": 75.77,
+"c": 13.82,
+"kcal": 718.0,
+"w": [
+[
+1.0,
+"cup, whole or halves",
+134.0
+],
+[
+1.0,
+"oz (10-12 kernels)",
+28.35
+]
+]
+},
+"12142": {
+"id": "12142",
+"desc": "Nuts, pecans",
+"grp": "1200",
+"p": 9.17,
+"f": 71.97,
+"c": 13.86,
+"kcal": 691.0,
+"w": [
+[
+1.0,
+"cup, chopped",
+109.0
+],
+[
+1.0,
+"cup, halves",
+99.0
+],
+[
+1.0,
+"oz (19 halves)",
+28.35
+]
+]
+},
+"12220": {
+"id": "12220",
+"desc": "Seeds, flaxseed",
+"grp": "1200",
+"p": 18.29,
+"f": 42.16,
+"c": 28.88,
+"kcal": 534.0,
+"w": [
+[
+1.0,
+"tbsp, whole",
+10.3
+],
+[
+1.0,
+"cup, whole",
+168.0
+],
+[
+1.0,
+"tbsp, ground",
+7.0
+],
+[
+1.0,
+"tsp, whole",
+3.4
+],
+[
+1.0,
+"tsp, ground",
+2.5
+]
+]
+},
+"12537": {
+"id": "12537",
+"desc": "Seeds, sunflower seed kernels, dry roasted, with salt added",
+"grp": "1200",
+"p": 19.33,
+"f": 49.8,
+"c": 24.07,
+"kcal": 582.0,
+"w": [
+[
+1.0,
+"cup",
+128.0
+],
+[
+1.0,
+"oz",
+28.35
+]
+]
+},
+"12635": {
+"id": "12635",
+"desc": "Nuts, mixed nuts, dry roasted, with peanuts, with salt added",
+"grp": "1200",
+"p": 17.3,
+"f": 51.45,
+"c": 25.35,
+"kcal": 594.0,
+"w": [
+[
+1.0,
+"cup",
+137.0
+],
+[
+1.0,
+"oz",
+28.35
+]
+]
+},
+"13932": {
+"id": "13932",
+"desc": "Beef, top sirloin, steak, separable lean and fat, trimmed to 1/8\" fat, choice, cooked, broiled",
+"grp": "1300",
+"p": 26.8,
+"f": 15.75,
+"c": 0.0,
+"kcal": 257.0,
+"w": [
+[
+3.0,
+"oz",
+85.0
+],
+[
+1.0,
+"piece, cooked, excluding refuse (yield from 1 lb raw meat with refuse)",
+306.0
+]
+]
+},
+"13952": {
+"id": "13952",
+"desc": "Beef, rib eye, small end (ribs 10-12), separable lean and fat, trimmed to 0\" fat, all grades, cooked, broiled",
+"grp": "1300",
+"p": 27.27,
+"f": 14.74,
+"c": 0.0,
+"kcal": 249.0,
+"w": [
+[
+3.0,
+"oz",
+85.0
+],
+[
+1.0,
+"steak (yield from 295 g raw meat)",
+233.0
+]
+]
+},
+"14058": {
+"id": "14058",
+"desc": "Beverages, Whey protein powder isolate",
+"grp": "1400",
+"p": 58.14,
+"f": 1.16,
+"c": 29.07,
+"kcal": 359.0,
+"w": [
+[
+3.0,
+"scoop",
+86.0
+]
+]
+},
+"14090": {
+"id": "14090",
+"desc": "Beverages, Coconut water, ready-to-drink, unsweetened",
+"grp": "1400",
+"p": 0.22,
+"f": 0.0,
+"c": 4.24,
+"kcal": 18.0,
+"w": [
+[
+1.0,
+"cup",
+245.0
+]
+]
+},
+"14144": {
+"id": "14144",
+"desc": "Beverages, carbonated, lemon-lime soda, no caffeine",
+"grp": "1400",
+"p": 0.09,
+"f": 0.0,
+"c": 10.42,
+"kcal": 41.0,
+"w": [
+[
+1.0,
+"fl oz",
+30.8
+],
+[
+1.0,
+"drink (12 fl oz)",
+368.0
+],
+[
+1.0,
+"drink, small (16 fl oz)",
+491.0
+],
+[
+1.0,
+"drink, medium (22 fl oz)",
+675.0
+],
+[
+1.0,
+"drink, large (32 fl oz)",
+982.0
+],
+[
+1.0,
+"drink, extra large (44 fl oz)",
+1351.0
+]
+]
+},
+"14146": {
+"id": "14146",
+"desc": "Beverages, carbonated, low calorie, cola or pepper-type, with aspartame, without caffeine",
+"grp": "1400",
+"p": 0.12,
+"f": 0.0,
+"c": 0.12,
+"kcal": 1.0,
+"w": [
+[
+1.0,
+"fl oz",
+29.6
+],
+[
+1.0,
+"can or bottle (16 fl oz)",
+474.0
+],
+[
+1.0,
+"can (12 fl oz)",
+355.0
+],
+[
+1.0,
+"drink, small (16 fl oz)",
+474.0
+],
+[
+1.0,
+"drink, medium (22 fl oz)",
+651.0
+],
+[
+1.0,
+"drink, large (32 fl oz)",
+947.0
+],
+[
+1.0,
+"drink, extra large (44 fl oz)",
+1302.0
+]
+]
+},
+"14148": {
+"id": "14148",
+"desc": "Beverages, carbonated, cola, regular",
+"grp": "1400",
+"p": 0.0,
+"f": 0.25,
+"c": 10.36,
+"kcal": 42.0,
+"w": [
+[
+1.0,
+"fl oz",
+30.7
+],
+[
+1.0,
+"can or bottle (12 fl oz)",
+370.0
+],
+[
+1.0,
+"can or bottle (16 fl oz)",
+492.0
+],
+[
+1.0,
+"drink, small (16 fl oz)",
+492.0
+],
+[
+1.0,
+"drink, medium (22 fl oz)",
+676.0
+],
+[
+1.0,
+"drink, large (32 fl oz)",
+984.0
+],
+[
+1.0,
+"drink, extra large (44 fl oz)",
+1353.0
+]
+]
+},
+"14154": {
+"id": "14154",
+"desc": "Beverages, Energy drink, RED BULL",
+"grp": "1400",
+"p": 0.46,
+"f": 0.0,
+"c": 10.23,
+"kcal": 43.0,
+"w": [
+[
+1.0,
+"can 8.4 fl oz",
+258.0
+],
+[
+1.0,
+"serving 12 fl oz",
+369.0
+],
+[
+1.0,
+"serving 16 fl oz",
+492.0
+]
+]
+},
+"14156": {
+"id": "14156",
+"desc": "Beverages, Energy drink, RED BULL, sugar free, with added caffeine, niacin, pantothenic acid, vitamins B6 and B12",
+"grp": "1400",
+"p": 0.25,
+"f": 0.08,
+"c": 0.7,
+"kcal": 5.0,
+"w": [
+[
+1.0,
+"serving 8.3 fl oz can",
+250.0
+]
+]
+},
+"14199": {
+"id": "14199",
+"desc": "Beverages, tea, black, ready-to-drink, lemon, sweetened",
+"grp": "1400",
+"p": 0.0,
+"f": 0.22,
+"c": 10.8,
+"kcal": 45.0,
+"w": [
+[
+1.0,
+"cup",
+271.0
+]
+]
+},
+"14210": {
+"id": "14210",
+"desc": "Beverages, coffee, brewed, espresso, restaurant-prepared",
+"grp": "1400",
+"p": 0.12,
+"f": 0.18,
+"c": 1.67,
+"kcal": 9.0,
+"w": [
+[
+1.0,
+"fl oz",
+29.6
+]
+]
+},
+"15016": {
+"id": "15016",
+"desc": "Fish, cod, Atlantic, cooked, dry heat",
+"grp": "1500",
+"p": 22.83,
+"f": 0.86,
+"c": 0.0,
+"kcal": 105.0,
+"w": [
+[
+3.0,
+"oz",
+85.0
+],
+[
+1.0,
+"fillet",
+180.0
+]
+]
+},
+"15092": {
+"id": "15092",
+"desc": "Fish, sea bass, mixed species, cooked, dry heat",
+"grp": "1500",
+"p": 23.63,
+"f": 2.56,
+"c": 0.0,
+"kcal": 124.0,
+"w": [
+[
+1.0,
+"fillet",
+101.0
+],
+[
+3.0,
+"oz",
+85.0
+]
+]
+},
+"15102": {
+"id": "15102",
+"desc": "Fish, snapper, mixed species, cooked, dry heat",
+"grp": "1500",
+"p": 26.3,
+"f": 1.72,
+"c": 0.0,
+"kcal": 128.0,
+"w": [
+[
+3.0,
+"oz",
+85.0
+],
+[
+1.0,
+"fillet",
+170.0
+]
+]
+},
+"15140": {
+"id": "15140",
+"desc": "Crustaceans, crab, blue, cooked, moist heat",
+"grp": "1500",
+"p": 17.88,
+"f": 0.74,
+"c": 0.0,
+"kcal": 83.0,
+"w": [
+[
+1.0,
+"cup, flaked and pieces",
+118.0
+],
+[
+1.0,
+"cup (not packed)",
+135.0
+],
+[
+1.0,
+"oz",
+28.35
+],
+[
+3.0,
+"oz",
+85.0
+]
+]
+},
+"15176": {
+"id": "15176",
+"desc": "Mollusks, squid, mixed species, cooked, fried",
+"grp": "1500",
+"p": 17.94,
+"f": 7.48,
+"c": 7.79,
+"kcal": 175.0,
+"w": [
+[
+3.0,
+"oz",
+85.0
+]
+]
+},
+"15200": {
+"id": "15200",
+"desc": "Fish, mackerel, king, cooked, dry heat",
+"grp": "1500",
+"p": 26.0,
+"f": 2.56,
+"c": 0.0,
+"kcal": 134.0,
+"w": [
+[
+3.0,
+"oz",
+85.0
+],
+[
+0.5,
+"fillet",
+154.0
+]
+]
+},
+"15221": {
+"id": "15221",
+"desc": "Fish, tuna, yellowfin, fresh, cooked, dry heat",
+"grp": "1500",
+"p": 29.15,
+"f": 0.59,
+"c": 0.0,
+"kcal": 130.0,
+"w": [
+[
+3.0,
+"oz",
+85.0
+]
+]
+},
+"15260": {
+"id": "15260",
+"desc": "Fish, salmon, pink, canned, drained solids",
+"grp": "1500",
+"p": 23.1,
+"f": 5.02,
+"c": 0.0,
+"kcal": 138.0,
+"w": [
+[
+3.0,
+"oz",
+85.0
+],
+[
+1.0,
+"can drained solids (total)",
+315.0
+]
+]
+},
+"16015": {
+"id": "16015",
+"desc": "Beans, black, mature seeds, cooked, boiled, without salt",
+"grp": "1600",
+"p": 8.86,
+"f": 0.54,
+"c": 23.71,
+"kcal": 132.0,
+"w": [
+[
+1.0,
+"cup",
+172.0
+]
+]
+},
+"16050": {
+"id": "16050",
+"desc": "Beans, white, mature seeds, cooked, boiled, without salt",
+"grp": "1600",
+"p": 9.73,
+"f": 0.35,
+"c": 25.09,
+"kcal": 139.0,
+"w": [
+[
+1.0,
+"cup",
+179.0
+],
+[
+1.0,
+"tbsp",
+11.2
+]
+]
+},
+"16086": {
+"id": "16086",
+"desc": "Peas, split, mature seeds, cooked, boiled, without salt",
+"grp": "1600",
+"p": 8.34,
+"f": 0.39,
+"c": 21.1,
+"kcal": 118.0,
+"w": [
+[
+1.0,
+"cup",
+196.0
+],
+[
+1.0,
+"tbsp",
+12.2
+]
+]
+},
+"16089": {
+"id": "16089",
+"desc": "Peanuts, all types, oil-roasted, with salt",
+"grp": "1600",
+"p": 28.03,
+"f": 52.5,
+"c": 15.26,
+"kcal": 599.0,
+"w": [
+[
+1.0,
+"cup, chopped",
+144.0
+],
+[
+1.0,
+"oz shelled (32 nuts)",
+28.35
+]
+]
+},
+"16123": {
+"id": "16123",
+"desc": "Soy sauce made from soy and wheat (shoyu)",
+"grp": "1600",
+"p": 8.14,
+"f": 0.57,
+"c": 4.93,
+"kcal": 53.0,
+"w": [
+[
+1.0,
+"tbsp",
+16.0
+],
+[
+1.0,
+"tsp",
+5.3
+],
+[
+1.0,
+"cup",
+255.0
+],
+[
+1.0,
+"individual packet",
+8.9
+]
+]
+},
+"16137": {
+"id": "16137",
+"desc": "Hummus, home prepared",
+"grp": "1600",
+"p": 4.86,
+"f": 8.59,
+"c": 20.12,
+"kcal": 177.0,
+"w": [
+[
+1.0,
+"tablespoon",
+15.0
+],
+[
+1.0,
+"cup",
+246.0
+]
+]
+},
+"16398": {
+"id": "16398",
+"desc": "Peanut butter, smooth style, without salt",
+"grp": "1600",
+"p": 22.21,
+"f": 51.36,
+"c": 22.31,
+"kcal": 598.0,
+"w": [
+[
+2.0,
+"tbsp",
+32.0
+],
+[
+1.0,
+"cup",
+258.0
+]
+]
+},
+"16426": {
+"id": "16426",
+"desc": "Tofu, raw, firm, prepared with calcium sulfate",
+"grp": "1600",
+"p": 17.27,
+"f": 8.72,
+"c": 2.78,
+"kcal": 144.0,
+"w": [
+[
+0.5,
+"cup",
+126.0
+],
+[
+0.25,
+"block",
+81.0
+]
+]
+},
+"17024": {
+"id": "17024",
+"desc": "Lamb, domestic, loin, separable lean and fat, trimmed to 1/4\" fat, choice, cooked, broiled",
+"grp": "1700",
+"p": 25.17,
+"f": 23.08,
+"c": 0.0,
+"kcal": 316.0,
+"w": [
+[
+3.0,
+"oz",
+85.0
+],
+[
+1.0,
+"chop, excluding refuse (yield from 1 raw chop, with refuse, weighing 120 g)",
+64.0
+]
+]
+},
+"17169": {
+"id": "17169",
+"desc": "Game meat, goat, cooked, roasted",
+"grp": "1700",
+"p": 27.1,
+"f": 3.03,
+"c": 0.0,
+"kcal": 143.0,
+"w": [
+[
+3.0,
+"oz",
+85.0
+],
+[
+1.0,
+"piece, cooked (yield from 1 lb raw meat, boneless)",
+340.0
+]
+]
+},
+"17200": {
+"id": "17200",
+"desc": "Lamb, variety meats and by-products, liver, cooked, braised",
+"grp": "1700",
+"p": 30.57,
+"f": 8.81,
+"c": 2.53,
+"kcal": 220.0,
+"w": [
+[
+3.0,
+"oz",
+85.0
+],
+[
+1.0,
+"unit, cooked (yield from 1 lb raw meat)",
+336.0
+]
+]
+},
+"17245": {
+"id": "17245",
+"desc": "Lamb, domestic, shoulder, whole (arm and blade), separable lean and fat, trimmed to 1/8\" fat, choice, cooked, roasted",
+"grp": "1700",
+"p": 22.7,
+"f": 19.08,
+"c": 0.0,
+"kcal": 269.0,
+"w": [
+[
+3.0,
+"oz",
+85.0
+],
+[
+1.0,
+"piece, cooked, excluding refuse (yield from 1 lb raw meat with refuse)",
+263.0
+]
+]
+},
+"18069": {
+"id": "18069",
+"desc": "Bread, white, commercially prepared (includes soft bread crumbs)",
+"grp": "1800",
+"p": 8.85,
+"f": 3.33,
+"c": 49.42,
+"kcal": 266.0,
+"w": [
+[
+1.0,
+"slice",
+29.0
+],
+[
+1.0,
+"oz",
+28.35
+],
+[
+1.0,
+"cup, crumbs",
+45.0
+],
+[
+1.0,
+"cup, cubes",
+35.0
+],
+[
+1.0,
+"slice, large",
+30.0
+],
+[
+1.0,
+"slice",
+25.0
+],
+[
+1.0,
+"slice crust not eaten",
+12.0
+],
+[
+1.0,
+"slice, thin",
+20.0
+],
+[
+1.0,
+"slice thin, crust not eaten",
+9.0
+],
+[
+1.0,
+"slice, very thin",
+15.0
+]
+]
+},
+"18096": {
+"id": "18096",
+"desc": "Cake, chocolate, commercially prepared with chocolate frosting, in-store bakery",
+"grp": "1800",
+"p": 3.48,
+"f": 20.05,
+"c": 52.84,
+"kcal": 389.0,
+"w": [
+[
+1.0,
+"piece (1/12 of a cake)",
+138.0
+],
+[
+1.0,
+"cake",
+1660.0
+],
+[
+1.0,
+"piece (1/8 of 18 oz cake)",
+64.0
+],
+[
+1.0,
+"oz",
+28.35
+]
+]
+},
+"18147": {
+"id": "18147",
+"desc": "Cheesecake commercially prepared",
+"grp": "1800",
+"p": 5.5,
+"f": 22.5,
+"c": 25.5,
+"kcal": 321.0,
+"w": [
+[
+1.0,
+"oz",
+28.35
+],
+[
+1.0,
+"piece (1/6 of 17 oz cake)",
+80.0
+],
+[
+1.0,
+"piece (1 NLEA serving)",
+125.0
+]
+]
+},
+"18151": {
+"id": "18151",
+"desc": "Cookies, brownies, commercially prepared",
+"grp": "1800",
+"p": 4.8,
+"f": 16.3,
+"c": 63.9,
+"kcal": 405.0,
+"w": [
+[
+1.0,
+"oz",
+28.35
+],
+[
+1.0,
+"square, large (2-3/4\" sq x 7/8\")",
+56.0
+],
+[
+1.0,
+"package, Little Debbie (twin wrapped)",
+61.0
+]
+]
+},
+"18158": {
+"id": "18158",
+"desc": "Cookies, chocolate chip, commercially prepared, regular, lower fat",
+"grp": "1800",
+"p": 5.97,
+"f": 17.91,
+"c": 67.49,
+"kcal": 451.0,
+"w": [
+[
+1.0,
+"serving 3 cookies",
+34.0
+],
+[
+1.0,
+"oz",
+28.35
+]
+]
+},
+"18166": {
+"id": "18166",
+"desc": "Cookies, chocolate sandwich, with creme filling, regular",
+"grp": "1800",
+"p": 5.21,
+"f": 19.14,
+"c": 71.0,
+"kcal": 464.0,
+"w": [
+[
+3.0,
+"cookie",
+36.0
+],
+[
+1.0,
+"oz",
+28.35
+]
+]
+},
+"18211": {
+"id": "18211",
+"desc": "Puff pastry, frozen, ready-to-bake, baked",
+"grp": "1800",
+"p": 7.4,
+"f": 38.5,
+"c": 45.7,
+"kcal": 558.0,
+"w": [
+[
+1.0,
+"oz",
+28.35
+],
+[
+1.0,
+"sheet",
+245.0
+],
+[
+1.0,
+"shell",
+40.0
+]
+]
+},
+"18212": {
+"id": "18212",
+"desc": "Cookies, vanilla wafers, lower fat",
+"grp": "1800",
+"p": 5.0,
+"f": 15.2,
+"c": 73.6,
+"kcal": 441.0,
+"w": [
+[
+1.0,
+"oz",
+28.35
+],
+[
+1.0,
+"cup, crumbs",
+80.0
+],
+[
+1.0,
+"large",
+6.0
+],
+[
+1.0,
+"medium",
+4.0
+],
+[
+1.0,
+"small",
+3.0
+]
+]
+},
+"18228": {
+"id": "18228",
+"desc": "Crackers, saltines (includes oyster, soda, soup)",
+"grp": "1800",
+"p": 9.46,
+"f": 8.64,
+"c": 74.05,
+"kcal": 418.0,
+"w": [
+[
+5.0,
+"crackers",
+14.9
+],
+[
+0.5,
+"oz",
+14.2
+],
+[
+1.0,
+"cup, crushed",
+70.0
+],
+[
+5.0,
+"crackers square (1 serving)",
+15.0
+],
+[
+1.0,
+"cracker square",
+3.0
+],
+[
+1.0,
+"cracker, round large",
+10.0
+],
+[
+1.0,
+"cracker, oyster",
+1.0
+],
+[
+1.0,
+"cracker, rectangle",
+6.0
+],
+[
+1.0,
+"cup oyster crackers",
+45.0
+]
+]
+},
+"18235": {
+"id": "18235",
+"desc": "Crackers, whole-wheat",
+"grp": "1800",
+"p": 10.58,
+"f": 14.13,
+"c": 69.55,
+"kcal": 427.0,
+"w": [
+[
+1.0,
+"serving",
+28.0
+],
+[
+6.0,
+"crackers, Triscuits, regular size",
+28.0
+],
+[
+1.0,
+"cracker",
+4.6
+],
+[
+0.5,
+"oz",
+14.2
+],
+[
+1.0,
+"cup, crushed",
+94.0
+],
+[
+10.0,
+"Triscuit Bits",
+10.0
+]
+]
+},
+"18255": {
+"id": "18255",
+"desc": "Doughnuts, yeast-leavened, glazed, enriched (includes honey buns)",
+"grp": "1800",
+"p": 6.14,
+"f": 22.7,
+"c": 47.93,
+"kcal": 421.0,
+"w": [
+[
+1.0,
+"oz",
+28.35
+],
+[
+1.0,
+"doughnut hole",
+13.0
+],
+[
+1.0,
+"doughnut stick",
+56.0
+],
+[
+1.0,
+"extra large (approx 5\" dia)",
+122.0
+],
+[
+1.0,
+"jumbo (approx 6\" dia)",
+157.0
+],
+[
+1.0,
+"doughnut, large (approx 4-1/4\" dia)",
+75.0
+],
+[
+1.0,
+"doughnut, long type (twist) approx 5-1/4\" x 2-1/2\" x 1-1/2\" high)",
+90.0
+],
+[
+1.0,
+"doughnut medium (approx 3-3/4\" dia)",
+64.0
+],
+[
+1.0,
+"doughnut, small (approx 3\" dia)",
+31.0
+],
+[
+1.0,
+"doughnut (approx 1-1/2 oz)",
+42.0
+],
+[
+1.0,
+"doughnut (3-3/4\" dia)",
+60.0
+],
+[
+1.0,
+"honeybun (4\" x 3\")",
+65.0
+],
+[
+1.0,
+"honeybun (4-1/2\" x 3-1/2\")",
+78.0
+],
+[
+1.0,
+"honeybun (5\" x 3-1/2\")",
+85.0
+],
+[
+1.0,
+"doughnut, medium (approx 3-3/4\" dia)",
+60.0
+],
+[
+1.0,
+"doughnut",
+63.0
+]
+]
+},
+"18258": {
+"id": "18258",
+"desc": "English muffins, plain, enriched, with ca prop (includes sourdough)",
+"grp": "1800",
+"p": 8.87,
+"f": 1.69,
+"c": 44.17,
+"kcal": 227.0,
+"w": [
+[
+1.0,
+"oz",
+28.35
+],
+[
+1.0,
+"muffin",
+57.0
+]
+]
+},
+"18269": {
+"id": "18269",
+"desc": "French toast, prepared from recipe, made with low fat (2%) milk",
+"grp": "1800",
+"p": 7.7,
+"f": 10.8,
+"c": 25.0,
+"kcal": 229.0,
+"w": [
+[
+1.0,
+"oz",
+28.35
+],
+[
+1.0,
+"slice",
+65.0
+]
+]
+},
+"18274": {
+"id": "18274",
+"desc": "Muffins, blueberry, commercially prepared (Includes mini-muffins)",
+"grp": "1800",
+"p": 4.49,
+"f": 16.07,
+"c": 53.0,
+"kcal": 375.0,
+"w": [
+[
+1.0,
+"oz",
+28.35
+],
+[
+1.0,
+"mini (1-1/4\" dia)",
+17.0
+],
+[
+1.0,
+"small (2-3/4\" dia x 2\")",
+66.0
+],
+[
+1.0,
+"medium",
+113.0
+],
+[
+1.0,
+"large (3-1/4\" dia x 2-3/4\")",
+139.0
+],
+[
+1.0,
+"extra large",
+168.0
+],
+[
+1.0,
+"muffin",
+31.0
+]
+]
+},
+"18293": {
+"id": "18293",
+"desc": "Pancakes, plain, prepared from recipe",
+"grp": "1800",
+"p": 6.4,
+"f": 9.7,
+"c": 28.3,
+"kcal": 227.0,
+"w": [
+[
+1.0,
+"oz",
+28.35
+],
+[
+1.0,
+"pancake (4\" dia)",
+38.0
+],
+[
+1.0,
+"pancake (6\" dia)",
+77.0
+]
+]
+},
+"18350": {
+"id": "18350",
+"desc": "Rolls, hamburger or hotdog, plain",
+"grp": "1800",
+"p": 9.77,
+"f": 3.91,
+"c": 50.12,
+"kcal": 279.0,
+"w": [
+[
+1.0,
+"roll 1 serving",
+44.0
+],
+[
+1.0,
+"oz",
+28.35
+]
+]
+},
+"18364": {
+"id": "18364",
+"desc": "Tortillas, ready-to-bake or -fry, flour, refrigerated",
+"grp": "1800",
+"p": 8.2,
+"f": 7.99,
+"c": 49.38,
+"kcal": 306.0,
+"w": [
+[
+1.0,
+"tortilla",
+48.0
+],
+[
+1.0,
+"oz",
+28.35
+],
+[
+1.0,
+"tortilla medium (approx 6\" dia)",
+30.0
+],
+[
+1.0,
+"package",
+407.0
+],
+[
+1.0,
+"tortilla (approx 10\" dia)",
+72.0
+],
+[
+1.0,
+"tortilla (approx 12\" dia)",
+117.0
+],
+[
+1.0,
+"tortilla (approx 7-8\" dia)",
+49.0
+]
+]
+},
+"18367": {
+"id": "18367",
+"desc": "Waffles, plain, prepared from recipe",
+"grp": "1800",
+"p": 7.9,
+"f": 14.1,
+"c": 32.9,
+"kcal": 291.0,
+"w": [
+[
+1.0,
+"oz",
+28.35
+],
+[
+1.0,
+"waffle, round (7\" dia)",
+75.0
+]
+]
+},
+"19015": {
+"id": "19015",
+"desc": "Snacks, granola bars, hard, plain",
+"grp": "2500",
+"p": 10.1,
+"f": 19.8,
+"c": 64.4,
+"kcal": 471.0,
+"w": [
+[
+1.0,
+"bar",
+21.0
+],
+[
+1.0,
+"bar (1 oz)",
+28.0
+],
+[
+1.0,
+"bar",
+25.0
+]
+]
+},
+"19034": {
+"id": "19034",
+"desc": "Snacks, popcorn, air-popped",
+"grp": "2500",
+"p": 12.94,
+"f": 4.54,
+"c": 77.78,
+"kcal": 387.0,
+"w": [
+[
+1.0,
+"cup",
+8.0
+],
+[
+1.0,
+"oz",
+28.35
+]
+]
+},
+"19035": {
+"id": "19035",
+"desc": "Snacks, popcorn, oil-popped, microwave, regular flavor, no trans fat",
+"grp": "2500",
+"p": 7.29,
+"f": 43.55,
+"c": 45.06,
+"kcal": 583.0,
+"w": [
+[
+1.0,
+"cup",
+11.0
+],
+[
+1.0,
+"oz",
+28.35
+]
+]
+},
+"19047": {
+"id": "19047",
+"desc": "Snacks, pretzels, hard, plain, salted",
+"grp": "2500",
+"p": 10.04,
+"f": 2.93,
+"c": 80.39,
+"kcal": 384.0,
+"w": [
+[
+1.0,
+"oz",
+28.35
+],
+[
+10.0,
+"twists",
+60.0
+]
+]
+},
+"19056": {
+"id": "19056",
+"desc": "Snacks, tortilla chips, plain, white corn, salted",
+"grp": "2500",
+"p": 7.1,
+"f": 20.68,
+"c": 67.78,
+"kcal": 472.0,
+"w": [
+[
+1.0,
+"oz",
+28.35
+],
+[
+1.0,
+"bag",
+213.0
+]
+]
+},
+"19095": {
+"id": "19095",
+"desc": "Ice creams, vanilla",
+"grp": "1900",
+"p": 3.5,
+"f": 11.0,
+"c": 23.6,
+"kcal": 207.0,
+"w": [
+[
+1.0,
+"serving 1/2 cup",
+66.0
+]
+]
+},
+"19106": {
+"id": "19106",
+"desc": "Candies, gumdrops, starch jelly pieces",
+"grp": "1900",
+"p": 0.0,
+"f": 0.0,
+"c": 98.9,
+"kcal": 396.0,
+"w": [
+[
+1.0,
+"cup gumdrops",
+182.0
+],
+[
+10.0,
+"gumdrops",
+36.0
+],
+[
+10.0,
+"gummy bears",
+22.0
+],
+[
+10.0,
+"gummy dinosaurs",
+63.0
+],
+[
+10.0,
+"gummy fish",
+50.0
+],
+[
+10.0,
+"gummy worms",
+74.0
+],
+[
+1.0,
+"spice stick",
+9.5
+],
+[
+1.0,
+"spice drop",
+24.0
+],
+[
+1.0,
+"gumdrop, small (1/2\" dia)",
+3.2
+],
+[
+1.0,
+"gumdrop, medium (3/4\" dia)",
+4.2
+],
+[
+1.0,
+"gumdrop, large (1\" dia)",
+11.6
+],
+[
+1.0,
+"jelly ring (1-1/4\" dia)",
+10.0
+]
+]
+},
+"19109": {
+"id": "19109",
+"desc": "Candies, KIT KAT Wafer Bar",
+"grp": "1900",
+"p": 6.51,
+"f": 25.99,
+"c": 64.59,
+"kcal": 518.0,
+"w": [
+[
+1.0,
+"bar (1.5 oz)",
+42.0
+],
+[
+1.0,
+"bar, miniature (.35 oz)",
+10.0
+],
+[
+1.0,
+"bar (1.625 oz)",
+46.0
+],
+[
+1.0,
+"bar (2.8 oz)",
+78.0
+],
+[
+1.0,
+"bar (3.375 oz)",
+96.0
+]
+]
+},
+"19116": {
+"id": "19116",
+"desc": "Candies, marshmallows",
+"grp": "1900",
+"p": 1.8,
+"f": 0.2,
+"c": 81.3,
+"kcal": 318.0,
+"w": [
+[
+1.0,
+"cup of miniature",
+50.0
+],
+[
+10.0,
+"miniatures",
+7.0
+],
+[
+1.0,
+"regular",
+7.2
+]
+]
+},
+"19117": {
+"id": "19117",
+"desc": "Candies, halavah, plain",
+"grp": "1900",
+"p": 12.49,
+"f": 21.52,
+"c": 60.49,
+"kcal": 469.0,
+"w": [
+[
+1.0,
+"oz",
+28.35
+]
+]
+},
+"19125": {
+"id": "19125",
+"desc": "Chocolate-flavored hazelnut spread",
+"grp": "1900",
+"p": 5.41,
+"f": 29.73,
+"c": 62.16,
+"kcal": 541.0,
+"w": [
+[
+1.0,
+"serving 2 TBSP",
+37.0
+]
+]
+},
+"19141": {
+"id": "19141",
+"desc": "Candies, MARS SNACKFOOD US, M&M's Milk Chocolate Candies",
+"grp": "1900",
+"p": 4.33,
+"f": 21.13,
+"c": 71.19,
+"kcal": 492.0,
+"w": [
+[
+1.0,
+"package (1.69 oz)",
+48.0
+],
+[
+1.0,
+"box (1.48 oz)",
+42.0
+],
+[
+1.0,
+"cup",
+208.0
+],
+[
+1.0,
+"serving",
+21.0
+],
+[
+10.0,
+"pieces",
+7.0
+]
+]
+},
+"19155": {
+"id": "19155",
+"desc": "Candies, MARS SNACKFOOD US, SNICKERS Bar",
+"grp": "1900",
+"p": 7.53,
+"f": 23.85,
+"c": 61.51,
+"kcal": 491.0,
+"w": [
+[
+1.0,
+"bar (2 oz)",
+57.0
+],
+[
+1.0,
+"bar, fun size",
+15.0
+],
+[
+1.0,
+"bar, king size (4 oz)",
+113.0
+]
+]
+},
+"19160": {
+"id": "19160",
+"desc": "Candies, MARS SNACKFOOD US, TWIX Caramel Cookie Bars",
+"grp": "1900",
+"p": 4.91,
+"f": 24.85,
+"c": 64.8,
+"kcal": 502.0,
+"w": [
+[
+1.0,
+"package (2 oz)",
+57.0
+],
+[
+1.0,
+"package (2.06 oz, 2 bars)",
+58.0
+],
+[
+1.0,
+"package, king size (3.35 oz, 4 bars)",
+95.0
+],
+[
+1.0,
+"package (11 oz)",
+312.0
+]
+]
+},
+"19173": {
+"id": "19173",
+"desc": "Gelatin desserts, dry mix, prepared with water",
+"grp": "1900",
+"p": 1.22,
+"f": 0.0,
+"c": 14.19,
+"kcal": 62.0,
+"w": [
+[
+0.5,
+"cup",
+135.0
+],
+[
+1.0,
+"serving",
+21.0
+],
+[
+1.0,
+"package 3 oz, yields 2 cups",
+540.0
+]
+]
+},
+"19183": {
+"id": "19183",
+"desc": "Puddings, chocolate, ready-to-eat",
+"grp": "1900",
+"p": 2.09,
+"f": 4.6,
+"c": 23.01,
+"kcal": 142.0,
+"w": [
+[
+1.0,
+"oz",
+28.35
+],
+[
+1.0,
+"container refrigerated, 4 oz",
+108.0
+],
+[
+1.0,
+"container shelf stable, 3.5 oz",
+98.0
+]
+]
+},
+"19270": {
+"id": "19270",
+"desc": "Ice creams, chocolate",
+"grp": "1900",
+"p": 3.8,
+"f": 11.0,
+"c": 28.2,
+"kcal": 216.0,
+"w": [
+[
+1.0,
+"individual (3.5 fl oz)",
+58.0
+],
+[
+0.5,
+"cup (4 fl oz)",
+66.0
+]
+]
+},
+"19293": {
+"id": "19293",
+"desc": "Frozen yogurts, vanilla, soft-serve",
+"grp": "1900",
+"p": 4.0,
+"f": 5.6,
+"c": 24.2,
+"kcal": 159.0,
+"w": [
+[
+0.5,
+"cup",
+72.0
+]
+]
+},
+"19297": {
+"id": "19297",
+"desc": "Jams and preserves",
+"grp": "1900",
+"p": 0.37,
+"f": 0.07,
+"c": 68.86,
+"kcal": 278.0,
+"w": [
+[
+1.0,
+"tbsp",
+20.0
+],
+[
+1.0,
+"packet (0.5 oz)",
+14.0
+]
+]
+},
+"19335": {
+"id": "19335",
+"desc": "Sugars, granulated",
+"grp": "1900",
+"p": 0.0,
+"f": 0.0,
+"c": 99.98,
+"kcal": 387.0,
+"w": [
+[
+1.0,
+"serving packet",
+2.8
+],
+[
+1.0,
+"tsp",
+4.2
+],
+[
+1.0,
+"cup",
+200.0
+],
+[
+1.0,
+"serving 1 cube",
+2.3
+]
+]
+},
+"19353": {
+"id": "19353",
+"desc": "Syrups, maple",
+"grp": "1900",
+"p": 0.04,
+"f": 0.06,
+"c": 67.04,
+"kcal": 260.0,
+"w": [
+[
+1.0,
+"tbsp",
+20.0
+],
+[
+1.0,
+"serving 1/4 cup",
+83.0
+],
+[
+1.0,
+"cup",
+315.0
+]
+]
+},
+"19904": {
+"id": "19904",
+"desc": "Chocolate, dark, 70-85% cacao solids",
+"grp": "1900",
+"p": 7.79,
+"f": 42.63,
+"c": 45.9,
+"kcal": 598.0,
+"w": [
+[
+1.0,
+"oz",
+28.35
+],
+[
+1.0,
+"bar",
+101.0
+]
+]
+},
+"20029": {
+"id": "20029",
+"desc": "Couscous, cooked",
+"grp": "2000",
+"p": 3.79,
+"f": 0.16,
+"c": 23.22,
+"kcal": 112.0,
+"w": [
+[
+1.0,
+"cup, cooked",
+157.0
+],
+[
+1.0,
+"cup, dry, yields",
+528.0
+],
+[
+1.0,
+"oz, dry, yields",
+86.0
+]
+]
+},
+"20037": {
+"id": "20037",
+"desc": "Rice, brown, long-grain, cooked",
+"grp": "2000",
+"p": 2.74,
+"f": 0.97,
+"c": 25.58,
+"kcal": 123.0,
+"w": [
+[
+1.0,
+"cup",
+202.0
+]
+]
+},
+"20051": {
+"id": "20051",
+"desc": "Rice, white, medium-grain, enriched, cooked",
+"grp": "2000",
+"p": 2.38,
+"f": 0.21,
+"c": 28.59,
+"kcal": 130.0,
+"w": [
+[
+1.0,
+"cup",
+186.0
+]
+]
+},
+"20110": {
+"id": "20110",
+"desc": "Noodles, egg, enriched, cooked",
+"grp": "2000",
+"p": 4.54,
+"f": 2.07,
+"c": 25.16,
+"kcal": 138.0,
+"w": [
+[
+1.0,
+"cup",
+160.0
+]
+]
+},
+"20125": {
+"id": "20125",
+"desc": "Pasta, whole-wheat, cooked",
+"grp": "2000",
+"p": 5.99,
+"f": 1.71,
+"c": 30.07,
+"kcal": 149.0,
+"w": [
+[
+1.0,
+"cup spaghetti not packed",
+117.0
+],
+[
+1.0,
+"cup spaghetti packed",
+151.0
+],
+[
+1.0,
+"cup elbows",
+117.0
+],
+[
+1.0,
+"cup penne",
+97.0
+],
+[
+1.0,
+"cup shells",
+105.0
+],
+[
+1.0,
+"cup lasagne",
+116.0
+],
+[
+1.0,
+"cup rotini",
+107.0
+],
+[
+1.0,
+"cup farfalle",
+107.0
+]
+]
+},
+"21011": {
+"id": "21011",
+"desc": "Fast foods, croissant, with egg and cheese",
+"grp": "2100",
+"p": 10.07,
+"f": 19.45,
+"c": 22.45,
+"kcal": 304.0,
+"w": [
+[
+1.0,
+"croissant",
+127.0
+]
+]
+},
+"21059": {
+"id": "21059",
+"desc": "Fast foods, shrimp, breaded and fried",
+"grp": "2100",
+"p": 7.84,
+"f": 18.9,
+"c": 27.99,
+"kcal": 308.0,
+"w": [
+[
+3.0,
+"pieces shrimp",
+39.0
+]
+]
+},
+"21105": {
+"id": "21105",
+"desc": "Fast foods, fish sandwich, with tartar sauce",
+"grp": "2100",
+"p": 10.29,
+"f": 12.45,
+"c": 26.69,
+"kcal": 257.0,
+"w": [
+[
+1.0,
+"sandwich",
+220.0
+]
+]
+},
+"21118": {
+"id": "21118",
+"desc": "Fast foods, hotdog, plain",
+"grp": "2100",
+"p": 10.6,
+"f": 14.84,
+"c": 18.4,
+"kcal": 247.0,
+"w": [
+[
+1.0,
+"sandwich",
+98.0
+]
+]
+},
+"21130": {
+"id": "21130",
+"desc": "Fast foods, onion rings, breaded and fried",
+"grp": "2100",
+"p": 3.86,
+"f": 25.23,
+"c": 43.58,
+"kcal": 411.0,
+"w": [
+[
+1.0,
+"package (18 onion rings)",
+117.0
+]
+]
+},
+"21207": {
+"id": "21207",
+"desc": "SUBWAY, turkey breast sub on white bread with lettuce and tomato",
+"grp": "2100",
+"p": 9.12,
+"f": 2.31,
+"c": 22.42,
+"kcal": 147.0,
+"w": [
+[
+6.0,
+"inch sub",
+184.0
+],
+[
+12.0,
+"inch sub",
+367.0
+]
+]
+},
+"21224": {
+"id": "21224",
+"desc": "Pizza, cheese topping, regular crust, frozen, cooked",
+"grp": "2100",
+"p": 10.36,
+"f": 12.28,
+"c": 29.02,
+"kcal": 268.0,
+"w": [
+[
+1.0,
+"serving 9 servings per 24 oz package",
+81.0
+],
+[
+1.0,
+"serving 3 servings per 15.1 oz package",
+151.0
+],
+[
+1.0,
+"serving 2 servings per 9.8 oz package",
+146.0
+],
+[
+1.0,
+"serving 1 serving per 8 oz box",
+199.0
+],
+[
+1.0,
+"package 24 oz pizza",
+727.0
+],
+[
+1.0,
+"package 15.1 oz pizza",
+452.0
+],
+[
+1.0,
+"package 9.8 oz pizza",
+293.0
+],
+[
+1.0,
+"package 8 oz pizza",
+199.0
+]
+]
+},
+"21228": {
+"id": "21228",
+"desc": "McDONALD'S, Hamburger",
+"grp": "2100",
+"p": 12.92,
+"f": 10.09,
+"c": 30.28,
+"kcal": 264.0,
+"w": [
+[
+1.0,
+"sandwich",
+95.0
+]
+]
+},
+"21232": {
+"id": "21232",
+"desc": "McDONALD'S, FILET-O-FISH",
+"grp": "2100",
+"p": 11.26,
+"f": 14.64,
+"c": 26.39,
+"kcal": 282.0,
+"w": [
+[
+1.0,
+"sandwich",
+134.0
+]
+]
+},
+"21233": {
+"id": "21233",
+"desc": "McDONALD'S, Cheeseburger",
+"grp": "2100",
+"p": 12.97,
+"f": 11.79,
+"c": 27.81,
+"kcal": 263.0,
+"w": [
+[
+1.0,
+"item 4 oz",
+119.0
+]
+]
+},
+"21235": {
+"id": "21235",
+"desc": "McDONALD'S, QUARTER POUNDER with Cheese",
+"grp": "2100",
+"p": 14.59,
+"f": 14.22,
+"c": 19.95,
+"kcal": 258.0,
+"w": [
+[
+1.0,
+"item 7.1 oz",
+199.0
+]
+]
+},
+"21237": {
+"id": "21237",
+"desc": "McDONALD'S, BIG MAC",
+"grp": "2100",
+"p": 11.82,
+"f": 14.96,
+"c": 20.08,
+"kcal": 257.0,
+"w": [
+[
+1.0,
+"item 7.6 oz",
+219.0
+]
+]
+},
+"21238": {
+"id": "21238",
+"desc": "McDONALD'S, french fries",
+"grp": "2100",
+"p": 3.41,
+"f": 15.47,
+"c": 42.58,
+"kcal": 323.0,
+"w": [
+[
+1.0,
+"small serving",
+71.0
+],
+[
+1.0,
+"medium serving",
+117.0
+],
+[
+1.0,
+"large serving",
+154.0
+],
+[
+1.0,
+"kids serving",
+31.0
+]
+]
+},
+"21249": {
+"id": "21249",
+"desc": "BURGER KING, french fries",
+"grp": "2100",
+"p": 3.23,
+"f": 12.48,
+"c": 38.7,
+"kcal": 280.0,
+"w": [
+[
+1.0,
+"small serving",
+74.0
+],
+[
+1.0,
+"medium serving",
+117.0
+],
+[
+1.0,
+"large serving",
+160.0
+]
+]
+},
+"21252": {
+"id": "21252",
+"desc": "BURGER KING, WHOPPER, no cheese",
+"grp": "2100",
+"p": 10.74,
+"f": 12.84,
+"c": 18.55,
+"kcal": 233.0,
+"w": [
+[
+1.0,
+"item",
+291.0
+]
+]
+},
+"21259": {
+"id": "21259",
+"desc": "BURGER KING, Original Chicken Sandwich",
+"grp": "2100",
+"p": 12.14,
+"f": 14.69,
+"c": 26.22,
+"kcal": 286.0,
+"w": [
+[
+1.0,
+"sandwich",
+199.0
+]
+]
+},
+"21277": {
+"id": "21277",
+"desc": "DOMINO'S 14\" Cheese Pizza, Classic Hand-Tossed Crust",
+"grp": "2100",
+"p": 10.8,
+"f": 8.97,
+"c": 33.24,
+"kcal": 257.0,
+"w": [
+[
+1.0,
+"slice",
+108.0
+],
+[
+1.0,
+"pizza",
+865.0
+]
+]
+},
+"21280": {
+"id": "21280",
+"desc": "DOMINO'S 14\" Pepperoni Pizza, Classic Hand-Tossed Crust",
+"grp": "2100",
+"p": 11.25,
+"f": 11.18,
+"c": 31.86,
+"kcal": 273.0,
+"w": [
+[
+1.0,
+"slice",
+113.0
+],
+[
+1.0,
+"pizza",
+907.0
+]
+]
+},
+"21294": {
+"id": "21294",
+"desc": "PIZZA HUT 14\" Cheese Pizza, Pan Crust",
+"grp": "2100",
+"p": 10.85,
+"f": 11.25,
+"c": 32.85,
+"kcal": 276.0,
+"w": [
+[
+1.0,
+"slice",
+112.0
+],
+[
+1.0,
+"pizza",
+897.0
+]
+]
+},
+"21297": {
+"id": "21297",
+"desc": "PIZZA HUT 14\" Pepperoni Pizza, Pan Crust",
+"grp": "2100",
+"p": 11.47,
+"f": 13.07,
+"c": 31.79,
+"kcal": 291.0,
+"w": [
+[
+1.0,
+"slice",
+113.0
+],
+[
+1.0,
+"pizza",
+909.0
+]
+]
+},
+"21309": {
+"id": "21309",
+"desc": "McDONALD'S, Chicken McNUGGETS",
+"grp": "2100",
+"p": 15.79,
+"f": 19.81,
+"c": 15.09,
+"kcal": 302.0,
+"w": [
+[
+4.0,
+"pieces",
+64.0
+],
+[
+6.0,
+"pieces",
+95.0
+],
+[
+10.0,
+"pieces",
+159.0
+]
+]
+},
+"21319": {
+"id": "21319",
+"desc": "McDONALD'S, Hash Brown",
+"grp": "2100",
+"p": 2.48,
+"f": 16.3,
+"c": 28.56,
+"kcal": 271.0,
+"w": [
+[
+1.0,
+"serving 1 patty",
+53.0
+]
+]
+},
+"21355": {
+"id": "21355",
+"desc": "McDONALD'S, McCHICKEN Sandwich",
+"grp": "2100",
+"p": 10.43,
+"f": 13.21,
+"c": 27.97,
+"kcal": 273.0,
+"w": [
+[
+1.0,
+"sandwich",
+131.0
+]
+]
+},
+"21357": {
+"id": "21357",
+"desc": "McDONALD'S, Egg McMUFFIN",
+"grp": "2100",
+"p": 13.64,
+"f": 9.66,
+"c": 21.67,
+"kcal": 228.0,
+"w": [
+[
+1.0,
+"sandwich",
+126.0
+]
+]
+},
+"21401": {
+"id": "21401",
+"desc": "Fast foods, chicken tenders",
+"grp": "2100",
+"p": 19.22,
+"f": 13.95,
+"c": 17.25,
+"kcal": 271.0,
+"w": [
+[
+1.0,
+"strip",
+30.0
+],
+[
+1.0,
+"serving",
+184.0
+]
+]
+},
+"21420": {
+"id": "21420",
+"desc": "KFC, Coleslaw",
+"grp": "2100",
+"p": 0.91,
+"f": 8.64,
+"c": 15.65,
+"kcal": 144.0,
+"w": [
+[
+1.0,
+"package",
+112.0
+],
+[
+1.0,
+"cup",
+191.0
+]
+]
+},
+"21422": {
+"id": "21422",
+"desc": "KFC, Popcorn Chicken",
+"grp": "2100",
+"p": 17.67,
+"f": 21.74,
+"c": 21.18,
+"kcal": 351.0,
+"w": [
+[
+1.0,
+"piece",
+6.4
+],
+[
+10.0,
+"pieces",
+56.0
+]
+]
+},
+"21434": {
+"id": "21434",
+"desc": "KFC, Fried Chicken, ORIGINAL RECIPE, Breast, meat and skin with breading",
+"grp": "2100",
+"p": 21.94,
+"f": 13.11,
+"c": 6.28,
+"kcal": 231.0,
+"w": [
+[
+1.0,
+"breast, with skin",
+212.0
+],
+[
+1.0,
+"breast, without skin",
+152.0
+],
+[
+1.0,
+"breast, bone and skin removed",
+115.0
+]
+]
+},
+"21435": {
+"id": "21435",
+"desc": "KFC, Fried Chicken, ORIGINAL RECIPE, Drumstick, meat and skin with breading",
+"grp": "2100",
+"p": 22.3,
+"f": 14.22,
+"c": 5.39,
+"kcal": 239.0,
+"w": [
+[
+1.0,
+"drumstick, with skin",
+75.0
+],
+[
+1.0,
+"drumstick, without skin",
+57.0
+],
+[
+1.0,
+"drumstick, bone and skin removed",
+40.0
+]
+]
+},
+"21436": {
+"id": "21436",
+"desc": "KFC, Fried Chicken, ORIGINAL RECIPE, Thigh, meat and skin with breading",
+"grp": "2100",
+"p": 18.9,
+"f": 17.73,
+"c": 8.46,
+"kcal": 269.0,
+"w": [
+[
+1.0,
+"thigh, with skin",
+135.0
+],
+[
+1.0,
+"thigh, without skin",
+86.0
+],
+[
+1.0,
+"thigh, bone and skin removed",
+60.0
+]
+]
+},
+"21437": {
+"id": "21437",
+"desc": "KFC, Fried Chicken, ORIGINAL RECIPE, Wing, meat and skin with breading",
+"grp": "2100",
+"p": 21.7,
+"f": 18.9,
+"c": 9.93,
+"kcal": 297.0,
+"w": [
+[
+1.0,
+"wing, with skin",
+60.0
+],
+[
+1.0,
+"wing, without skin",
+39.0
+],
+[
+1.0,
+"wing, bone and skin removed",
+23.0
+]
+]
+},
+"21456": {
+"id": "21456",
+"desc": "POPEYES, Fried Chicken, Mild, Breast, meat and skin with breading",
+"grp": "2100",
+"p": 21.67,
+"f": 16.47,
+"c": 9.83,
+"kcal": 274.0,
+"w": [
+[
+1.0,
+"breast, with skin",
+194.0
+],
+[
+1.0,
+"breast, without skin",
+132.0
+],
+[
+1.0,
+"breast, bone and skin removed",
+99.0
+]
+]
+},
+"21458": {
+"id": "21458",
+"desc": "POPEYES, Fried Chicken, Mild, Thigh, meat and skin with breading",
+"grp": "2100",
+"p": 19.14,
+"f": 20.99,
+"c": 11.2,
+"kcal": 310.0,
+"w": [
+[
+1.0,
+"thigh with skin",
+138.0
+],
+[
+1.0,
+"thigh without skin",
+83.0
+],
+[
+1.0,
+"thigh bone and skin removed",
+54.0
+]
+]
+},
+"21486": {
+"id": "21486",
+"desc": "Fast foods, taco with beef, cheese and lettuce, soft",
+"grp": "2100",
+"p": 9.25,
+"f": 9.75,
+"c": 20.23,
+"kcal": 206.0,
+"w": [
+[
+1.0,
+"each taco",
+102.0
+]
+]
+},
+"22975": {
+"id": "22975",
+"desc": "Chicken, nuggets, white meat, precooked, frozen, not reheated",
+"grp": "2200",
+"p": 14.36,
+"f": 15.42,
+"c": 16.24,
+"kcal": 261.0,
+"w": [
+[
+1.0,
+"serving",
+82.0
+],
+[
+1.0,
+"piece",
+20.0
+]
+]
+},
+"23091": {
+"id": "23091",
+"desc": "Beef, chuck for stew, separable lean and fat, select, cooked, braised",
+"grp": "1300",
+"p": 32.29,
+"f": 6.34,
+"c": 0.0,
+"kcal": 186.0,
+"w": [
+[
+3.0,
+"oz",
+85.0
+]
+]
+},
+"23570": {
+"id": "23570",
+"desc": "Beef, ground, 85% lean meat / 15% fat, crumbles, cooked, pan-browned",
+"grp": "1300",
+"p": 27.73,
+"f": 15.3,
+"c": 0.0,
+"kcal": 256.0,
+"w": [
+[
+3.0,
+"oz",
+85.0
+]
+]
+},
+"23587": {
+"id": "23587",
+"desc": "Beef, tenderloin, steak, separable lean only, trimmed to 1/8\" fat, select, cooked, broiled",
+"grp": "1300",
+"p": 29.07,
+"f": 7.76,
+"c": 0.0,
+"kcal": 194.0,
+"w": [
+[
+1.0,
+"oz",
+28.35
+],
+[
+1.0,
+"lb",
+453.6
+]
+]
+},
+"28307": {
+"id": "28307",
+"desc": "Bread, naan, plain, commercially prepared, refrigerated",
+"grp": "1800",
+"p": 9.62,
+"f": 5.65,
+"c": 50.43,
+"kcal": 291.0,
+"w": [
+[
+1.0,
+"piece",
+90.0
+]
+]
+},
+"43275": {
+"id": "43275",
+"desc": "Cheese, pasteurized process, American, low fat",
+"grp": "0100",
+"p": 24.6,
+"f": 7.0,
+"c": 3.5,
+"kcal": 180.0,
+"w": [
+[
+1.0,
+"cup, diced",
+140.0
+],
+[
+1.0,
+"cup, shredded",
+113.0
+],
+[
+1.0,
+"cubic inch",
+18.0
+],
+[
+1.0,
+"slice (3/4 oz)",
+21.0
+]
+]
+}
+}
