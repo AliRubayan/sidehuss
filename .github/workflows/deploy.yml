@@ -31,19 +31,16 @@ jobs:
           # The database lives in Eastern Europe (closest D1 location to Saudi Arabia).
           dbid() { npx wrangler d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const l=JSON.parse(s.slice(s.indexOf("[")));const n=l.find(x=>x.name===process.argv[1]);console.log(n?n.uuid:"")})' "$1"; }
           ID=$(dbid routine-me)
-          if [ -z "$ID" ]; then
-            npx wrangler d1 create routine-me --location eeur
-            ID=$(dbid routine-me)
-            OLD=$(dbid routine-db)
-            if [ -n "$OLD" ]; then
-              # one-time move from the first database (created in the US): copy everything, then remove it
-              npx wrangler d1 export routine-db --remote --output old.sql
-              npx wrangler d1 execute routine-me --remote --yes --file old.sql
-              npx wrangler d1 delete routine-db -y
-            fi
-          fi
+          if [ -z "$ID" ]; then npx wrangler d1 create routine-me --location eeur; ID=$(dbid routine-me); fi
           test -n "$ID"
           sed -i "s/__D1_ID__/$ID/" wrangler.toml cron-worker/wrangler.toml
+          OLD=$(dbid routine-db)
+          if [ -n "$OLD" ]; then
+            # one-time move from the first database (created in the US): copy everything, then remove it
+            npx wrangler d1 export routine-db --remote --output old.sql
+            npx wrangler d1 execute routine-me --remote --yes --file old.sql
+            npx wrangler d1 delete routine-db -y
+          fi
           for f in migrations/*.sql; do npx wrangler d1 execute routine-me --remote --yes --file "$f"; done
       - name: Without D1, deploy without accounts
         if: steps.d1.outcome != 'success'
