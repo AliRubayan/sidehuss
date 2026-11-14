@@ -1050,12 +1050,12 @@ function balanceData(){
   const wentToday=A.log.some(r=>r.date===TODAY), gymPlan=Math.max(1,p.days.filter(d=>d<n-1).length+(wentToday&&p.days.includes(n-1)?1:0)), gymDone=Math.min(gymPlan,new Set(A.log.filter(r=>r.date>=wkS&&r.date<=TODAY).map(r=>r.date)).size);
   const hd=days.map(d=>A.days[d]).filter(x=>x&&x.sleep!=null), avg=k=>hd.length?hd.reduce((a,x)=>a+(x[k]||0),0)/hd.length:0;
   const sl=avg("sleep"), stp=avg("steps"), healthP=hd.length?(Math.min(1,sl/7.5)+Math.min(1,stp/g.steps))/2:0;
-  const fd=days.filter(d=>d!==TODAY||((A.days[d]||{}).protein||0)>=g.protein*.9), foodOk=fd.filter(d=>((A.days[d]||{}).protein||0)>=g.protein*.9).length, foodNone=fd.filter(d=>!A.days[d]||!A.days[d].kcal).length;
+  const fd=days.filter(d=>d!==TODAY||((A.days[d]||{}).protein||0)>=g.protein*.9), foodOk=fd.filter(d=>((A.days[d]||{}).protein||0)>=g.protein*.9).length, foodNone=fd.filter(d=>!A.days[d]||!A.days[d].kcal).length, foodTgt=Math.max(1,Math.round((p.foodDays||5)*n/7));
   let wPlan=0,wDone=0; days.forEach(d=>eventsOn(d).filter(e=>e.cat==="uni"||e.cat==="work").forEach(e=>{ wPlan+=e.dur; if(d<TODAY||hm(e.start)+e.dur<=nowM) wDone+=e.dur; }));
   const P_=[
     {k:"study",t:"المذاكرة",c:"var(--study)",p:studyM/studyT,v:`${r1(studyM/60)}/${studyT/60}`,u:"س",src:`ركّزت ${r1(studyM/60)} ساعة من هدفك ${studyT/60} ساعات هالأسبوع (جلسات التركيز${studyHand?` + ${r1(studyHand/60)} س سجلتها بنفسك`:""})`,up:studyM>=studyT?"وصلت هدفك 👏":`باقي ${r1((studyT-studyM)/60)} ساعة. كل جلسة ٤٥ دقيقة ترفعها ${Math.round(45/studyT*100)}%`,tip:"ركّز ٤٥ دقيقة اليوم وتقرّب من هدفك",go:"#focus"},
     {k:"gym",t:"النادي",c:"var(--gym)",p:gymDone/gymPlan,v:`${gymDone}/${gymPlan}`,u:"أيام",src:`رحت النادي ${gymDone} من ${gymPlan} أيام خططت لها لين اليوم (من تمارينك المسجّلة)`,up:gymDone>=gymPlan?"ما فوّت ولا يوم 👏":`فوّت ${gymPlan-gymDone}. كل تمرين يرفعها ${Math.round(100/gymPlan)}%`,tip:"التمرين الجاي ينتظرك",go:"#workout"},
-    {k:"food",t:"الأكل",c:"var(--flame)",p:fd.length?foodOk/fd.length:0,v:`${foodOk}/${fd.length}`,u:"أيام",src:`وصلت هدف البروتين (${g.protein} غ) في ${foodOk} من ${fd.length} أيام (من وجباتك)${foodNone?`. ${foodNone} ${foodNone>2?"أيام":"يوم"} ما سجلت فيها أكل وانحسبت ما وصلت`:""}`,up:fd.length&&foodOk>=fd.length?"كل يوم وصلت 👏":`كل يوم توصل فيه ${g.protein} غ يرفعها. أضف بروتين شيك أو وجبة دجاج`,tip:"أضف وجبة بروتين بعد التمرين",go:"#today"}
+    {k:"food",t:"الأكل",c:"var(--flame)",p:foodTgt?foodOk/foodTgt:0,v:`${foodOk}/${foodTgt}`,u:"أيام",src:`هدفك ${p.foodDays||5} أيام بالأسبوع توصل فيها ${g.protein} غ بروتين، ولين اليوم المفروض ${foodTgt}. وصلت في ${foodOk} (من وجباتك)${foodNone?`. ${foodNone} ${foodNone>2?"أيام":"يوم"} ما سجلت فيها أكل وانحسبت ما وصلت`:""}`,up:foodOk>=foodTgt?"وصلت هدفك 👏":`كل يوم توصل فيه ${g.protein} غ يرفعها. أضف بروتين شيك أو وجبة دجاج`,tip:"أضف وجبة بروتين بعد التمرين",go:"#today"}
   ];
   P_.forEach(x=>x.p=Math.max(0,Math.min(1,x.p)));
   return P_;
@@ -1904,8 +1904,9 @@ function openProfile(){
   $("#sheetBody").innerHTML=`<h3><span>${esc(p.name||"الملف الشخصي")}</span><button type="button" data-close>تم</button></h3>
     <div class="group"><div class="gr"><span>الهدف</span><span style="color:var(--muted)">${GOALS[p.goal].t}</span></div><div class="gr"><span>التقسيمة</span><span style="color:var(--muted)">${SPLITS[p.split].name}</span></div>
       <div class="gr"><span>كل عضلة</span><span style="color:var(--muted)">${["مرة","مرتين","٣ مرات"][(p.freq||2)-1]} · ${p.vol||12} مجموعة بالأسبوع</span></div><div class="gr"><span>أيام النادي</span><span style="color:var(--muted)">${p.days.map(d=>DAYS[d]).join("، ")}</span></div>
-      <div class="gr"><span>النوم</span><div class="pseg">${[["iphone","الآيفون"],["manual","يدوي"]].map(([k,n])=>`<button type="button" class="${(p.sleepSrc||"iphone")===k?"on":""}" data-pslp="${k}" style="min-width:58px;font-family:inherit;font-size:13px">${n}</button>`).join("")}</div></div><div class="gr"><span>أوقات الصلاة</span><button type="button" class="sw ${p.salah!==false?"on":""}" id="pfSalah" role="switch" aria-checked="${p.salah!==false}" aria-label="أوقات الصلاة"><i></i></button></div>
+      ${IS_DEMO?`<div class="gr"><span>النوم</span><div class="pseg">${[["iphone","الآيفون"],["manual","يدوي"]].map(([k,n])=>\`<button type="button" class="${(p.sleepSrc||"iphone")===k?"on":""}" data-pslp="${k}" style="min-width:58px;font-family:inherit;font-size:13px">${n}</button>\`).join("")}</div></div>`:""}<div class="gr"><span>أوقات الصلاة</span><button type="button" class="sw ${p.salah!==false?"on":""}" id="pfSalah" role="switch" aria-checked="${p.salah!==false}" aria-label="أوقات الصلاة"><i></i></button></div>
       <div class="gr"><span>المدينة</span><select id="pfCity" aria-label="المدينة">${Object.entries(CITIES).map(([k,c])=>`<option value="${k}" ${(p.city||"riyadh")===k?"selected":""}>${c[0]}</option>`).join("")}</select></div></div>
+    <div class="cgh">أهدافك بالأسبوع</div>${weekGoalsHTML(p,"pwg")}
     <div class="cgh">جسمك وأهدافك</div>
     <div class="group">${(()=>{ const g=G(); return [["الوزن","weight",p.weight,"كغ",1],["الطول","height",p.height,"سم",1],["بروتين","protein",g.protein,"غ",5],["ماء","water",g.water,"لتر",.25],["خطوات","steps",g.steps,"",500]].map(([l,k,v,u,st])=>`<div class="gr"><span>${l}</span><div class="stepper"><button type="button" data-pg="${k}" data-d="-${st}" aria-label="أقل">−</button><input value="${k==="water"?fmt(v,2):v}" readonly aria-label="${l}"><span class="u">${u}</span><button type="button" data-pg="${k}" data-d="${st}" aria-label="أكثر">+</button></div></div>`).join(""); })()}</div>
     <div class="group">
@@ -1920,6 +1921,7 @@ function openProfile(){
     <p class="hint" style="text-align:center">روتين ${APP_VER} · نسخة تجريبية للمختبرين · بياناتك على جوالك</p>`;
   sheet(true);
   $("#sheetBody").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.close!==undefined) sheet(false);
+    if(b.dataset.pwg){ const k=b.dataset.pwg; setWeekGoal(p,k,+b.dataset.d); if(k==="gymDays"){ A.events=A.events.filter(e=>!e.main); p.days.forEach(dow=>A.events.push({id:A.nextId++,title:"النادي",cat:"gym",dow,start:p.gymTime||"19:30",dur:75,main:true})); } save(); render(); openProfile(); return; }
     if(b.dataset.pslp){ p.sleepSrc=b.dataset.pslp; save(); render(); openProfile(); return; }
     if(b.dataset.pg){ const k=b.dataset.pg, d=+b.dataset.d; if(k==="weight") p.weight=Math.max(35,p.weight+d); else if(k==="height") p.height=Math.max(120,p.height+d); else { p.tg=p.tg||{}; const lim={protein:[40,300],water:[1,6],steps:[2000,30000]}[k]; p.tg[k]=Math.round(Math.min(lim[1],Math.max(lim[0],G()[k]+d))*100)/100; } save(); render(); openProfile(); return; }
     if(b.id==="openInt") openIntegrations(); if(b.id==="backup") doBackup(); if(b.id==="restore") $("#restoreFile").click(); if(b.id==="feedback") openFeedback(); if(b.id==="wipe") openWipe();
@@ -1931,6 +1933,12 @@ function openProfile(){
 /* ================= onboarding ================= */
 let obStep=0, obP=null, obTT=false; const OB_STEPS=6;
 const FREQ_REC={1:{split:["ppl"],days:[0,2,4]},2:{split:["ap","ul"],days:[0,1,3,4]},3:{split:["fb"],days:[0,2,4]}};
+const WG=[["studyH","المذاكرة","ساعات",1,1,60,"var(--study)"],["gymDays","النادي","أيام",1,1,7,"var(--gym)"],["foodDays","الأكل الصحي","أيام توصل فيها هدف البروتين",1,1,7,"var(--flame)"]];
+const wgVal=(p,k)=>k==="studyH"?(p.studyH||10):k==="gymDays"?p.days.length:(p.foodDays||5);
+function weekGoalsHTML(p,pre){ return `<div class="group">${WG.map(([k,n,u,st,mn,mx,c])=>`<div class="gr"><span><i class="cdot" style="background:${c};display:inline-block;margin-inline-end:8px"></i>${n}<small style="display:block;font-size:12px;color:var(--muted)">${u}</small></span>
+  <div class="stepper"><button type="button" data-${pre}="${k}" data-d="-${st}" aria-label="أقل">−</button><input value="${wgVal(p,k)}" readonly aria-label="${n}"><button type="button" data-${pre}="${k}" data-d="${st}" aria-label="أكثر">+</button></div></div>`).join("")}</div>`; }
+function setWeekGoal(p,k,d){ const g=WG.find(x=>x[0]===k), v=Math.max(g[4],Math.min(g[5],wgVal(p,k)+d));
+  if(k==="studyH") p.studyH=v; else if(k==="foodDays") p.foodDays=v; else { const n=Math.max(2,Math.min(6,v)); p.days=[...(DAYPAT[n]||p.days)]; if(v>=7) p.days=[0,1,2,3,4,5,6]; if(v<=1) p.days=[0]; } }
 function startOnboarding(){ obStep=0; obP=A?{...A.profile,conn:{...A.profile.conn},days:[...A.profile.days]}:defaultProfile(); $("#ob").hidden=false; drawOb(); }
 function drawOb(){
   const p=obP; let body="", cta="التالي", ok=true;
@@ -1939,7 +1947,9 @@ function drawOb(){
       <h2>يومك كله في مكان واحد</h2><p class="lead" style="margin-bottom:12px">النادي، الجامعة، المذاكرة، الصلاة، وفلوسك.</p>
       <div class="feat"><div>${ico("gym","var(--gym)")}سجّل تمرينك بلمسة</div><div>${ico("uni","var(--uni)")}جدول الجامعة من صورة</div><div>${ico("moon","var(--salah)")}أوقات الصلاة</div><div>${ico("tree","var(--forest)")}ابنِ نخلتك بالتركيز</div><div>${ico("users","var(--study)")}تحديات مع أصحابك</div><div>${ico("wallet","var(--r2)")}حلّل كشف حسابك</div><div>${ico("spark","var(--tint)")}مساعدك «سند»</div></div>`; cta="يلا نبدأ"; }
   if(obStep===1){ body=`<h2>وش نسمّيك؟</h2><p class="lead">ووش هدفك من التمرين؟</p><div class="group"><div class="gr"><input type="text" id="obName" placeholder="اسمك الأول" value="${esc(p.name)}" aria-label="الاسم"></div></div>
-      ${Object.entries(GOALS).map(([k,g],i)=>`<button type="button" class="opt ${p.goal===k?"on":""}" data-goal="${k}"><span class="oi">${["💪","🔥","⚡"][i]}</span><span><b>${g.t}</b><span>${g.s}</span></span><span class="okc"></span></button>`).join("")}`; }
+      ${Object.entries(GOALS).map(([k,g],i)=>`<button type="button" class="opt ${p.goal===k?"on":""}" data-goal="${k}"><span class="oi">${["💪","🔥","⚡"][i]}</span><span><b>${g.t}</b><span>${g.s}</span></span><span class="okc"></span></button>`).join("")}
+      <div class="cgh">أهدافك بالأسبوع</div>${weekGoalsHTML(p,"og")}
+      <p class="hint">على هذي ينحسب سكور توازنك. تقدر تغيّرها بعدين من الملف الشخصي.</p>`; }
   if(obStep===2){ const fq=p.freq||2, nd=p.days.length, tgt=p.vol||12, R=rankSplits(p), best=R[0]&&R[0].k;
     if(best&&(!p.splitPicked||!R.some(x=>x.k===p.split))) p.split=best;
     const vol=weekVolume(p);
@@ -1999,7 +2009,7 @@ $("#ob").addEventListener("input",e=>{ if(obP&&obP.tt==="review"&&obP.courses) c
 $("#ob").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const p=obP;
   const nm=$("#obName"); if(nm) p.name=nm.value.trim(); const tm=$("#obTime"); if(tm) p.gymTime=tm.value||p.gymTime; const cy=$("#obCity"); if(cy) p.city=cy.value;
   document.querySelectorAll("#ob [data-tgin]").forEach(inp=>{ const k=inp.dataset.tgin, v=parseFloat(String(inp.value).replace(/[^\d.]/g,"")); if(!v) return; if(k==="weight"||k==="height") p[k]=v; else if(v!==goals(p)[k]){ p.tg=p.tg||{}; p.tg[k]=v; } });
-  if(b.dataset.goal){ p.goal=b.dataset.goal; drawOb(); } if(b.dataset.split){ p.split=b.dataset.split; p.splitPicked=true; drawOb(); }
+  if(b.dataset.og){ setWeekGoal(p,b.dataset.og,+b.dataset.d); const r=rankSplits(p); if(r[0]&&!p.splitPicked) p.split=r[0].k; drawOb(); } if(b.dataset.goal){ p.goal=b.dataset.goal; drawOb(); } if(b.dataset.split){ p.split=b.dataset.split; p.splitPicked=true; drawOb(); }
   if(b.dataset.dow){ const d=+b.dataset.dow; p.days=p.days.includes(d)?p.days.filter(x=>x!==d):[...p.days,d].sort(); drawOb(); }
   if(b.dataset.tg){ p[b.dataset.tg]=!p[b.dataset.tg]; drawOb(); }
   if(b.dataset.tgk){ const k=b.dataset.tgk, d=+b.dataset.d; if(k==="weight") p.weight=Math.max(35,p.weight+d); else if(k==="height") p.height=Math.max(120,p.height+d); else { p.tg=p.tg||{}; const lim={protein:[40,300],water:[1,6],steps:[2000,30000]}[k]; p.tg[k]=Math.round(Math.min(lim[1],Math.max(lim[0],goals(p)[k]+d))*100)/100; } drawOb(); }
