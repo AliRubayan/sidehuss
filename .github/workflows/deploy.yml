@@ -22,7 +22,7 @@ jobs:
         run: |
           ID=$(npx wrangler kv namespace list | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const l=JSON.parse(s.slice(s.indexOf("[")));const n=l.find(x=>x.title==="routine-kv");console.log(n?n.id:"")})')
           if [ -z "$ID" ]; then npx wrangler kv namespace create routine-kv; ID=$(npx wrangler kv namespace list | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const l=JSON.parse(s.slice(s.indexOf("[")));console.log(l.find(x=>x.title==="routine-kv").id)})'); fi
-          sed -i "s/__KV_ID__/$ID/" wrangler.toml email-worker/wrangler.toml
+          sed -i "s/__KV_ID__/$ID/" wrangler.toml email-worker/wrangler.toml cron-worker/wrangler.toml
           sed -i "s/__MAIL_DOMAIN__/${MAIL_DOMAIN}/" wrangler.toml
       - name: Pages project (create once)
         run: npx wrangler pages project create routine --production-branch main || true
@@ -32,6 +32,10 @@ jobs:
           echo "${{ secrets.ADMIN_KEY }}" | npx wrangler pages secret put ADMIN_KEY --project-name routine
       - name: Deploy app + API
         run: npx wrangler pages deploy ./public --project-name routine --branch main --commit-dirty=true
+      - name: Deploy notifications worker
+        continue-on-error: true
+        working-directory: cron-worker
+        run: npx wrangler deploy
       - name: Deploy email worker
         if: env.MAIL_DOMAIN != ''
         working-directory: email-worker

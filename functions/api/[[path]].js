@@ -3,8 +3,9 @@
 // feedback, challenge scores, and tasks pulled out of forwarded university emails.
 // Nobody's workout, food, or money data is stored here.
 
-const VER = "0.9.0";
-const LIMITS = { ai: 80, feedback: 20, ch: 400, mail: 30 }; // per IP per day (soft)
+import { FOODS, PORTIONS } from "../../lib/foods.js";
+const VER = "0.10.0";
+const LIMITS = { ai: 120, feedback: 20, ch: 600, mail: 30, push: 300 }; // per IP per day (soft)
 const MAX_BODY = 7 * 1024 * 1024;
 
 export async function onRequest(ctx) {
@@ -32,6 +33,8 @@ export async function onRequest(ctx) {
       if (kind === "statement") return json(await aiStatement(env, body));
       if (kind === "food") return json(await aiFood(env, body));
       if (kind === "chat") return json(await aiChat(env, body));
+      if (kind === "coach") return json(await aiCoach(env, body));
+      if (kind === "parse") return json(await aiParse(env, body));
       return err(404, "not_found");
     }
 
@@ -73,6 +76,96 @@ export async function onRequest(ctx) {
       const items = ((await kv(env).get(`inbox:${code}`, "json")) || []).filter(x => !ids.includes(x.id));
       await kv(env).put(`inbox:${code}`, JSON.stringify(items));
       return json({ ok: true, left: items.length });
+    }
+
+    // ---------- shared barcodes: one person types a product label, everyone gets it ----------
+    if (path === "bc/add" && method === "POST") {
+      if (!(await limit(env, ip, "mail"))) return err(429, "limit");
+      const code = clip(body.code, 20).replace(/\D/g, ""); if (code.length < 6) return err(400, "code");
+      const n = v => Math.max(0, Math.min(5000, Math.round(+v || 0)));
+      const rec = { name: clip(body.name, 60), kcal: n(body.kcal), protein: n(body.protein), carbs: n(body.carbs), fat: n(body.fat), by: clip(body.uid, 40), at: Date.now() };
+      if (!rec.name) return err(400, "name");
+      const old = await kv(env).get(`bc:${code}`, "json");
+      if (old && old.by !== rec.by) { old.votes = (old.votes || 1) + 1; await kv(env).put(`bc:${code}`, JSON.stringify(old)); return json({ ok: true, kept: true }); }
+      await kv(env).put(`bc:${code}`, JSON.stringify({ ...rec, votes: 1 }));
+      return json({ ok: true });
+    }
+    if (path.startsWith("bc/") && method === "GET") {
+      const code = path.slice(3).replace(/\D/g, "");
+      const rec = await kv(env).get(`bc:${code}`, "json"); if (!rec) return err(404, "none");
+      const { by, ...pub2 } = rec; return json(pub2);
+    }
+
+    // ---------- friends focusing right now (only a name and an end time, kept for the length of the session) ----------
+    if (method === "POST" && path === "presence") {
+      if (!(await limit(env, ip, "ch"))) return err(429, "limit");
+      const uid = clip(body.uid, 40), until = Math.min(+body.until || 0, Date.now() + 4 * 3600e3), name = clip(body.name, 24) || "صاحبك";
+      for (const code of (Array.isArray(body.codes) ? body.codes : []).slice(0, 10).map(c => clip(c, 12).toUpperCase())) {
+        if (!/^RTN-[A-Z0-9]{4}$/.test(code)) continue;
+        const m = (await kv(env).get(`pr:${code}`, "json")) || {};
+        for (const k of Object.keys(m)) if (m[k].until < Date.now()) delete m[k];
+        if (until > Date.now()) m[uid] = { name, until }; else delete m[uid];
+        await kv(env).put(`pr:${code}`, JSON.stringify(m), { expirationTtl: 60 * 60 * 6 });
+      }
+      return json({ ok: true });
+    }
+    if (method === "POST" && path === "presence/get") {
+      const uid = clip(body.uid, 40), seen = {};
+      for (const code of (Array.isArray(body.codes) ? body.codes : []).slice(0, 10).map(c => clip(c, 12).toUpperCase())) {
+        const m = (await kv(env).get(`pr:${code}`, "json")) || {};
+        for (const [k, v] of Object.entries(m)) if (k !== uid && v.until > Date.now()) seen[k] = v;
+      }
+      return json({ people: Object.values(seen).map(v => ({ name: v.name, until: v.until })) });
+    }
+
+    // ---------- plant together: one timer for a group ----------
+    if (path.startsWith("tg")) {
+      if (!(await limit(env, ip, "ch"))) return err(429, "limit");
+      const put = g => kv(env).put(`tg:${g.code}`, JSON.stringify(g), { expirationTtl: 60 * 60 * 24 });
+      const tgView = g => ({ code: g.code, min: g.min, host: g.host.slice(-6), startAt: g.startAt || null, endAt: g.endAt || null, members: Object.entries(g.members).map(([k, m]) => ({ id: k.slice(-6), name: m.name, state: m.state })) });
+      if (method === "POST" && path === "tg/create") {
+        const uid = clip(body.uid, 40); if (!uid) return err(400, "uid");
+        const g = { code: "NKH-" + rand(4).toUpperCase(), min: [25, 45, 60, 90].includes(+body.min) ? +body.min : 25, host: uid, members: { [uid]: { name: clip(body.name, 24) || "أنا", state: "wait" } } };
+        await put(g); return json(tgView(g));
+      }
+      const code = (path.split("/")[1] && !["join", "start", "state"].includes(path.split("/")[1]) ? path.split("/")[1] : clip(body && body.code, 12)).toUpperCase();
+      const g = await kv(env).get(`tg:${code}`, "json"); if (!g) return err(404, "no_tg", "ما لقينا جلسة بهالكود");
+      const uid = clip(body && body.uid, 40);
+      if (method === "POST" && path === "tg/join") {
+        if (Object.keys(g.members).length >= 12 && !g.members[uid]) return err(400, "full", "الجلسة مليانة");
+        if (g.startAt && !g.members[uid]) return err(400, "started", "الجلسة بدأت");
+        g.members[uid] = g.members[uid] || { name: clip(body.name, 24) || "صاحبك", state: "wait" }; await put(g); return json(tgView(g));
+      }
+      if (method === "POST" && path === "tg/start") {
+        if (uid !== g.host) return err(403, "host", "صاحب الجلسة بس يقدر يبدأ");
+        if (!g.startAt) { g.startAt = Date.now() + 4000; g.endAt = g.startAt + g.min * 60000; for (const m of Object.values(g.members)) m.state = "on"; await put(g); }
+        return json(tgView(g));
+      }
+      if (method === "POST" && path === "tg/state") {
+        if (g.members[uid] && ["on", "dead", "done"].includes(body.state)) { g.members[uid].state = body.state; await put(g); }
+        return json(tgView(g));
+      }
+      if (method === "GET") return json(tgView(g));
+    }
+
+    // ---------- notifications (Web Push without payload: the service worker fetches the text) ----------
+    if (path.startsWith("push")) {
+      if (method === "GET" && path === "push/key") return json({ key: (await vapid(env)).pub });
+      if (method === "GET" && path === "push/msg") {
+        const ep = new URL(request.url).searchParams.get("ep") || "";
+        return json((await kv(env).get(`pm:${await hashEp(ep)}`, "json")) || { t: "روتين", b: "" });
+      }
+      if (!(await limit(env, ip, "push"))) return err(429, "limit");
+      if (method === "POST" && path === "push/at") {
+        const ep = clip(body.sub && body.sub.endpoint, 600); if (!/^https:\/\//.test(ep)) return err(400, "sub");
+        const at = +body.at || 0; if (at < Date.now() - 60000 || at > Date.now() + 7 * 864e5) return err(400, "at");
+        const m = body.msg || {}, id = rand(10), bucket = Math.floor(at / 60000);
+        const list = (await kv(env).get(`pq:${bucket}`, "json")) || [];
+        list.push({ id, ep, msg: { t: clip(m.t, 60), b: clip(m.b, 140), url: clip(m.url, 80) || "./", tag: clip(m.tag, 30) } });
+        await kv(env).put(`pq:${bucket}`, JSON.stringify(list), { expirationTtl: 8 * 86400 });
+        return json({ id });
+      }
+      if (method === "POST" && path === "push/cancel") { const id = clip(body.id, 12); if (id) await kv(env).put(`px:${id}`, "1", { expirationTtl: 8 * 86400 }); return json({ ok: true }); }
     }
 
     // ---------- challenges with friends ----------
@@ -140,16 +233,40 @@ amount is negative for money out (purchases, transfers out, fees) and positive f
   return { bank: clip(out.bank, 30), opening: num(out.opening), closing: num(out.closing), txs };
 }
 
+/* food: the AI may only PICK from our checked list (and convert portions to grams); it writes numbers itself only when nothing fits, and those are marked as estimates */
+const normAr = t => String(t || "").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[ًٌٍَُِّْـ]/g, "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+const FOOD_IDX = FOODS.map(f => ({ f, names: f.ar.map(normAr).concat(normAr(f.en)) }));
+function foodCandidates(text) {
+  const q = normAr(text), words = q.split(/[\s,،+و]+/).filter(w => w.length >= 3);
+  return FOOD_IDX.map(({ f, names }) => {
+    let sc = 0;
+    for (const n of names) { if (n && q.includes(n)) sc = Math.max(sc, 10 + n.length); else { const nw = n.split(/\s+/); const hit = nw.filter(w => w.length >= 3 && words.some(x => x === w || (x.length >= 4 && (x.startsWith(w) || w.startsWith(x))))).length; if (hit) sc = Math.max(sc, hit * 4); } }
+    return { f, sc };
+  }).filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, 30).map(x => x.f);
+}
 async function aiFood(env, b) {
   const text = clip(b.text, 200); if (!text) throw pub(400, "empty", "اكتب وش أكلت");
+  const cands = foodCandidates(text);
   const out = await deepseek(env, [
-    { role: "system", content: `You estimate nutrition for food described in Arabic (often Saudi/Gulf dishes and restaurant meals). Assume one typical Saudi restaurant portion unless a size or count is given. Return JSON only:
-{"name":"short Arabic name","kcal":int,"protein":int,"carbs":int,"fat":int,"parts":[{"n":"item","kcal":int,"protein":int}],"note":"one short Arabic sentence on what you assumed"}` },
+    { role: "system", content: `You log food described in Saudi Arabic. Split the text into separate food items. For each item:
+- If one of the CANDIDATES is the same food, return its "id" and the amount: either "units" (how many of its "unit") or "grams". Use the PORTIONS dictionary to turn words like صحن، ربع دجاج، رغيف، حبة into grams. If no amount is given assume one normal portion (a restaurant plate of rice dish ≈ 400 g).
+- Only if NO candidate fits, set "id":null and give your best estimate for the whole item in "est":{"kcal","p","c","f"}.
+Never change the numbers of a candidate. Return JSON only:
+{"items":[{"said":"words for this item","id":"candidate id or null","units":number|null,"grams":number|null,"est":null|{"kcal":int,"p":int,"c":int,"f":int}}],"note":"one short Arabic sentence about what you assumed"}
+CANDIDATES: ${JSON.stringify(cands.map(f => ({ id: f.id, name: f.ar[0], unit: f.unit, g: f.g, kcal: f.kcal })))}
+PORTIONS: ${JSON.stringify(Object.fromEntries(Object.entries(PORTIONS).map(([k, v]) => [k, v.g ?? ("x" + v.x)])))}` },
     { role: "user", content: text }
-  ], 500);
-  const n = v => Math.max(0, Math.min(5000, Math.round(+v || 0)));
-  return { name: clip(out.name, 40) || text.slice(0, 28), kcal: n(out.kcal), protein: n(out.protein), carbs: n(out.carbs), fat: n(out.fat),
-    parts: (Array.isArray(out.parts) ? out.parts : []).slice(0, 6).map(p => ({ n: clip(p.n, 30), kcal: n(p.kcal), protein: n(p.protein) })), note: clip(out.note, 140) };
+  ], 700);
+  const byId = Object.fromEntries(FOODS.map(f => [f.id, f])), r = v => Math.max(0, Math.round(+v || 0));
+  const parts = (Array.isArray(out.items) ? out.items : []).slice(0, 8).map(it => {
+    let f = it.id && byId[it.id];
+    if (!f && !it.est && it.said) f = foodCandidates(it.said)[0] || null;
+    if (f) { const k = +it.grams && f.g ? (+it.grams) / f.g : Math.max(.1, Math.min(20, +it.units || 1)); return { n: f.ar[0], kcal: r(f.kcal * k), protein: r(f.p * k), carbs: r(f.c * k), fat: r(f.f * k), src: f.src, est: !!f.est, amt: +it.grams ? Math.round(+it.grams) + " غ" : (Math.round(k * 10) / 10) + " × " + f.unit }; }
+    const e = it.est || {}; return { n: clip(it.said, 30) || "أكلة", kcal: r(e.kcal), protein: r(e.p), carbs: r(e.c), fat: r(e.f), src: null, est: true, ai: true };
+  }).filter(p => p.kcal || p.protein);
+  if (!parts.length) throw pub(422, "food_none", "ما فهمنا الأكل، جرّب تكتبه بطريقة ثانية");
+  const sum = k => parts.reduce((a, p) => a + p[k], 0);
+  return { name: clip(text, 40), kcal: sum("kcal"), protein: sum("protein"), carbs: sum("carbs"), fat: sum("fat"), parts, note: clip(out.note, 140), grounded: parts.filter(p => !p.ai).length / parts.length };
 }
 
 async function aiChat(env, b) {
@@ -166,6 +283,57 @@ ${clip(b.context, 6000)}` },
     ...msgs
   ], 600);
   return { reply: clip(out.reply, 1500) || "ما قدرت أرد الحين، جرّب مرة ثانية." };
+}
+
+async function aiParse(env, b) {
+  const text = clip(b.text, 1500); if (!text) throw pub(400, "empty", "اكتب شي");
+  const out = await deepseek(env, [
+    { role: "system", content: `You turn what a Saudi university student typed (Saudi dialect Arabic or English, may be several things) into app actions.
+Today is ${clip(b.today, 10)} (${clip(b.weekday, 10)}). Week starts Sunday. Weekday words mean the next such day (today if it is that day). Default date for tasks with no date: ${clip(b.defDate, 10) || "today"}.
+Their courses: ${clip(JSON.stringify(b.courses || []), 600)}.
+Return JSON only: {"actions":[...]} where each action is one of:
+{"kind":"task","title":"short Arabic title without the date words","cat":"uni|study|life","due":"YYYY-MM-DD","time":"HH:MM or null","est":minutes,"type":"assignment|quiz|task","repeat":null|{"every":"day"}|{"dows":[0-6]}|{"after":days}}
+{"kind":"exam","course":"course name","date":"YYYY-MM-DD","time":"HH:MM or null"}
+{"kind":"food","text":"the food words exactly as typed, one item per action"}
+{"kind":"water","liters":number}
+{"kind":"weight","kg":number}
+Estimate "est" realistically for a student (assignment 60-180, project/report 180-480, reading 30-60, errands 15-30). Never invent things that were not typed.` },
+    { role: "user", content: text }
+  ], 900);
+  const okD = d => dateOk(d), okT = t => /^\d{2}:\d{2}$/.test(t || "") ? t : null, n = (v, a, z) => Math.max(a, Math.min(z, +v || 0));
+  const actions = (Array.isArray(out.actions) ? out.actions : []).slice(0, 15).map(a => {
+    if (a.kind === "task" && a.title) return { kind: "task", title: clip(a.title, 80), cat: ["uni", "study", "life"].includes(a.cat) ? a.cat : "study", due: okD(a.due), time: okT(a.time), est: Math.round(n(a.est, 5, 600) / 5) * 5 || 30, type: ["assignment", "quiz", "task"].includes(a.type) ? a.type : "task",
+      repeat: a.repeat && (a.repeat.every === "day" ? { every: "day" } : Array.isArray(a.repeat.dows) ? { dows: a.repeat.dows.map(Number).filter(x => x >= 0 && x <= 6) } : +a.repeat.after ? { after: n(a.repeat.after, 1, 60) } : null) || null };
+    if (a.kind === "exam" && a.course && okD(a.date)) return { kind: "exam", course: clip(a.course, 60), date: okD(a.date), time: okT(a.time) };
+    if (a.kind === "food" && a.text) return { kind: "food", text: clip(a.text, 120) };
+    if (a.kind === "water" && +a.liters) return { kind: "water", liters: n(a.liters, .05, 3) };
+    if (a.kind === "weight" && +a.kg) return { kind: "weight", kg: n(a.kg, 30, 300) };
+    return null;
+  }).filter(Boolean);
+  return { actions };
+}
+
+async function aiCoach(env, b) {
+  const data = clip(JSON.stringify(b.data || {}), 14000);
+  const out = await deepseek(env, [
+    { role: "system", content: `You are an evidence-based hypertrophy coach (RP volume landmarks, Pelland 2024 volume meta-regression, ACSM 2026). You review one lifter's last 2-3 weeks inside the app «روتين» and propose AT MOST 3 small changes for next week.
+Rules:
+- Volume is weekly fractional sets per muscle (direct set = 1, helper = 0.5). Keep each muscle between its target and cap. Change by 1-2 sets at a time.
+- Raise volume only if feedback is "light" and lifts are progressing; lower it if feedback is "hard", soreness persists, or reps/loads are dropping.
+- Swap an exercise only for a clear reason (stalled 3+ sessions, injury listed, home training). "to" must be an exact name from "library"; "from" must be an exact name from that session in "sessions".
+- If everything is fine, return one "note" item saying so.
+Write each "text" in short Saudi Arabic (max 14 words), concrete, with the number.
+Return JSON only: {"items":[{"type":"vol","m":"chest|back|sdelt|rdelt|biceps|triceps|quads|hams|glutes","d":-2..2,"text":"..."},{"type":"swap","session":"...","from":"...","to":"...","text":"..."},{"type":"note","text":"..."}]}` },
+    { role: "user", content: data }
+  ], 700);
+  const M = ["chest", "back", "sdelt", "rdelt", "biceps", "triceps", "quads", "hams", "glutes"];
+  const items = (Array.isArray(out.items) ? out.items : []).slice(0, 3).map(x => {
+    const text = clip(x.text, 120); if (!text) return null;
+    if (x.type === "vol" && M.includes(x.m) && +x.d) return { type: "vol", m: x.m, d: Math.max(-2, Math.min(2, Math.round(+x.d))), text };
+    if (x.type === "swap" && x.from && x.to) return { type: "swap", session: clip(x.session, 40), from: clip(x.from, 40), to: clip(x.to, 40), text };
+    return { type: "note", text };
+  }).filter(Boolean);
+  return { items };
 }
 
 // ---------------- helpers ----------------
@@ -206,4 +374,12 @@ const clip = (v, n) => (typeof v === "string" ? v : v == null ? "" : String(v)).
 const today = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
 const dateOk = d => (typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)) ? d : null;
 const imageOk = u => (typeof u === "string" && /^data:image\/(jpeg|png|webp|gif);base64,/.test(u) && u.length < 5.5e6) ? u : null;
+async function vapid(env) {
+  let v = await kv(env).get("vapid", "json"); if (v) return v;
+  const k = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  v = { priv: await crypto.subtle.exportKey("jwk", k.privateKey), pub: b64u(new Uint8Array(await crypto.subtle.exportKey("raw", k.publicKey))) };
+  await kv(env).put("vapid", JSON.stringify(v)); return v;
+}
+async function hashEp(ep) { const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ep))); return [...h.slice(0, 12)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+const b64u = u8 => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 function rand(n) { const a = "abcdefghjkmnpqrstuvwxyz23456789", b = crypto.getRandomValues(new Uint8Array(n)); return [...b].map(x => a[x % a.length]).join(""); }

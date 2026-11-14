@@ -1,0 +1,12 @@
+# Sends scheduled notifications (end of a focus session, gym time, study time) every minute.
+# CI fills in the KV id. Uses the same KV as the app.
+name = "routine-cron"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[triggers]
+crons = ["* * * * *"]
+
+[[kv_namespaces]]
+binding = "KV"
+id = "__KV_ID__"
