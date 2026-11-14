@@ -3457,7 +3457,13 @@
   "f": 14.3,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 05103)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "قطعة",
+    "g": 85.0
+   }
+  ]
  },
  {
   "id": "chicken-liver",
@@ -3510,7 +3516,17 @@
   "f": 3.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 22975)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 82.0
+   },
+   {
+    "n": "قطعة",
+    "g": 20.0
+   }
+  ]
  },
  {
   "id": "turkey-breast-deli",
@@ -3528,7 +3544,13 @@
   "f": 0.4,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 07081)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "شريحة",
+    "g": 15.0
+   }
+  ]
  },
  {
   "id": "beef-sirloin-steak",
@@ -3546,7 +3568,13 @@
   "f": 15.8,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 13932)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "قطعة",
+    "g": 306.0
+   }
+  ]
  },
  {
   "id": "beef-ribeye-steak",
@@ -3618,7 +3646,13 @@
   "f": 3.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 17169)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "قطعة",
+    "g": 340.0
+   }
+  ]
  },
  {
   "id": "lamb-shoulder-roasted",
@@ -3636,7 +3670,13 @@
   "f": 19.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 17245)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "قطعة",
+    "g": 263.0
+   }
+  ]
  },
  {
   "id": "lamb-chops",
@@ -3690,7 +3730,13 @@
   "f": 12.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 07956)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 43.0
+   }
+  ]
  },
  {
   "id": "frankfurter-beef",
@@ -3725,7 +3771,17 @@
   "f": 7.8,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 07007)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "شريحة",
+    "g": 30.0
+   },
+   {
+    "n": "حصة",
+    "g": 28.0
+   }
+  ]
  },
  {
   "id": "salami-beef",
@@ -3742,7 +3798,13 @@
   "f": 5.8,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 07068)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "شريحة",
+    "g": 26.0
+   }
+  ]
  },
  {
   "id": "chicken-nuggets-mcd",
@@ -3759,7 +3821,13 @@
   "f": 12.7,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21309)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "قطعة",
+    "g": 16.0
+   }
+  ]
  },
  {
   "id": "kingfish-cooked",
@@ -3866,7 +3934,13 @@
   "f": 5.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 15260)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "علبة",
+    "g": 315.0
+   }
+  ]
  },
  {
   "id": "calamari-fried",
@@ -3902,7 +3976,13 @@
   "f": 0.7,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 15140)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 118.0
+   }
+  ]
  },
  {
   "id": "shrimp-fried",
@@ -3920,7 +4000,13 @@
   "f": 18.9,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21059)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "قطعة",
+    "g": 13.0
+   }
+  ]
  },
  {
   "id": "milk-1",
@@ -3936,7 +4022,13 @@
   "f": 2.4,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 01082)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 244.0
+   }
+  ]
  },
  {
   "id": "milk-2",
@@ -3953,7 +4045,13 @@
   "f": 4.8,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 01079)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 244.0
+   }
+  ]
  },
  {
   "id": "milk-skim",
@@ -3969,7 +4067,13 @@
   "f": 0.2,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 01085)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 245.0
+   }
+  ]
  },
  {
   "id": "milk-choc",
@@ -3985,7 +4089,13 @@
   "f": 4.8,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 01202)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 250.0
+   }
+  ]
  },
  {
   "id": "laban",
@@ -4003,7 +4113,13 @@
   "f": 2.2,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 01088)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 245.0
+   }
+  ]
  },
  {
   "id": "kefir",
@@ -4036,7 +4152,17 @@
   "f": 2.6,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 01117)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "علبة",
+    "g": 170.0
+   },
+   {
+    "n": "كوب",
+    "g": 245.0
+   }
+  ]
  },
  {
   "id": "greek-yogurt-lowfat",
@@ -4053,7 +4179,13 @@
   "f": 3.3,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 01287)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "علبة",
+    "g": 200.0
+   }
+  ]
  },
  {
   "id": "cheese-slice",
@@ -4071,7 +4203,17 @@
   "f": 1.5,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 43275)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 140.0
+   },
+   {
+    "n": "شريحة",
+    "g": 21.0
+   }
+  ]
  },
  {
   "id": "cheese-spread",
@@ -4088,7 +4230,17 @@
   "f": 3.4,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 01048)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 140.0
+   },
+   {
+    "n": "شريحة",
+    "g": 34.0
+   }
+  ]
  },
  {
   "id": "parmesan",
@@ -4105,7 +4257,17 @@
   "f": 1.4,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 01032)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 100.0
+   },
+   {
+    "n": "ملعقة كبيرة",
+    "g": 5.0
+   }
+  ]
  },
  {
   "id": "ricotta",
@@ -4121,7 +4283,13 @@
   "f": 16.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 01036)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 248.0
+   }
+  ]
  },
  {
   "id": "mozzarella-light",
@@ -4138,7 +4306,17 @@
   "f": 5.5,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 01029)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 132.0
+   },
+   {
+    "n": "شريحة",
+    "g": 28.0
+   }
+  ]
  },
  {
   "id": "gouda",
@@ -4191,7 +4369,17 @@
   "f": 5.4,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 01053)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 120.0
+   },
+   {
+    "n": "ملعقة كبيرة",
+    "g": 15.0
+   }
+  ]
  },
  {
   "id": "sour-cream",
@@ -4208,7 +4396,17 @@
   "f": 2.3,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 01056)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "ملعقة كبيرة",
+    "g": 12.0
+   },
+   {
+    "n": "كوب",
+    "g": 230.0
+   }
+  ]
  },
  {
   "id": "whipped-cream",
@@ -4225,7 +4423,17 @@
   "f": 0.7,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 01054)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 60.0
+   },
+   {
+    "n": "ملعقة كبيرة",
+    "g": 3.0
+   }
+  ]
  },
  {
   "id": "egg-scrambled",
@@ -4244,7 +4452,21 @@
   "f": 6.7,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 01132)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حبة كبيرة",
+    "g": 61.0
+   },
+   {
+    "n": "ملعقة كبيرة",
+    "g": 13.7
+   },
+   {
+    "n": "كوب",
+    "g": 220.0
+   }
+  ]
  },
  {
   "id": "omelet",
@@ -4262,7 +4484,17 @@
   "f": 7.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 01130)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "ملعقة كبيرة",
+    "g": 15.0
+   },
+   {
+    "n": "حبة كبيرة",
+    "g": 61.0
+   }
+  ]
  },
  {
   "id": "tortilla-flour",
@@ -4281,7 +4513,13 @@
   "f": 3.8,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 18364)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حبة وسط",
+    "g": 30.0
+   }
+  ]
  },
  {
   "id": "naan",
@@ -4299,7 +4537,13 @@
   "f": 5.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 28307)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "قطعة",
+    "g": 90.0
+   }
+  ]
  },
  {
   "id": "english-muffin",
@@ -4333,7 +4577,13 @@
   "f": 1.7,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 18350)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 44.0
+   }
+  ]
  },
  {
   "id": "crackers-saltine",
@@ -4351,7 +4601,13 @@
   "f": 0.3,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 18228)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 70.0
+   }
+  ]
  },
  {
   "id": "crackers-ww",
@@ -4368,7 +4624,17 @@
   "f": 4.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 18235)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 28.0
+   },
+   {
+    "n": "كوب",
+    "g": 94.0
+   }
+  ]
  },
  {
   "id": "rice-medium",
@@ -4386,7 +4652,13 @@
   "f": 0.4,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 20051)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 186.0
+   }
+  ]
  },
  {
   "id": "couscous",
@@ -4403,7 +4675,13 @@
   "f": 0.3,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 20029)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 157.0
+   }
+  ]
  },
  {
   "id": "noodles-egg",
@@ -4421,7 +4699,13 @@
   "f": 3.3,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 20110)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 160.0
+   }
+  ]
  },
  {
   "id": "pasta-ww",
@@ -4439,7 +4723,13 @@
   "f": 2.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 20125)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 117.0
+   }
+  ]
  },
  {
   "id": "ramen-dry",
@@ -4458,7 +4748,13 @@
   "f": 15.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 06583)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كيس",
+    "g": 5.8
+   }
+  ]
  },
  {
   "id": "granola",
@@ -4475,7 +4771,13 @@
   "f": 7.3,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 08037)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 122.0
+   }
+  ]
  },
  {
   "id": "raisin-bran",
@@ -4492,7 +4794,13 @@
   "f": 1.6,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 08060)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 59.0
+   }
+  ]
  },
  {
   "id": "cheerios",
@@ -4509,7 +4817,13 @@
   "f": 1.9,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 08013)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 28.0
+   }
+  ]
  },
  {
   "id": "frosted-flakes",
@@ -4526,7 +4840,13 @@
   "f": 0.5,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 08069)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 40.0
+   }
+  ]
  },
  {
   "id": "oats-instant-water",
@@ -4543,7 +4863,17 @@
   "f": 3.2,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 08123)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 234.0
+   },
+   {
+    "n": "كيس",
+    "g": 177.0
+   }
+  ]
  },
  {
   "id": "pancakes",
@@ -4595,7 +4925,13 @@
   "f": 7.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 18269)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "شريحة",
+    "g": 65.0
+   }
+  ]
  },
  {
   "id": "muffin-blueberry",
@@ -4606,14 +4942,28 @@
   ],
   "en": "Muffins, blueberry, commercially prepared (Includes mini-muffins)",
   "unit": "حبة",
-  "g": 31.0,
-  "kcal": 116,
-  "p": 1.4,
-  "c": 16.4,
-  "f": 5.0,
+  "g": 113.0,
+  "kcal": 424,
+  "p": 5.1,
+  "c": 59.9,
+  "f": 18.2,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 18274)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حبة صغيرة",
+    "g": 66.0
+   },
+   {
+    "n": "حبة وسط",
+    "g": 113.0
+   },
+   {
+    "n": "حبة كبيرة",
+    "g": 139.0
+   }
+  ]
  },
  {
   "id": "donut-glazed",
@@ -4624,14 +4974,28 @@
   ],
   "en": "Doughnuts, yeast-leavened, glazed, enriched (includes honey buns)",
   "unit": "حبة",
-  "g": 13.0,
-  "kcal": 55,
-  "p": 0.8,
-  "c": 6.2,
-  "f": 3.0,
+  "g": 60.0,
+  "kcal": 253,
+  "p": 3.7,
+  "c": 28.8,
+  "f": 13.6,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 18255)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حبة كبيرة",
+    "g": 122.0
+   },
+   {
+    "n": "حبة وسط",
+    "g": 64.0
+   },
+   {
+    "n": "حبة صغيرة",
+    "g": 31.0
+   }
+  ]
  },
  {
   "id": "cake-chocolate",
@@ -4649,7 +5013,13 @@
   "f": 27.7,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 18096)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "قطعة",
+    "g": 138.0
+   }
+  ]
  },
  {
   "id": "cheesecake",
@@ -4666,7 +5036,13 @@
   "f": 18.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 18147)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "قطعة",
+    "g": 80.0
+   }
+  ]
  },
  {
   "id": "brownie",
@@ -4683,7 +5059,13 @@
   "f": 9.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 18151)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حبة كبيرة",
+    "g": 56.0
+   }
+  ]
  },
  {
   "id": "cookie-chocchip",
@@ -4694,14 +5076,20 @@
   ],
   "en": "Cookies, chocolate chip, commercially prepared, regular, lower fat",
   "unit": "حبة",
-  "g": 34.0,
-  "kcal": 153,
-  "p": 2.0,
-  "c": 22.9,
-  "f": 6.1,
+  "g": 16.0,
+  "kcal": 72,
+  "p": 1.0,
+  "c": 10.8,
+  "f": 2.9,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 18158)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 34.0
+   }
+  ]
  },
  {
   "id": "oreo",
@@ -4737,7 +5125,25 @@
   "f": 0.6,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 18212)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 80.0
+   },
+   {
+    "n": "حبة كبيرة",
+    "g": 6.0
+   },
+   {
+    "n": "حبة وسط",
+    "g": 4.0
+   },
+   {
+    "n": "حبة صغيرة",
+    "g": 3.0
+   }
+  ]
  },
  {
   "id": "puff-pastry",
@@ -4772,7 +5178,13 @@
   "f": 9.9,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21224)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 81.0
+   }
+  ]
  },
  {
   "id": "black-beans",
@@ -4788,7 +5200,13 @@
   "f": 0.9,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 16015)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 172.0
+   }
+  ]
  },
  {
   "id": "white-beans",
@@ -4805,7 +5223,17 @@
   "f": 0.6,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 16050)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 179.0
+   },
+   {
+    "n": "ملعقة كبيرة",
+    "g": 11.2
+   }
+  ]
  },
  {
   "id": "split-peas",
@@ -4822,7 +5250,17 @@
   "f": 0.8,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 16086)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 196.0
+   },
+   {
+    "n": "ملعقة كبيرة",
+    "g": 12.2
+   }
+  ]
  },
  {
   "id": "edamame",
@@ -4839,7 +5277,13 @@
   "f": 8.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 11212)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 155.0
+   }
+  ]
  },
  {
   "id": "tofu",
@@ -4855,7 +5299,13 @@
   "f": 8.7,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 16426)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 252.0
+   }
+  ]
  },
  {
   "id": "peanuts-roasted",
@@ -4873,7 +5323,13 @@
   "f": 14.7,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 16089)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 144.0
+   }
+  ]
  },
  {
   "id": "sunflower-seeds",
@@ -4892,7 +5348,13 @@
   "f": 15.9,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 12537)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 128.0
+   }
+  ]
  },
  {
   "id": "pumpkin-seeds",
@@ -4910,7 +5372,13 @@
   "f": 13.7,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 12014)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 129.0
+   }
+  ]
  },
  {
   "id": "sesame-seeds",
@@ -4927,7 +5395,17 @@
   "f": 4.5,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 12023)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 144.0
+   },
+   {
+    "n": "ملعقة كبيرة",
+    "g": 9.0
+   }
+  ]
  },
  {
   "id": "hazelnuts",
@@ -4943,7 +5421,13 @@
   "f": 17.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 12120)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 115.0
+   }
+  ]
  },
  {
   "id": "macadamia",
@@ -4959,7 +5443,13 @@
   "f": 21.2,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 12131)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 134.0
+   }
+  ]
  },
  {
   "id": "pecans",
@@ -4976,7 +5466,13 @@
   "f": 20.2,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 12142)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 109.0
+   }
+  ]
  },
  {
   "id": "mixed-nuts",
@@ -4993,7 +5489,13 @@
   "f": 14.4,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 12635)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 137.0
+   }
+  ]
  },
  {
   "id": "chia",
@@ -5027,7 +5529,21 @@
   "f": 4.2,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 12220)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "ملعقة كبيرة",
+    "g": 10.3
+   },
+   {
+    "n": "كوب",
+    "g": 168.0
+   },
+   {
+    "n": "ملعقة صغيرة",
+    "g": 3.4
+   }
+  ]
  },
  {
   "id": "coconut-dried",
@@ -5060,7 +5576,13 @@
   "f": 0.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 09021)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 155.0
+   }
+  ]
  },
  {
   "id": "apricot-dried",
@@ -5077,7 +5599,13 @@
   "f": 0.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 09032)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 130.0
+   }
+  ]
  },
  {
   "id": "plum",
@@ -5094,7 +5622,17 @@
   "f": 0.2,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 09279)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 165.0
+   },
+   {
+    "n": "حبة",
+    "g": 66.0
+   }
+  ]
  },
  {
   "id": "cherries",
@@ -5110,7 +5648,13 @@
   "f": 0.3,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 09070)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 138.0
+   }
+  ]
  },
  {
   "id": "fig-fresh",
@@ -5127,7 +5671,21 @@
   "f": 0.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 09089)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حبة كبيرة",
+    "g": 64.0
+   },
+   {
+    "n": "حبة وسط",
+    "g": 50.0
+   },
+   {
+    "n": "حبة صغيرة",
+    "g": 40.0
+   }
+  ]
  },
  {
   "id": "guava",
@@ -5144,7 +5702,17 @@
   "f": 0.5,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 09139)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 165.0
+   },
+   {
+    "n": "حبة",
+    "g": 55.0
+   }
+  ]
  },
  {
   "id": "papaya",
@@ -5160,7 +5728,17 @@
   "f": 0.4,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 09226)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 145.0
+   },
+   {
+    "n": "حبة",
+    "g": 157.0
+   }
+  ]
  },
  {
   "id": "lemon",
@@ -5177,7 +5755,17 @@
   "f": 0.2,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 09150)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 212.0
+   },
+   {
+    "n": "حبة",
+    "g": 58.0
+   }
+  ]
  },
  {
   "id": "lime",
@@ -5194,7 +5782,13 @@
   "f": 0.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 09159)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حبة",
+    "g": 67.0
+   }
+  ]
  },
  {
   "id": "grapefruit",
@@ -5211,7 +5805,17 @@
   "f": 0.2,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 09112)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 230.0
+   },
+   {
+    "n": "حبة",
+    "g": 246.0
+   }
+  ]
  },
  {
   "id": "mandarin",
@@ -5230,7 +5834,25 @@
   "f": 0.3,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 09218)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 195.0
+   },
+   {
+    "n": "حبة صغيرة",
+    "g": 76.0
+   },
+   {
+    "n": "حبة وسط",
+    "g": 88.0
+   },
+   {
+    "n": "حبة كبيرة",
+    "g": 120.0
+   }
+  ]
  },
  {
   "id": "raspberries",
@@ -5247,7 +5869,13 @@
   "f": 0.8,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 09302)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 123.0
+   }
+  ]
  },
  {
   "id": "blackberries",
@@ -5264,7 +5892,13 @@
   "f": 0.7,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 09042)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 144.0
+   }
+  ]
  },
  {
   "id": "cranberries-dried",
@@ -5281,7 +5915,13 @@
   "f": 0.4,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 09079)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 160.0
+   }
+  ]
  },
  {
   "id": "prunes",
@@ -5298,7 +5938,13 @@
   "f": 0.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 09291)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 174.0
+   }
+  ]
  },
  {
   "id": "honeydew",
@@ -5315,7 +5961,13 @@
   "f": 0.2,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 09184)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 170.0
+   }
+  ]
  },
  {
   "id": "fruit-cocktail",
@@ -5332,7 +5984,13 @@
   "f": 0.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 09351)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 214.0
+   }
+  ]
  },
  {
   "id": "coconut-water",
@@ -5348,7 +6006,13 @@
   "f": 0.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 14090)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 245.0
+   }
+  ]
  },
  {
   "id": "olives-black",
@@ -5364,7 +6028,21 @@
   "f": 0.5,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 09193)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "ملعقة كبيرة",
+    "g": 8.4
+   },
+   {
+    "n": "حبة كبيرة",
+    "g": 4.4
+   },
+   {
+    "n": "حبة صغيرة",
+    "g": 3.2
+   }
+  ]
  },
  {
   "id": "olives-green",
@@ -5399,7 +6077,13 @@
   "f": 0.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 11109)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 89.0
+   }
+  ]
  },
  {
   "id": "cauliflower",
@@ -5417,7 +6101,13 @@
   "f": 0.3,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 11135)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 107.0
+   }
+  ]
  },
  {
   "id": "green-beans",
@@ -5434,7 +6124,13 @@
   "f": 0.4,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 11053)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 125.0
+   }
+  ]
  },
  {
   "id": "green-pepper",
@@ -5451,7 +6147,25 @@
   "f": 0.2,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 11333)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 149.0
+   },
+   {
+    "n": "ملعقة كبيرة",
+    "g": 9.3
+   },
+   {
+    "n": "حبة كبيرة",
+    "g": 164.0
+   },
+   {
+    "n": "حبة وسط",
+    "g": 119.0
+   }
+  ]
  },
  {
   "id": "garlic",
@@ -5468,7 +6182,17 @@
   "f": 0.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 11215)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 136.0
+   },
+   {
+    "n": "ملعقة صغيرة",
+    "g": 2.8
+   }
+  ]
  },
  {
   "id": "mashed-potatoes",
@@ -5486,7 +6210,13 @@
   "f": 8.9,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 11934)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 210.0
+   }
+  ]
  },
  {
   "id": "beets",
@@ -5504,7 +6234,13 @@
   "f": 0.3,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 11081)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 170.0
+   }
+  ]
  },
  {
   "id": "celery",
@@ -5520,7 +6256,17 @@
   "f": 0.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 11143)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 101.0
+   },
+   {
+    "n": "ملعقة كبيرة",
+    "g": 7.5
+   }
+  ]
  },
  {
   "id": "radish",
@@ -5536,7 +6282,25 @@
   "f": 0.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 11429)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 116.0
+   },
+   {
+    "n": "حبة كبيرة",
+    "g": 9.0
+   },
+   {
+    "n": "حبة وسط",
+    "g": 4.5
+   },
+   {
+    "n": "شريحة",
+    "g": 1.0
+   }
+  ]
  },
  {
   "id": "iceberg",
@@ -5553,7 +6317,13 @@
   "f": 0.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 11252)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 72.0
+   }
+  ]
  },
  {
   "id": "parsley",
@@ -5570,7 +6340,17 @@
   "f": 0.5,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 11297)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 60.0
+   },
+   {
+    "n": "ملعقة كبيرة",
+    "g": 3.8
+   }
+  ]
  },
  {
   "id": "mint",
@@ -5587,7 +6367,13 @@
   "f": 0.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 02065)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "ملعقة كبيرة",
+    "g": 5.7
+   }
+  ]
  },
  {
   "id": "cilantro",
@@ -5604,7 +6390,13 @@
   "f": 0.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 11165)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 16.0
+   }
+  ]
  },
  {
   "id": "jalapeno",
@@ -5622,7 +6414,13 @@
   "f": 0.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 11979)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 90.0
+   }
+  ]
  },
  {
   "id": "pumpkin-cooked",
@@ -5640,7 +6438,13 @@
   "f": 0.2,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 11423)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 245.0
+   }
+  ]
  },
  {
   "id": "mixed-veg",
@@ -5657,7 +6461,13 @@
   "f": 0.3,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 11584)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 182.0
+   }
+  ]
  },
  {
   "id": "molokhia",
@@ -5674,7 +6484,13 @@
   "f": 0.2,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 11232)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 87.0
+   }
+  ]
  },
  {
   "id": "grape-leaves",
@@ -5690,7 +6506,13 @@
   "f": 0.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 11974)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 14.0
+   }
+  ]
  },
  {
   "id": "artichoke",
@@ -5707,7 +6529,13 @@
   "f": 0.4,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 11008)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 168.0
+   }
+  ]
  },
  {
   "id": "asparagus",
@@ -5724,7 +6552,13 @@
   "f": 0.4,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 11012)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 180.0
+   }
+  ]
  },
  {
   "id": "kale",
@@ -5741,7 +6575,13 @@
   "f": 0.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 11233)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 16.0
+   }
+  ]
  },
  {
   "id": "ketchup",
@@ -5759,7 +6599,21 @@
   "f": 0.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 11935)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "ملعقة كبيرة",
+    "g": 17.0
+   },
+   {
+    "n": "كيس",
+    "g": 9.0
+   },
+   {
+    "n": "كوب",
+    "g": 240.0
+   }
+  ]
  },
  {
   "id": "mayonnaise",
@@ -5776,7 +6630,21 @@
   "f": 10.3,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 04025)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "ملعقة كبيرة",
+    "g": 13.8
+   },
+   {
+    "n": "كوب",
+    "g": 220.0
+   },
+   {
+    "n": "كيس",
+    "g": 10.0
+   }
+  ]
  },
  {
   "id": "mustard",
@@ -5793,7 +6661,17 @@
   "f": 0.2,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 02046)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "ملعقة صغيرة",
+    "g": 5.0
+   },
+   {
+    "n": "كوب",
+    "g": 249.0
+   }
+  ]
  },
  {
   "id": "ranch",
@@ -5810,7 +6688,17 @@
   "f": 6.7,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 04639)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "ملعقة كبيرة",
+    "g": 15.0
+   },
+   {
+    "n": "حصة",
+    "g": 30.0
+   }
+  ]
  },
  {
   "id": "bbq-sauce",
@@ -5827,7 +6715,17 @@
   "f": 0.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 06150)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "ملعقة كبيرة",
+    "g": 17.0
+   },
+   {
+    "n": "كوب",
+    "g": 286.0
+   }
+  ]
  },
  {
   "id": "soy-sauce",
@@ -5844,7 +6742,21 @@
   "f": 0.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 16123)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "ملعقة كبيرة",
+    "g": 16.0
+   },
+   {
+    "n": "ملعقة صغيرة",
+    "g": 5.3
+   },
+   {
+    "n": "كوب",
+    "g": 255.0
+   }
+  ]
  },
  {
   "id": "sriracha",
@@ -5861,7 +6773,13 @@
   "f": 0.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 06631)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "ملعقة صغيرة",
+    "g": 6.5
+   }
+  ]
  },
  {
   "id": "tomato-paste",
@@ -5878,7 +6796,21 @@
   "f": 0.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 11546)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 264.0
+   },
+   {
+    "n": "ملعقة كبيرة",
+    "g": 16.0
+   },
+   {
+    "n": "علبة",
+    "g": 170.0
+   }
+  ]
  },
  {
   "id": "italian-dressing",
@@ -5895,7 +6827,17 @@
   "f": 3.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 04114)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "ملعقة كبيرة",
+    "g": 14.7
+   },
+   {
+    "n": "كوب",
+    "g": 235.0
+   }
+  ]
  },
  {
   "id": "jam",
@@ -5913,7 +6855,17 @@
   "f": 0.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 19297)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "ملعقة كبيرة",
+    "g": 20.0
+   },
+   {
+    "n": "كيس",
+    "g": 14.0
+   }
+  ]
  },
  {
   "id": "nutella",
@@ -5924,14 +6876,20 @@
   ],
   "en": "Chocolate-flavored hazelnut spread",
   "unit": "ملعقة كبيرة",
-  "g": 37.0,
-  "kcal": 200,
-  "p": 2.0,
-  "c": 23.0,
-  "f": 11.0,
+  "g": 18.5,
+  "kcal": 100,
+  "p": 1.0,
+  "c": 11.5,
+  "f": 5.5,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 19125)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 37.0
+   }
+  ]
  },
  {
   "id": "maple-syrup",
@@ -5949,7 +6907,21 @@
   "f": 0.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 19353)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "ملعقة كبيرة",
+    "g": 20.0
+   },
+   {
+    "n": "حصة",
+    "g": 83.0
+   },
+   {
+    "n": "كوب",
+    "g": 315.0
+   }
+  ]
  },
  {
   "id": "hummus-home",
@@ -5966,7 +6938,17 @@
   "f": 1.3,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 16137)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "ملعقة كبيرة",
+    "g": 15.0
+   },
+   {
+    "n": "كوب",
+    "g": 246.0
+   }
+  ]
  },
  {
   "id": "orange-juice-fresh",
@@ -5984,7 +6966,17 @@
   "f": 0.5,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 09206)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 248.0
+   },
+   {
+    "n": "حبة",
+    "g": 86.0
+   }
+  ]
  },
  {
   "id": "apple-juice",
@@ -6000,7 +6992,13 @@
   "f": 0.3,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 09016)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 248.0
+   }
+  ]
  },
  {
   "id": "mango-nectar",
@@ -6017,7 +7015,13 @@
   "f": 0.2,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 09436)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 251.0
+   }
+  ]
  },
  {
   "id": "cola",
@@ -6036,7 +7040,13 @@
   "f": 0.9,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 14148)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "علبة",
+    "g": 370.0
+   }
+  ]
  },
  {
   "id": "cola-diet",
@@ -6054,7 +7064,13 @@
   "f": 0.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 14146)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "علبة",
+    "g": 474.0
+   }
+  ]
  },
  {
   "id": "lemon-lime-soda",
@@ -6072,7 +7088,21 @@
   "f": 0.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 14144)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حبة صغيرة",
+    "g": 491.0
+   },
+   {
+    "n": "حبة وسط",
+    "g": 675.0
+   },
+   {
+    "n": "حبة كبيرة",
+    "g": 982.0
+   }
+  ]
  },
  {
   "id": "red-bull",
@@ -6090,7 +7120,17 @@
   "f": 0.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 14154)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "علبة",
+    "g": 258.0
+   },
+   {
+    "n": "حصة",
+    "g": 369.0
+   }
+  ]
  },
  {
   "id": "red-bull-sf",
@@ -6107,7 +7147,13 @@
   "f": 0.2,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 14156)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 250.0
+   }
+  ]
  },
  {
   "id": "iced-tea-lemon",
@@ -6125,7 +7171,13 @@
   "f": 0.7,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 14199)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 271.0
+   }
+  ]
  },
  {
   "id": "milkshake-choc",
@@ -6142,7 +7194,13 @@
   "f": 8.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 01110)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "علبة",
+    "g": 300.0
+   }
+  ]
  },
  {
   "id": "espresso",
@@ -6195,7 +7253,13 @@
   "f": 0.4,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 19034)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 8.0
+   }
+  ]
  },
  {
   "id": "popcorn-micro",
@@ -6212,7 +7276,13 @@
   "f": 4.8,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 19035)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 11.0
+   }
+  ]
  },
  {
   "id": "pretzels",
@@ -6264,7 +7334,13 @@
   "f": 4.2,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 19015)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "لوح",
+    "g": 21.0
+   }
+  ]
  },
  {
   "id": "snickers",
@@ -6281,7 +7357,13 @@
   "f": 12.4,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 19155)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "لوح",
+    "g": 57.0
+   }
+  ]
  },
  {
   "id": "mms",
@@ -6299,7 +7381,21 @@
   "f": 10.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 19141)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 208.0
+   },
+   {
+    "n": "حصة",
+    "g": 21.0
+   },
+   {
+    "n": "قطعة",
+    "g": 0.7
+   }
+  ]
  },
  {
   "id": "kitkat",
@@ -6316,7 +7412,13 @@
   "f": 10.9,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 19109)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "لوح",
+    "g": 42.0
+   }
+  ]
  },
  {
   "id": "twix",
@@ -6351,7 +7453,13 @@
   "f": 0.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 19106)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 182.0
+   }
+  ]
  },
  {
   "id": "halva",
@@ -6387,7 +7495,13 @@
   "f": 0.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 19116)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 50.0
+   }
+  ]
  },
  {
   "id": "ice-cream-choc",
@@ -6404,7 +7518,13 @@
   "f": 7.3,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 19270)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 132.0
+   }
+  ]
  },
  {
   "id": "frozen-yogurt",
@@ -6421,7 +7541,13 @@
   "f": 4.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 19293)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 144.0
+   }
+  ]
  },
  {
   "id": "pudding-choc",
@@ -6438,7 +7564,13 @@
   "f": 5.2,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 19183)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "علبة",
+    "g": 108.0
+   }
+  ]
  },
  {
   "id": "jelly",
@@ -6455,7 +7587,17 @@
   "f": 0.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 19173)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 270.0
+   },
+   {
+    "n": "حصة",
+    "g": 21.0
+   }
+  ]
  },
  {
   "id": "mcd-bigmac",
@@ -6473,7 +7615,13 @@
   "f": 32.8,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21237)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حبة",
+    "g": 219.0
+   }
+  ]
  },
  {
   "id": "mcd-qp-cheese",
@@ -6490,7 +7638,13 @@
   "f": 28.3,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21235)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حبة",
+    "g": 199.0
+   }
+  ]
  },
  {
   "id": "mcd-cheeseburger",
@@ -6507,7 +7661,13 @@
   "f": 14.0,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21233)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حبة",
+    "g": 119.0
+   }
+  ]
  },
  {
   "id": "mcd-hamburger",
@@ -6524,7 +7684,13 @@
   "f": 9.6,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21228)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "ساندويتش",
+    "g": 95.0
+   }
+  ]
  },
  {
   "id": "mcd-mcchicken",
@@ -6541,7 +7707,13 @@
   "f": 17.3,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21355)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "ساندويتش",
+    "g": 131.0
+   }
+  ]
  },
  {
   "id": "mcd-filetofish",
@@ -6558,7 +7730,13 @@
   "f": 19.6,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21232)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "ساندويتش",
+    "g": 134.0
+   }
+  ]
  },
  {
   "id": "mcd-fries",
@@ -6575,7 +7753,21 @@
   "f": 18.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21238)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حبة صغيرة",
+    "g": 71.0
+   },
+   {
+    "n": "حبة وسط",
+    "g": 117.0
+   },
+   {
+    "n": "حبة كبيرة",
+    "g": 154.0
+   }
+  ]
  },
  {
   "id": "mcd-eggmcmuffin",
@@ -6592,7 +7784,13 @@
   "f": 12.2,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21357)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "ساندويتش",
+    "g": 126.0
+   }
+  ]
  },
  {
   "id": "mcd-hashbrown",
@@ -6609,7 +7807,13 @@
   "f": 8.6,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21319)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 53.0
+   }
+  ]
  },
  {
   "id": "bk-whopper",
@@ -6627,7 +7831,13 @@
   "f": 37.4,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21252)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حبة",
+    "g": 291.0
+   }
+  ]
  },
  {
   "id": "bk-fries",
@@ -6643,7 +7853,21 @@
   "f": 14.6,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21249)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حبة صغيرة",
+    "g": 74.0
+   },
+   {
+    "n": "حبة وسط",
+    "g": 117.0
+   },
+   {
+    "n": "حبة كبيرة",
+    "g": 160.0
+   }
+  ]
  },
  {
   "id": "bk-chicken",
@@ -6660,7 +7884,13 @@
   "f": 29.2,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21259)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "ساندويتش",
+    "g": 199.0
+   }
+  ]
  },
  {
   "id": "kfc-breast",
@@ -6744,7 +7974,13 @@
   "f": 26.1,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21422)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "قطعة",
+    "g": 6.4
+   }
+  ]
  },
  {
   "id": "coleslaw",
@@ -6762,7 +7998,13 @@
   "f": 9.7,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21420)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "كوب",
+    "g": 191.0
+   }
+  ]
  },
  {
   "id": "popeyes-breast",
@@ -6812,7 +8054,13 @@
   "f": 9.7,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21277)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "شريحة",
+    "g": 108.0
+   }
+  ]
  },
  {
   "id": "dominos-pepperoni",
@@ -6829,7 +8077,13 @@
   "f": 12.6,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21280)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "شريحة",
+    "g": 113.0
+   }
+  ]
  },
  {
   "id": "ph-cheese",
@@ -6846,7 +8100,13 @@
   "f": 12.6,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21294)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "شريحة",
+    "g": 112.0
+   }
+  ]
  },
  {
   "id": "ph-pepperoni",
@@ -6863,7 +8123,13 @@
   "f": 14.8,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21297)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "شريحة",
+    "g": 113.0
+   }
+  ]
  },
  {
   "id": "subway-turkey",
@@ -6873,11 +8139,11 @@
   ],
   "en": "SUBWAY, turkey breast sub on white bread with lettuce and tomato",
   "unit": "٦ إنش",
-  "g": 30.7,
-  "kcal": 45,
-  "p": 2.8,
-  "c": 6.9,
-  "f": 0.7,
+  "g": 184.0,
+  "kcal": 270,
+  "p": 16.8,
+  "c": 41.3,
+  "f": 4.3,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21207)",
   "est": false
@@ -6898,7 +8164,13 @@
   "f": 4.9,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21401)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حصة",
+    "g": 184.0
+   }
+  ]
  },
  {
   "id": "fish-sandwich",
@@ -6914,7 +8186,13 @@
   "f": 27.4,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21105)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "ساندويتش",
+    "g": 220.0
+   }
+  ]
  },
  {
   "id": "hotdog",
@@ -6930,7 +8208,13 @@
   "f": 14.5,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21118)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "ساندويتش",
+    "g": 98.0
+   }
+  ]
  },
  {
   "id": "onion-rings",
@@ -6964,7 +8248,13 @@
   "f": 9.9,
   "src": "USDA SR28",
   "url": "https://fdc.nal.usda.gov (NDB 21486)",
-  "est": false
+  "est": false,
+  "pp": [
+   {
+    "n": "حبة",
+    "g": 102.0
+   }
+  ]
  },
  {
   "id": "croissant-egg-cheese",

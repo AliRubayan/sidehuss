@@ -306,6 +306,13 @@ function foodCandidates(text) {
 }
 async function aiFood(env, b) {
   const text = clip(b.text, 200); if (!text) throw pub(400, "empty", "اكتب وش أكلت");
+  const ck = "food:" + VER + ":" + normAr(text).replace(/\s+/g, " ").trim();
+  if (env.DB) { try { const hit = await env.DB.prepare("SELECT v FROM ai_cache WHERE k = ? AND at > ?").bind(ck, Date.now() - 30 * 864e5).first(); if (hit) return { ...JSON.parse(hit.v), cached: true }; } catch (e) {} }
+  const res = await aiFoodFresh(env, text);
+  if (env.DB) { try { await env.DB.prepare("INSERT OR REPLACE INTO ai_cache (k, v, at) VALUES (?,?,?)").bind(ck, JSON.stringify(res), Date.now()).run(); } catch (e) {} }
+  return res;
+}
+async function aiFoodFresh(env, text) {
   const cands = foodCandidates(text);
   const out = await deepseek(env, [
     { role: "system", content: `You log food described in Saudi Arabic. Split the text into separate food items. For each item:
@@ -313,7 +320,8 @@ async function aiFood(env, b) {
 - Only if NO candidate fits, set "id":null and give your best estimate for the whole item in "est":{"kcal","p","c","f"}.
 Never change the numbers of a candidate. Return JSON only:
 {"items":[{"said":"words for this item","id":"candidate id or null","units":number|null,"grams":number|null,"est":null|{"kcal":int,"p":int,"c":int,"f":int}}],"note":"one short Arabic sentence about what you assumed"}
-CANDIDATES: ${JSON.stringify(cands.map(f => ({ id: f.id, name: f.ar[0], unit: f.unit, g: f.g, kcal: f.kcal })))}
+- If the user names a household measure that appears in a candidate's "pp" list (e.g. ملعقة كبيرة، كوب، حبة وسط), use that entry's grams × the count.
+CANDIDATES: ${JSON.stringify(cands.map(f => ({ id: f.id, name: f.ar[0], unit: f.unit, g: f.g, kcal: f.kcal, ...(f.pp ? { pp: f.pp } : {}) })))}
 PORTIONS: ${JSON.stringify(Object.fromEntries(Object.entries(PORTIONS).map(([k, v]) => [k, v.g ?? ("x" + v.x)])))}` },
     { role: "user", content: text }
   ], 700);
@@ -410,7 +418,7 @@ async function deepseek(env, messages, maxTokens, retry) {
   const r = await fetch(base + "/chat/completions", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer " + env.DEEPSEEK_API_KEY },
-    body: JSON.stringify({ model: retry || MODEL_CACHE || env.DEEPSEEK_MODEL || "deepseek-flash", messages, temperature: 0.1, max_tokens: maxTokens, response_format: { type: "json_object" } })
+    body: JSON.stringify({ model: retry || MODEL_CACHE || env.DEEPSEEK_MODEL || "deepseek-flash", messages, temperature: 0, max_tokens: maxTokens, response_format: { type: "json_object" } })
   });
   if (!r.ok) {
     const t = await r.text().catch(() => "");
