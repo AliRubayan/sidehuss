@@ -1,0 +1,17 @@
+{
+  "name": "routine",
+  "private": true,
+  "version": "0.9.0",
+  "description": "روتين: تطبيق تنظيم اليوم (نسخة المختبرين)",
+  "scripts": {
+    "dev": "wrangler pages dev ./public --kv KV --port 8788",
+    "deploy": "wrangler pages deploy ./public --project-name routine"
+  },
+  "dependencies": {
+    "postal-mime": "^2.4.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "type": "module"
+}

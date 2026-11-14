@@ -1,0 +1,12 @@
+# Email worker. CI fills in the KV id. Turn on Email Routing for your domain in Cloudflare
+# and add a catch-all rule that sends mail to this worker (see README).
+name = "routine-email"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "__KV_ID__"
+
+[vars]
+DEEPSEEK_MODEL = "deepseek-flash"

@@ -1,0 +1,14 @@
+# Cloudflare Pages project: the app (public/) + the API (functions/).
+# CI replaces __KV_ID__ and __MAIL_DOMAIN__ before deploying. Secrets (DEEPSEEK_API_KEY, ADMIN_KEY)
+# are set with `wrangler pages secret put` from GitHub secrets, never written here.
+name = "routine"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-11-01"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "__KV_ID__"
+
+[vars]
+DEEPSEEK_MODEL = "deepseek-flash"
+MAIL_DOMAIN = "__MAIL_DOMAIN__"
