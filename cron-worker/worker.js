@@ -8,13 +8,15 @@ export default {
 async function run(env) {
   const v = await env.KV.get("vapid", "json"); if (!v) return;
   if (env.DB) {
-    const now = Date.now(), jobs = (await env.DB.prepare("SELECT id, ep, msg FROM push_jobs WHERE at <= ? AND cancelled = 0 LIMIT 500").bind(now + 20000).all()).results || [];
-    if (jobs.length) await env.DB.prepare(`DELETE FROM push_jobs WHERE id IN (${jobs.map(() => "?").join(",")})`).bind(...jobs.map(j => j.id)).run();
-    await env.DB.prepare("DELETE FROM push_jobs WHERE cancelled = 1 OR at < ?").bind(now - 864e5).run();
-    for (const j of jobs) {
-      await env.DB.prepare("INSERT OR REPLACE INTO push_msgs (eph, msg, at) VALUES (?,?,?)").bind(await hashEp(j.ep), j.msg, now).run();
-      try { const r = await sendPush(v, j.ep); if (r.status === 404 || r.status === 410) console.log("subscription gone"); } catch (e) { console.log("push failed", e.message); }
-    }
+    // Free plan: 50 subrequests + 50 D1 queries per run, so send at most 40 per minute, all D1 work batched.
+    const now = Date.now(), jobs = (await env.DB.prepare("SELECT id, ep, msg FROM push_jobs WHERE at <= ? AND cancelled = 0 ORDER BY at LIMIT 40").bind(now + 20000).all()).results || [];
+    if (!jobs.length) { if (Math.random() < .05) await env.DB.prepare("DELETE FROM push_jobs WHERE cancelled = 1 OR at < ?").bind(now - 864e5).run(); return; }
+    const hs = await Promise.all(jobs.map(j => hashEp(j.ep)));
+    await env.DB.batch([env.DB.prepare(`DELETE FROM push_jobs WHERE id IN (${jobs.map(() => "?").join(",")})`).bind(...jobs.map(j => j.id)),
+      ...jobs.map((j, i) => env.DB.prepare("INSERT OR REPLACE INTO push_msgs (eph, msg, at) VALUES (?,?,?)").bind(hs[i], j.msg, now))]);
+    const jwt = {};
+    await Promise.allSettled(jobs.map(async j => { try { const r = await sendPush(v, j.ep, jwt); if (r.status === 404 || r.status === 410) console.log("subscription gone"); } catch (e) { console.log("push failed", e.message); } }));
+    return;
   }
   const now = Math.floor(Date.now() / 60000);
   for (let b = now - 3; b <= now; b++) {
@@ -31,12 +33,14 @@ async function run(env) {
   }
 }
 
-async function sendPush(v, ep) {
+async function sendPush(v, ep, cache = {}) {
   const enc = s => new TextEncoder().encode(s), aud = new URL(ep).origin, exp = Math.floor(Date.now() / 1000) + 12 * 3600;
   const h = b64u(enc(JSON.stringify({ typ: "JWT", alg: "ES256" }))), p = b64u(enc(JSON.stringify({ aud, exp, sub: "mailto:hello@routine-app.dev" })));
+  if (cache[aud]) return fetch(ep, { method: "POST", headers: { TTL: "600", Urgency: "high", Authorization: cache[aud] } });
   const key = await crypto.subtle.importKey("jwk", { ...v.priv, key_ops: ["sign"] }, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
   const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, enc(h + "." + p)));
-  return fetch(ep, { method: "POST", headers: { TTL: "600", Urgency: "high", Authorization: `vapid t=${h}.${p}.${b64u(sig)}, k=${v.pub}` } });
+  cache[aud] = `vapid t=${h}.${p}.${b64u(sig)}, k=${v.pub}`;
+  return fetch(ep, { method: "POST", headers: { TTL: "600", Urgency: "high", Authorization: cache[aud] } });
 }
 async function hashEp(ep) { const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ep))); return [...h.slice(0, 12)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 const b64u = u8 => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");

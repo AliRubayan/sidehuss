@@ -1174,7 +1174,7 @@ function planPushes(){ if(!A||!A.onboarded||!SRV.ok||!("Notification" in window)
   Object.keys(A.pushIds).filter(k=>/-\d{4}-/.test(k)&&!k.endsWith(TODAY)).forEach(k=>delete A.pushIds[k]);
   const at=hm=>{ const d=D(TODAY), [h,m]=hm.split(":").map(Number); d.setHours(h,m,0,0); return d.getTime(); };
   if(p.days.includes(D(TODAY).getDay())&&!A.log.some(r=>r.date===TODAY)&&!A.pushIds["gym-"+TODAY]) pushAt("gym-"+TODAY,at(gymTimeToday()),{t:"وقت النادي 💪",b:`تمرين ${nextSession()} ينتظرك`,url:"./?a=workout"});
-  if(p.studyAfter&&p.salah!==false&&!A.pushIds["study-"+TODAY]&&studyMin(TODAY)<(p.studyH||10)*60/7) pushAt("study-"+TODAY,at(minToHm(hmToMin(prayerTimes(TODAY,p.city||"riyadh")[p.studyAfter])+15)),{t:"وقت المذاكرة 📚",b:`بعد ${PR_AR[p.studyAfter]}: ركّز ٢٥ دقيقة`,url:"./?a=focus"}); }
+  if(p.studyAfter&&p.salah!==false&&!A.pushIds["study-"+TODAY]&&studyMin(TODAY)<(p.studyH||10)*60/7) pushAt("study-"+TODAY,at(minToHm(hmToMin(prayerTimes(TODAY,p.city||"riyadh")[p.studyAfter])+15))+Math.floor(Math.random()*5)*60000,{t:"وقت المذاكرة 📚",b:`بعد ${PR_AR[p.studyAfter]}: ركّز ٢٥ دقيقة`,url:"./?a=focus"}); }
 const aiOff=()=>!SRV.ai;
 const netMsg=e=>e&&(e.name==="AbortError"||e.message==="Failed to fetch"||/NetworkError|Load failed/.test(e.message))?"تحتاج نت لهالشي":(e&&e.message)||"صار خطأ";
 const _scripts={};

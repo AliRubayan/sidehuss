@@ -58,7 +58,7 @@ export async function onRequest(ctx) {
           .bind(...(cur ? [rev, data, txt.length, now, clip(body.device, 40), uid, base] : [rev, data, txt.length, now, clip(body.device, 40), uid])).run();
         if (cur && !(ok.meta && ok.meta.changes)) return err(409, "race", "حاول مرة ثانية");
         await db.batch([db.prepare("INSERT OR REPLACE INTO doc_snapshots (user_id, day, rev, data) VALUES (?,?,?,?)").bind(uid, day, rev, data),
-          db.prepare("DELETE FROM doc_snapshots WHERE user_id = ? AND day < ?").bind(uid, new Date(now - 14 * 864e5).toISOString().slice(0, 10))]);
+          db.prepare("DELETE FROM doc_snapshots WHERE user_id = ? AND day < ?").bind(uid, new Date(now - 7 * 864e5).toISOString().slice(0, 10))]);
         return json({ rev, updated: now });
       }
       if (path === "sync/snapshots" && method === "GET") { const r = await db.prepare("SELECT day, rev FROM doc_snapshots WHERE user_id = ? ORDER BY day DESC").bind(uid).all(); return json({ days: r.results || [] }); }
@@ -249,8 +249,9 @@ export async function onRequest(ctx) {
       if (method === "POST" && path === "ch/report") {
         const m = ch.members[clip(body.uid, 40)]; if (!m) return err(403, "not_member");
         const vals = body.log && typeof body.log === "object" ? body.log : {};
-        for (const [d, v] of Object.entries(vals).slice(0, 70)) if (dateOk(d)) m.log[d] = Math.max(0, Math.min(100000, +v || 0));
-        await putCh(env, ch); return json(view(ch));
+        let dirty = false;
+        for (const [d, v] of Object.entries(vals).slice(0, 70)) if (dateOk(d)) { const n = Math.max(0, Math.min(100000, +v || 0)); if (m.log[d] !== n) { m.log[d] = n; dirty = true; } }
+        if (dirty) await putCh(env, ch); return json(view(ch)); // KV free tier = 1,000 writes/day: only write real changes
       }
       if (method === "GET") return json(view(ch));
     }
