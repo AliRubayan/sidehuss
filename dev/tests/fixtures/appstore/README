@@ -1,0 +1,1 @@
+Fake Apple-like certificates for dev/tests/tappstore.mjs only. Not real keys; nothing trusts them.

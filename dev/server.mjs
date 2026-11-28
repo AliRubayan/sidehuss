@@ -9,6 +9,7 @@ const KV={ async get(k,t){ const v=store.get(k); if(v==null) return null; return
   async list({prefix}){ return {keys:[...store.keys()].filter(k=>k.startsWith(prefix)).sort().map(name=>({name}))}; } };
 globalThis.__KV=KV;
 import { DatabaseSync } from "node:sqlite";
+import { createHash, createPrivateKey, sign as nodeSign } from "node:crypto"; import { readFileSync } from "node:fs";
 const sdb=new DatabaseSync(":memory:"); for(const m of fs.readdirSync(REPO+"/migrations").sort()) sdb.exec(fs.readFileSync(REPO+"/migrations/"+m,"utf8"));
 const prep=sql=>{ let args=[]; const o={ bind:(...a)=>{ args=a.map(x=>x===undefined?null:x); return o; }, first:async()=>sdb.prepare(sql).get(...args)??null, all:async()=>({results:sdb.prepare(sql).all(...args)}), run:async()=>{ const r=sdb.prepare(sql).run(...args); return {meta:{changes:Number(r.changes)}}; } }; return o; };
 const DB={prepare:prep,batch:async l=>{ const out=[]; for(const p of l) out.push(await p.run()); return out; }};
@@ -19,7 +20,13 @@ const pubJwk={...(await crypto.subtle.exportKey("jwk",kp.publicKey)),kid:"k1",al
 const realFetch=globalThis.fetch; globalThis.fetch=(u,o)=>(String(u).startsWith("https://www.googleapis.com/oauth2/v3/certs")||String(u).startsWith("https://appleid.apple.com/auth/keys"))?Promise.resolve(new Response(JSON.stringify({keys:[pubJwk]}),{headers:{"content-type":"application/json"}})):realFetch(u,o);
 const b64u=u8=>Buffer.from(u8).toString("base64url");
 async function mint(sub,nonce,email,apple){ const h=b64u(Buffer.from(JSON.stringify({alg:"RS256",kid:"k1",typ:"JWT"}))), p=b64u(Buffer.from(JSON.stringify(apple?{iss:"https://appleid.apple.com",aud:"com.dabbir.app",sub,email,nonce,exp:Math.floor(Date.now()/1000)+600}:{iss:"https://accounts.google.com",aud:"test-client",sub,email,name:"علي الربيعان",nonce,exp:Math.floor(Date.now()/1000)+600}))); const sig=new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5",kp.privateKey,Buffer.from(h+"."+p))); return h+"."+p+"."+b64u(sig); }
-const env={ KV, DB, GOOGLE_CLIENT_ID:"test-client", DEEPSEEK_API_KEY:"test", DEEPSEEK_BASE:"http://127.0.0.1:8799", MAIL_DOMAIN:"routine.test", ADMIN_KEY:"adm", DEMO_OPEN:"1", ...(process.env.DEV_AI_FIXED ? { AI_KEY:"test", AI_BASE:"http://127.0.0.1:8799", AI_MODEL:"openai/gpt-oss-120b" } : {}) };
+// fake App Store: purchases signed by the test chain in dev/tests/fixtures/appstore
+const FIX=new URL("./tests/fixtures/appstore/",import.meta.url), fixPem=f=>readFileSync(new URL(f,FIX),"utf8").replace(/-----[^-]+-----|\s/g,""), fixDer=f=>Buffer.from(fixPem(f),"base64");
+function mintSub(q){ const now=Date.now(), h=b64u(Buffer.from(JSON.stringify({alg:"ES256",x5c:["leaf.pem","int.pem","root.pem"].map(fixPem)}))),
+  p=b64u(Buffer.from(JSON.stringify({bundleId:"com.dabbir.app",productId:q.get("product")||"dabbir.plus.monthly",originalTransactionId:q.get("orig")||"1000",transactionId:"t"+now,
+    purchaseDate:+(q.get("start")||now-864e5),expiresDate:+(q.get("exp")||now+29*864e5),signedDate:now})));
+  return h+"."+p+"."+b64u(nodeSign("sha256",Buffer.from(h+"."+p),{key:createPrivateKey(readFileSync(new URL("leaf.p8",FIX))),dsaEncoding:"ieee-p1363"})); }
+const env={ KV, DB, GOOGLE_CLIENT_ID:"test-client", DEEPSEEK_API_KEY:"test", DEEPSEEK_BASE:"http://127.0.0.1:8799", MAIL_DOMAIN:"routine.test", ADMIN_KEY:"adm", DEMO_OPEN:"1", DEV:"1", APPLE_ROOT_SHA256:createHash("sha256").update(fixDer("root.pem")).digest("hex"), ...(process.env.DEV_AI_FIXED ? { AI_KEY:"test", AI_BASE:"http://127.0.0.1:8799", AI_MODEL:"openai/gpt-oss-120b" } : {}) };
 // fake DeepSeek
 http.createServer(async (req,res)=>{ let b=""; for await (const c of req) b+=c; const j=JSON.parse(b), sys=j.messages[0].content, u=j.messages[j.messages.length-1].content;
   const hasImg=JSON.stringify(j.messages).includes("image_url");
@@ -37,6 +44,7 @@ http.createServer(async (req,res)=>{ let b=""; for await (const c of req) b+=c; 
   res.writeHead(200,{"content-type":"application/json"}); res.end(JSON.stringify({choices:[{message:{content:JSON.stringify(out)}}],_img:hasImg})); }).listen(8799);
 const types={".html":"text/html; charset=utf-8",".js":"text/javascript",".png":"image/png",".webmanifest":"application/manifest+json",".json":"application/json"};
 http.createServer(async (req,res)=>{ const u=new URL(req.url,"http://x");
+  if(u.pathname==="/__mintsub"){ res.end(mintSub(u.searchParams)); return; }
   if(u.pathname==="/__mint"){ res.end(await mint(u.searchParams.get("sub"),u.searchParams.get("nonce"),u.searchParams.get("email"),u.searchParams.get("apple"))); return; }
   if(u.pathname==="/__push"){ const code=u.searchParams.get("code"); const items=[{id:"a1",title:"واجب ٢ برمجة",course:"CS101",due:"2026-11-20",kind:"assignment"},{id:"v1",kind:"verify",link:"https://mail-settings.google.com/mail/vf-test"}]; store.set("inbox:"+code,JSON.stringify(items)); res.end("ok"); return; }
   if(u.pathname.startsWith("/api/")){ let body=[]; for await (const c of req) body.push(c); body=Buffer.concat(body);

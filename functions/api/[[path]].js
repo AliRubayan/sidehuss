@@ -5,6 +5,7 @@
 
 import { FOODS, PORTIONS } from "../../lib/foods.js";
 import { authRoutes, currentUser, gz, gunz } from "../../lib/auth.js";
+import { planFor, quota, useNote, usedUpText } from "../../lib/plan.js";
 import { routePrompt, normalizeRouted, guessCat, EXPENSE_CATS } from "../../lib/route.js";
 import { CAT_PROMPT, merchantCat } from "../../lib/statement.js";
 import { gramsFromWords, nutritionRaw, nutritionFor, mealTotal } from "../../lib/portion.js";
@@ -97,8 +98,14 @@ export async function onRequest(ctx) {
         if (!(await limit(env, "all", "demo")) || !(await limit(env, "d:" + dev, "demoDev"))) return err(429, "limit", "وصلت حد التجربة اليوم");
         return json(await aiNote(env, body));
       }
+      // plan limits (lib/plan.js): Free 10 in total, Plus 100 and Pro 300 a month, proven by the App Store purchase
+      const plan = await planFor(env, me, typeof (body && body.sub) === "string" ? body.sub.slice(0, 20000) : null);
+      const q = await quota(env, plan);
+      if (q.left <= 0) return json({ error: usedUpText(q), code: "quota", quota: q }, 429);
       if (!(await limit(env, "u:" + me.id, "note"))) return err(429, "limit", "وصلت حد اليوم، جرّب بكرة");
-      return json(await aiNote(env, body));
+      const out = await aiNote(env, body);
+      await useNote(env, plan);
+      return json({ ...out, quota: { ...q, used: q.used + 1, left: q.left - 1 } });
     }
 
     // ---------- Dabbir: categories for shop names (Pro). The phone reads the bank statement itself, in code, and
