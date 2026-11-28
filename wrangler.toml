@@ -17,6 +17,7 @@ migrations_dir = "migrations"
 
 [vars]
 DEEPSEEK_MODEL = "deepseek-flash"
+CLOSED = "1"  # "1" = app offline (functions/_middleware.js). "0" = open.
 GOOGLE_CLIENT_ID = "968218936989-oc0vae9dm4nogfk2qhepfq6lu3t8av5v.apps.googleusercontent.com"
 APPLE_SERVICES_ID = ""
 MAIL_DOMAIN = "__MAIL_DOMAIN__"
