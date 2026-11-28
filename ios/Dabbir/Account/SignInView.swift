@@ -46,27 +46,11 @@ struct SignInView: View {
     }
 }
 
-/// The Dabbir mark from the brand sheet: a ring with a saffron arc and three lines.
+/// The Dabbir mark: a clock ring with the sun on it (brand/logo, version 6).
 struct Logo: View {
     var body: some View {
-        GeometryReader { g in
-            let s = g.size.width / 112
-            ZStack {
-                RoundedRectangle(cornerRadius: 26 * s, style: .continuous).fill(Brand.night)
-                Circle().stroke(Brand.sand.opacity(0.35), lineWidth: 6 * s).frame(width: 68 * s, height: 68 * s)
-                Circle().trim(from: 0.75, to: 1).stroke(Brand.saffron, style: StrokeStyle(lineWidth: 6 * s, lineCap: .round))
-                    .frame(width: 68 * s, height: 68 * s)
-                VStack(alignment: .leading, spacing: 5 * s) {
-                    Capsule().fill(Brand.sand).frame(width: 36 * s, height: 6 * s)
-                    Capsule().fill(Brand.sand).frame(width: 28 * s, height: 6 * s)
-                    Capsule().fill(Brand.saffron).frame(width: 20 * s, height: 6 * s)
-                }
-                .frame(width: 36 * s, alignment: .leading)
-                .environment(\.layoutDirection, .leftToRight)
-            }
-        }
-        .aspectRatio(1, contentMode: .fit)
-        .accessibilityHidden(true)
+        Image("Logo").resizable().interpolation(.high).aspectRatio(1, contentMode: .fit)
+            .accessibilityHidden(true)
     }
 }
 
