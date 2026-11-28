@@ -5,6 +5,8 @@ import DabbirCore
 struct ItemCard: View {
     let item: RoutedItem
     var draft = false
+    /// A money card on the free plan: shown with a lock, saved only with Pro.
+    var locked = false
     var onKind: ((EntryKind) -> Void)? = nil
     var onRemove: (() -> Void)? = nil
     var onToggleDone: (() -> Void)? = nil
@@ -31,6 +33,10 @@ struct ItemCard: View {
                 }
             }
             Spacer(minLength: 6)
+            if locked {
+                Image(systemName: "lock.fill").font(.system(size: 13)).foregroundStyle(Brand.saffron)
+                    .accessibilityLabel("الفلوس في برو")
+            }
             chip
             if let onRemove {
                 Button(action: onRemove) {

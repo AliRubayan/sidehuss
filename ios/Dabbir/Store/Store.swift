@@ -3,7 +3,8 @@ import Observation
 import StoreKit
 
 /// Pro subscription through Apple (StoreKit 2). Apple handles payment, VAT and refunds.
-/// Free: 5 voice notes a day. Pro: unlimited (the server still has a fair-use cap).
+/// Free: 5 voice notes a day, food, gym and tasks. Pro: unlimited notes and money tracking
+/// (the server still has a fair-use cap). Limits are provisional until ali confirms the plan.
 @MainActor
 @Observable
 final class Store {
