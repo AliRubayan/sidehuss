@@ -1,0 +1,21 @@
+{
+  "id": "v07",
+  "title": "يومك على أوقات الصلاة",
+  "pillar": "الفكرة",
+  "needs_app": false,
+  "hook": "ليش يومك مقسوم على الساعات؟",
+  "vo": "إحنا يومنا أصلاً مقسوم: الفجر، الظهر، العصر، المغرب، العشاء. دبّر يرتّب مهامك بين الصلوات. بين الفجر والظهر للشغل الثقيل، بعد العصر للنادي، وبعد العشاء لك. يوم واضح، بدون تعقيد.",
+  "shots": "Motion graphic: a day bar splitting into five prayer blocks, cards dropping in.",
+  "clips": [],
+  "caption": "ليش يومك مقسوم على الساعات؟\n\nقلها، والباقي علينا. دبّر قريب على الآيفون.\n#دبّر #تنظيم_الوقت #السعودية #الرياض",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 cinematic time-lapse over Riyadh skyline from pre-dawn deep navy sky to warm sand-coloured sunset, soft golden light, calm, no text"
+    }
+  ]
+}

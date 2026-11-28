@@ -1,0 +1,24 @@
+{
+  "id": "v09",
+  "title": "رمضان قرب",
+  "pillar": "رمضان",
+  "needs_app": false,
+  "hook": "كل سنة نقول: هالرمضان غير",
+  "vo": "كل سنة نقول: هالرمضان غير. نرتب النوم، ما نفوّت التراويح، نلعب حديد بعد الفطور، وما نصرف على الفاضي. هالسنة دبّرها صدق. دبّر جاي قبل رمضان، على الآيفون. تابعنا وكن أول من يجربه.",
+  "shots": "Night sky to Fajr colours, crescent, countdown in days.",
+  "clips": [],
+  "caption": "كل سنة نقول: هالرمضان غير\n\nقلها، والباقي علينا. دبّر قريب على الآيفون.\n#دبّر #تنظيم_الوقت #السعودية #الرياض #رمضان",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 night desert dunes in Najd under a thin crescent moon, deep navy sky fading to dawn, slow push-in, calm, no people, no text"
+    },
+    {
+      "prompt": "Vertical 9:16 young Saudi man in white thobe walking out of a mosque at night after Taraweeh, warm lantern light, cinematic, shallow depth of field, no text"
+    }
+  ]
+}

@@ -1,5 +1,14 @@
 # Dabbir marketing
 
+## The machine
+1. **Script**: Claude writes `scripts/<id>.json` (hook, Najdi voiceover, caption, b-roll prompts).
+2. **Render**: `studio/make.mjs` (or the `studio` workflow): ElevenLabs voice → Higgsfield b-roll (pay per use, cached) + real app screen recordings → ffmpeg vertical video with Arabic captions and the saffron end card → draft in `queue/`.
+3. **Review**: ali watches the draft in the project thread and says approved / not approved.
+4. **Lock**: the approval line (hash of the exact video + caption) goes into `approvals.json`.
+5. **Post**: the hourly `autopost` workflow posts only locked, due items. Dry-run until `AUTOPOST_LIVE=true`.
+
+Without keys, `make.mjs` renders a silent preview so layout can be checked for free.
+
 - `playbook.html`: visual launch playbook (road to 10,000, competitor lessons, format, weekly rhythm, profiles, voice, 10 Najdi scripts, decisions).
 - `brand/`: avatars (night = main, sand, Ramadan) as SVG + 1024px PNG.
 - `autopost/`: approval-gated poster for TikTok, Instagram Reels, YouTube Shorts (official APIs).
@@ -19,4 +28,5 @@ Tests: `node marketing/autopost/test.mjs`.
 - YouTube: uploads stay private until the Google project passes YouTube's audit.
 
 ## Secrets (GitHub environment `autopost`, names only)
-`TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `TIKTOK_REFRESH_TOKEN`, `IG_ACCESS_TOKEN`, `IG_USER_ID`, `MEDIA_BASE_URL`, `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`.
+Studio: `ELEVENLABS_API_KEY`, `HF_API_KEY_ID`, `HF_API_KEY_SECRET`; variables `ELEVENLABS_VOICE_ID`, `HIGGSFIELD_MODEL`, `HIGGSFIELD_EXTRA`.
+Posting: `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `TIKTOK_REFRESH_TOKEN`, `IG_ACCESS_TOKEN`, `IG_USER_ID`, `MEDIA_BASE_URL`, `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`.

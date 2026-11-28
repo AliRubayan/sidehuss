@@ -1,0 +1,16 @@
+{
+  "id": "v06",
+  "title": "الشاورما كم سعرة؟",
+  "pillar": "الأكل",
+  "needs_app": true,
+  "hook": "شاورما عربي… كم سعرة؟ خمّن",
+  "vo": "قل: تغديت شاورما عربي. ودبّر يعطيك رقم قريب، ويقولك إنه تقدير. ما نكذب عليك برقم دقيق وهو مو دقيق. المهم تعرف وين ماشي.",
+  "shots": "Shawarma on the table; the number on screen must come from the app’s real food data.",
+  "clips": [],
+  "caption": "شاورما عربي… كم سعرة؟ خمّن\n\nقلها، والباقي علينا. دبّر قريب على الآيفون.\n#دبّر #تنظيم_الوقت #السعودية #الرياض #سعرات",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ]
+}

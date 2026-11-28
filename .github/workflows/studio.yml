@@ -1,0 +1,32 @@
+# Dabbir studio: renders videos from marketing/scripts/*.json (ElevenLabs voice + Higgsfield b-roll + ffmpeg)
+# and commits them as DRAFTS to marketing/media + marketing/queue. It never approves or posts.
+name: studio
+on:
+  workflow_dispatch:
+    inputs:
+      ids: { description: 'Script ids, space separated (e.g. "v07 v09 v10") or "all"', required: true, default: 'v07 v09 v10' }
+concurrency: { group: studio, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    environment: autopost
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Render
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
+          HF_API_KEY_ID: ${{ secrets.HF_API_KEY_ID }}
+          HF_API_KEY_SECRET: ${{ secrets.HF_API_KEY_SECRET }}
+          HIGGSFIELD_MODEL: ${{ vars.HIGGSFIELD_MODEL }}
+          HIGGSFIELD_EXTRA: ${{ vars.HIGGSFIELD_EXTRA }}
+        run: for id in ${{ inputs.ids }}; do node marketing/studio/make.mjs "$id"; done
+      - name: Save drafts
+        run: |
+          git config user.name "dabbir-studio"; git config user.email "actions@users.noreply.github.com"
+          git add marketing/media marketing/queue
+          git diff --cached --quiet || (git commit -m "studio: drafts ${{ inputs.ids }}" && git push)

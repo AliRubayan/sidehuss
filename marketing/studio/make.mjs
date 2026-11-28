@@ -1,0 +1,133 @@
+#!/usr/bin/env node
+// Dabbir studio: script JSON -> Najdi voiceover (ElevenLabs) -> vertical video with Arabic captions
+// (ffmpeg) -> a DRAFT in marketing/queue/. Nothing here approves or posts anything.
+//
+//   node marketing/studio/make.mjs v10            # one video
+//   node marketing/studio/make.mjs all            # every script
+// Env: ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID (without them: silent preview for checking layout).
+// Clips: list image/video paths in the script's "clips" (relative to marketing/). Higgsfield b-roll and
+// real app screen recordings go there. With no clips, a branded night background is used.
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const M = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = join(M, 'media'), TMP = join(M, 'studio', '.work');
+const FONT_DIR = join(M, 'studio', 'fonts');
+const W = 1080, H = 1920, END = 2.5;
+const NIGHT = '0f1a3c', SAND = 'f2e6cc', SAF = 'f5a524';
+
+const sh = (cmd, args) => execFileSync(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'] }).toString();
+const dur = f => parseFloat(sh('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]));
+
+export async function voice(text, out) {
+  const key = process.env.ELEVENLABS_API_KEY, id = process.env.ELEVENLABS_VOICE_ID;
+  if (!key || !id) {
+    const secs = Math.max(8, text.length * 0.075); // rough Najdi speaking pace
+    sh('ffmpeg', ['-y', '-f', 'lavfi', '-i', `anullsrc=r=44100:cl=mono`, '-t', secs.toFixed(2), '-q:a', '9', out]);
+    return { silent: true };
+  }
+  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${id}?output_format=mp3_44100_128`, {
+    method: 'POST', headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, model_id: process.env.ELEVENLABS_MODEL || 'eleven_multilingual_v2', voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.2 } }),
+  });
+  if (!r.ok) throw new Error(`ElevenLabs ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  writeFileSync(out, Buffer.from(await r.arrayBuffer()));
+  return { silent: false };
+}
+
+// Higgsfield b-roll (pay-per-use API, no subscription). Model path comes from the Higgsfield console,
+// e.g. a Kling or Seedance image/text-to-video model; extra request fields go in HIGGSFIELD_EXTRA (JSON).
+export async function broll(shot, out, f = fetch) {
+  const id = process.env.HF_API_KEY_ID, secret = process.env.HF_API_KEY_SECRET, model = process.env.HIGGSFIELD_MODEL;
+  if (!id || !secret || !model) return false;
+  const auth = { Authorization: `Key ${id}:${secret}`, 'Content-Type': 'application/json' };
+  const body = { prompt: shot.prompt, ...(shot.image_url ? { image_url: shot.image_url } : {}), ...JSON.parse(process.env.HIGGSFIELD_EXTRA || '{}') };
+  const sub = await (await f(`https://api.higgsfield.ai/${model.replace(/^\//, '')}`, { method: 'POST', headers: auth, body: JSON.stringify(body) })).json();
+  if (!sub.status_url) throw new Error(`Higgsfield: ${JSON.stringify(sub).slice(0, 200)}`);
+  for (let i = 0; i < 120; i++) {
+    await new Promise(r => setTimeout(r, 5000));
+    const st = await (await f(sub.status_url, { headers: auth })).json();
+    if (/fail|error|cancel|nsfw/i.test(st.status || '')) throw new Error(`Higgsfield ${st.status}`);
+    const url = JSON.stringify(st).match(/https?:[^"]+\.mp4[^"]*/);
+    if (/complete|success|done/i.test(st.status || '') && url) {
+      writeFileSync(out, Buffer.from(await (await f(url[0])).arrayBuffer())); return true;
+    }
+  }
+  throw new Error('Higgsfield: not ready after 10 minutes');
+}
+
+// Caption chunks of ~4 words, timed by their share of the characters.
+export function captions(text, total) {
+  const words = text.split(/\s+/).filter(Boolean), chunks = [];
+  for (let i = 0; i < words.length;) {
+    let n = 4; const c = words.slice(i, i + n).join(' ');
+    if (/[.،؟!:]$/.test(words[i + 2] || '')) n = 3;
+    chunks.push(words.slice(i, i + n).join(' ')); i += n;
+  }
+  const chars = chunks.reduce((s, c) => s + c.length, 0);
+  let t = 0;
+  return chunks.map(c => { const d = total * c.length / chars, x = { start: t, end: t + d, text: c }; t += d; return x; });
+}
+
+const ts = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = (s % 60).toFixed(2).padStart(5, '0'); return `${h}:${String(m).padStart(2, '0')}:${x}`; };
+const bgr = hex => `&H00${hex.slice(4, 6)}${hex.slice(2, 4)}${hex.slice(0, 2)}`;
+
+const rl = t => t.split('\\N').map(x => `\u200F${x}\u200F`).join('\\N'); // keep Arabic punctuation on the right side
+function ass(hook, caps, total) {
+  const head = `[Script Info]\nScriptType: v4.00+\nPlayResX: ${W}\nPlayResY: ${H}\nWrapStyle: 0\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n` +
+    `Style: Cap,Readex Pro,86,${bgr(SAND)},${bgr(SAND)},${bgr(NIGHT)},&H66${NIGHT.slice(4, 6)}${NIGHT.slice(2, 4)}${NIGHT.slice(0, 2)},1,0,0,0,100,100,0,0,3,18,0,2,90,90,430,1\n` +
+    `Style: Hook,Readex Pro,104,${bgr(NIGHT)},${bgr(NIGHT)},${bgr(SAF)},&H00${SAF.slice(4, 6)}${SAF.slice(2, 4)}${SAF.slice(0, 2)},1,0,0,0,100,100,0,0,3,26,0,8,80,80,260,1\n` +
+    `Style: End,Readex Pro,120,${bgr(NIGHT)},${bgr(NIGHT)},${bgr(SAF)},&H00000000,1,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1\n` +
+    `Style: Small,Readex Pro,52,${bgr(NIGHT)},${bgr(NIGHT)},${bgr(SAF)},&H00000000,0,0,0,0,100,100,0,0,1,0,0,2,80,80,300,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n`;
+  const ev = [`Dialogue: 1,${ts(0)},${ts(Math.min(2.2, total))},Hook,,0,0,0,,${rl(hook)}`]
+    .concat(caps.map(c => `Dialogue: 0,${ts(c.start)},${ts(c.end)},Cap,,0,0,0,,${rl(c.text)}`))
+    .concat([`Dialogue: 0,${ts(total)},${ts(total + END)},End,,0,0,0,,${rl('قلها،\\Nوالباقي علينا')}`, `Dialogue: 0,${ts(total)},${ts(total + END)},Small,,0,0,0,,${rl('دبّر · قريب على الآيفون')}`]);
+  return head + ev.join('\n') + '\n';
+}
+
+export async function make(id) {
+  const s = JSON.parse(readFileSync(join(M, 'scripts', `${id}.json`), 'utf8'));
+  mkdirSync(OUT, { recursive: true }); mkdirSync(TMP, { recursive: true });
+  const mp3 = join(TMP, `${id}.mp3`), v = await voice(s.vo, mp3), total = dur(mp3);
+  writeFileSync(join(TMP, `${id}.ass`), ass(s.hook, captions(s.vo, total), total));
+  // Visual track: clips split evenly over the voice, then the saffron end card.
+  // AI b-roll first (cached in media/broll so a re-render costs nothing), then listed clips.
+  const made = [];
+  for (const [i, b] of (s.broll || []).entries()) {
+    const rel = `media/broll/${id}-${i + 1}.mp4`, abs = join(M, rel);
+    mkdirSync(dirname(abs), { recursive: true });
+    if (existsSync(abs) || await broll(b, abs)) made.push(rel);
+  }
+  const clips = [...made, ...(s.clips || [])].map(c => join(M, c)).filter(existsSync);
+  const args = ['-y'], parts = [];
+  const per = clips.length ? total / clips.length : total;
+  clips.forEach((c, i) => {
+    if (/\.(png|jpe?g)$/i.test(c)) args.push('-loop', '1', '-t', per.toFixed(2), '-i', c); else args.push('-stream_loop', '-1', '-t', per.toFixed(2), '-i', c);
+    parts.push(`[${i}:v]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},setsar=1,fps=30,format=yuv420p[p${i}]`);
+  });
+  let n = clips.length;
+  if (!n) { args.push('-f', 'lavfi', '-t', total.toFixed(2), '-i', `color=c=0x${NIGHT}:s=${W}x${H}:r=30`); parts.push(`[0:v]format=yuv420p[p0]`); n = 1; }
+  args.push('-f', 'lavfi', '-t', String(END), '-i', `color=c=0x${SAF}:s=${W}x${H}:r=30`);
+  parts.push(`[${n}:v]format=yuv420p[end]`);
+  args.push('-i', mp3);
+  const chain = Array.from({ length: n }, (_, i) => `[p${i}]`).join('') + `[end]concat=n=${n + 1}:v=1:a=0[base]`;
+  const subs = `[base]ass=${join(TMP, `${id}.ass`)}:fontsdir=${FONT_DIR}:shaping=complex[v]`;
+  const out = join(OUT, `${id}.mp4`);
+  args.push('-filter_complex', [...parts, chain, subs].join(';'), '-map', '[v]', '-map', `${n + 1}:a`, '-af', `apad=pad_dur=${END}`,
+    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-c:a', 'aac', '-b:a', '128k', '-t', (total + END).toFixed(2), '-movflags', '+faststart', out);
+  sh('ffmpeg', args);
+  // Draft for the queue. Approval is separate and only from ali (see marketing/README.md).
+  const q = { id, video: `media/${id}.mp4`, title: s.title, caption: s.caption, platforms: s.platforms, scheduled_at: s.scheduled_at || null };
+  mkdirSync(join(M, 'queue'), { recursive: true });
+  writeFileSync(join(M, 'queue', `${id}.json`), JSON.stringify(q, null, 2) + '\n');
+  return { id, out, seconds: +(total + END).toFixed(1), silent: v.silent, clips: clips.length };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const a = process.argv[2];
+  if (!a) { console.error('usage: make.mjs <id>|all'); process.exit(1); }
+  const ids = a === 'all' ? readdirSync(join(M, 'scripts')).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)) : [a];
+  for (const id of ids) console.log(await make(id));
+}

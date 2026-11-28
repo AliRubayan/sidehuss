@@ -1,0 +1,24 @@
+{
+  "id": "v10",
+  "title": "ليش اسمه دبّر؟",
+  "pillar": "القصة",
+  "needs_app": false,
+  "hook": "وش يعني \"دبّر\"؟",
+  "vo": "يوم كنا صغار، كل ما ضاعت علومنا قالوا لنا: دبّر حالك. كبرنا، وصار عندنا دراسة ودوام ونادي، وراتب يطير. دبّر تطبيق يسمعك: تقول اللي صار، وهو يرتّبه. قلها، والباقي علينا.",
+  "shots": "Old family photo texture to the app icon drawing itself.",
+  "clips": [],
+  "caption": "وش يعني \"دبّر\"؟\n\nقلها، والباقي علينا. دبّر قريب على الآيفون.\n#دبّر #تنظيم_الوقت #السعودية #الرياض",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 nostalgic warm film-grain shot of a traditional Najdi mud-brick house courtyard at golden hour, slow pan, no people, no text"
+    },
+    {
+      "prompt": "Vertical 9:16 young Saudi man in a modern Riyadh apartment at night speaking into his iPhone, calm, warm desk lamp, cinematic, phone screen not visible, no text"
+    }
+  ]
+}
