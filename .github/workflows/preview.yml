@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 30
     env:
       TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
-      APP_KEY: ${{ vars.APPETIZE_APP_KEY }}
+      APP_KEY: ${{ vars.APPETIZE_APP_KEY || 'pwl26ktyhkyp7lvssd5m4hcixe' }}  # public app key, keeps one link
     steps:
       - if: env.TOKEN == ''
         run: echo "APPETIZE_API_TOKEN is not set yet; skipping the browser preview." >> $GITHUB_STEP_SUMMARY
