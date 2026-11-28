@@ -74,12 +74,16 @@ public struct ReminderPlanner: Sendable {
                      muted: Set<Reminder.Rule> = [], isPro: Bool) -> [Reminder] {
         let today = calendar.startOfDay(for: now)
         var out: [Reminder] = []
+        // tasks due today, tomorrow or the day after (a midnight deadline is said the evening before)
+        let taskPicks = (0..<3).flatMap { offset -> [Reminder] in
+            guard let day = calendar.date(byAdding: .day, value: offset, to: today) else { return [] }
+            return taskReminders(day: day, tasks: tasks).compactMap { place($0, prayers: prayers, day: day) }
+        }
         for offset in 0..<2 {
             guard let day = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
-            var picks: [Reminder] = []
-            picks += taskReminders(day: day, tasks: tasks)
-            picks += habitReminders(day: day, history: history, muted: muted, isPro: isPro)
-            let fixed = picks.compactMap { place($0, prayers: prayers, day: day) }.filter { $0.at > now.addingTimeInterval(60) }
+            var picks = taskPicks.filter { calendar.isDate($0.at, inSameDayAs: day) }
+            picks += habitReminders(day: day, history: history, muted: muted, isPro: isPro).compactMap { place($0, prayers: prayers, day: day) }
+            let fixed = picks.filter { $0.at > now.addingTimeInterval(60) }
             // tasks first, then the order of Rule.allCases; then by time
             let order = Dictionary(uniqueKeysWithValues: Reminder.Rule.allCases.enumerated().map { ($1, $0) })
             let kept = fixed.sorted { (order[$0.rule]!, $0.at) < (order[$1.rule]!, $1.at) }.prefix(maxPerDay)
@@ -167,10 +171,18 @@ public struct ReminderPlanner: Sendable {
         }
         let m = minute(at)
         if m >= quietFrom || m < quietUntil {
-            // a task due early in the morning: say it at 6:00 instead, if that is still before it is due
-            guard r.rule == .task, m < quietUntil else { return nil }
-            at = self.at(calendar.startOfDay(for: at), minute: quietUntil)
-            if at >= r.at.addingTimeInterval(3600) { return nil }
+            guard r.rule == .task else { return nil }
+            let due = r.at.addingTimeInterval(3600)
+            // a task due early in the morning: say it at 6:00, if that is still before it is due;
+            // otherwise (a midnight deadline) at 22:30 the evening before
+            let six = self.at(calendar.startOfDay(for: at), minute: quietUntil)
+            if m < quietUntil && six < due {
+                at = six
+            } else {
+                let evening = m >= quietFrom ? calendar.startOfDay(for: at)
+                    : calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: at)) ?? at
+                at = self.at(evening, minute: quietFrom - 30)
+            }
         }
         return Reminder(id: r.id, rule: r.rule, at: at, title: r.title, body: r.body)
     }

@@ -76,6 +76,14 @@ final class ReminderTests: XCTestCase {
         XCTAssertEqual(r.first?.at, t(6, 0, days: 1), "5:30 is quiet, said at 6:00 instead")
     }
 
+    func testMidnightDeadlineTheEveningBefore() {
+        let p = ReminderPlanner(calendar: cal)
+        let r = p.plan(now: t(12, 0), history: [], tasks: [DueTask(title: "سلّم", due: t(0, 0, days: 1), hasTime: true)], prayers: [], isPro: false)
+        XCTAssertEqual(r.first?.at, t(22, 30), "23:00 is quiet, so 22:30 the evening before")
+        let r2 = p.plan(now: t(12, 0), history: [], tasks: [DueTask(title: "سلّم", due: t(2, 0, days: 1), hasTime: true)], prayers: [], isPro: false)
+        XCTAssertEqual(r2.first?.at, t(22, 30), "1:00 is quiet and 6:00 is too late")
+    }
+
     func testGymOnUsualWeekday() {
         let p = ReminderPlanner(calendar: cal)
         let gym = [-7, -14, -21].map { LogEvent(kind: .gym, at: t(18, 0, days: $0)) }
