@@ -353,9 +353,9 @@ async function aiFoodFresh(env, text) {
   const out = await aiFor("aiFoodFresh", env, [
     { role: "system", content: `You log food described in Saudi Arabic. Split the text into separate food items. For each item:
 - If one of the CANDIDATES is the same food, return its "id" and the amount: either "units" (how many of its "unit") or "grams". Use the PORTIONS dictionary to turn words like صحن، ربع دجاج، رغيف، حبة into grams. If no amount is given assume one normal portion (a restaurant plate of rice dish ≈ 400 g).
-- If NO candidate is the same food, set "id":null. Never write calories or macros yourself.
-Return JSON only:
-{"items":[{"said":"words for this item","id":"candidate id or null","units":number|null,"grams":number|null}],"note":"one short Arabic sentence about what you assumed"}
+- Only if NO candidate is the same food, set "id":null and give your best estimate for the whole item in "est":{"kcal","p","c","f"} (shown to the user as an estimate).
+Never change the numbers of a candidate. Return JSON only:
+{"items":[{"said":"words for this item","id":"candidate id or null","units":number|null,"grams":number|null,"est":null|{"kcal":int,"p":int,"c":int,"f":int}}],"note":"one short Arabic sentence about what you assumed"}
 - If the user names a household measure that appears in a candidate's "pp" list (e.g. ملعقة كبيرة، كوب، حبة وسط), use that entry's grams × the count.
 CANDIDATES: ${JSON.stringify(cands.map(f => ({ id: f.id, name: f.ar[0], unit: f.unit, g: f.g, kcal: f.kcal, ...(f.pp ? { pp: f.pp } : {}) })))}
 PORTIONS: ${JSON.stringify(Object.fromEntries(Object.entries(PORTIONS).map(([k, v]) => [k, v.g ?? ("x" + v.x)])))}` },
@@ -363,21 +363,27 @@ PORTIONS: ${JSON.stringify(Object.fromEntries(Object.entries(PORTIONS).map(([k, 
   ], 700);
   // The AI only says WHICH food. Every number is code: the food's checked values × grams.
   // Grams come from the user's own words (gramsFromWords); only when the words say no amount do we use the
-  // AI's reading of a portion word, and failing that one normal portion. Nothing fits our list → no numbers.
+  // AI's reading of a portion word, and failing that one unit. Not in our list → the AI's estimate, marked ai + est.
   const byId = Object.fromEntries(FOODS.map(f => [f.id, f]));
   const parts = (Array.isArray(out.items) ? out.items : []).slice(0, 8).map(it => {
-    const f = (it.id && byId[it.id]) || (it.said ? foodCandidates(it.said)[0] : null);
-    if (!f) return null;
+    const f = (it.id && byId[it.id]) || (!it.est && it.said ? foodCandidates(it.said)[0] : null);
+    if (!f) {
+      // not in our table: ali chose to keep the AI's estimate here, always marked as an estimate (تقديري)
+      const e = it.est || {}, v = x => Math.max(0, Math.min(5000, +x || 0));
+      const raw = { kcal: v(e.kcal), protein: v(e.p), carbs: v(e.c), fat: v(e.f) };
+      if (!raw.kcal && !raw.protein) return null;
+      return { n: clip(it.said, 30) || "أكلة", kcal: Math.round(raw.kcal), protein: Math.round(raw.protein), carbs: Math.round(raw.carbs), fat: Math.round(raw.fat), raw, src: null, est: true, ai: true };
+    }
     const said = clip(it.said, 120) || text;
     let grams = gramsFromWords(said, f), how = "words";
     if (grams == null) { const ai = +it.grams || (+it.units ? +it.units * f.g : 0); grams = ai >= 0.1 && ai <= 5000 ? ai : null; how = "ai_portion"; }
     if (grams == null) { grams = f.g; how = "default"; } // one unit of the food, as before
     return { n: f.ar[0], ...nutritionFor(f, grams), raw: nutritionRaw(f, grams), grams, how, src: f.src, est: !!f.est || how !== "words", amt: Math.round(grams) + " غ" };
   }).filter(Boolean);
-  if (!parts.length) throw pub(422, "food_none", "ما لقينا هالأكلة في قائمتنا، جرّب اسم ثاني");
+  if (!parts.length) throw pub(422, "food_none", "ما فهمنا الأكل، جرّب تكتبه بطريقة ثانية");
   const tot = mealTotal(parts.map(p => p.raw)); parts.forEach(p => delete p.raw);
   const sum = k => tot[k];
-  return { name: clip(text, 40), kcal: sum("kcal"), protein: sum("protein"), carbs: sum("carbs"), fat: sum("fat"), parts, note: clip(out.note, 140), grounded: 1 };
+  return { name: clip(text, 40), kcal: sum("kcal"), protein: sum("protein"), carbs: sum("carbs"), fat: sum("fat"), parts, note: clip(out.note, 140), grounded: parts.filter(p => !p.ai).length / parts.length };
 }
 
 async function aiNote(env, b) {
