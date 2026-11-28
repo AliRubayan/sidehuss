@@ -11,7 +11,7 @@ struct DabbirApp: App {
         WindowGroup {
             Group {
                 // consent first, then sign in, then the app
-                if consentAt == 0 { ConsentView() } else if session.signedIn { HomeView() } else { SignInView() }
+                if consentAt == 0 { ConsentView() } else if session.signedIn || AppMode.demo { HomeView() } else { SignInView() }
             }
                 // Arabic first: right-to-left and Arabic wording even if the phone is set to English.
                 .environment(\.layoutDirection, .rightToLeft)

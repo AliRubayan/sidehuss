@@ -11,9 +11,9 @@ struct ConsentView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 Logo().frame(width: 72, height: 72).padding(.top, 24)
-                Text("قبل نبدأ").font(.readex(30, .bold)).foregroundStyle(Brand.ink)
+                Text("قبل نبدأ").font(.readex(34, .bold)).foregroundStyle(Brand.ink)
                 Text("دبّر يحفظ أكلك وتمرينك ومهامك وفلوسك. هذي بيانات حساسة، فنبي موافقتك بوضوح.")
-                    .font(.readex(16)).foregroundStyle(Brand.soft)
+                    .font(.readex(17)).foregroundStyle(Brand.soft)
 
                 VStack(alignment: .leading, spacing: 12) {
                     point("mic.slash.fill", "صوتك ما يطلع من جوالك. يتحول لنص على الجوال نفسه.")
@@ -23,19 +23,19 @@ struct ConsentView: View {
                     point("trash.fill", "تقدر تسحب موافقتك وتحذف حسابك أي وقت من «حسابي».")
                 }
                 .padding(16)
-                .background(Brand.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.cardRadius, style: .continuous))
 
                 check($terms, "أوافق على سياسة الخصوصية والشروط، وعمري ١٨ سنة أو أكثر")
                 check($ai, "أوافق إن نص ملاحظاتي، وفيه ممكن بيانات صحية ومالية، يُرسل لمزوّد الذكاء الاصطناعي لترتيبه")
                 Link("اقرأ سياسة الخصوصية", destination: Consent.privacyURL)
-                    .font(.readex(14)).foregroundStyle(Brand.saffron)
+                    .font(.readex(13)).foregroundStyle(Brand.saffron)
 
                 Button {
                     agreedAt = Date().timeIntervalSince1970
                 } label: {
-                    Text("أوافق وأبدأ").font(.readex(18, .bold)).foregroundStyle(Brand.night)
+                    Text("أوافق وأبدأ").font(.readex(17, .bold)).foregroundStyle(Brand.night)
                         .frame(maxWidth: .infinity, minHeight: 54)
-                        .background(Brand.saffron.opacity(terms && ai ? 1 : 0.35), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .background(Brand.saffron.opacity(terms && ai ? 1 : 0.35), in: Capsule())
                 }
                 .buttonStyle(.plain)
                 .disabled(!(terms && ai))
@@ -49,7 +49,7 @@ struct ConsentView: View {
     private func point(_ icon: String, _ text: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon).foregroundStyle(Brand.saffron).frame(width: 24)
-            Text(text).font(.readex(15)).foregroundStyle(Brand.ink).fixedSize(horizontal: false, vertical: true)
+            Text(text).font(.readex(17)).foregroundStyle(Brand.ink).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -58,7 +58,7 @@ struct ConsentView: View {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: on.wrappedValue ? "checkmark.square.fill" : "square")
                     .font(.system(size: 24)).foregroundStyle(on.wrappedValue ? Brand.saffron : Brand.soft)
-                Text(text).font(.readex(15)).foregroundStyle(Brand.ink).multilineTextAlignment(.leading)
+                Text(text).font(.readex(17)).foregroundStyle(Brand.ink).multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }

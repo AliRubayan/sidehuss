@@ -1,0 +1,41 @@
+# Builds Dabbir in test mode for the iPhone simulator and puts it on Appetize, so it can be tried in any browser
+# (Windows too). Needs the repo secret APPETIZE_API_TOKEN (appetize.io > Account > API token). The first upload
+# creates the app; set the repo variable APPETIZE_APP_KEY to its key so later builds update the same link.
+name: preview
+on:
+  push:
+    branches: ["dabbir/**"]
+    paths: ["ios/**", ".github/workflows/preview.yml"]
+  workflow_dispatch:
+concurrency: { group: preview, cancel-in-progress: true }
+jobs:
+  appetize:
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
+      APP_KEY: ${{ vars.APPETIZE_APP_KEY }}
+    steps:
+      - if: env.TOKEN == ''
+        run: echo "APPETIZE_API_TOKEN is not set yet; skipping the browser preview." >> $GITHUB_STEP_SUMMARY
+      - if: env.TOKEN != ''
+        uses: actions/checkout@v4
+      - name: Build test mode for the simulator
+        if: env.TOKEN != ''
+        working-directory: ios
+        run: |
+          set -o pipefail
+          brew install xcodegen && xcodegen
+          xcodebuild -project Dabbir.xcodeproj -scheme Dabbir -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO DABBIR_DEMO=YES build 2>&1 | grep -E "error:|BUILD" | tail -40
+          cd build/Build/Products/Debug-iphonesimulator && zip -qr $RUNNER_TEMP/Dabbir.zip Dabbir.app
+      - name: Upload to Appetize
+        if: env.TOKEN != ''
+        run: |
+          URL=https://api.appetize.io/v1/apps${APP_KEY:+/$APP_KEY}
+          R=$(curl -sS -X POST "$URL" -H "X-API-KEY: $TOKEN" -F "file=@$RUNNER_TEMP/Dabbir.zip" -F "platform=ios" -F "note=${GITHUB_REF_NAME} ${GITHUB_SHA::7}")
+          KEY=$(echo "$R" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("publicKey",""))')
+          test -n "$KEY" || { echo "Appetize upload failed: $(echo "$R" | head -c 300)"; exit 1; }
+          echo "Try it: https://appetize.io/app/$KEY?device=iphone15pro&locale=ar" | tee -a $GITHUB_STEP_SUMMARY
+          [ -n "$APP_KEY" ] || echo "Set repo variable APPETIZE_APP_KEY=$KEY to keep this link for later builds." >> $GITHUB_STEP_SUMMARY

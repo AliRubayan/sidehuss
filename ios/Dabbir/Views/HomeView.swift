@@ -38,12 +38,16 @@ struct HomeView: View {
                     }
                     .accessibilityLabel("حسابي")
                 }
+                if AppMode.demo {
+                    Text("نسخة تجربة")
+                        .font(.readex(13)).foregroundStyle(Brand.soft).multilineTextAlignment(.center)
+                }
                 PrayerCard(day: clock.day, now: now)
 
                 VStack(spacing: 10) {
                     TalkButton(listening: listener.state == .listening, level: listener.level) { Task { await talk() } }
                         .disabled(routing)
-                    Text(hint).font(.readex(15)).foregroundStyle(Brand.soft)
+                    Text(hint).font(.readex(17)).foregroundStyle(Brand.soft)
                         .multilineTextAlignment(.center)
                         .frame(minHeight: 22)
                         .animation(.default, value: hint)
@@ -51,7 +55,7 @@ struct HomeView: View {
                 .padding(.vertical, 6)
 
                 if routing { ProgressView().tint(Brand.saffron) }
-                if let problem { Text(problem).font(.readex(14)).foregroundStyle(Brand.saffron) }
+                if let problem { Text(problem).font(.readex(13)).foregroundStyle(Brand.error) }
 
                 if !drafts.isEmpty { draftSection }
 
@@ -63,7 +67,7 @@ struct HomeView: View {
                 }
                 if today.isEmpty && drafts.isEmpty && !routing {
                     Text("قل وش سويت اليوم: أكلت، تمرّنت، صرفت، أو شي لازم تسويه.")
-                        .font(.readex(14)).foregroundStyle(Brand.soft).multilineTextAlignment(.center).padding(.top, 8)
+                        .font(.readex(13)).foregroundStyle(Brand.soft).multilineTextAlignment(.center).padding(.top, 8)
                 }
             }
             .padding(.horizontal, 16).padding(.bottom, 24)
@@ -71,8 +75,8 @@ struct HomeView: View {
         .scrollDismissesKeyboard(.interactively)
         .background(Brand.background.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) { typeBar }
-        .sheet(isPresented: $showPaywall) { PaywallView(reason: paywallReason) }
-        .sheet(isPresented: $showAccount) { AccountSheet() }
+        .sheet(isPresented: $showPaywall) { PaywallView(reason: paywallReason).presentationCornerRadius(Brand.sheetRadius) }
+        .sheet(isPresented: $showAccount) { AccountSheet().presentationCornerRadius(Brand.sheetRadius) }
         .onAppear { clock.locate() }
         .onReceive(tick) { now = $0; clock.refresh(now: $0) }
         .onChange(of: phase) { _, p in if p == .active { now = Date(); clock.refresh() } }
@@ -97,9 +101,9 @@ struct HomeView: View {
                          onRemove: { drafts.removeAll { $0.id == item.id } })
             }
             Button(action: save) {
-                Text("تمّ").font(.readex(18, .bold)).foregroundStyle(Brand.night)
+                Text("تمّ").font(.readex(17, .bold)).foregroundStyle(Brand.night)
                     .frame(maxWidth: .infinity, minHeight: 50)
-                    .background(Brand.saffron, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(Brand.saffron, in: Capsule())
             }
             .buttonStyle(.plain)
             .sensoryFeedback(.success, trigger: drafts.isEmpty)
@@ -109,12 +113,12 @@ struct HomeView: View {
     private var typeBar: some View {
         HStack(spacing: 8) {
             TextField("أو اكتب هنا…", text: $typed)
-                .font(.readex(16))
+                .font(.readex(17))
                 .focused($typing)
                 .submitLabel(.send)
                 .onSubmit { send(typed) }
                 .padding(.horizontal, 14).frame(minHeight: 44)
-                .background(Brand.surface, in: Capsule())
+                .background(Brand.card, in: Capsule())
             if !typed.isEmpty {
                 Button { send(typed) } label: {
                     Image(systemName: "arrow.up").font(.system(size: 17, weight: .bold)).foregroundStyle(Brand.night)
@@ -151,7 +155,14 @@ struct HomeView: View {
         Task {
             defer { routing = false }
             do {
-                let items = try await router.route(text, token: session.token)
+                let items: [RoutedItem]
+                if AppMode.demo {
+                    // real AI on the server when it answers; simple on-phone rules when it doesn't
+                    if let real = try? await router.route(text, token: session.token) { items = real }
+                    else { items = LocalRouter.route(text); problem = "السيرفر ما رد، رتّبتها بطريقة بسيطة" }
+                } else {
+                    items = try await router.route(text, token: session.token)
+                }
                 if !store.isPro { FreeQuota.use() }
                 if items.isEmpty { problem = "ما فهمتها، جرّب تقولها بطريقة ثانية" }
                 drafts.append(contentsOf: items)
@@ -203,11 +214,11 @@ struct TodaySummary: View {
             HStack(spacing: 8) {
                 ForEach(cells) { c in
                     VStack(spacing: 0) {
-                        Text(c.value).font(.readex(20, .bold)).monospacedDigit().foregroundStyle(Brand.ink)
-                        Text(c.unit).font(.readex(12)).foregroundStyle(Brand.soft)
+                        Text(c.value).font(.readex(22, .bold)).monospacedDigit().foregroundStyle(Brand.ink)
+                        Text(c.unit).font(.readex(13)).foregroundStyle(Brand.soft)
                     }
                     .frame(maxWidth: .infinity).padding(.vertical, 10)
-                    .background(Brand.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.cardRadius, style: .continuous))
                 }
             }
             .padding(.top, 4)
