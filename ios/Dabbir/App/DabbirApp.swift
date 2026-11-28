@@ -3,6 +3,8 @@ import SwiftUI
 
 @main
 struct DabbirApp: App {
+    @State private var store = Store()
+
     var body: some Scene {
         WindowGroup {
             HomeView()
@@ -10,6 +12,7 @@ struct DabbirApp: App {
                 .environment(\.layoutDirection, .rightToLeft)
                 .environment(\.locale, Locale(identifier: "ar"))
                 .tint(Brand.saffron)
+                .environment(store)
         }
         // Stored on the phone. iCloud sync is switched on once the Apple Developer account exists.
         .modelContainer(for: Entry.self)
