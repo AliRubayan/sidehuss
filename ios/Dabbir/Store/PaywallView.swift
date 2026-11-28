@@ -19,7 +19,7 @@ struct PaywallView: View {
             }
             Text("دبّر برو").font(.readex(34, .bold)).foregroundStyle(Brand.ink)
             Text(reason == .money ? "تتبّع فلوسك ومصاريفك في برو." : "خلصت ملاحظاتك المجانية لليوم (\(Store.freeNotesPerDay)). برو يخليك تتكلم بلا حد.")
-                .font(.readex(16)).foregroundStyle(Brand.soft)
+                .font(.readex(17)).foregroundStyle(Brand.soft)
             VStack(alignment: .leading, spacing: 10) {
                 row("mic.fill", "ملاحظات صوتية بلا حد كل يوم")
                 row("banknote.fill", "مصاريفك وفلوسك: قلها وتنحفظ")
@@ -29,28 +29,28 @@ struct PaywallView: View {
             Spacer()
             if AppMode.demo {
                 Button { store.demoUnlock(); dismiss() } label: {
-                    Text("جرّب برو (وضع التجربة)").font(.readex(18, .bold)).foregroundStyle(Brand.night)
+                    Text("جرّب برو (وضع التجربة)").font(.readex(17, .bold)).foregroundStyle(Brand.night)
                         .frame(maxWidth: .infinity, minHeight: 58)
-                        .background(Brand.saffron, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .background(Brand.saffron, in: Capsule())
                 }
                 .buttonStyle(.plain)
             } else if store.products.isEmpty {
-                Text("الاشتراك مو متاح الحين").font(.readex(14)).foregroundStyle(Brand.soft).frame(maxWidth: .infinity)
+                Text("الاشتراك مو متاح الحين").font(.readex(13)).foregroundStyle(Brand.soft).frame(maxWidth: .infinity)
             }
             ForEach(store.products, id: \.id) { p in
                 Button { Task { await store.buy(p); if store.isPro { dismiss() } } } label: {
                     VStack(spacing: 2) {
-                        Text(title(p)).font(.readex(18, .bold))
+                        Text(title(p)).font(.readex(17, .bold))
                         if let trial = trial(p) { Text(trial).font(.readex(13)) }
                     }
                     .foregroundStyle(Brand.night)
                     .frame(maxWidth: .infinity, minHeight: 58)
-                    .background(Brand.saffron, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(Brand.saffron, in: Capsule())
                 }
                 .buttonStyle(.plain)
                 .disabled(store.busy)
             }
-            if let m = store.message { Text(m).font(.readex(14)).foregroundStyle(Brand.saffron) }
+            if let m = store.message { Text(m).font(.readex(13)).foregroundStyle(Brand.error) }
             HStack {
                 Button("استرجع اشتراكي") { Task { await store.restore() } }
                 Spacer()
@@ -60,7 +60,7 @@ struct PaywallView: View {
             }
             .font(.readex(13)).foregroundStyle(Brand.soft)
             Text("يتجدد تلقائياً. تقدر تلغيه أي وقت من إعدادات حسابك في أبل.")
-                .font(.readex(12)).foregroundStyle(Brand.soft)
+                .font(.readex(13)).foregroundStyle(Brand.soft)
         }
         .padding(20)
         .background(Brand.background.ignoresSafeArea())
@@ -70,7 +70,7 @@ struct PaywallView: View {
     private func row(_ icon: String, _ text: String) -> some View {
         HStack(spacing: 10) {
             Image(systemName: icon).foregroundStyle(Brand.saffron).frame(width: 24)
-            Text(text).font(.readex(16)).foregroundStyle(Brand.ink)
+            Text(text).font(.readex(17)).foregroundStyle(Brand.ink)
         }
     }
 

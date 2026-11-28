@@ -25,11 +25,11 @@ struct ItemCard: View {
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.headline)
-                    .font(.readex(16, .semibold))
+                    .font(.readex(17, .semibold))
                     .foregroundStyle(Brand.ink)
                     .strikethrough(done)
                 if let sub = subtitle {
-                    Text(sub).font(.readex(12)).foregroundStyle(Brand.soft).lineLimit(1)
+                    Text(sub).font(.readex(13)).foregroundStyle(Brand.soft).lineLimit(1)
                 }
             }
             Spacer(minLength: 6)
@@ -48,9 +48,9 @@ struct ItemCard: View {
             }
         }
         .padding(.horizontal, 14).padding(.vertical, 12)
-        .background(Brand.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.cardRadius, style: .continuous))
         .overlay {
-            if draft { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Brand.line, style: StrokeStyle(lineWidth: 1, dash: [5, 4])) }
+            if draft { RoundedRectangle(cornerRadius: Brand.cardRadius, style: .continuous).strokeBorder(Brand.line, style: StrokeStyle(lineWidth: 1, dash: [5, 4])) }
         }
     }
 
@@ -64,7 +64,7 @@ struct ItemCard: View {
 
     @ViewBuilder private var chip: some View {
         let label = Text(item.kind.label)
-            .font(.readex(12, .semibold))
+            .font(.readex(13, .semibold))
             .foregroundStyle(Brand.night)
             .padding(.horizontal, 10).padding(.vertical, 4)
             .background(Brand.chip(item.kind), in: Capsule())

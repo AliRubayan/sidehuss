@@ -11,10 +11,10 @@ struct SignInView: View {
         VStack(spacing: 22) {
             Spacer()
             Logo().frame(width: 112, height: 112)
-            Text("دبّر").font(.readex(44, .bold)).foregroundStyle(Brand.ink)
-            Text("قلها، والباقي علينا").font(.readex(20)).foregroundStyle(Brand.soft)
+            Text("دبّر").font(.readex(34, .bold)).foregroundStyle(Brand.ink)
+            Text("قلها، والباقي علينا").font(.readex(22)).foregroundStyle(Brand.soft)
             Text("أكلك، تمرينك، مهامك وفلوسك. كلها بصوتك وفي مكان واحد.")
-                .font(.readex(15)).foregroundStyle(Brand.soft).multilineTextAlignment(.center)
+                .font(.readex(17)).foregroundStyle(Brand.soft).multilineTextAlignment(.center)
             Spacer()
             SignInWithAppleButton(.continue) { req in
                 nonce = Session.newNonce()
@@ -33,12 +33,12 @@ struct SignInView: View {
             }
             .signInWithAppleButtonStyle(scheme == .dark ? .white : .black)
             .frame(height: 54)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .clipShape(Capsule())
             .disabled(session.busy)
             if session.busy { ProgressView().tint(Brand.saffron) }
-            if let m = session.message { Text(m).font(.readex(14)).foregroundStyle(Brand.saffron) }
+            if let m = session.message { Text(m).font(.readex(13)).foregroundStyle(Brand.error) }
             Text("صوتك ما يطلع من جوالك. نرسل الكلام المكتوب بس عشان نرتّبه.")
-                .font(.readex(12)).foregroundStyle(Brand.soft).multilineTextAlignment(.center)
+                .font(.readex(13)).foregroundStyle(Brand.soft).multilineTextAlignment(.center)
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -72,9 +72,9 @@ struct AccountSheet: View {
                     Button("سجّل خروج") { session.signOut(); dismiss() }
                     Button("اسحب موافقتي واحذف حسابي", role: .destructive) { confirmDelete = true }
                 }
-                if let m = session.message { Text(m).foregroundStyle(Brand.saffron) }
+                if let m = session.message { Text(m).foregroundStyle(Brand.error) }
             }
-            .font(.readex(16))
+            .font(.readex(17))
             .navigationTitle("حسابي")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("تمّ") { dismiss() } } }
