@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// shadcn Checkbox with its label. The whole row is the tap target.
+/// Agree/tick row: a round tick that fills saffron, with its label. The whole row is the tap target.
+/// Used instead of switches for consent.
 struct DSCheckbox: View {
     @Binding var isOn: Bool
     let label: String
@@ -24,10 +25,10 @@ struct DSCheckbox: View {
     }
 
     private var box: some View {
-        RoundedRectangle(cornerRadius: 5)
-            .fill(isOn ? Brand.primary : Brand.inputFill)
-            .overlay { RoundedRectangle(cornerRadius: 5).strokeBorder(isOn ? Brand.primary : Brand.input, lineWidth: 1) }
-            .frame(width: 20, height: 20)
+        Circle()
+            .fill(isOn ? Brand.primary : .clear)
+            .overlay { Circle().strokeBorder(isOn ? Brand.primary : Brand.input, lineWidth: 1.5) }
+            .frame(width: 24, height: 24)
             .overlay {
                 if isOn {
                     Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(Brand.primaryForeground)
