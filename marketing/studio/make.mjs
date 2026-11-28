@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 const M = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(M, 'media'), TMP = join(M, 'studio', '.work');
 const FONT_DIR = join(M, 'studio', 'fonts');
+const LOGO = join(M, 'brand', 'dabbir-endcard-logo.png'); // rounded, transparent corners
 const W = 1080, H = 1920, END = 2.5;
 const NIGHT = '0f1a3c', SAND = 'f2e6cc', SAF = 'f5a524';
 
@@ -126,11 +127,12 @@ export async function make(id) {
   if (!n) { args.push('-f', 'lavfi', '-t', total.toFixed(2), '-i', `color=c=0x${NIGHT}:s=${W}x${H}:r=30`); parts.push(`[0:v]format=yuv420p[p0]`); n = 1; }
   args.push('-f', 'lavfi', '-t', String(END), '-i', `color=c=0x${SAF}:s=${W}x${H}:r=30`);
   parts.push(`[${n}:v]format=yuv420p[end]`);
-  args.push('-i', mp3);
+  args.push('-i', mp3, '-i', LOGO);
   const chain = Array.from({ length: n }, (_, i) => `[p${i}]`).join('') + `[end]concat=n=${n + 1}:v=1:a=0[base]`;
-  const subs = `[base]ass=${join(TMP, `${id}.ass`)}:fontsdir=${FONT_DIR}:shaping=complex[v]`;
+  const logo = `[${n + 2}:v]scale=300:300[lg];[base][lg]overlay=(W-w)/2:430:enable='gte(t,${total.toFixed(2)})'[withlogo]`;
+  const subs = `[withlogo]ass=${join(TMP, `${id}.ass`)}:fontsdir=${FONT_DIR}:shaping=complex[v]`;
   const out = join(OUT, `${id}.mp4`);
-  args.push('-filter_complex', [...parts, chain, subs].join(';'), '-map', '[v]', '-map', `${n + 1}:a`, '-af', `apad=pad_dur=${END}`,
+  args.push('-filter_complex', [...parts, chain, logo, subs].join(';'), '-map', '[v]', '-map', `${n + 1}:a`, '-af', `apad=pad_dur=${END}`,
     '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-c:a', 'aac', '-b:a', '128k', '-t', (total + END).toFixed(2), '-movflags', '+faststart', out);
   sh('ffmpeg', args);
   // Draft for the queue. Approval is separate and only from ali (see marketing/README.md).
