@@ -68,3 +68,22 @@ final class PrayerTests: XCTestCase {
         XCTAssertEqual(hm(day.time(.isha)) - hm(day.time(.maghrib)), 120)
     }
 }
+
+final class LocalRouterTests: XCTestCase {
+    func testBrandExampleSentence() {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "Asia/Riyadh")!
+        let sat = cal.date(from: DateComponents(year: 2026, month: 11, day: 28, hour: 9))!
+        let r = LocalRouter.route("شريت قهوة بـ18 ولعبت سكوات ثلاث جولات ثمانين كيلو وذكرني أسلم التقرير الأحد وتغديت شاورما", today: sat, calendar: cal)
+        XCTAssertEqual(r.map(\.kind), [.expense, .gym, .task, .food])
+        XCTAssertEqual(r[0].amount, 18); XCTAssertEqual(r[0].cat, .coffee); XCTAssertEqual(r[0].what, "قهوة")
+        XCTAssertEqual(r[1].sets, 3); XCTAssertEqual(r[1].kg, 80); XCTAssertEqual(r[1].exercise, "سكوات")
+        XCTAssertEqual(r[2].due, "2026-11-29")
+        XCTAssertEqual(r[3].what, "شاورما")
+    }
+
+    func testAteWithPriceGivesFoodAndMoney() {
+        let r = LocalRouter.route("تغديت مندي بـ٤٥")
+        XCTAssertEqual(r.map(\.kind), [.food, .expense])
+        XCTAssertEqual(r[1].amount, 45)
+    }
+}

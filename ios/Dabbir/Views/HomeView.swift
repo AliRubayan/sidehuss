@@ -38,6 +38,10 @@ struct HomeView: View {
                     }
                     .accessibilityLabel("حسابي")
                 }
+                if AppMode.demo {
+                    Text("وضع التجربة: الترتيب على الجوال بدون ذكاء اصطناعي، والسعرات تطلع في النسخة الحقيقية")
+                        .font(.readex(12)).foregroundStyle(Brand.soft).multilineTextAlignment(.center)
+                }
                 PrayerCard(day: clock.day, now: now)
 
                 VStack(spacing: 10) {
@@ -151,7 +155,13 @@ struct HomeView: View {
         Task {
             defer { routing = false }
             do {
-                let items = try await router.route(text, token: session.token)
+                let items: [RoutedItem]
+                if AppMode.demo {
+                    try? await Task.sleep(for: .milliseconds(400))
+                    items = LocalRouter.route(text)
+                } else {
+                    items = try await router.route(text, token: session.token)
+                }
                 if !store.isPro { FreeQuota.use() }
                 if items.isEmpty { problem = "ما فهمتها، جرّب تقولها بطريقة ثانية" }
                 drafts.append(contentsOf: items)

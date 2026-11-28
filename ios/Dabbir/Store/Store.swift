@@ -52,6 +52,9 @@ final class Store {
         } catch { message = "ما تم الاشتراك، جرّب مرة ثانية" }
     }
 
+    /// Test mode only: unlock Pro without paying, to try the money flow.
+    func demoUnlock() { if AppMode.demo { isPro = true } }
+
     func restore() async {
         busy = true; defer { busy = false }
         try? await AppStore.sync()

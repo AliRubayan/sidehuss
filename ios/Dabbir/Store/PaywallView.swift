@@ -27,7 +27,14 @@ struct PaywallView: View {
                 row("lock.fill", "صوتك ما يطلع من جوالك")
             }
             Spacer()
-            if store.products.isEmpty {
+            if AppMode.demo {
+                Button { store.demoUnlock(); dismiss() } label: {
+                    Text("جرّب برو (وضع التجربة)").font(.readex(18, .bold)).foregroundStyle(Brand.night)
+                        .frame(maxWidth: .infinity, minHeight: 58)
+                        .background(Brand.saffron, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            } else if store.products.isEmpty {
                 Text("الاشتراك مو متاح الحين").font(.readex(14)).foregroundStyle(Brand.soft).frame(maxWidth: .infinity)
             }
             ForEach(store.products, id: \.id) { p in
