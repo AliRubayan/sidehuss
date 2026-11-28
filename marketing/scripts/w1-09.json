@@ -1,0 +1,27 @@
+{
+  "id": "w1-09",
+  "day": "الخميس",
+  "date": "2026-12-03",
+  "slot": "20:30",
+  "title": "الاختبارات قربت",
+  "pillar": "الطلاب",
+  "needs_app": false,
+  "hook": "الاختبارات بعد أسبوعين… وانت للحين ما بديت؟",
+  "vo": "لا تفزع. أسبوعين كفاية إذا دبّرتها. قل: عندي اختبار إحصاء يوم الأحد الجاي. وقسّم المذاكرة على أيامك: بعد الفجر الفصل الأول، بعد العصر الثاني. وكل يوم تشوف وش خلّصت. خطوة صغيرة كل يوم، ولا سهر ليلة الاختبار.",
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 Saudi university student studying at a quiet library table at dawn, coffee cup, notebooks, soft blue light"
+    },
+    {
+      "prompt": "Vertical 9:16 student closing a notebook with a relieved smile, warm afternoon light, cinematic"
+    }
+  ],
+  "clips": [],
+  "caption": "الاختبارات بعد أسبوعين… وانت للحين ما بديت؟\n\nقلها، والباقي علينا. دبّر قريب على الآيفون.\n#دبّر #تنظيم_الوقت #السعودية #جامعة",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2026-12-03T20:30:00+03:00"
+}

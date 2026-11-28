@@ -1,0 +1,24 @@
+{
+  "id": "w1-03",
+  "day": "الاثنين",
+  "date": "2026-11-30",
+  "slot": "20:30",
+  "title": "يومك على أوقات الصلاة",
+  "pillar": "الفكرة",
+  "needs_app": false,
+  "hook": "ليش يومك مقسوم على الساعات؟",
+  "vo": "إحنا يومنا أصلاً مقسوم: الفجر، الظهر، العصر، المغرب، العشاء. دبّر يرتّب مهامك بين الصلوات. بين الفجر والظهر للشغل الثقيل، بعد العصر للنادي، وبعد العشاء لك. يوم واضح، بدون تعقيد.",
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 cinematic time-lapse over Riyadh skyline from pre-dawn deep navy sky to warm sand-coloured sunset, soft golden light, calm, no text"
+    }
+  ],
+  "clips": [],
+  "caption": "ليش يومك مقسوم على الساعات؟\n\nقلها، والباقي علينا. دبّر قريب على الآيفون.\n#دبّر #تنظيم_الوقت #السعودية",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2026-11-30T20:30:00+03:00"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "w1-08",
+  "day": "الأربعاء",
+  "date": "2026-12-02",
+  "slot": "22:30",
+  "title": "ليلة السبت",
+  "pillar": "المهام",
+  "needs_app": false,
+  "hook": "الأحد يبدأ من ليلة السبت",
+  "vo": "ليلة السبت، خمس دقايق بس. وش عندك هالأسبوع؟ تسليمات، نادي، مواعيد. قلها كلها مرة وحدة، ودبّر يوزّعها على أيامك بين الصلوات. تصحى الأحد وانت عارف يومك. هذا الفرق بين أسبوع يمشّيك، وأسبوع تمشّيه.",
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 calm bedroom desk at night in Riyadh, warm lamp, young man thinking then speaking quietly to his phone, screen not visible"
+    },
+    {
+      "prompt": "Vertical 9:16 sunrise over Riyadh residential rooftops, peaceful, soft gold light"
+    }
+  ],
+  "clips": [],
+  "caption": "الأحد يبدأ من ليلة السبت\n\nقلها، والباقي علينا. دبّر قريب على الآيفون.\n#دبّر #تنظيم_الوقت #السعودية",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2026-12-02T22:30:00+03:00"
+}

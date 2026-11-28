@@ -1,0 +1,27 @@
+{
+  "id": "w1-12",
+  "day": "الجمعة",
+  "date": "2026-12-04",
+  "slot": "22:30",
+  "title": "كوب القهوة",
+  "pillar": "الفلوس",
+  "needs_app": false,
+  "hook": "كوب القهوة اليومي… كم يكلّفك بالشهر؟",
+  "vo": "ثمنطعش ريال كل يوم. شي بسيط؟ ثلاثين يوم يعني خمسمية وأربعين ريال. ما نقولك لا تشرب قهوة، نقولك اعرف كم تصرف. قل بس: شريت قهوة بثمنطعش. ودبّر يجمعها لك ويوريك آخر الشهر. وبعدها انت قرّر.",
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 specialty coffee pour-over close-up in a Riyadh cafe, steam, slow motion, warm tones"
+    },
+    {
+      "prompt": "Vertical 9:16 stack of iced coffee cups growing on a table, one per day, playful stop-motion, sand background"
+    }
+  ],
+  "clips": [],
+  "caption": "كوب القهوة اليومي… كم يكلّفك بالشهر؟\n\nقلها، والباقي علينا. دبّر قريب على الآيفون.\n#دبّر #تنظيم_الوقت #السعودية #ميزانية",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2026-12-04T22:30:00+03:00"
+}

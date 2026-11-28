@@ -1,0 +1,24 @@
+{
+  "id": "w1-05",
+  "day": "الثلاثاء",
+  "date": "2026-12-01",
+  "slot": "20:30",
+  "title": "ليش بالصوت؟",
+  "pillar": "الفكرة",
+  "needs_app": false,
+  "hook": "ليش تكتب… وانت تقدر تقولها؟",
+  "vo": "بين الجولات، في السيارة، وانت طالع من المحاضرة. ما عندك وقت تفتح تطبيق وتعبي خانات. بس تقدر تقول جملة. لعبت بنش ثلاث جولات. ذكرني أذاكر بعد العصر. خلاص. دبّر يسمعك ويرتّبها. أسرع من إنك تكتبها.",
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 quick cuts: young Saudi man between gym sets, then in a car at a red light, then walking out of a university hall, each time briefly speaking into his phone, screen not visible, cinematic"
+    }
+  ],
+  "clips": [],
+  "caption": "ليش تكتب… وانت تقدر تقولها؟\n\nقلها، والباقي علينا. دبّر قريب على الآيفون.\n#دبّر #تنظيم_الوقت #السعودية ",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2026-12-01T20:30:00+03:00"
+}

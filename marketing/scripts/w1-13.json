@@ -1,0 +1,27 @@
+{
+  "id": "w1-13",
+  "day": "السبت",
+  "date": "2026-12-05",
+  "slot": "20:30",
+  "title": "بعد الفجر",
+  "pillar": "الوقت",
+  "needs_app": false,
+  "hook": "اللي يبدأ بعد الفجر… يومه أطول",
+  "vo": "بعد الفجر، الدنيا هادية. لا رسايل، لا زحمة. ساعة وحدة هنا تسوى ثلاث بعد العصر. خلّ أثقل مهمة عندك بعد الفجر. ودبّر يرتّب يومك على الصلوات: الشغل الثقيل الصبح، النادي بعد العصر، والباقي لك.",
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 Riyadh skyline at blue hour before sunrise, mosque minaret silhouette in foreground, slow push-in, calm"
+    },
+    {
+      "prompt": "Vertical 9:16 young man at a desk by a window at dawn, focused, laptop, tea, soft blue to gold light"
+    }
+  ],
+  "clips": [],
+  "caption": "اللي يبدأ بعد الفجر… يومه أطول\n\nقلها، والباقي علينا. دبّر قريب على الآيفون.\n#دبّر #تنظيم_الوقت #السعودية",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2026-12-05T20:30:00+03:00"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "w1-10",
+  "day": "الخميس",
+  "date": "2026-12-03",
+  "slot": "22:30",
+  "title": "ثلاث اجتماعات",
+  "pillar": "الموظفين",
+  "needs_app": false,
+  "hook": "ثلاث اجتماعات ورا بعض… وش اتفقتوا عليه؟",
+  "vo": "تطلع من الاجتماع وراسك مليان: أرسل العرض، كلّم المورّد، جهّز التقرير. وقبل توصل مكتبك نسيت نصها. اضغط وانت ماشي في الممر وقلها كلها. ودبّر يفصلها مهام، كل وحدة بموعدها.",
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 young Saudi employee in white thobe walking out of a glass meeting room in a modern Riyadh office tower, talking into his phone, cinematic"
+    },
+    {
+      "prompt": "Vertical 9:16 modern office corridor, motion blur of colleagues, calm protagonist in focus"
+    }
+  ],
+  "clips": [],
+  "caption": "ثلاث اجتماعات ورا بعض… وش اتفقتوا عليه؟\n\nقلها، والباقي علينا. دبّر قريب على الآيفون.\n#دبّر #تنظيم_الوقت #السعودية #دوام",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2026-12-03T22:30:00+03:00"
+}

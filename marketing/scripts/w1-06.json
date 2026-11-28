@@ -1,0 +1,27 @@
+{
+  "id": "w1-06",
+  "day": "الثلاثاء",
+  "date": "2026-12-01",
+  "slot": "22:30",
+  "title": "الثبات في النادي",
+  "pillar": "النادي",
+  "needs_app": false,
+  "hook": "الحماس يوديك النادي أسبوع… وش يرجعك الأسبوع الثاني؟",
+  "vo": "كلنا نبدأ بحماس. أول أسبوع ما نفوّت يوم. وبعدين؟ دوام، اختبارات، تعب، وننقطع. اللي يكمل مو الأقوى، اللي يشوف تقدمه. سجّل تمرينك بصوتك بين الجولات، وشوف وش زاد وزنك كل أسبوع. الثبات يبي شي بسيط.",
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 Riyadh gym at night, young Saudi man chalking hands before a barbell squat, moody light, cinematic slow motion"
+    },
+    {
+      "prompt": "Vertical 9:16 close-up of barbell plates being loaded, one more plate each shot, gritty gym light"
+    }
+  ],
+  "clips": [],
+  "caption": "الحماس يوديك النادي أسبوع… وش يرجعك الأسبوع الثاني؟\n\nقلها، والباقي علينا. دبّر قريب على الآيفون.\n#دبّر #تنظيم_الوقت #السعودية #نادي",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2026-12-01T22:30:00+03:00"
+}

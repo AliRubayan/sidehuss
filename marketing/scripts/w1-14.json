@@ -1,0 +1,24 @@
+{
+  "id": "w1-14",
+  "day": "السبت",
+  "date": "2026-12-05",
+  "slot": "22:30",
+  "title": "سؤال لك",
+  "pillar": "تفاعل",
+  "needs_app": false,
+  "hook": "وش أكثر شي يضيّع يومك؟",
+  "vo": "سؤال لك: وش أكثر شي يضيّع يومك؟ الجوال؟ الاجتماعات؟ ولا إنك ما تدري وش تسوي أول؟ اكتبها في التعليقات. أكثر جواب، نسوي عنه الفيديو الجاي.",
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 Riyadh city night time-lapse, traffic light trails, deep navy sky, no text"
+    }
+  ],
+  "clips": [],
+  "caption": "وش أكثر شي يضيّع يومك؟\n\nقلها، والباقي علينا. دبّر قريب على الآيفون.\n#دبّر #تنظيم_الوقت #السعودية",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2026-12-05T22:30:00+03:00"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "w1-04",
+  "day": "الاثنين",
+  "date": "2026-11-30",
+  "slot": "22:30",
+  "title": "خمس تطبيقات",
+  "pillar": "الفكرة",
+  "needs_app": false,
+  "hook": "كم تطبيق تفتح عشان تنظّم يومك؟",
+  "vo": "تطبيق للصلاة، تطبيق للنادي، تطبيق للمهام، وتطبيق للأكل. أربع تطبيقات… وفي الأخير ولا واحد منها مستخدمه صح. دبّر يجمعها في زر واحد: تضغط وتتكلم، وهو يحط كل شي في مكانه. قلها، والباقي علينا.",
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 young Saudi man in casual clothes on a sofa at night, tired, scrolling his phone, phone screen not visible, cold blue light, cinematic"
+    },
+    {
+      "prompt": "Vertical 9:16 same calm living room, he puts the phone down and relaxes, warm lamp light, cinematic"
+    }
+  ],
+  "clips": [],
+  "caption": "كم تطبيق تفتح عشان تنظّم يومك؟\n\nقلها، والباقي علينا. دبّر قريب على الآيفون.\n#دبّر #تنظيم_الوقت #السعودية",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2026-11-30T22:30:00+03:00"
+}

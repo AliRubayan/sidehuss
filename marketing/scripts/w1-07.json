@@ -1,0 +1,27 @@
+{
+  "id": "w1-07",
+  "day": "الأربعاء",
+  "date": "2026-12-02",
+  "slot": "20:30",
+  "title": "ذكرني",
+  "pillar": "المهام",
+  "needs_app": false,
+  "hook": "وعدت أمك تمرّها… ونسيت؟",
+  "vo": "مو لأنك ما تهتم. لأن راسك فيه مية شي: الاختبار، الفاتورة، موعد الدكتور، ومشوار أمك. اللي ينسى مو مقصّر، بس ما عنده مكان يحط فيه الأشياء. قل: ذكرني أمر أمي بعد المغرب. ودبّر يذكّرك بوقتها.",
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 young Saudi man driving on a Riyadh highway at Maghrib, orange sunset, view from passenger seat, cinematic"
+    },
+    {
+      "prompt": "Vertical 9:16 traditional Saudi house door at dusk, warm light inside, a man arrives with a small box of dates"
+    }
+  ],
+  "clips": [],
+  "caption": "وعدت أمك تمرّها… ونسيت؟\n\nقلها، والباقي علينا. دبّر قريب على الآيفون.\n#دبّر #تنظيم_الوقت #السعودية",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2026-12-02T20:30:00+03:00"
+}

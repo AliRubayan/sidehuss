@@ -1,0 +1,27 @@
+{
+  "id": "w1-11",
+  "day": "الجمعة",
+  "date": "2026-12-04",
+  "slot": "20:30",
+  "title": "ويكند بدون ندم",
+  "pillar": "نمط الحياة",
+  "needs_app": false,
+  "hook": "ويكند… بدون ندم يوم الأحد",
+  "vo": "الويكند يطير. تصحى الظهر، طلعة، عشا، وفجأة الأحد. ما نبي ويكند كله شغل، بس ثلاث أشياء صغيرة: نادي مرة، مشوار الأهل، وساعة لنفسك. قلها لدبّر يوم الخميس، وخلّه يذكّرك. وتستمتع بالباقي وانت مرتاح.",
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 Riyadh boulevard at night, friends walking and laughing, festive lights, cinematic"
+    },
+    {
+      "prompt": "Vertical 9:16 family majlis evening, Saudi coffee being poured from a dallah, warm light, close-up"
+    }
+  ],
+  "clips": [],
+  "caption": "ويكند… بدون ندم يوم الأحد\n\nقلها، والباقي علينا. دبّر قريب على الآيفون.\n#دبّر #تنظيم_الوقت #السعودية",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2026-12-04T20:30:00+03:00"
+}
