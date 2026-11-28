@@ -1113,7 +1113,7 @@ function buildDemo(p){
 }
 
 /* ================= server (optional: the app works without it) ================= */
-const APP_VER="0.12.0";
+const APP_VER="0.12.2";
 let SRV={ok:false,ai:false,mail:null};
 async function api(path,body,opt={}){
   const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),opt.timeout||45000), h={};

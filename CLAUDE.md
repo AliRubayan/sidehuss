@@ -14,7 +14,7 @@ The simplest single app for a Saudi university student or employee to organize *
 
 ## Where things live
 - **Code:** this repo (`AliRubayan/sidehuss`) is the main copy. The app was started in `AliRubayan/testingMynewproject`; history is identical.
-- **Live app:** https://routine-87v.pages.dev — **currently CLOSED** (`CLOSED = "1"` in `wrangler.toml`, cron schedule emptied). To reopen: set `CLOSED = "0"`, restore `crons = ["* * * * *"]` in `cron-worker/wrangler.toml`, push. (version in `APP_VER`, `public/index.html`, and `VER` in `functions/api/[[path]].js`; currently 0.12.0).
+- **Live app:** https://routine-87v.pages.dev — **open** (reopened 29 Nov 2026 with ali's OK). To close: set `CLOSED = "1"` in `wrangler.toml` and `crons = []` in `cron-worker/wrangler.toml`, push. (version in `APP_VER`, `public/index.html`, and `VER` in `functions/api/[[path]].js`; currently 0.12.2).
 - **Deploy:** a push to `main` runs `.github/workflows/deploy.yml`. It deploys only from `testingMynewproject`, until this repo has the same secrets in a GitHub environment named `CLOUDFLARE_API_TOKEN` **and** the repo variable `DEPLOY_FROM_HERE=true`. Until then, push every commit to both repos.
 - **Secrets (names only):** `CLOUDFLARE_API_TOKEN` (needs Pages, Workers, KV and D1 Edit), `CLOUDFLARE_ACCOUNT_ID`, `DEEPSEEK_API_KEY`, `ADMIN_KEY`, optional `MAIL_DOMAIN`. Public IDs are fine in `wrangler.toml` (`GOOGLE_CLIENT_ID` is set; `APPLE_SERVICES_ID` is still empty).
 

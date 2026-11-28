@@ -9,7 +9,7 @@ import { planFor, quota, useNote, usedUpText } from "../../lib/plan.js";
 import { routePrompt, normalizeRouted, guessCat, EXPENSE_CATS } from "../../lib/route.js";
 import { CAT_PROMPT, merchantCat } from "../../lib/statement.js";
 import { gramsFromWords, nutritionRaw, nutritionFor, mealTotal } from "../../lib/portion.js";
-const VER = "0.12.1";
+const VER = "0.12.2";
 const LIMITS = { statement: 10, note: 80, demo: 300, demoDev: 40, ai: 150, feedback: 20, ch: 600, mail: 30, push: 300, auth: 120, log: 60 }; // per IP per day (soft)
 const MAX_BODY = 7 * 1024 * 1024;
 
