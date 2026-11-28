@@ -105,7 +105,7 @@ struct HomeView: View {
     private var draftSection: some View {
         VStack(spacing: Space.s2) {
             ForEach(drafts) { item in
-                ItemCard(item: item, draft: true, locked: item.kind == .expense && !store.isPro,
+                ItemCard(item: item, draft: true, locked: item.kind == .expense && !store.isPaid,
                          onKind: { k in replace(item, with: item.converted(to: k)) },
                          onRemove: { drafts.removeAll { $0.id == item.id } })
                     .transition(.opacity.combined(with: .move(edge: .top)))
@@ -119,10 +119,10 @@ struct HomeView: View {
     // MARK: actions
 
     /// Changes when something is logged, ticked or removed, so the reminders are planned again.
-    private var reminderKey: String { "\(entries.count)-\(entries.filter(\.done).count)-\(store.isPro)" }
+    private var reminderKey: String { "\(entries.count)-\(entries.filter(\.done).count)-\(store.isPaid)" }
 
     private func planReminders() async {
-        await ReminderScheduler.refresh(entries: entries, prayers: clock.prayerTimes(), isPro: store.isPro)
+        await ReminderScheduler.refresh(entries: entries, prayers: clock.prayerTimes(), isPro: store.isPaid)
     }
 
     private func tapTalk() { Task { await talk() } }
@@ -155,7 +155,10 @@ struct HomeView: View {
     private func send(_ raw: String) {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
-        guard store.isPro || FreeQuota.leftToday > 0 else { heard = text; paywallReason = .notes; showPaywall = true; return }
+        // the server is the judge; this only saves a trip when we already know the notes are used up
+        if let q = store.quota, q.usedUp, q.tier == store.tier, (q.resets ?? .distantFuture) > .now {
+            heard = text; usedUp(q); return
+        }
         typed = ""
         heard = text
         routing = true
@@ -169,14 +172,21 @@ struct HomeView: View {
             let items: [RoutedItem]
             if AppMode.demo {
                 // real AI on the server when it answers; simple on-phone rules when it doesn't
-                if let real = try? await router.route(text, token: session.token) { items = real }
+                if let real = try? await router.route(text, token: session.token, receipt: store.receipt) {
+                    items = real.items; if let q = real.quota { store.update(q) }
+                }
                 else { items = LocalRouter.route(text); problem = "السيرفر ما رد، رتّبتها بطريقة بسيطة" }
             } else {
-                items = try await router.route(text, token: session.token)
+                let res = try await router.route(text, token: session.token, receipt: store.receipt)
+                items = res.items
+                if let q = res.quota { store.update(q) }
             }
-            if !store.isPro { FreeQuota.use() }
             if items.isEmpty { problem = "ما فهمتها، جرّب تقولها بطريقة ثانية" }
             drafts.append(contentsOf: items)
+        } catch NoteRouter.Failure.usedUp(let q, let msg) {
+            store.update(q)
+            problem = q.offer == .plans || q.offer == .upgradeToPro ? nil : msg
+            usedUp(q)
         } catch NoteRouter.Failure.signedOut {
             session.signOut()
         } catch {
@@ -184,14 +194,25 @@ struct HomeView: View {
         }
     }
 
+    /// Free: show both plans. Plus: offer Pro (Apple charges only the difference). Pro: say when the notes come back.
+    private func usedUp(_ q: Quota) {
+        switch q.offer {
+        case .plans: paywallReason = .notes; showPaywall = true
+        case .upgradeToPro: paywallReason = .upgrade; showPaywall = true
+        case .waitUntil(let d):
+            problem = d.map { "خلصت ملاحظاتك لهالشهر، وترجع يوم \($0.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "ar_SA"))))" }
+                ?? "خلصت ملاحظاتك لهالشهر"
+        }
+    }
+
     private func replace(_ old: RoutedItem, with new: RoutedItem) {
         if let i = drafts.firstIndex(where: { $0.id == old.id }) { drafts[i] = new }
     }
 
-    /// Money is Pro only: on the free plan, money cards stay until you subscribe or remove them.
+    /// Money comes with Plus and Pro: on Free, money cards stay until you subscribe or remove them.
     private func save() {
-        let keep: [RoutedItem] = store.isPro ? drafts : drafts.filter { $0.kind != .expense }
-        let locked: [RoutedItem] = store.isPro ? [] : drafts.filter { $0.kind == .expense }
+        let keep: [RoutedItem] = store.isPaid ? drafts : drafts.filter { $0.kind != .expense }
+        let locked: [RoutedItem] = store.isPaid ? [] : drafts.filter { $0.kind == .expense }
         for item in keep { context.insert(Entry(from: item)) }
         if !keep.isEmpty { Task { await ReminderScheduler.askOnce(); await planReminders() } }
         drafts = locked

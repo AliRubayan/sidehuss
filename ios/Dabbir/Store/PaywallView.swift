@@ -1,9 +1,11 @@
+import DabbirCore
 import StoreKit
 import SwiftUI
 
-/// Shown when the free notes for today are used up. Only lists what the app really does today.
+/// Shown when the AI notes are used up, or when money is used on Free. Only lists what the app really does.
+/// Free sees both plans. Plus sees Pro only: Apple starts it at once and charges just the difference.
 struct PaywallView: View {
-    enum Reason { case notes, money }
+    enum Reason { case notes, upgrade, money }
     var reason: Reason = .notes
     @Environment(Store.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -19,37 +21,32 @@ struct PaywallView: View {
                 .accessibilityLabel("سكّر")
             }
             VStack(alignment: .leading, spacing: Space.s2) {
-                HStack(spacing: Space.s2) {
-                    Text("دبّر").font(.ds(.display)).foregroundStyle(Brand.foreground)
-                    Text("برو").font(.ds(.label)).foregroundStyle(Brand.brandForeground)
-                        .padding(.horizontal, Space.s2).padding(.vertical, 2)
-                        .background(Brand.brand, in: .capsule)
-                }
+                Text("دبّر").font(.ds(.display)).foregroundStyle(Brand.foreground)
                 Text(pitch).font(.ds(.body)).foregroundStyle(Brand.mutedForeground)
             }
             VStack(alignment: .leading, spacing: Space.s3) {
-                PaywallRow(icon: "mic.fill", text: "ملاحظات صوتية بلا حد كل يوم")
+                PaywallRow(icon: "mic.fill", text: "ملاحظات صوتية يرتّبها الذكاء الاصطناعي")
                 PaywallRow(icon: "banknote.fill", text: "مصاريفك وفلوسك: قلها وتنحفظ")
-                PaywallRow(icon: "checkmark.seal.fill", text: "أكل، نادي، مهام وفلوس في مكان واحد")
-                PaywallRow(icon: "lock.fill", text: "صوتك ما يطلع من جوالك")
+                PaywallRow(icon: "infinity", text: "السعرات والتمارين والصلاة والتذكيرات بلا حد")
+                PaywallRow(icon: "lock.fill", text: "صوتك وفلوسك ما يطلعون من جوالك")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .dsCard()
             Spacer()
             if AppMode.demo {
-                Button("جرّب برو (وضع التجربة)", action: demoUnlock)
-                    .buttonStyle(.ds(.primary, size: .lg, fullWidth: true))
-            } else if store.products.isEmpty {
+                Button("جرّب بلس (وضع التجربة)") { demo(.plus) }.buttonStyle(.ds(.outline, size: .lg, fullWidth: true))
+                Button("جرّب برو (وضع التجربة)") { demo(.pro) }.buttonStyle(.ds(.primary, size: .lg, fullWidth: true))
+            } else if shown.isEmpty {
                 Text("الاشتراك مو متاح الحين").font(.ds(.label)).foregroundStyle(Brand.mutedForeground).frame(maxWidth: .infinity)
             }
-            ForEach(store.products) { p in
+            ForEach(shown) { p in
                 Button { buy(p) } label: {
                     VStack(spacing: 2) {
                         Text(title(p))
-                        if let trial = trial(p) { Text(trial).font(.ds(.caption)) }
+                        Text(detail(p)).font(.ds(.caption))
                     }
                 }
-                .buttonStyle(.ds(p.id == store.products.first?.id ? .primary : .outline, size: .lg, fullWidth: true))
+                .buttonStyle(.ds(p.id == Store.proID ? .primary : .outline, size: .lg, fullWidth: true))
                 .disabled(store.busy)
             }
             if let m = store.message { Text(m).font(.ds(.label)).foregroundStyle(Brand.destructive) }
@@ -61,7 +58,7 @@ struct PaywallView: View {
                 Link("الخصوصية", destination: Consent.privacyURL)
             }
             .font(.ds(.label)).foregroundStyle(Brand.mutedForeground).tint(Brand.mutedForeground)
-            Text("يتجدد تلقائياً. تقدر تلغيه أي وقت من إعدادات حسابك في أبل.")
+            Text("يتجدد كل شهر تلقائياً. تقدر تلغيه أي وقت من إعدادات حسابك في أبل.")
                 .font(.ds(.caption)).foregroundStyle(Brand.mutedForeground)
         }
         .padding(Space.s5)
@@ -71,30 +68,45 @@ struct PaywallView: View {
 
     private static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
 
-    private var pitch: String {
-        reason == .money
-            ? "تتبّع فلوسك ومصاريفك في برو."
-            : "خلصت ملاحظاتك المجانية لليوم (\(Store.freeNotesPerDay.formatted())). برو يخليك تتكلم بلا حد."
+    /// Plus users only see Pro. Pro first (the recommended one), then Plus.
+    private var shown: [Product] {
+        let upgrade = reason == .upgrade || store.tier == .plus
+        return [store.pro, upgrade ? nil : store.plus].compactMap { $0 }
     }
 
-    private func demoUnlock() {
-        store.demoUnlock()
+    private var pitch: String {
+        switch reason {
+        case .money: return "تتبّع فلوسك ومصاريفك مع بلس أو برو."
+        case .upgrade: return "خلصت ملاحظاتك لهالشهر. رقّ لبرو وكمّل الحين، وتدفع الفرق بس."
+        case .notes: return "خلصت ملاحظاتك المجانية (\(Store.freeNotesTotal.formatted())). اختر خطة وكمّل."
+        }
+    }
+
+    private func notes(_ p: Product) -> Int { p.id == Store.proID ? 300 : 100 }
+
+    private func title(_ p: Product) -> String {
+        "\(p.id == Store.proID ? "برو" : "بلس") · \(p.displayPrice) / شهر"
+    }
+
+    private func detail(_ p: Product) -> String {
+        if p.id == Store.proID && store.tier == .plus { return "\(notes(p).formatted()) ملاحظة بالشهر · تدفع الفرق بس" }
+        if let trial = trial(p) { return "\(notes(p).formatted()) ملاحظة بالشهر · \(trial)" }
+        return "\(notes(p).formatted()) ملاحظة بالشهر"
+    }
+
+    private func demo(_ t: Quota.Tier) {
+        store.demoSet(t)
         dismiss()
     }
 
     private func buy(_ p: Product) {
         Task {
             await store.buy(p)
-            if store.isPro { dismiss() }
+            if store.isPaid && store.message == nil { dismiss() }
         }
     }
 
     private func restore() { Task { await store.restore() } }
-
-    private func title(_ p: Product) -> String {
-        let unit = p.subscription?.subscriptionPeriod.unit == .year ? "سنة" : "شهر"
-        return "\(p.displayPrice) / \(unit)"
-    }
 
     private func trial(_ p: Product) -> String? {
         guard let offer = p.subscription?.introductoryOffer, offer.paymentMode == .freeTrial else { return nil }

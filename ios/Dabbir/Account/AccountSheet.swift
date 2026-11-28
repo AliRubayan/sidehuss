@@ -40,7 +40,9 @@ struct AccountSheet: View {
     }
 
     private var plan: String {
-        store.isPro ? "برو" : "مجاني (\(FreeQuota.leftToday.formatted()) باقية اليوم)"
+        let name = switch store.tier { case .pro: "برو"; case .plus: "بلس"; case .free: "مجاني" }
+        guard let q = store.quota, q.tier == store.tier else { return name }
+        return "\(name) (\(q.left.formatted()) ملاحظة باقية)"
     }
 
     private func restore() { Task { await store.restore() } }
