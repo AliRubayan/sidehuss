@@ -5,8 +5,12 @@
 
 import { FOODS, PORTIONS } from "../../lib/foods.js";
 import { authRoutes, currentUser, gz, gunz } from "../../lib/auth.js";
-const VER = "0.12.0";
-const LIMITS = { ai: 150, feedback: 20, ch: 600, mail: 30, push: 300, auth: 120, log: 60 }; // per IP per day (soft)
+import { planFor, quota, useNote, usedUpText } from "../../lib/plan.js";
+import { routePrompt, normalizeRouted, guessCat, EXPENSE_CATS } from "../../lib/route.js";
+import { CAT_PROMPT, merchantCat } from "../../lib/statement.js";
+import { gramsFromWords, nutritionRaw, nutritionFor, mealTotal } from "../../lib/portion.js";
+const VER = "0.12.2";
+const LIMITS = { statement: 10, note: 80, demo: 300, demoDev: 40, ai: 150, feedback: 20, ch: 600, mail: 30, push: 300, auth: 120, log: 60 }; // per IP per day (soft)
 const MAX_BODY = 7 * 1024 * 1024;
 
 export async function onRequest(ctx) {
@@ -50,6 +54,8 @@ export async function onRequest(ctx) {
       }
       if (path === "sync" && method === "PUT") {
         if (!body || typeof body.doc !== "object" || !body.doc) return err(400, "doc");
+        // money stays on the phone: drop it even if an old app version sends it
+        for (const k of ["finance", "catRules"]) delete body.doc[k];
         const base = +body.base || 0, cur = await db.prepare("SELECT rev FROM docs WHERE user_id = ?").bind(uid).first();
         if (cur && cur.rev !== base) { const d = await db.prepare("SELECT rev, data FROM docs WHERE user_id = ?").bind(uid).first(); return json({ conflict: true, rev: d.rev, doc: JSON.parse(await gunz(d.data)) }, 409); }
         const txt = JSON.stringify(body.doc); if (txt.length > 8e6) return err(413, "too_big", "بياناتك كبيرة، تواصل معنا");
@@ -77,6 +83,44 @@ export async function onRequest(ctx) {
       const day = Date.now() - 864e5, q = (sql, ...a) => env.DB.prepare(sql).bind(...a).first();
       return json({ users: (await q("SELECT COUNT(*) n FROM users")).n, active24h: (await q("SELECT COUNT(*) n FROM users WHERE last_seen > ?", day)).n, synced24h: (await q("SELECT COUNT(*) n FROM docs WHERE updated > ?", day)).n,
         errors24h: (await q("SELECT COUNT(*) n FROM errors WHERE at > ?", day)).n, lastErrors: (await env.DB.prepare("SELECT at, ver, view, msg FROM errors ORDER BY id DESC LIMIT 30").all()).results });
+    }
+
+    // ---------- Dabbir iPhone app: one voice note -> food / gym / task / expense ----------
+    // The phone does speech-to-text on the device; only the note's text arrives here. Needs sign-in; the daily limit is per account.
+    if (method === "POST" && path === "note") {
+      if (!env.DEEPSEEK_API_KEY && !env.AI_KEY) return err(503, "ai_off", "الذكاء الاصطناعي مو مفعّل بعد");
+      const me = await currentUser(request, env);
+      if (!me) {
+        // Test builds before launch (DEMO_OPEN = "1" in wrangler.toml): no sign-in, a small shared daily cap
+        // plus a per-install cap, so a leaked test build can only spend cents. Turn off before launch.
+        const dev = clip(request.headers.get("x-dabbir-demo"), 64).replace(/[^\w-]/g, "");
+        if (env.DEMO_OPEN !== "1" || !dev) return err(401, "auth", "سجّل دخولك مرة ثانية");
+        if (!(await limit(env, "all", "demo")) || !(await limit(env, "d:" + dev, "demoDev"))) return err(429, "limit", "وصلت حد التجربة اليوم");
+        return json(await aiNote(env, body));
+      }
+      // plan limits (lib/plan.js): Free 10 in total, Plus 100 and Pro 300 a month, proven by the App Store purchase
+      const plan = await planFor(env, me, typeof (body && body.sub) === "string" ? body.sub.slice(0, 20000) : null);
+      const q = await quota(env, plan);
+      if (q.left <= 0) return json({ error: usedUpText(q), code: "quota", quota: q }, 429);
+      if (!(await limit(env, "u:" + me.id, "note"))) return err(429, "limit", "وصلت حد اليوم، جرّب بكرة");
+      const out = await aiNote(env, body);
+      await useNote(env, plan);
+      return json({ ...out, quota: { ...q, used: q.used + 1, left: q.left - 1 } });
+    }
+
+    // ---------- Dabbir: categories for shop names (Pro). The phone reads the bank statement itself, in code, and
+    // the file never leaves it. Only shop names our list on the phone does not know come here: no amounts, dates,
+    // account or card numbers (digits are stripped), no customer name. Nothing is stored.
+    if (method === "POST" && path === "merchants") {
+      if (!env.DEEPSEEK_API_KEY && !env.AI_KEY) return err(503, "ai_off", "الذكاء الاصطناعي مو مفعّل بعد");
+      const me = await currentUser(request, env), dev = clip(request.headers.get("x-dabbir-demo"), 64).replace(/[^\w-]/g, "");
+      if (!me && !(env.DEMO_OPEN === "1" && dev)) return err(401, "auth", "سجّل دخولك مرة ثانية");
+      if (!(await limit(env, me ? "u:" + me.id : "d:" + dev, "statement"))) return err(429, "limit", "وصلت حد اليوم، جرّب بكرة");
+      const names = [...new Set((Array.isArray(body && body.names) ? body.names : []).map(n => clip(n, 40).replace(/[\d٠-٩*#]+/g, " ").replace(/\s+/g, " ").trim()).filter(n => n.length >= 2))].slice(0, 40);
+      if (!names.length) return err(400, "empty", "ما وصلت أسماء");
+      const out = await aiFor("aiMerchants", env, [{ role: "system", content: CAT_PROMPT(names) }, { role: "user", content: "Return the JSON." }], 900);
+      const cats = {}; for (const n of names) { const c = out && out.cats && out.cats[n]; cats[n] = EXPENSE_CATS.includes(c) ? c : (merchantCat(n) || "other"); }
+      return json({ cats });
     }
 
     // ---------- AI ----------
@@ -264,7 +308,7 @@ export async function onRequest(ctx) {
 // ---------------- AI tasks ----------------
 async function aiTimetable(env, b) {
   const img = imageOk(b.image); if (!img) throw pub(400, "image", "الصورة ما وصلت");
-  const out = await deepseek(env, [
+  const out = await aiFor("aiTimetable", env, [
     { role: "system", content: `You read university timetables (Arabic or English) from photos. Return JSON only:
 {"courses":[{"t":"course name as written","days":[0..6],"start":"HH:MM","dur":minutes,"room":"optional"}]}
 Days: Sunday=0, Monday=1, Tuesday=2, Wednesday=3, Thursday=4, Friday=5, Saturday=6. Arabic: الأحد=0 الاثنين=1 الثلاثاء=2 الأربعاء=3 الخميس=4. Letters ح ن ث ر خ mean Sun Mon Tue Wed Thu.
@@ -283,7 +327,7 @@ async function aiStatement(env, b) {
   const text = clip(b.text, 60000);
   if (!imgs.length && !text) throw pub(400, "empty", "الكشف ما وصل");
   const content = [{ type: "text", text: `Extract every transaction from this bank statement${text ? " text" : " (pages are images)"}.` + (text ? "\n\n" + text : "") }, ...imgs.map(u => ({ type: "image_url", image_url: { url: u } }))];
-  const out = await deepseek(env, [
+  const out = await aiFor("aiStatement", env, [
     { role: "system", content: `You read Saudi bank statements (Arabic or English). Return JSON only:
 {"bank":"name if shown","opening":number|null,"closing":number|null,"txs":[{"date":"YYYY-MM-DD","desc":"merchant or description","amount":number}]}
 amount is negative for money out (purchases, transfers out, fees) and positive for money in (salary, transfers in, refunds). Use SAR numbers without currency text. Keep the merchant name as written. Never invent rows; skip unreadable rows.` },
@@ -315,10 +359,10 @@ async function aiFood(env, b) {
 }
 async function aiFoodFresh(env, text) {
   const cands = foodCandidates(text);
-  const out = await deepseek(env, [
+  const out = await aiFor("aiFoodFresh", env, [
     { role: "system", content: `You log food described in Saudi Arabic. Split the text into separate food items. For each item:
 - If one of the CANDIDATES is the same food, return its "id" and the amount: either "units" (how many of its "unit") or "grams". Use the PORTIONS dictionary to turn words like صحن، ربع دجاج، رغيف، حبة into grams. If no amount is given assume one normal portion (a restaurant plate of rice dish ≈ 400 g).
-- Only if NO candidate fits, set "id":null and give your best estimate for the whole item in "est":{"kcal","p","c","f"}.
+- Only if NO candidate is the same food, set "id":null and give your best estimate for the whole item in "est":{"kcal","p","c","f"} (shown to the user as an estimate).
 Never change the numbers of a candidate. Return JSON only:
 {"items":[{"said":"words for this item","id":"candidate id or null","units":number|null,"grams":number|null,"est":null|{"kcal":int,"p":int,"c":int,"f":int}}],"note":"one short Arabic sentence about what you assumed"}
 - If the user names a household measure that appears in a candidate's "pp" list (e.g. ملعقة كبيرة، كوب، حبة وسط), use that entry's grams × the count.
@@ -326,22 +370,47 @@ CANDIDATES: ${JSON.stringify(cands.map(f => ({ id: f.id, name: f.ar[0], unit: f.
 PORTIONS: ${JSON.stringify(Object.fromEntries(Object.entries(PORTIONS).map(([k, v]) => [k, v.g ?? ("x" + v.x)])))}` },
     { role: "user", content: text }
   ], 700);
-  const byId = Object.fromEntries(FOODS.map(f => [f.id, f])), r = v => Math.max(0, Math.round(+v || 0));
+  // The AI only says WHICH food. Every number is code: the food's checked values × grams.
+  // Grams come from the user's own words (gramsFromWords); only when the words say no amount do we use the
+  // AI's reading of a portion word, and failing that one unit. Not in our list → the AI's estimate, marked ai + est.
+  const byId = Object.fromEntries(FOODS.map(f => [f.id, f]));
   const parts = (Array.isArray(out.items) ? out.items : []).slice(0, 8).map(it => {
-    let f = it.id && byId[it.id];
-    if (!f && !it.est && it.said) f = foodCandidates(it.said)[0] || null;
-    if (f) { const k = +it.grams && f.g ? (+it.grams) / f.g : Math.max(.1, Math.min(20, +it.units || 1)); return { n: f.ar[0], kcal: r(f.kcal * k), protein: r(f.p * k), carbs: r(f.c * k), fat: r(f.f * k), src: f.src, est: !!f.est, amt: +it.grams ? Math.round(+it.grams) + " غ" : (Math.round(k * 10) / 10) + " × " + f.unit }; }
-    const e = it.est || {}; return { n: clip(it.said, 30) || "أكلة", kcal: r(e.kcal), protein: r(e.p), carbs: r(e.c), fat: r(e.f), src: null, est: true, ai: true };
-  }).filter(p => p.kcal || p.protein);
+    const f = (it.id && byId[it.id]) || (!it.est && it.said ? foodCandidates(it.said)[0] : null);
+    if (!f) {
+      // not in our table: ali chose to keep the AI's estimate here, always marked as an estimate (تقديري)
+      const e = it.est || {}, v = x => Math.max(0, Math.min(5000, +x || 0));
+      const raw = { kcal: v(e.kcal), protein: v(e.p), carbs: v(e.c), fat: v(e.f) };
+      if (!raw.kcal && !raw.protein) return null;
+      return { n: clip(it.said, 30) || "أكلة", kcal: Math.round(raw.kcal), protein: Math.round(raw.protein), carbs: Math.round(raw.carbs), fat: Math.round(raw.fat), raw, src: null, est: true, ai: true };
+    }
+    const said = clip(it.said, 120) || text;
+    let grams = gramsFromWords(said, f), how = "words";
+    if (grams == null) { const ai = +it.grams || (+it.units ? +it.units * f.g : 0); grams = ai >= 0.1 && ai <= 5000 ? ai : null; how = "ai_portion"; }
+    if (grams == null) { grams = f.g; how = "default"; } // one unit of the food, as before
+    return { n: f.ar[0], ...nutritionFor(f, grams), raw: nutritionRaw(f, grams), grams, how, src: f.src, est: !!f.est || how !== "words", amt: Math.round(grams) + " غ" };
+  }).filter(Boolean);
   if (!parts.length) throw pub(422, "food_none", "ما فهمنا الأكل، جرّب تكتبه بطريقة ثانية");
-  const sum = k => parts.reduce((a, p) => a + p[k], 0);
+  const tot = mealTotal(parts.map(p => p.raw)); parts.forEach(p => delete p.raw);
+  const sum = k => tot[k];
   return { name: clip(text, 40), kcal: sum("kcal"), protein: sum("protein"), carbs: sum("carbs"), fat: sum("fat"), parts, note: clip(out.note, 140), grounded: parts.filter(p => !p.ai).length / parts.length };
+}
+
+async function aiNote(env, b) {
+  const text = clip(b && b.text, 600); if (!text) throw pub(400, "empty", "ما وصلنا كلام");
+  const out = await aiFor("aiNote", env, [{ role: "system", content: routePrompt({ today: dateOk(b.today) || today(), weekday: clip(b.weekday, 12) }) }, { role: "user", content: text }], 700);
+  const items = normalizeRouted(out, text);
+  // food is grounded in our checked food list (same as the web app), one cached lookup per dish
+  await Promise.all(items.filter(i => i.kind === "food").slice(0, 4).map(async it => {
+    try { const f = await aiFood(env, { text: it.what }); Object.assign(it, { kcal: f.kcal, protein: f.protein, carbs: f.carbs, fat: f.fat, est: f.parts.some(p => p.est), src: (f.parts[0] || {}).src || null }); }
+    catch (e) { Object.assign(it, { kcal: null, est: true }); }
+  }));
+  return { items, ver: VER };
 }
 
 async function aiChat(env, b) {
   const msgs = (Array.isArray(b.messages) ? b.messages : []).slice(-10).map(m => ({ role: m.role === "assistant" ? "assistant" : "user", content: clip(m.content, 1200) })).filter(m => m.content);
   if (!msgs.length) throw pub(400, "empty");
-  const out = await deepseek(env, [
+  const out = await aiFor("aiChat", env, [
     { role: "system", content: `أنت «سند»، مساعد داخل تطبيق «روتين» لطالب جامعي سعودي ينظم النادي والمذاكرة والأكل والصلاة والفلوس.
 تكلم باللهجة السعودية، ردود قصيرة (٤ أسطر بالكثير)، عملية ومحددة بالأرقام من بياناته.
 اعتمد فقط على البيانات تحت. إذا شي مو موجود قل إنك ما تعرفه. لا تعطي نصايح طبية أو مالية حاسمة.
@@ -356,7 +425,7 @@ ${clip(b.context, 6000)}` },
 
 async function aiParse(env, b) {
   const text = clip(b.text, 1500); if (!text) throw pub(400, "empty", "اكتب شي");
-  const out = await deepseek(env, [
+  const out = await aiFor("aiParse", env, [
     { role: "system", content: `You turn what a Saudi university student typed (Saudi dialect Arabic or English, may be several things) into app actions.
 Today is ${clip(b.today, 10)} (${clip(b.weekday, 10)}). Week starts Sunday. Weekday words mean the next such day (today if it is that day). Default date for tasks with no date: ${clip(b.defDate, 10) || "today"}.
 Their courses: ${clip(JSON.stringify(b.courses || []), 600)}.
@@ -384,7 +453,7 @@ Estimate "est" realistically for a student (assignment 60-180, project/report 18
 
 async function aiCoach(env, b) {
   const data = clip(JSON.stringify(b.data || {}), 14000);
-  const out = await deepseek(env, [
+  const out = await aiFor("aiCoach", env, [
     { role: "system", content: `You are an evidence-based hypertrophy coach (RP volume landmarks, Pelland 2024 volume meta-regression, ACSM 2026). You review one lifter's last 2-3 weeks inside the app «روتين» and propose AT MOST 3 small changes for next week.
 Rules:
 - Volume is weekly fractional sets per muscle (direct set = 1, helper = 0.5). Keep each muscle between its target and cap. Change by 1-2 sets at a time.
@@ -413,8 +482,22 @@ async function pickModel(env, want) {
     const pick = (want === "vision" ? ids.find(i => /vision/.test(i)) : null) || ids.find(i => /flash/.test(i) && !/vision/.test(i)) || ids.find(i => /flash/.test(i)) || ids[0];
     if (pick && want !== "vision") { MODEL_CACHE = pick; if (env.KV) await env.KV.put("ds_model", pick, { expirationTtl: 86400 }); } return pick; } catch (e) { return null; }
 }
-async function deepseek(env, messages, maxTokens, retry) {
-  const base = (env.DEEPSEEK_BASE || "https://api.deepseek.com").replace(/\/$/, "");
+// Which model answers: set AI_KEY (+ AI_BASE, AI_MODEL) to use any OpenAI-compatible provider, e.g. the
+// Saudi-partnered GroqCloud: AI_BASE=https://api.groq.com/openai/v1, AI_MODEL=openai/gpt-oss-120b. Otherwise DeepSeek.
+// Each task can use its own model without code changes: AI_NOTE_*, AI_FOOD_*, AI_MERCHANTS_*, AI_STATEMENT_*, AI_CHAT_* (KEY, BASE, MODEL).
+// A task setting falls back to AI_*, then DeepSeek. Example: cheap fast model for notes, a stronger one for statements.
+const TASK_OF = { aiMerchants: "MERCHANTS", aiNote: "NOTE", aiFoodFresh: "FOOD", aiStatement: "STATEMENT", aiTimetable: "TIMETABLE", aiChat: "CHAT", aiParse: "PARSE", aiCoach: "COACH" };
+function aiProvider(env, task) {
+  const T = task && TASK_OF[task], k = n => (T && env[`AI_${T}_${n}`]) || null;
+  if (k("KEY") || k("MODEL")) return { base: (k("BASE") || env.AI_BASE || "https://api.groq.com/openai/v1").replace(/\/$/, ""), key: k("KEY") || env.AI_KEY || env.DEEPSEEK_API_KEY, model: k("MODEL") || env.AI_MODEL || "openai/gpt-oss-120b", fixed: true };
+  if (env.AI_KEY) return { base: (env.AI_BASE || "https://api.groq.com/openai/v1").replace(/\/$/, ""), key: env.AI_KEY, model: env.AI_MODEL || "openai/gpt-oss-120b", fixed: true };
+  return { base: (env.DEEPSEEK_BASE || "https://api.deepseek.com").replace(/\/$/, ""), key: env.DEEPSEEK_API_KEY, model: null, fixed: false };
+}
+const aiFor = (task, env, messages, maxTokens) => deepseek(env, messages, maxTokens, undefined, task);
+async function deepseek(env, messages, maxTokens, retry, task) {
+  const P = aiProvider(env, task);
+  if (P.fixed) return chatJSON(P, messages, maxTokens);
+  const base = P.base;
   if (!retry && !MODEL_CACHE && env.KV) MODEL_CACHE = await env.KV.get("ds_model").catch(() => null);
   const r = await fetch(base + "/chat/completions", {
     method: "POST",
@@ -427,13 +510,20 @@ async function deepseek(env, messages, maxTokens, retry) {
     if (r.status === 400 && !retry && /model|image/i.test(t)) {
       // the model name changed or this model can't read images: ask DeepSeek which models exist and retry once
       const want = /image/i.test(t) ? "vision" : "flash", m = await pickModel(env, want);
-      if (m) return deepseek(env, messages, maxTokens, m);
+      if (m) return deepseek(env, messages, maxTokens, m, task);
     }
     if (r.status === 402) throw pub(503, "ai_balance", "رصيد الذكاء الاصطناعي خلص");
     throw pub(502, "ai_error", "الذكاء الاصطناعي ما رد، جرّب بعد شوي");
   }
   const j = await r.json();
   const txt = j.choices?.[0]?.message?.content || "{}";
+  try { return JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim()); } catch { throw pub(502, "ai_parse", "ما قدرنا نقرأ الرد، جرّب مرة ثانية"); }
+}
+async function chatJSON(P, messages, maxTokens) {
+  const r = await fetch(P.base + "/chat/completions", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + P.key },
+    body: JSON.stringify({ model: P.model, messages, temperature: 0, max_tokens: maxTokens + 600, ...(/gpt-oss/.test(P.model) ? { reasoning_effort: "low" } : {}), response_format: { type: "json_object" } }) });
+  if (!r.ok) { console.log("ai error", r.status, (await r.text().catch(() => "")).slice(0, 300)); throw pub(502, "ai_error", "الذكاء الاصطناعي ما رد، جرّب بعد شوي"); }
+  const txt = (await r.json()).choices?.[0]?.message?.content || "{}";
   try { return JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim()); } catch { throw pub(502, "ai_parse", "ما قدرنا نقرأ الرد، جرّب مرة ثانية"); }
 }
 const kv = env => { if (!env.KV) throw pub(503, "kv_off", "التخزين مو مفعّل"); return env.KV; };

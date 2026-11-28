@@ -10,6 +10,8 @@ export async function onRequest({ request, env, next }) {
   if (env.CLOSED !== "1") return next();
   const p = new URL(request.url).pathname;
   if (p === "/privacy.html" || p === "/terms.html" || p.startsWith("/icons/")) return next();
+  // the Dabbir iPhone app's voice-note API stays reachable while the old web app is closed
+  if (p === "/api/note" || p === "/api/merchants" || p === "/api/auth/apple-app" || p === "/api/health") return next();
   if (p === "/sw.js") return new Response(KILL_SW, { headers: { "content-type": "text/javascript", "cache-control": "no-store" } });
   if (p.startsWith("/api/")) return new Response(JSON.stringify({ error: "closed" }), { status: 503, headers: { "content-type": "application/json", "retry-after": "86400" } });
   return new Response(PAGE, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "retry-after": "86400" } });

@@ -1113,7 +1113,7 @@ function buildDemo(p){
 }
 
 /* ================= server (optional: the app works without it) ================= */
-const APP_VER="0.12.0";
+const APP_VER="0.12.2";
 let SRV={ok:false,ai:false,mail:null};
 async function api(path,body,opt={}){
   const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),opt.timeout||45000), h={};
@@ -1125,7 +1125,8 @@ function srvCheck(){ if(location.protocol==="file:") return; api("health",null,{
 /* ===== account (Apple / Google) and sync between your phones =====
    The phone keeps working offline from its own copy. Every change is sent to your account a few seconds later.
    If two phones changed things at the same time, both sets of changes are kept (merged by item). */
-const LOCAL_ONLY=["pushIds","mailPulled","snooze"];
+/* money (bank statements, accounts, your own category fixes) never leaves the phone */
+const LOCAL_ONLY=["pushIds","mailPulled","snooze","finance","catRules"];
 function docOf(a){ const o={}; for(const k in a) if(!LOCAL_ONLY.includes(k)&&!k.startsWith("_")) o[k]=a[k]; return o; }
 function setToken(t){ TOKEN=t; try{ t?localStorage.setItem(TOKEN_KEY,t):localStorage.removeItem(TOKEN_KEY); }catch(e){} }
 function adopt(doc,rev){ const keep={}; if(A) LOCAL_ONLY.forEach(k=>{ if(A[k]!==undefined) keep[k]=A[k]; }); A={...doc,...keep,_rev:rev,_dirty:false,_owner:ME?ME.id:(A&&A._owner)}; rawSave(); }
