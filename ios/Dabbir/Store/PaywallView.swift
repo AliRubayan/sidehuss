@@ -9,70 +9,87 @@ struct PaywallView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: Space.s5) {
             HStack {
                 Spacer()
                 Button { dismiss() } label: {
-                    Image(systemName: "xmark").font(.system(size: 15, weight: .bold)).foregroundStyle(Brand.soft).frame(width: 44, height: 44)
+                    Image(systemName: "xmark").font(.body.weight(.semibold)).frame(width: ControlHeight.regular, height: ControlHeight.regular)
                 }
+                .buttonStyle(.ds(.ghost))
                 .accessibilityLabel("سكّر")
             }
-            Text("دبّر برو").font(.readex(34, .bold)).foregroundStyle(Brand.ink)
-            Text(reason == .money ? "تتبّع فلوسك ومصاريفك في برو." : "خلصت ملاحظاتك المجانية لليوم (\(Store.freeNotesPerDay)). برو يخليك تتكلم بلا حد.")
-                .font(.readex(17)).foregroundStyle(Brand.soft)
-            VStack(alignment: .leading, spacing: 10) {
-                row("mic.fill", "ملاحظات صوتية بلا حد كل يوم")
-                row("banknote.fill", "مصاريفك وفلوسك: قلها وتنحفظ")
-                row("checkmark.seal.fill", "أكل، نادي، مهام وفلوس في مكان واحد")
-                row("lock.fill", "صوتك ما يطلع من جوالك")
+            VStack(alignment: .leading, spacing: Space.s2) {
+                HStack(spacing: Space.s2) {
+                    Text("دبّر").font(.ds(.display)).foregroundStyle(Brand.foreground)
+                    Text("برو").font(.ds(.label)).foregroundStyle(Brand.brandForeground)
+                        .padding(.horizontal, Space.s2).padding(.vertical, 2)
+                        .background(Brand.brand, in: .rect(cornerRadius: Radius.md))
+                }
+                Text(pitch).font(.ds(.body)).foregroundStyle(Brand.mutedForeground)
             }
+            VStack(alignment: .leading, spacing: Space.s3) {
+                PaywallRow(icon: "mic.fill", text: "ملاحظات صوتية بلا حد كل يوم")
+                PaywallRow(icon: "banknote.fill", text: "مصاريفك وفلوسك: قلها وتنحفظ")
+                PaywallRow(icon: "checkmark.seal.fill", text: "أكل، نادي، مهام وفلوس في مكان واحد")
+                PaywallRow(icon: "lock.fill", text: "صوتك ما يطلع من جوالك")
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .dsCard()
             Spacer()
             if AppMode.demo {
-                Button { store.demoUnlock(); dismiss() } label: {
-                    Text("جرّب برو (وضع التجربة)").font(.readex(17, .bold)).foregroundStyle(Brand.night)
-                        .frame(maxWidth: .infinity, minHeight: 58)
-                        .background(Brand.saffron, in: Capsule())
-                }
-                .buttonStyle(.plain)
+                Button("جرّب برو (وضع التجربة)", action: demoUnlock)
+                    .buttonStyle(.ds(.primary, size: .lg, fullWidth: true))
             } else if store.products.isEmpty {
-                Text("الاشتراك مو متاح الحين").font(.readex(13)).foregroundStyle(Brand.soft).frame(maxWidth: .infinity)
+                Text("الاشتراك مو متاح الحين").font(.ds(.label)).foregroundStyle(Brand.mutedForeground).frame(maxWidth: .infinity)
             }
-            ForEach(store.products, id: \.id) { p in
-                Button { Task { await store.buy(p); if store.isPro { dismiss() } } } label: {
+            ForEach(store.products) { p in
+                Button { buy(p) } label: {
                     VStack(spacing: 2) {
-                        Text(title(p)).font(.readex(17, .bold))
-                        if let trial = trial(p) { Text(trial).font(.readex(13)) }
+                        Text(title(p))
+                        if let trial = trial(p) { Text(trial).font(.ds(.caption)) }
                     }
-                    .foregroundStyle(Brand.night)
-                    .frame(maxWidth: .infinity, minHeight: 58)
-                    .background(Brand.saffron, in: Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.ds(p.id == store.products.first?.id ? .primary : .outline, size: .lg, fullWidth: true))
                 .disabled(store.busy)
             }
-            if let m = store.message { Text(m).font(.readex(13)).foregroundStyle(Brand.error) }
-            HStack {
-                Button("استرجع اشتراكي") { Task { await store.restore() } }
+            if let m = store.message { Text(m).font(.ds(.label)).foregroundStyle(Brand.destructive) }
+            HStack(spacing: Space.s2) {
+                Button("استرجع اشتراكي", action: restore)
                 Spacer()
-                Link("الشروط", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
-                Text("·").foregroundStyle(Brand.soft)
+                Link("الشروط", destination: Self.termsURL)
+                Text("·")
                 Link("الخصوصية", destination: Consent.privacyURL)
             }
-            .font(.readex(13)).foregroundStyle(Brand.soft)
+            .font(.ds(.label)).foregroundStyle(Brand.mutedForeground).tint(Brand.mutedForeground)
             Text("يتجدد تلقائياً. تقدر تلغيه أي وقت من إعدادات حسابك في أبل.")
-                .font(.readex(13)).foregroundStyle(Brand.soft)
+                .font(.ds(.caption)).foregroundStyle(Brand.mutedForeground)
         }
-        .padding(20)
+        .padding(Space.s5)
         .background(Brand.background.ignoresSafeArea())
         .environment(\.layoutDirection, .rightToLeft)
     }
 
-    private func row(_ icon: String, _ text: String) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: icon).foregroundStyle(Brand.saffron).frame(width: 24)
-            Text(text).font(.readex(17)).foregroundStyle(Brand.ink)
+    private static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
+
+    private var pitch: String {
+        reason == .money
+            ? "تتبّع فلوسك ومصاريفك في برو."
+            : "خلصت ملاحظاتك المجانية لليوم (\(Store.freeNotesPerDay.formatted())). برو يخليك تتكلم بلا حد."
+    }
+
+    private func demoUnlock() {
+        store.demoUnlock()
+        dismiss()
+    }
+
+    private func buy(_ p: Product) {
+        Task {
+            await store.buy(p)
+            if store.isPro { dismiss() }
         }
     }
+
+    private func restore() { Task { await store.restore() } }
 
     private func title(_ p: Product) -> String {
         let unit = p.subscription?.subscriptionPeriod.unit == .year ? "سنة" : "شهر"
@@ -83,9 +100,27 @@ struct PaywallView: View {
         guard let offer = p.subscription?.introductoryOffer, offer.paymentMode == .freeTrial else { return nil }
         let n = offer.period.value
         switch offer.period.unit {
-        case .day: return "أول \(n) أيام مجاناً"
-        case .week: return n == 1 ? "أول أسبوع مجاناً" : "أول \(n) أسابيع مجاناً"
+        case .day: return "أول \(n.formatted()) أيام مجاناً"
+        case .week: return n == 1 ? "أول أسبوع مجاناً" : "أول \(n.formatted()) أسابيع مجاناً"
         default: return "فترة تجربة مجانية"
         }
     }
+}
+
+private struct PaywallRow: View {
+    let icon: String
+    let text: String
+
+    var body: some View {
+        HStack(spacing: Space.s3) {
+            IconTile(systemName: icon, color: Brand.brand)
+            Text(text).font(.ds(.body)).foregroundStyle(Brand.foreground)
+        }
+    }
+}
+
+#Preview {
+    PaywallView()
+        .environment(Store())
+        .preferredColorScheme(.dark)
 }

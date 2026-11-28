@@ -1,7 +1,6 @@
 import CryptoKit
 import Foundation
 import Observation
-import Security
 
 /// Your Dabbir account. Sign in with Apple happens on the phone; the server turns Apple's token into a
 /// session that is kept in the Keychain.
@@ -46,7 +45,7 @@ final class Session {
             var req = URLRequest(url: API.base.appending(path: "auth/logout"))
             req.httpMethod = "POST"
             req.setValue("Bearer \(token)", forHTTPHeaderField: "authorization")
-            Task.detached { _ = try? await URLSession.shared.data(for: req) }
+            Task { _ = try? await URLSession.shared.data(for: req) }
         }
         Keychain.delete()
         token = nil
@@ -68,42 +67,4 @@ final class Session {
     }
 
     private struct Reply: Decodable { let token: String }
-}
-
-/// Test mode (build setting DABBIR_DEMO=YES): no sign-in, no server, notes are sorted on the phone
-/// by simple rules. Used for the browser preview; never shipped to the App Store.
-enum AppMode {
-    static let demo = (Bundle.main.object(forInfoDictionaryKey: "DabbirDemo") as? String) == "YES"
-}
-
-enum API {
-    static let base: URL = {
-        let s = Bundle.main.object(forInfoDictionaryKey: "DabbirAPIBase") as? String ?? ""
-        return URL(string: s) ?? URL(string: "https://routine-87v.pages.dev/api")!
-    }()
-}
-
-enum Keychain {
-    private static let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
-                                               kSecAttrService as String: "com.dabbir.app",
-                                               kSecAttrAccount as String: "session"]
-
-    static func read() -> String? {
-        var q = query
-        q[kSecReturnData as String] = true
-        q[kSecMatchLimit as String] = kSecMatchLimitOne
-        var out: AnyObject?
-        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let d = out as? Data else { return nil }
-        return String(data: d, encoding: .utf8)
-    }
-
-    static func save(_ token: String) {
-        delete()
-        var q = query
-        q[kSecValueData as String] = Data(token.utf8)
-        q[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-        SecItemAdd(q as CFDictionary, nil)
-    }
-
-    static func delete() { SecItemDelete(query as CFDictionary) }
 }

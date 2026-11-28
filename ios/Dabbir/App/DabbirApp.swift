@@ -16,7 +16,8 @@ struct DabbirApp: App {
                 // Arabic first: right-to-left and Arabic wording even if the phone is set to English.
                 .environment(\.layoutDirection, .rightToLeft)
                 .environment(\.locale, Locale(identifier: "ar"))
-                .tint(Brand.saffron)
+                .tint(Brand.brand)
+                .preferredColorScheme(.dark)
                 .environment(store)
                 .environment(session)
         }

@@ -25,14 +25,8 @@ struct NoteRouter {
         req.setValue("application/json", forHTTPHeaderField: "content-type")
         if let token { req.setValue("Bearer \(token)", forHTTPHeaderField: "authorization") }
         if AppMode.demo { req.setValue(DemoInstall.id, forHTTPHeaderField: "x-dabbir-demo") }
-        let day = DateFormatter()
-        day.calendar = Calendar(identifier: .gregorian)
-        day.locale = Locale(identifier: "en_US_POSIX")
-        day.dateFormat = "yyyy-MM-dd"
-        let weekday = DateFormatter()
-        weekday.locale = Locale(identifier: "en_US_POSIX")
-        weekday.dateFormat = "EEEE"
-        req.httpBody = try JSONEncoder().encode(["text": text, "today": day.string(from: now), "weekday": weekday.string(from: now)])
+        let weekday = now.formatted(.dateTime.weekday(.wide).locale(Locale(identifier: "en_US_POSIX")))
+        req.httpBody = try JSONEncoder().encode(["text": text, "today": DayString.of(now), "weekday": weekday])
 
         let data: Data, response: URLResponse
         do { (data, response) = try await URLSession.shared.data(for: req) } catch { throw Failure.offline }

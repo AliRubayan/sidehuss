@@ -3,13 +3,13 @@ import Observation
 import StoreKit
 
 /// Pro subscription through Apple (StoreKit 2). Apple handles payment, VAT and refunds.
-/// Free: 5 voice notes a day, food, gym and tasks. Pro: unlimited notes and money tracking
-/// (the server still has a fair-use cap). Limits are provisional until ali confirms the plan.
+/// Free: 3 voice notes a day, food, gym and tasks. Pro (14.99 SAR a month): unlimited notes and
+/// money tracking (the server still has a fair-use cap).
 @MainActor
 @Observable
 final class Store {
     static let productIDs = ["dabbir.pro.monthly", "dabbir.pro.yearly"]
-    static let freeNotesPerDay = 5
+    static let freeNotesPerDay = 3
 
     private(set) var products: [Product] = []
     private(set) var isPro = false
@@ -61,18 +61,4 @@ final class Store {
         await refresh()
         if !isPro { message = "ما لقينا اشتراك على حسابك" }
     }
-}
-
-/// Counts today's voice notes on the phone for the free plan.
-enum FreeQuota {
-    private static var key: String {
-        let f = DateFormatter()
-        f.calendar = Calendar(identifier: .gregorian)
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "yyyy-MM-dd"
-        return "dabbir.notes." + f.string(from: Date())
-    }
-    static var usedToday: Int { UserDefaults.standard.integer(forKey: key) }
-    static var leftToday: Int { max(0, Store.freeNotesPerDay - usedToday) }
-    static func use() { UserDefaults.standard.set(usedToday + 1, forKey: key) }
 }

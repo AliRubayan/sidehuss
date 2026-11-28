@@ -9,71 +9,60 @@ struct ConsentView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                Logo().frame(width: 72, height: 72).padding(.top, 24)
-                Text("قبل نبدأ").font(.readex(34, .bold)).foregroundStyle(Brand.ink)
-                Text("دبّر يحفظ أكلك وتمرينك ومهامك وفلوسك. هذي بيانات حساسة، فنبي موافقتك بوضوح.")
-                    .font(.readex(17)).foregroundStyle(Brand.soft)
-
-                VStack(alignment: .leading, spacing: 12) {
-                    point("mic.slash.fill", "صوتك ما يطلع من جوالك. يتحول لنص على الجوال نفسه.")
-                    point("text.bubble.fill", "نص الملاحظة بس يروح لمزوّد الذكاء الاصطناعي (Groq) عشان يرتّبها، وما ينحفظ عنده ولا عندنا بعد الرد.")
-                    point("iphone", "سجلاتك محفوظة على جوالك.")
-                    point("heart.text.square.fill", "السعرات تقديرية، ومو نصيحة طبية.")
-                    point("trash.fill", "تقدر تسحب موافقتك وتحذف حسابك أي وقت من «حسابي».")
+            VStack(alignment: .leading, spacing: Space.s5) {
+                Logo().frame(width: 64, height: 64).padding(.top, Space.s6)
+                VStack(alignment: .leading, spacing: Space.s2) {
+                    Text("قبل نبدأ").font(.ds(.display)).foregroundStyle(Brand.foreground)
+                    Text("دبّر يحفظ أكلك وتمرينك ومهامك وفلوسك. هذي بيانات حساسة، فنبي موافقتك بوضوح.")
+                        .font(.ds(.body)).foregroundStyle(Brand.mutedForeground)
                 }
-                .padding(16)
-                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.cardRadius, style: .continuous))
 
-                check($terms, "أوافق على سياسة الخصوصية والشروط، وعمري ١٨ سنة أو أكثر")
-                check($ai, "أوافق إن نص ملاحظاتي، وفيه ممكن بيانات صحية ومالية، يُرسل لمزوّد الذكاء الاصطناعي لترتيبه")
+                VStack(alignment: .leading, spacing: Space.s4) {
+                    ConsentPoint(icon: "mic.slash.fill", text: "صوتك ما يطلع من جوالك. يتحول لنص على الجوال نفسه.")
+                    ConsentPoint(icon: "text.bubble.fill", text: "نص الملاحظة بس يروح لمزوّد الذكاء الاصطناعي (Groq) عشان يرتّبها، وما ينحفظ عنده ولا عندنا بعد الرد.")
+                    ConsentPoint(icon: "iphone", text: "سجلاتك محفوظة على جوالك.")
+                    ConsentPoint(icon: "heart.text.square.fill", text: "السعرات تقديرية، ومو نصيحة طبية.")
+                    ConsentPoint(icon: "trash.fill", text: "تقدر تسحب موافقتك وتحذف حسابك أي وقت من «حسابي».")
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .dsCard()
+
+                VStack(alignment: .leading, spacing: Space.s1) {
+                    DSCheckbox(isOn: $terms, label: "أوافق على سياسة الخصوصية والشروط، وعمري ١٨ سنة أو أكثر")
+                    DSCheckbox(isOn: $ai, label: "أوافق إن نص ملاحظاتي، وفيه ممكن بيانات صحية ومالية، يُرسل لمزوّد الذكاء الاصطناعي لترتيبه")
+                }
                 Link("اقرأ سياسة الخصوصية", destination: Consent.privacyURL)
-                    .font(.readex(13)).foregroundStyle(Brand.saffron)
+                    .font(.ds(.label)).foregroundStyle(Brand.foreground).underline()
 
-                Button {
-                    agreedAt = Date().timeIntervalSince1970
-                } label: {
-                    Text("أوافق وأبدأ").font(.readex(17, .bold)).foregroundStyle(Brand.night)
-                        .frame(maxWidth: .infinity, minHeight: 54)
-                        .background(Brand.saffron.opacity(terms && ai ? 1 : 0.35), in: Capsule())
-                }
-                .buttonStyle(.plain)
-                .disabled(!(terms && ai))
-                .padding(.top, 4)
+                Button("أوافق وأبدأ", action: agree)
+                    .buttonStyle(.ds(.primary, size: .lg, fullWidth: true))
+                    .disabled(!(terms && ai))
+                    .padding(.top, Space.s1)
             }
-            .padding(.horizontal, 22).padding(.bottom, 30)
+            .padding(.horizontal, Space.s5).padding(.bottom, Space.s7)
         }
         .background(Brand.background.ignoresSafeArea())
     }
 
-    private func point(_ icon: String, _ text: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: icon).foregroundStyle(Brand.saffron).frame(width: 24)
-            Text(text).font(.readex(17)).foregroundStyle(Brand.ink).fixedSize(horizontal: false, vertical: true)
-        }
-    }
+    private func agree() { agreedAt = Date.now.timeIntervalSince1970 }
+}
 
-    private func check(_ on: Binding<Bool>, _ text: String) -> some View {
-        Button { on.wrappedValue.toggle() } label: {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: on.wrappedValue ? "checkmark.square.fill" : "square")
-                    .font(.system(size: 24)).foregroundStyle(on.wrappedValue ? Brand.saffron : Brand.soft)
-                Text(text).font(.readex(17)).foregroundStyle(Brand.ink).multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-            }
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
+private struct ConsentPoint: View {
+    let icon: String
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: Space.s3) {
+            IconTile(systemName: icon, color: Brand.brand)
+            Text(text).font(.ds(.body)).foregroundStyle(Brand.foreground)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 5)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on.wrappedValue ? .isSelected : [])
     }
 }
 
-enum Consent {
-    /// Bump the version when the wording changes; everyone is asked again.
-    static let key = "dabbir.consent.v1"
-    static var given: Bool { UserDefaults.standard.double(forKey: key) > 0 }
-    static func withdraw() { UserDefaults.standard.removeObject(forKey: key) }
-    static let privacyURL = URL(string: Bundle.main.object(forInfoDictionaryKey: "DabbirPrivacyURL") as? String ?? "https://routine-87v.pages.dev/privacy.html")!
+#Preview {
+    ConsentView()
+        .environment(\.layoutDirection, .rightToLeft)
+        .preferredColorScheme(.dark)
 }

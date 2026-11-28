@@ -4,84 +4,57 @@ import SwiftUI
 /// First screen: one button. Apple fills in the name and email, nothing to type.
 struct SignInView: View {
     @Environment(Session.self) private var session
-    @Environment(\.colorScheme) private var scheme
     @State private var nonce = Session.newNonce()
 
     var body: some View {
-        VStack(spacing: 22) {
+        VStack(spacing: Space.s5) {
             Spacer()
-            Logo().frame(width: 112, height: 112)
-            Text("دبّر").font(.readex(34, .bold)).foregroundStyle(Brand.ink)
-            Text("قلها، والباقي علينا").font(.readex(22)).foregroundStyle(Brand.soft)
-            Text("أكلك، تمرينك، مهامك وفلوسك. كلها بصوتك وفي مكان واحد.")
-                .font(.readex(17)).foregroundStyle(Brand.soft).multilineTextAlignment(.center)
-            Spacer()
-            SignInWithAppleButton(.continue) { req in
-                nonce = Session.newNonce()
-                req.requestedScopes = [.fullName, .email]
-                req.nonce = nonce.hashed
-            } onCompletion: { result in
-                guard case .success(let auth) = result,
-                      let cred = auth.credential as? ASAuthorizationAppleIDCredential,
-                      let data = cred.identityToken, let token = String(data: data, encoding: .utf8) else {
-                    if case .failure(let e) = result, (e as? ASAuthorizationError)?.code == .canceled { return }
-                    session.message = "ما قدرنا ندخلك، جرّب مرة ثانية"
-                    return
-                }
-                let name = [cred.fullName?.givenName, cred.fullName?.familyName].compactMap { $0 }.joined(separator: " ")
-                Task { await session.signIn(identityToken: token, rawNonce: nonce.raw, name: name.isEmpty ? nil : name) }
+            Logo().frame(width: 104, height: 104)
+            VStack(spacing: Space.s2) {
+                Text("دبّر").font(.ds(.display)).foregroundStyle(Brand.foreground)
+                Text("قلها، والباقي علينا").font(.ds(.headline)).foregroundStyle(Brand.foreground)
+                Text("أكلك، تمرينك، مهامك وفلوسك. كلها بصوتك وفي مكان واحد.")
+                    .font(.ds(.body)).foregroundStyle(Brand.mutedForeground).multilineTextAlignment(.center)
             }
-            .signInWithAppleButtonStyle(scheme == .dark ? .white : .black)
-            .frame(height: 54)
-            .clipShape(Capsule())
-            .disabled(session.busy)
-            if session.busy { ProgressView().tint(Brand.saffron) }
-            if let m = session.message { Text(m).font(.readex(13)).foregroundStyle(Brand.error) }
+            Spacer()
+            SignInWithAppleButton(.continue, onRequest: prepare, onCompletion: finish)
+                .signInWithAppleButtonStyle(.white)
+                .frame(height: ControlHeight.lg)
+                .clipShape(.rect(cornerRadius: Radius.md))
+                .disabled(session.busy)
+            if session.busy { ProgressView().tint(Brand.foreground) }
+            if let m = session.message { Text(m).font(.ds(.label)).foregroundStyle(Brand.destructive) }
             Text("صوتك ما يطلع من جوالك. نرسل الكلام المكتوب بس عشان نرتّبه.")
-                .font(.readex(13)).foregroundStyle(Brand.soft).multilineTextAlignment(.center)
+                .font(.ds(.caption)).foregroundStyle(Brand.mutedForeground).multilineTextAlignment(.center)
         }
-        .padding(24)
+        .padding(Space.s6)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Brand.background.ignoresSafeArea())
     }
-}
 
-/// The Dabbir mark: a clock ring with the sun on it (brand/logo, version 6).
-struct Logo: View {
-    var body: some View {
-        Image("Logo").resizable().interpolation(.high).aspectRatio(1, contentMode: .fit)
-            .accessibilityHidden(true)
+    private func prepare(_ req: ASAuthorizationAppleIDRequest) {
+        nonce = Session.newNonce()
+        req.requestedScopes = [.fullName, .email]
+        req.nonce = nonce.hashed
     }
-}
 
-/// Account settings: sign out and delete account.
-struct AccountSheet: View {
-    @Environment(Session.self) private var session
-    @Environment(Store.self) private var store
-    @Environment(\.dismiss) private var dismiss
-    @State private var confirmDelete = false
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    LabeledContent("الاشتراك", value: store.isPro ? "برو" : "مجاني (\(FreeQuota.leftToday) باقية اليوم)")
-                    Button("استرجع اشتراكي") { Task { await store.restore() } }
-                }
-                Section {
-                    Button("سجّل خروج") { session.signOut(); dismiss() }
-                    Button("اسحب موافقتي واحذف حسابي", role: .destructive) { confirmDelete = true }
-                }
-                if let m = session.message { Text(m).foregroundStyle(Brand.error) }
-            }
-            .font(.readex(17))
-            .navigationTitle("حسابي")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("تمّ") { dismiss() } } }
-            .confirmationDialog("نحذف حسابك؟ سجلاتك على جوالك تبقى، وحسابك يروح من السيرفر.", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("احذف", role: .destructive) { Task { if await session.deleteAccount() { dismiss() } } }
-            }
+    private func finish(_ result: Result<ASAuthorization, Error>) {
+        guard case .success(let auth) = result,
+              let cred = auth.credential as? ASAuthorizationAppleIDCredential,
+              let data = cred.identityToken, let token = String(data: data, encoding: .utf8) else {
+            if case .failure(let e) = result, (e as? ASAuthorizationError)?.code == .canceled { return }
+            session.message = "ما قدرنا ندخلك، جرّب مرة ثانية"
+            return
         }
-        .environment(\.layoutDirection, .rightToLeft)
+        let name = [cred.fullName?.givenName, cred.fullName?.familyName].compactMap { $0 }.joined(separator: " ")
+        let raw = nonce.raw
+        Task { await session.signIn(identityToken: token, rawNonce: raw, name: name.isEmpty ? nil : name) }
     }
+}
+
+#Preview {
+    SignInView()
+        .environment(Session())
+        .environment(\.layoutDirection, .rightToLeft)
+        .preferredColorScheme(.dark)
 }

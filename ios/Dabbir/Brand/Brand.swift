@@ -1,62 +1,70 @@
 import SwiftUI
-import UIKit
 import DabbirCore
 
-/// ليل الفجر ورمل نجد. Night is the default; light mode is sand. Four type sizes only: 34 / 22 / 17 / 13.
-/// Saffron is only for "done" and the one important thing on screen, never decoration.
+/// The Dabbir design system: shadcn/ui, dark and neutral. Same tokens as `brand/ds/dabbir-ds.css`,
+/// so the iPhone app and the prototype look the same. Grey does the work; saffron is the one accent.
 enum Brand {
-    static let night = Color(hex: 0x0F1A3C)
-    static let sand = Color(hex: 0xF2E6CC)
-    static let saffron = Color(hex: 0xF5A524)
-    static let surfaceNight = Color(hex: 0x18265A)
+    // Base
+    static let background = Color(hex: 0x0A0A0A)
+    static let foreground = Color(hex: 0xFAFAFA)
+    static let card = Color(hex: 0x171717)
+    static let primary = Color(hex: 0xE5E5E5)
+    static let primaryForeground = Color(hex: 0x171717)
+    static let secondary = Color(hex: 0x262626)
+    static let mutedForeground = Color(hex: 0xA1A1A1)
+    static let accent = Color(hex: 0x262626)
+    static let destructive = Color(hex: 0xFF6467)
+    static let border = Color.white.opacity(0.10)
+    static let input = Color.white.opacity(0.15)
+    static let inputFill = Color.white.opacity(0.045)
+    static let ring = Color(hex: 0x737373)
 
-    // Tokens from brand/dabbir-design-system.html (locked 28 Nov 2026)
-    static let background = dynamic(dark: 0x0F1A3C, light: 0xF2E6CC)   // night / sand
-    static let surface = dynamic(dark: 0x18265A, light: 0xFBF5E8)      // bars, prayer strip
-    static let card = dynamic(dark: 0x142048, light: 0xFBF5E8)         // cards
-    static let line = dynamic(dark: 0x26336A, light: 0xDCCBA6)
-    static let ink = dynamic(dark: 0xF2E6CC, light: 0x0F1A3C)
-    static let soft = dynamic(dark: 0xA9B0CC, light: 0x5B6280)         // muted
-    static let error = Color(hex: 0xFF8A7A)
-    static let prayer = Color(hex: 0xC9B8FF)
+    // Brand: saffron for the one important thing on screen, never decoration.
+    static let brand = Color(hex: 0xF5A524)
+    static let brandForeground = Color(hex: 0x171717)
+    static let logoRing = Color(hex: 0xF2E6CC)
 
-    static let cardRadius: CGFloat = 14
-    static let sheetRadius: CGFloat = 22
+    // Categories
+    static let gym = Color(hex: 0xFB7185)
+    static let money = Color(hex: 0xFBBF24)
+    static let task = Color(hex: 0x60A5FA)
+    static let food = Color(hex: 0x34D399)
+    static let prayer = Color(hex: 0xA78BFA)
 
-    /// Chip colours per kind, from the brand sheet.
-    static func chip(_ kind: EntryKind) -> Color {
+    static func color(_ kind: EntryKind) -> Color {
         switch kind {
-        case .gym: return sand
-        case .expense: return saffron
-        case .task: return Color(hex: 0x8FB3FF)
-        case .food: return Color(hex: 0x9FE0B8)
+        case .gym: gym
+        case .expense: money
+        case .task: task
+        case .food: food
         }
     }
-
-    private static func dynamic(dark: UInt32, light: UInt32) -> Color {
-        Color(UIColor { $0.userInterfaceStyle == .light ? UIColor(hex: light) : UIColor(hex: dark) })
-    }
 }
 
-extension Font {
-    /// Readex Pro, one family for Arabic and Latin. Falls back to the system font if it is missing.
-    static func readex(_ size: CGFloat, _ weight: Font.Weight = .regular, relativeTo style: Font.TextStyle = .body) -> Font {
-        let name: String
-        switch weight {
-        case .bold, .heavy, .black: name = "ReadexPro-Bold"
-        case .semibold, .medium: name = "ReadexPro-SemiBold"
-        default: name = "ReadexPro-Regular"
-        }
-        return UIFont(name: name, size: size) != nil ? .custom(name, size: size, relativeTo: style) : .system(size: size, weight: weight)
-    }
+/// Corner radii (shadcn: radius 10).
+enum Radius {
+    static let sm: CGFloat = 6
+    static let md: CGFloat = 8
+    static let lg: CGFloat = 10
+    static let xl: CGFloat = 14
+    static let sheet: CGFloat = 22
 }
 
-extension Color {
-    init(hex: UInt32) { self.init(uiColor: UIColor(hex: hex)) }
+/// Spacing on a 4-point grid.
+enum Space {
+    static let s1: CGFloat = 4
+    static let s2: CGFloat = 8
+    static let s3: CGFloat = 12
+    static let s4: CGFloat = 16
+    static let s5: CGFloat = 20
+    static let s6: CGFloat = 24
+    static let s7: CGFloat = 32
+    static let s8: CGFloat = 44
 }
 
-extension UIColor {
-    convenience init(hex: UInt32) {
-        self.init(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
-    }
+/// Control heights. 44 is Apple's smallest comfortable tap target.
+enum ControlHeight {
+    static let sm: CGFloat = 36
+    static let regular: CGFloat = 44
+    static let lg: CGFloat = 48
 }
