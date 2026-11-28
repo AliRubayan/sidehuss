@@ -77,16 +77,17 @@ const ts = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60),
 const bgr = hex => `&H00${hex.slice(4, 6)}${hex.slice(2, 4)}${hex.slice(0, 2)}`;
 
 const rl = t => t.split('\\N').map(x => `\u200F${x}\u200F`).join('\\N'); // keep Arabic punctuation on the right side
-function ass(hook, caps, total) {
+function ass(hook, caps, total, kinetic) {
   const head = `[Script Info]\nScriptType: v4.00+\nPlayResX: ${W}\nPlayResY: ${H}\nWrapStyle: 0\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n` +
     `Style: Cap,Readex Pro,86,${bgr(SAND)},${bgr(SAND)},${bgr(NIGHT)},&H66${NIGHT.slice(4, 6)}${NIGHT.slice(2, 4)}${NIGHT.slice(0, 2)},1,0,0,0,100,100,0,0,3,18,0,2,90,90,430,1\n` +
     `Style: Hook,Readex Pro,104,${bgr(NIGHT)},${bgr(NIGHT)},${bgr(SAF)},&H00${SAF.slice(4, 6)}${SAF.slice(2, 4)}${SAF.slice(0, 2)},1,0,0,0,100,100,0,0,3,26,0,8,80,80,260,1\n` +
     `Style: End,Readex Pro,120,${bgr(NIGHT)},${bgr(NIGHT)},${bgr(SAF)},&H00000000,1,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1\n` +
     `Style: Label,Readex Pro,34,&H99${SAND.slice(4, 6)}${SAND.slice(2, 4)}${SAND.slice(0, 2)},&H00000000,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,9,40,40,60,1\n` +
     `Style: Small,Readex Pro,52,${bgr(NIGHT)},${bgr(NIGHT)},${bgr(SAF)},&H00000000,0,0,0,0,100,100,0,0,1,0,0,2,80,80,300,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n`;
-  const ev = [`Dialogue: 1,${ts(0)},${ts(Math.min(2.2, total))},Hook,,0,0,0,,${rl(hook)}`, `Dialogue: 2,${ts(0)},${ts(total)},Label,,0,0,0,,${rl('صوت مولّد بالذكاء الاصطناعي')}`]
-    .concat(caps.map(c => `Dialogue: 0,${ts(c.start)},${ts(c.end)},Cap,,0,0,0,,${rl(c.text)}`))
-    .concat([`Dialogue: 0,${ts(total)},${ts(total + END)},End,,0,0,0,,${rl('قلها،\\Nوالباقي علينا')}`, `Dialogue: 0,${ts(total)},${ts(total + END)},Small,,0,0,0,,${rl('دبّر · قريب على الآيفون')}`]);
+  // kinetic: the motion piece already carries the hook and the words, so no extra text on top.
+  const ev = (kinetic ? [] : [`Dialogue: 1,${ts(0)},${ts(Math.min(2.2, total))},Hook,,0,0,0,,${rl(hook)}`]).concat([`Dialogue: 2,${ts(0)},${ts(total)},Label,,0,0,0,,${rl('صوت مولّد بالذكاء الاصطناعي')}`])
+    .concat((kinetic ? [] : caps).map(c => `Dialogue: 0,${ts(c.start)},${ts(c.end)},Cap,,0,0,0,,${rl(c.text)}`))
+    .concat([`Dialogue: 0,${ts(total)},${ts(total + END)},End,,0,0,0,,${rl('نطلق\\N٢٧ ديسمبر')}`, `Dialogue: 0,${ts(total)},${ts(total + END)},Small,,0,0,0,,${rl('دبّر · تابعنا وكن أول من يجرّبه')}`]);
   return head + ev.join('\n') + '\n';
 }
 
@@ -108,7 +109,18 @@ export async function make(id) {
   }
   mkdirSync(OUT, { recursive: true }); mkdirSync(TMP, { recursive: true });
   const mp3 = join(TMP, `${id}.mp3`), v = await voice(s.vo, mp3), total = dur(mp3);
-  writeFileSync(join(TMP, `${id}.ass`), ass(s.hook, captions(s.vo, total), total));
+  writeFileSync(join(TMP, `${id}.ass`), ass(s.hook, captions(s.vo, total), total, !!s.motion));
+  // Motion piece (HTML with render(t,T)): rendered to the exact voice length. Replaces AI b-roll.
+  let cuts = [];
+  if (s.motion) {
+    const html = join(M, s.motion), fr = join(TMP, `${id}-frames`), clip = join(M, 'media', 'motion', `${id}.mp4`);
+    sh('rm', ['-rf', fr]); mkdirSync(fr, { recursive: true }); mkdirSync(dirname(clip), { recursive: true });
+    execFileSync('node', [join(M, 'studio', 'frames.cjs'), html, fr, total.toFixed(2)], { stdio: 'inherit' });
+    sh('ffmpeg', ['-y', '-framerate', '30', '-i', join(fr, 'f%04d.jpg'), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', clip]);
+    const m = readFileSync(html, 'utf8').match(/CUTS\s*=\s*\[([^\]]*)\]/);
+    if (m) cuts = m[1].split(',').map(Number).map(c => c * total / (s.motion_base || 15.5));
+    s.broll = []; s.clips = [`media/motion/${id}.mp4`];
+  }
   // Visual track: clips split evenly over the voice, then the saffron end card.
   // AI b-roll first (cached in media/broll so a re-render costs nothing), then listed clips.
   const made = [];
@@ -128,12 +140,16 @@ export async function make(id) {
   if (!n) { args.push('-f', 'lavfi', '-t', total.toFixed(2), '-i', `color=c=0x${NIGHT}:s=${W}x${H}:r=30`); parts.push(`[0:v]format=yuv420p[p0]`); n = 1; }
   args.push('-f', 'lavfi', '-t', String(END), '-i', `color=c=0x${SAF}:s=${W}x${H}:r=30`);
   parts.push(`[${n}:v]format=yuv420p[end]`);
-  args.push('-i', mp3, '-i', LOGO);
+  if (!s.motion && clips.length > 1) cuts = clips.slice(1).map((_, i) => per * (i + 1));
+  const music = join(TMP, `${id}-music.wav`);
+  sh('python3', [join(M, 'studio', 'music.py'), music, (total + END).toFixed(2), cuts.map(c => c.toFixed(2)).join(',')]);
+  args.push('-i', mp3, '-i', LOGO, '-i', music);
   const chain = Array.from({ length: n }, (_, i) => `[p${i}]`).join('') + `[end]concat=n=${n + 1}:v=1:a=0[base]`;
   const logo = `[${n + 2}:v]scale=300:300[lg];[base][lg]overlay=(W-w)/2:430:enable='gte(t,${total.toFixed(2)})'[withlogo]`;
   const subs = `[withlogo]ass=${join(TMP, `${id}.ass`)}:fontsdir=${FONT_DIR}:shaping=complex[v]`;
   const out = join(OUT, `${id}.mp4`);
-  args.push('-filter_complex', [...parts, chain, logo, subs].join(';'), '-map', '[v]', '-map', `${n + 1}:a`, '-af', `apad=pad_dur=${END}`,
+  const audio = `[${n + 1}:a]apad=pad_dur=${END},volume=1.0[vo];[${n + 3}:a]volume=${v.silent ? 0.9 : 0.32}[mu];[vo][mu]amix=inputs=2:duration=longest:normalize=0[a]`;
+  args.push('-filter_complex', [...parts, chain, logo, subs, audio].join(';'), '-map', '[v]', '-map', '[a]',
     '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-c:a', 'aac', '-b:a', '128k', '-t', (total + END).toFixed(2), '-movflags', '+faststart', out);
   sh('ffmpeg', args);
   // Draft for the queue. Approval is separate and only from ali (see marketing/README.md).

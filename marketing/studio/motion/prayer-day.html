@@ -1,46 +1,84 @@
 <!DOCTYPE html><html><head><meta charset="utf-8">
+<!-- w1-03 "يومك على أوقات الصلاة": 9:16 kinetic motion piece. render(t, T) draws frame t of a T-second cut. -->
 <style>
-@font-face{font-family:R;src:url(../fonts/ReadexPro.ttf)}
+@font-face{font-family:R;src:url(../fonts/ReadexPro.ttf);font-weight:200 700}
 html,body{margin:0;width:540px;height:960px;overflow:hidden;background:#0f1a3c;font-family:R,sans-serif}
-svg{display:block}
+#bg,#fx{position:absolute;inset:0}
+.t{position:absolute;left:0;right:0;text-align:center;font-weight:700;color:#f2e6cc;line-height:1.05;will-change:transform}
+.s{color:#f5a524}
+.chip{position:absolute;padding:10px 22px;border-radius:99px;font-weight:600;font-size:30px;color:#0f1a3c;transform:translate(-50%,-50%);box-shadow:0 10px 24px rgba(0,0,0,.35)}
 </style></head><body>
-<svg id="s" width="540" height="960" viewBox="0 0 540 960"></svg>
+<div id="bg"></div><svg id="fx" width="540" height="960" viewBox="0 0 540 960"></svg><div id="tx"></div>
 <script>
-const S=document.getElementById('s');
-const P=[['الفجر',0.05],['الظهر',0.30],['العصر',0.52],['المغرب',0.74],['العشاء',0.95]];
-const C=[['مهمة','#8fb3ff',0.17],['تمرين','#f2e6cc',0.63],['وقتك','#9fe0b8',0.85]];
-const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), ease=x=>1-Math.pow(1-cl(x),3);
-const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
-// arc geometry
-const cx=270,cy=640,R=185;
-const pt=f=>{const a=Math.PI*f; // Fajr on the right, Isha on the left (reads right to left)
-  return [cx+R*Math.cos(a),cy-R*Math.sin(a)]};
+const bg=document.getElementById('bg'),fx=document.getElementById('fx'),tx=document.getElementById('tx');
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const eo=x=>1-Math.pow(1-cl(x),3), eb=x=>{x=cl(x);const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>'rgb('+hx(a).map((v,i)=>Math.round(lerp(v,hx(b)[i],cl(t)))).join(',')+')';
+const PR=[['الفجر','#1b2350','#e79a78',0.08],['الظهر','#3f7fd0','#f2e6cc',0.5],['العصر','#b9772e','#f6d08c',0.68],['المغرب','#35255a','#f2643a',0.9],['العشاء','#060b1e','#16224d',1.05]];
+// skyline silhouette: towers + a mosque dome and minaret
+const SKY='M0 960 V840 h30 v-40 h26 v40 h20 v-90 h34 v90 h18 v-30 h22 v30 h14 v-150 l17 -30 l17 30 v150 h20 v-60 h40 v60 h14 v-26 a40 40 0 0 1 80 0 v26 h10 v-120 h10 v120 h16 v-70 h30 v70 h22 v-44 h40 v44 h30 V960z';
+let stars='';for(let i=0;i<70;i++){const x=(i*137.5)%540,y=(i*71.3)%560;stars+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(i%3?1:1.8)}" fill="#f2e6cc"/>`}
+function T_(s){return s} // seconds are given for a 15.5 s cut and scaled by k
 function render(t,T){
-  let h='';
-  // sky: night -> soft dawn -> back to night following the sun
-  const sun=cl((t-3)/6), sky=sun<0.5?mix('#0f1a3c','#18265a',sun*2):mix('#18265a','#0f1a3c',(sun-0.5)*2);
-  h+=`<rect width="540" height="960" fill="${sky}"/>`;
-  // phase 1: 24 hour cells (0-3.2s), then fade
-  const g1=1-ease((t-2.4)/0.8);
-  if(g1>0){for(let i=0;i<24;i++){const col=i%6,row=Math.floor(i/6),x=75+col*68,y=380+row*68,on=((i*7+Math.floor(t*6))%5)==0;
-    h+=`<rect x="${x}" y="${y}" width="52" height="52" rx="10" fill="#f2e6cc" opacity="${(on?0.55:0.16)*g1*ease(t/0.6)}"/><text x="${x+26}" y="${y+33}" font-size="18" text-anchor="middle" fill="#0f1a3c" opacity="${g1*0.7}" font-family="R">${i}</text>`}}
-  // phase 2: the day arc with five prayers (3s-8s)
-  const g2=ease((t-3)/0.8);
-  if(g2>0){
-    h+=`<path d="M${cx+R} ${cy} A${R} ${R} 0 0 0 ${cx-R} ${cy}" fill="none" stroke="#f2e6cc" stroke-opacity="${0.25*g2}" stroke-width="10" stroke-linecap="round"/>`;
-    const prog=cl((t-3.4)/4.6), [sx,sy]=pt(0.05+0.9*prog);
-    h+=`<path d="M${cx+R} ${cy} A${R} ${R} 0 0 0 ${sx} ${sy}" fill="none" stroke="#f2e6cc" stroke-opacity="${0.9*g2}" stroke-width="10" stroke-linecap="round"/>`;
-    P.forEach(([n,f],i)=>{const a=ease((t-3.4-i*0.9)/0.5);if(a<=0)return;const [x,y]=pt(f),lab=(f<0.1||f>0.9)?[x,y+44]:[x+(x-cx)*0.3,y+(y-cy)*0.3-6];
-      h+=`<circle cx="${x}" cy="${y}" r="${9*a}" fill="#f2e6cc"/><text x="${lab[0]}" y="${lab[1]}" font-size="25" font-weight="600" text-anchor="middle" fill="#f2e6cc" opacity="${a}" font-family="R">${n}</text>`});
-    h+=`<circle cx="${sx}" cy="${sy}" r="${24*g2}" fill="#f5a524" stroke="${sky}" stroke-width="7"/>`;
+  const k=T/15.5, s=t/k; // s = time on the 15.5 s storyboard
+  let B='',F='',X='';
+  if(s<2.3){ // 1. hook: ticking hours fill the screen
+    const sh=Math.sin(s*60)*2*(1-cl(s/2.3));
+    B='background:#11172e';
+    for(let r=0;r<16;r++)for(let c=0;c<5;c++){const h=(r*5+c+Math.floor(s*12))%24,y=((r*64+s*90)%1024)-40,on=((r*3+c*7+Math.floor(s*10))%11)==0;
+      F+=`<text x="${60+c*105+sh}" y="${y}" font-size="30" font-family="R" font-weight="600" text-anchor="middle" fill="${on?'#f5a524':'#f2e6cc'}" opacity="${on?0.9:0.12}">${String(h).padStart(2,'0')}:00</text>`}
+    F+=`<rect width="540" height="960" fill="url(#vg)"/>`;
+    const L=['ليش يومك','مقسوم على','<span class=s>الساعات؟</span>'];
+    L.forEach((l,i)=>{const a=eb((s-0.1-i*0.22)/0.35);if(a<=0)return;X+=`<div class="t" style="top:${300+i*118}px;font-size:${i==2?96:84}px;opacity:${cl(a)};transform:scale(${lerp(1.6,1,a)}) translateY(${(1-a)*30}px)">${l}</div>`});
+  } else if(s<5.6){ // 2. the five prayers, full-screen skies
+    const u=(s-2.3)/3.3, idx=Math.min(4,Math.floor(cl((s-2.75)/0.57,0,4.99))), loc=s<2.75?0:((s-2.75)/0.57)%1;
+    const p=PR[idx], q=PR[Math.min(4,idx+1)], blend=s<2.75?0:cl((loc-0.78)/0.22);
+    B=`background:linear-gradient(180deg,${mix(p[1],q[1],blend)} 0%,${mix(p[2],q[2],blend)} 88%)`;
+    if(idx>=3)F+=`<g opacity="${idx==4?1:blend}">${stars}</g>`;
+    const sp=lerp(p[3],q[3],blend), ang=Math.PI*(1-cl(sp,0,1)), sx=270+330*Math.cos(ang), sy=820-560*Math.sin(ang);
+    if(idx<4)F+=`<circle cx="${sx}" cy="${sy}" r="150" fill="#f5a524" opacity=".18"/><circle cx="${sx}" cy="${sy}" r="62" fill="${idx==3?'#f2643a':'#f5a524'}"/>`;
+    else F+=`<path d="M402 150a52 52 0 1 0 40 80a42 42 0 1 1-40-80z" fill="#f2e6cc"/>`;
+    F+=`<path d="${SKY}" fill="#0b1126"/>`;
+    const head=eo((s-2.3)/0.3)*(1-cl((s-2.75)/0.2));
+    if(head>0)X+=`<div class="t" style="top:380px;font-size:58px;opacity:${head}">إحنا يومنا أصلاً مقسوم</div>`;
+    if(s>=2.75){const a=eo(loc/0.22), out=cl((loc-0.82)/0.18);
+      X+=`<div class="t" style="top:350px;font-size:138px;opacity:${a*(1-out)};transform:translateX(${(1-a)*120-out*120}px);filter:blur(${(1-a)*8+out*8}px)">${p[0]}</div>`}
+  } else if(s<8.3){ // 3. the calendar of hours, then it breaks
+    const br=cl((s-7.5)/0.8);
+    B='background:#2a2f45';
+    for(let r=0;r<14;r++){const y=((r*76-(s-5.6)*260)%1064+1064)%1064-60, hh=(8+r)%24, fall=br*br*(400+r*37)*(r%2?1:1.3), rot=br*(r%2?8:-6);
+      F+=`<g transform="translate(0 ${fall}) rotate(${rot} 270 ${y})" opacity="${1-br*0.8}"><line x1="40" x2="500" y1="${y}" y2="${y}" stroke="#f2e6cc" stroke-opacity=".18" stroke-width="2"/><text x="500" y="${y+34}" font-size="26" font-family="R" text-anchor="end" fill="#a9b0cc">${hh}:00</text><rect x="40" y="${y+12}" width="${200+(r*53)%180}" height="40" rx="8" fill="#a9b0cc" opacity=".22"/></g>`}
+    if(br>0)F+=`<rect x="0" y="0" width="540" height="960" fill="#0f1a3c" opacity="${br}"/>`;
+    const a1=eb((s-5.7)/0.35), a2=eb((s-6.5)/0.35);
+    X+=`<div class="t" style="top:330px;font-size:70px;opacity:${cl(a1)*(1-br)};transform:scale(${lerp(1.4,1,a1)})">ليش التطبيقات</div>`;
+    X+=`<div class="t" style="top:430px;font-size:74px;opacity:${cl(a2)*(1-br)};transform:scale(${lerp(1.4,1,a2)})">تقسمه على <span class=s>ساعات؟</span></div>`;
+  } else if(s<12.3){ // 4. Dabbir: the day on prayer times, your own cards
+    const g=eo((s-8.3)/0.6);
+    B='background:radial-gradient(120% 70% at 50% 75%,#1d2a63 0%,#0f1a3c 60%)';
+    const cx=270,cy=720,R=225, prog=eo((s-8.6)/1.4);
+    const pt=f=>{const a=Math.PI*f;return [cx+R*Math.cos(a),cy-R*Math.sin(a)]}; // Fajr right, Isha left
+    F+=`<path d="M${cx+R} ${cy} A${R} ${R} 0 0 0 ${cx-R} ${cy}" fill="none" stroke="#f2e6cc" stroke-opacity=".18" stroke-width="16" stroke-linecap="round"/>`;
+    const [ex,ey]=pt(prog);
+    if(prog>0.01)F+=`<path d="M${cx+R} ${cy} A${R} ${R} 0 0 0 ${ex} ${ey}" fill="none" stroke="#f2e6cc" stroke-width="16" stroke-linecap="round"/>`;
+    [0,0.27,0.5,0.75,1].forEach((f,i)=>{const a=eb((prog-f)/0.12+0.2);if(prog<f-0.02)return;const [x,y]=pt(f),lx=(f==0||f==1)?x:x+(x-cx)*0.26,ly=y+(y-cy)*0.26+(f==0||f==1?62:-4);
+      F+=`<circle cx="${x}" cy="${y}" r="${13*cl(a,0,1.2)}" fill="#f2e6cc"/><text x="${lx}" y="${ly}" font-size="30" font-weight="700" font-family="R" text-anchor="middle" fill="#f2e6cc" opacity="${cl(a)}">${PR[i][0]}</text>`});
+    F+=`<circle cx="${ex}" cy="${ey}" r="34" fill="#f5a524" stroke="#0f1a3c" stroke-width="10"/>`;
+    const h1=eo((s-8.4)/0.4)*(1-cl((s-10.2)/0.25)), h2=eo((s-10.35)/0.4);
+    X+=`<div class="t" style="top:170px;font-size:60px;line-height:1.35;opacity:${h1}">نبني <span class=s>دبّر</span><br>على أوقات الصلاة</div>`;
+    X+=`<div class="t" style="top:200px;font-size:84px;opacity:${h2};transform:scale(${lerp(1.3,1,h2)})">وانت <span class=s>تقرر</span></div>`;
+    [['مهمة','#8fb3ff',0.14,10.7],['نادي','#f2e6cc',0.39,10.95],['أهلك','#f6d08c',0.62,11.2],['وقتك','#9fe0b8',0.87,11.45]].forEach(([n,c,f,t0])=>{const a=eb((s-t0)/0.4);if(a<=0)return;const [px,py]=pt(f),x=cx+(px-cx)*0.6,y=cy+(py-cy)*0.6;
+      X+=`<div class="chip" style="left:${x}px;top:${y-(1-cl(a))*260}px;background:${c};opacity:${cl(a*2)}">${n}</div>`});
+  } else { // 5. the line
+    B='background:radial-gradient(90% 60% at 50% 45%,#1b2754 0%,#0f1a3c 70%)';
+    F=`<g opacity=".5">${stars}</g>`;
+    const a1=eb((s-12.35)/0.35), a2=eb((s-12.85)/0.4);
+    X+=`<div class="t" style="top:330px;font-size:110px;opacity:${cl(a1)};transform:scale(${lerp(1.5,1,a1)})">وش رأيك؟</div>`;
+    X+=`<div class="t s" style="top:480px;font-size:56px;opacity:${cl(a2)};transform:scale(${lerp(1.5,1,a2)})">قولنا في التعليقات</div>`;
   }
-  // phase 3: the user's own cards drop between prayers (8.5s-12s)
-  C.forEach(([n,c,f],i)=>{const a=ease((t-8.6-i*0.7)/0.55);if(a<=0)return;const [px,py]=pt(f),x=cx+(px-cx)*0.55,y=cy+(py-cy)*0.55,yy=y-20-(1-a)*120,w=96;
-    h+=`<g opacity="${a}"><rect x="${x-w/2}" y="${yy}" width="${w}" height="40" rx="20" fill="${c}"/><text x="${x}" y="${yy+27}" font-size="19" font-weight="600" text-anchor="middle" fill="#0f1a3c" font-family="R">${n}</text></g>`});
-  // phase 4: "يومك، بطريقتك" under the arc
-  const g4=0;
-  if(g4>0)h+=`<text x="270" y="${760+(1-g4)*20}" font-size="40" font-weight="700" text-anchor="middle" fill="#f5a524" opacity="${g4}" font-family="R">يومك، بطريقتك</text>`;
-  S.innerHTML=h;
+  bg.style.cssText=B;fx.innerHTML=`<defs><radialGradient id="vg"><stop offset="40%" stop-color="#11172e" stop-opacity="0"/><stop offset="100%" stop-color="#11172e" stop-opacity=".85"/></radialGradient></defs>`+F;tx.innerHTML=X;
 }
-window.render=render;render(0,15);
+window.CUTS=[2.3,5.6,8.3,12.3]; // storyboard cut points (for music hits)
+window.render=render;render(0,15.5);
 </script></body></html>
