@@ -17,6 +17,10 @@ targets:
         excludes: ["Fonts/OFL.txt"]
     dependencies:
       - package: DabbirCore
+    entitlements:
+      path: Dabbir.entitlements
+      properties:
+        com.apple.developer.applesignin: [Default]
     info:
       path: Info.plist
       properties:
