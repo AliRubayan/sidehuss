@@ -73,7 +73,8 @@ struct HomeView: View {
         .sheet(isPresented: $showAccount) { AccountSheet().presentationCornerRadius(Radius.sheet) }
         .onAppear { clock.locate() }
         .task { await tickEveryHalfMinute() }
-        .onChange(of: phase) { _, p in if p == .active { refreshClock() } }
+        .task(id: reminderKey) { await planReminders() }
+        .onChange(of: phase) { _, p in if p == .active { refreshClock(); Task { await planReminders() } } }
     }
 
     private var header: some View {
@@ -116,6 +117,13 @@ struct HomeView: View {
     }
 
     // MARK: actions
+
+    /// Changes when something is logged, ticked or removed, so the reminders are planned again.
+    private var reminderKey: String { "\(entries.count)-\(entries.filter(\.done).count)-\(store.isPro)" }
+
+    private func planReminders() async {
+        await ReminderScheduler.refresh(entries: entries, prayers: clock.prayerTimes(), isPro: store.isPro)
+    }
 
     private func tapTalk() { Task { await talk() } }
 
@@ -185,6 +193,7 @@ struct HomeView: View {
         let keep: [RoutedItem] = store.isPro ? drafts : drafts.filter { $0.kind != .expense }
         let locked: [RoutedItem] = store.isPro ? [] : drafts.filter { $0.kind == .expense }
         for item in keep { context.insert(Entry(from: item)) }
+        if !keep.isEmpty { Task { await ReminderScheduler.askOnce(); await planReminders() } }
         drafts = locked
         if locked.isEmpty { heard = "" } else { paywallReason = .money; showPaywall = true }
     }

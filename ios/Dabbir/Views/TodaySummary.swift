@@ -35,7 +35,7 @@ struct TodaySummary: View {
 
     private var cells: [Cell] {
         let kcal = entries.filter { $0.kind == .food }.compactMap(\.kcal).reduce(0, +)
-        let spent = entries.filter { $0.kind == .expense }.compactMap(\.amount).reduce(0, +)
+        let spent = Totals.money(entries.filter { $0.kind == .expense }.compactMap(\.amount))
         let sets = entries.filter { $0.kind == .gym }.map { $0.sets ?? 1 }.reduce(0, +)
         let open = entries.filter { $0.kind == .task && !$0.done }.count
         let all: [Cell?] = [

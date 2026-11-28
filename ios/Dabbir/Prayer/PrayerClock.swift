@@ -30,6 +30,15 @@ final class PrayerClock: NSObject, CLLocationManagerDelegate {
         }
     }
 
+    /// The five prayer times (no sunrise) for today and tomorrow, for keeping reminders out of prayers.
+    func prayerTimes(from now: Date = .now) -> [Date] {
+        (0..<2).flatMap { offset -> [Date] in
+            let date = Calendar.current.date(byAdding: .day, value: offset, to: now) ?? now
+            let d = PrayerCalculator.day(for: date, latitude: coord.lat, longitude: coord.lng, timeZone: .current)
+            return Prayer.allCases.filter { $0 != .sunrise }.map(d.time)
+        }
+    }
+
     func refresh(now: Date = Date()) {
         day = PrayerCalculator.day(for: now, latitude: coord.lat, longitude: coord.lng, timeZone: .current)
     }
