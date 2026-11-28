@@ -3,6 +3,8 @@ import SwiftUI
 
 /// Shown when the free notes for today are used up. Only lists what the app really does today.
 struct PaywallView: View {
+    enum Reason { case notes, money }
+    var reason: Reason = .notes
     @Environment(Store.self) private var store
     @Environment(\.dismiss) private var dismiss
 
@@ -16,10 +18,11 @@ struct PaywallView: View {
                 .accessibilityLabel("سكّر")
             }
             Text("دبّر برو").font(.readex(34, .bold)).foregroundStyle(Brand.ink)
-            Text("خلصت ملاحظاتك المجانية لليوم (\(Store.freeNotesPerDay)). برو يخليك تتكلم بلا حد.")
+            Text(reason == .money ? "تتبّع فلوسك ومصاريفك في برو." : "خلصت ملاحظاتك المجانية لليوم (\(Store.freeNotesPerDay)). برو يخليك تتكلم بلا حد.")
                 .font(.readex(16)).foregroundStyle(Brand.soft)
             VStack(alignment: .leading, spacing: 10) {
                 row("mic.fill", "ملاحظات صوتية بلا حد كل يوم")
+                row("banknote.fill", "مصاريفك وفلوسك: قلها وتنحفظ")
                 row("checkmark.seal.fill", "أكل، نادي، مهام وفلوس في مكان واحد")
                 row("lock.fill", "صوتك ما يطلع من جوالك")
             }

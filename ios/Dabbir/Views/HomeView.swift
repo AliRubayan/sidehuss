@@ -21,6 +21,7 @@ struct HomeView: View {
     @State private var now = Date()
     @State private var showPaywall = false
     @State private var showAccount = false
+    @State private var paywallReason = PaywallView.Reason.notes
     @FocusState private var typing: Bool
 
     private let router = NoteRouter()
@@ -70,7 +71,7 @@ struct HomeView: View {
         .scrollDismissesKeyboard(.interactively)
         .background(Brand.background.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) { typeBar }
-        .sheet(isPresented: $showPaywall) { PaywallView() }
+        .sheet(isPresented: $showPaywall) { PaywallView(reason: paywallReason) }
         .sheet(isPresented: $showAccount) { AccountSheet() }
         .onAppear { clock.locate() }
         .onReceive(tick) { now = $0; clock.refresh(now: $0) }
@@ -91,7 +92,7 @@ struct HomeView: View {
     private var draftSection: some View {
         VStack(spacing: 10) {
             ForEach(drafts) { item in
-                ItemCard(item: item, draft: true,
+                ItemCard(item: item, draft: true, locked: item.kind == .expense && !store.isPro,
                          onKind: { k in replace(item, with: item.converted(to: k)) },
                          onRemove: { drafts.removeAll { $0.id == item.id } })
             }
@@ -142,7 +143,7 @@ struct HomeView: View {
     private func send(_ raw: String) {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
-        guard store.isPro || FreeQuota.leftToday > 0 else { heard = text; showPaywall = true; return }
+        guard store.isPro || FreeQuota.leftToday > 0 else { heard = text; paywallReason = .notes; showPaywall = true; return }
         typed = ""
         heard = text
         routing = true
@@ -166,10 +167,13 @@ struct HomeView: View {
         if let i = drafts.firstIndex(where: { $0.id == old.id }) { drafts[i] = new }
     }
 
+    /// Money is Pro only: on the free plan, money cards stay until you subscribe or remove them.
     private func save() {
-        for item in drafts { context.insert(Entry(from: item)) }
-        drafts.removeAll()
-        heard = ""
+        let keep: [RoutedItem] = store.isPro ? drafts : drafts.filter { $0.kind != .expense }
+        let locked: [RoutedItem] = store.isPro ? [] : drafts.filter { $0.kind == .expense }
+        for item in keep { context.insert(Entry(from: item)) }
+        drafts = locked
+        if locked.isEmpty { heard = "" } else { paywallReason = .money; showPaywall = true }
     }
 }
 
