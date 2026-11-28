@@ -53,6 +53,8 @@ export async function onRequest(ctx) {
       }
       if (path === "sync" && method === "PUT") {
         if (!body || typeof body.doc !== "object" || !body.doc) return err(400, "doc");
+        // money stays on the phone: drop it even if an old app version sends it
+        for (const k of ["finance", "catRules"]) delete body.doc[k];
         const base = +body.base || 0, cur = await db.prepare("SELECT rev FROM docs WHERE user_id = ?").bind(uid).first();
         if (cur && cur.rev !== base) { const d = await db.prepare("SELECT rev, data FROM docs WHERE user_id = ?").bind(uid).first(); return json({ conflict: true, rev: d.rev, doc: JSON.parse(await gunz(d.data)) }, 409); }
         const txt = JSON.stringify(body.doc); if (txt.length > 8e6) return err(413, "too_big", "بياناتك كبيرة، تواصل معنا");
