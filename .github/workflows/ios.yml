@@ -1,0 +1,25 @@
+# Builds the Dabbir iPhone app and runs its tests on every PR that touches ios/. No signing, no upload.
+name: ios
+on:
+  pull_request:
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+concurrency: { group: "ios-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Core tests (routing, prayer times)
+        working-directory: ios/DabbirCore
+        run: swift test
+      - name: Generate Xcode project
+        working-directory: ios
+        run: brew install xcodegen && xcodegen
+      - name: Build app for the simulator
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -project Dabbir.xcodeproj -scheme Dabbir -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -80
