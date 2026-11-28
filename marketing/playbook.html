@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dabbir launch playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm Najdi confidence, the friend who has his life sorted
+   IDEA a launch board pinned on the wall of a one-person studio: road, rivals, format, scripts, gate
+   PICTURE a night road across the dunes from today to 10,000 users, milestones as lanterns
+   COLOUR Fajr night #0f1a3c dominant, Najd sand #f2e6cc support, saffron #f5a524 only for the goal and "approve"
+   TYPE Readex Pro for Arabic and Latin; LAYOUT road first, then rivals, format, week, profiles, voice, scripts, pipeline, decisions */
+:root{color-scheme:light dark;--bg:light-dark(#f2e6cc,#0b1430);--ink:light-dark(#0f1a3c,#f2e6cc);--soft:light-dark(#5b6280,#a9b0cc);--card:light-dark(#fbf5e8,#142048);--line:light-dark(#dccba6,#26336a);--night:#0f1a3c;--sand:#f2e6cc;--saf:#f5a524;--srf:#18265a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Readex Pro",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.night{background:var(--night);color:var(--sand)}
+.night .sub,.night .soft{color:#a9b0cc}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 8px;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px;font-weight:600;text-wrap:balance}
+h3{font-size:19px;margin:0 0 4px;font-weight:600}
+.sub{color:var(--soft);margin:0 0 26px;max-width:68ch}
+.en{direction:ltr;unicode-bidi:isolate}
+.soft{color:var(--soft)}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);background:var(--night);border-bottom:1px solid #26336a}
+nav a{flex:none;text-decoration:none;color:var(--sand);font-size:14px;padding:8px 14px;border-radius:99px;background:#18265a}
+nav a:focus-visible,a:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px}
+/* road */
+.road{position:relative;min-height:360px;margin-top:10px}
+.road svg{position:absolute;inset:0;width:100%;height:100%}
+.miles{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding-top:190px}
+.mile{text-align:center}
+.mile b{display:block;font-size:clamp(20px,2.6vw,30px);direction:ltr;font-weight:700}
+.mile.goal b{color:var(--saf);font-size:clamp(26px,3.4vw,40px)}
+.mile span{display:block;font-size:15px;font-weight:600}
+.mile small{display:block;color:#a9b0cc;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
+.kpi{background:#18265a;border-radius:16px;padding:14px 16px}
+.kpi b{display:block;font-size:26px;direction:ltr;text-align:right}
+.kpi small{color:#a9b0cc;font-size:13px}
+/* rivals */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card .big{font-size:30px;font-weight:700;direction:ltr;text-align:right;line-height:1.1;margin:6px 0 2px}
+.card p{margin:6px 0 0;font-size:15px}
+.take{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:15px}
+.take::before{content:"ناخذ: ";font-weight:600;color:var(--saf)}
+.src{font-size:13px;color:var(--soft);margin-top:8px}
+.bars{display:grid;gap:10px;margin-top:6px}
+.bar{display:grid;grid-template-columns:90px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:16px;border-radius:99px;background:var(--sand);opacity:.9}
+.bar.hl i{background:var(--saf)}
+.bar em{font-style:normal;direction:ltr;text-align:left;white-space:nowrap}
+.clock{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;margin:12px 0 6px;direction:ltr}
+.clock div{height:44px;border-radius:4px;background:#26336a}
+.clock .pk{background:var(--saf)}.clock .lo{background:#18265a;opacity:.5}
+.ticks{display:flex;justify-content:space-between;direction:ltr;font-size:12px;color:#a9b0cc}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#a9b0cc;margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:var(--c)}
+/* format strip */
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.frame{background:#070d22;border-radius:26px;padding:8px}
+.frame .in{background:var(--night);border-radius:20px;aspect-ratio:9/16;padding:14px;display:flex;flex-direction:column;justify-content:space-between;color:var(--sand)}
+.frame .t{font-size:13px;color:#a9b0cc;direction:ltr;text-align:left}
+.frame .say{font-size:clamp(15px,1.6vw,19px);font-weight:600;line-height:1.35}
+.frame .mic{width:56px;height:56px;border-radius:50%;background:var(--saf);margin:0 auto;box-shadow:0 0 0 10px rgba(245,165,36,.18);animation:p 2.4s ease-in-out infinite}
+@keyframes p{50%{box-shadow:0 0 0 16px rgba(245,165,36,.08)}}
+@media(prefers-reduced-motion:reduce){.frame .mic{animation:none}}
+.chip{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;color:#0f1a3c;margin:2px}
+.frame .cards div{background:#142048;border-radius:10px;padding:6px 8px;font-size:12px;margin-top:6px;display:flex;justify-content:space-between;align-items:center}
+.cap{font-size:14px;margin-top:8px;text-align:center}
+/* week */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--line);font-size:14px}
+th{font-weight:600}
+td.l,th.l{text-align:right;white-space:nowrap}
+.dot{display:inline-block;min-width:26px;padding:3px 8px;border-radius:99px;background:var(--saf);color:#0f1a3c;font-weight:600;font-size:12px}
+.dot.s{background:var(--sand)}
+.dot.o{background:transparent;border:1px solid var(--line);color:var(--soft)}
+/* profiles */
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.ph{background:#070d22;border-radius:34px;padding:10px}
+.ph .in{background:var(--night);color:var(--sand);border-radius:26px;padding:18px 16px;min-height:430px}
+.ph .top{display:flex;gap:12px;align-items:center}
+.ph svg{width:72px;height:72px;border-radius:50%;flex:none}
+.ph .h{direction:ltr;text-align:right;font-weight:600}
+.ph .nm{font-size:20px;font-weight:700}
+.ph .bio{white-space:pre-line;font-size:14px;margin:14px 0;line-height:1.6}
+.ph .plat{font-size:12px;color:#a9b0cc;direction:ltr;text-align:left;margin-bottom:10px}
+.ph .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.ph .tiles div{aspect-ratio:9/14;border-radius:6px;background:#18265a;display:grid;place-items:center;font-size:11px;text-align:center;padding:4px}
+.ph .tiles div:nth-child(3n+1){background:#f2e6cc;color:#0f1a3c}
+.ph .tiles div:nth-child(4){background:var(--saf);color:#0f1a3c}
+.copy{margin-top:10px;font:inherit;font-size:14px;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid #26336a;background:#18265a;color:var(--sand);cursor:pointer;width:100%}
+.handles{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.handles span{direction:ltr;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:600}
+.handles span.pick{background:var(--saf);color:#0f1a3c;border-color:var(--saf)}
+/* voice */
+.voice{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+.steps{display:grid;gap:10px;counter-reset:s;margin:0;padding:0;list-style:none}
+.steps li{background:#18265a;border-radius:14px;padding:12px 14px 12px 14px;display:flex;gap:12px;align-items:flex-start}
+.steps li::before{counter-increment:s;content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--saf);color:#0f1a3c;font-weight:700;display:grid;place-items:center}
+.wave{display:flex;gap:4px;align-items:center;height:80px;margin:10px 0 16px}
+.wave i{flex:1;border-radius:99px;background:var(--saf)}
+/* scripts */
+.scripts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column}
+.sc .no{font-size:13px;color:var(--soft);display:flex;justify-content:space-between;gap:8px}
+.sc .hook{font-size:21px;font-weight:700;line-height:1.3;margin:8px 0}
+.sc .vo{font-size:15px;line-height:1.75;margin:0}
+.sc .meta{font-size:13px;color:var(--soft);margin-top:10px}
+.sc .tag{font-size:12px;border-radius:99px;padding:2px 9px;font-weight:600;white-space:nowrap}
+.now{background:var(--saf);color:#0f1a3c}.wait{border:1px solid var(--line);color:var(--soft)}
+.sc button{margin-top:auto}
+.sc .copy{background:transparent;color:var(--ink);border-color:var(--line);margin-top:12px}
+/* pipeline */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;align-items:stretch}
+.st{background:#18265a;border-radius:16px;padding:14px;position:relative;margin-inline-end:22px}
+.st:last-child{margin-inline-end:0}
+.st:not(:last-child)::after{content:"←";position:absolute;inset-inline-end:-20px;top:50%;transform:translateY(-50%);color:var(--saf);font-size:20px}
+.st.gate{background:var(--saf);color:#0f1a3c}
+.st.gate small{color:#0f1a3c}
+.st b{display:block;font-size:16px}
+.st small{display:block;color:#a9b0cc;font-size:13px;margin-top:4px}
+.plats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.plats div{border:1px solid #26336a;border-radius:14px;padding:12px 14px;font-size:14px}
+.plats b{display:block;direction:ltr;text-align:right}
+/* decisions */
+.dec{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.dec li{counter-increment:d;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;gap:14px;align-items:center}
+.dec li span.q{font-weight:600;unicode-bidi:plaintext;text-align:right}
+.dec li span.q::before{content:counter(d) ". "}
+.dec li small{display:block;color:var(--soft);font-weight:400}
+.yn{display:flex;gap:6px;flex:none}
+.yn em{font-style:normal;font-size:13px;border-radius:99px;padding:4px 12px;font-weight:600}
+.yn .y{background:var(--saf);color:#0f1a3c}.yn .n{border:1px solid var(--line)}
+.note{font-size:13px;color:var(--soft);margin-top:12px}
+.sub,.note,.card p,.take,.src,.st small,.plats div,.steps li,.dec small,.meta,.kpi small,.mile small,.frame .soft,.cap{unicode-bidi:plaintext;text-align:right}
+.card.night{background:var(--night);color:var(--sand)}
+.night .handles span{background:#18265a;border-color:#26336a;color:var(--sand)}
+.night .handles span.pick{background:var(--saf);color:#0f1a3c}
+.steps li{color:var(--sand)}.steps li .soft{color:#a9b0cc}
+.dot.s{background:#0f1a3c;color:var(--sand)}
+@media(max-width:820px){.voice{grid-template-columns:minmax(0,1fr)}.phones{grid-template-columns:minmax(0,1fr);max-width:360px;margin:0 auto}.flow{grid-template-columns:minmax(0,1fr)}.st{margin:0 0 22px}.st:not(:last-child)::after{content:"↓";inset-inline-end:auto;left:50%;top:auto;bottom:-24px;transform:none}.plats{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.miles{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.mile span{font-size:12px}.mile small{display:none}.dec li{counter-increment:d;flex-direction:column;align-items:flex-start}.bar{grid-template-columns:72px minmax(0,1fr) 54px}}
+</style>
+</head>
+<body>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#road">الطريق</a><a href="#rivals">المنافسين</a><a href="#format">الصيغة</a><a href="#week">الأسبوع</a><a href="#profiles">الحسابات</a><a href="#voice">الصوت</a><a href="#scripts">السكربتات</a><a href="#autopost">النشر</a><a href="#decide">قراراتك</a>
+</nav>
+
+<section class="band night" id="road">
+<div class="wrap">
+<h1>دبّر: من صفر إلى 10,000 قبل يونيو</h1>
+<p class="sub">One road, one format, one Najdi voice. Ramadan is the launch; every phase has one number. Targets are my proposal.</p>
+<div class="road">
+<svg viewBox="0 0 1000 360" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1a3c"/><stop offset="1" stop-color="#18265a"/></linearGradient></defs>
+<rect width="1000" height="360" fill="url(#sky)"/>
+<path d="M0 230 Q150 170 300 215 T600 200 T1000 160 V360 H0z" fill="#f2e6cc" opacity=".10"/>
+<path d="M0 270 Q200 220 420 255 T1000 230 V360 H0z" fill="#f2e6cc" opacity=".14"/>
+<path d="M100 150 C300 150 300 110 500 110 S700 80 900 60" fill="none" stroke="#f2e6cc" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" opacity=".6"/>
+<g fill="#f2e6cc"><circle cx="100" cy="150" r="9"/><circle cx="300" cy="134" r="9"/><circle cx="500" cy="110" r="12"/><circle cx="700" cy="86" r="9"/></g>
+<circle cx="900" cy="60" r="18" fill="#f5a524"/><circle cx="900" cy="60" r="34" fill="#f5a524" opacity=".18"/>
+<path d="M486 92a16 16 0 1 0 22 22a12 12 0 1 1 -22 -22z" fill="#f5a524" opacity=".9" transform="translate(4 -40)"/>
+</svg>
+<div class="miles">
+<div class="mile"><b>✓</b><span>الهوية</span><small>Dec 1–14 · name, logo, handles</small></div>
+<div class="mile"><b>500</b><span>قائمة الانتظار</span><small>Dec 15–Jan 20 · build + teasers</small></div>
+<div class="mile"><b>1,000</b><span>الإطلاق</span><small>Jan 21–Feb 7 · App Store + creators</small></div>
+<div class="mile"><b>3,000</b><span>رمضان</span><small>Feb 8–Mar 9 (approx.) · daily series</small></div>
+<div class="mile goal"><b>10,000</b><span>نكبر</span><small>Mar 10–May 31 · referrals, ambassadors</small></div>
+</div>
+</div>
+<div class="kpis">
+<div class="kpi"><b>10k</b><small>TikTok followers by May</small></div>
+<div class="kpi"><b>5k</b><small>Instagram followers by May</small></div>
+<div class="kpi"><b>2k</b><small>YouTube subscribers by May</small></div>
+<div class="kpi"><b>1/day</b><small>one video, cut 3 ways</small></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="rivals">
+<div class="wrap">
+<h2>كيف كسبوا السوق، ووش ناخذ منهم</h2>
+<p class="sub">"Hower" and "Surge" didn't match a brand I could find with confidence. My closest reading: Hower = <b>HudHud</b> (هدهد), the Saudi app that passed Google Maps on the Saudi App Store this year. Send the right spelling and I'll add them.</p>
+<div class="grid">
+<div class="card"><h3>Cal AI <span class="soft en">calories</span></h3><div class="big">50–70</div><p>creators posting on the same day. One format: "what I eat in a day" + scan on camera. Flat fees; sign small creators before they grow.</p><div class="take">5 Saudi gym/student creators first, flat fee, one format: "سجّلت يومي بصوتي".</div><div class="src"><a href="https://www.revenuecat.com/blog/growth/jake-castillo-cal-ai-sub-club-podcast-2026">RevenueCat, 2026</a></div></div>
+<div class="card"><h3>Hevy <span class="soft en">gym log</span></h3><div class="big">2M</div><p>downloads, mostly word of mouth and App Store discovery, on about $15k of ads. Followers inside the app brought people back.</p><div class="take">a weekly "my week" share card from day one; product first, ads later.</div><div class="src"><a href="https://revenuecat.com/blog/growth/guillem-ros-hevy-podcast">RevenueCat</a></div></div>
+<div class="card"><h3>HudHud هدهد <span class="soft en">maps</span></h3><div class="big">1M+</div><p>users by Aug 2026, ranked above Google Maps on the Saudi App Store. Pitch: built for Saudi roads, U-turns and speed bumps that global maps miss.</p><div class="take">"built for our day": prayer times, Najdi speech, riyals. Global apps can't say that.</div><div class="src"><a href="https://menastartupdigest.com/?p=48687">MENA Startup Digest</a> · <a href="https://www.semafor.com/article/08/06/2026/saudis-flock-to-new-navigation-app-hudhud">Semafor</a></div></div>
+<div class="card"><h3>Mrsool مرسول <span class="soft en">delivery</span></h3><div class="big en">Effie</div><p>Won by making riders the heroes, in poetic traditional dialect. Saudi humour and pride, not translated ads.</p><div class="take">the user is the hero, the voice is Najdi, never Fusha or translated English.</div><div class="src"><a href="https://effie.org/case_studies/case/MN_2021_E-2065-569">Effie MENA</a></div></div>
+<div class="card"><h3>Mawthooq موثوق <span class="soft en">rule</span></h3><div class="big en">License</div><p>Paid creators in Saudi need a Mawthooq license, a written contract, and the post marked as an ad.</p><div class="take">only licensed creators; contract before posting; "إعلان" on every paid post.</div><div class="src"><a href="https://saudipedia.com/en/what-is-the-mawthooq-license">Saudipedia</a></div></div>
+</div>
+
+<div class="grid" style="margin-top:16px">
+<div class="card"><h3>Where Saudis are</h3><p class="soft" style="margin:0 0 10px">Ad reach, adults, late 2025 (millions)</p>
+<div class="bars">
+<div class="bar hl"><span>TikTok</span><i style="width:100%"></i><em>38.6M</em></div>
+<div class="bar"><span>YouTube</span><i style="width:71%"></i><em>27.5M</em></div>
+<div class="bar"><span>Snapchat</span><i style="width:66%"></i><em>25.3M</em></div>
+<div class="bar"><span>Instagram</span><i style="width:47%"></i><em>18.2M</em></div>
+<div class="bar"><span>X</span><i style="width:39%"></i><em>15.0M</em></div>
+</div>
+<div class="take">TikTok first. Snapchat is bigger than Instagram here: reserve the handle and repost.</div>
+<div class="src"><a href="https://datareportal.com/reports/digital-2026-saudi-arabia">DataReportal, Digital 2026 Saudi Arabia</a></div></div>
+<div class="card night" style="border-color:#26336a"><h3>Ramadan clock</h3><p class="soft" style="margin:0">When Saudis watch in Ramadan</p>
+<div class="clock" aria-label="Peaks after Taraweeh and before suhoor; dip before iftar">
+<div></div><div></div><div class="pk"></div><div class="pk"></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div class="lo"></div><div class="lo"></div><div class="lo"></div><div></div><div></div><div></div><div class="pk"></div><div class="pk"></div><div class="pk"></div>
+</div>
+<div class="ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+<div class="legend"><span style="--c:#f5a524">post here: after Taraweeh, before suhoor</span><span style="--c:#18265a">dead: before iftar</span></div>
+<div class="take">Ramadan posts at 22:30 and 02:30. Practical, filmed at home, not polished.</div>
+<div class="src"><a href="https://www.arabnews.pk/node/2636507">Arab News, 2026</a></div></div>
+</div>
+</div>
+</section>
+
+<section class="band night" id="format">
+<div class="wrap">
+<h2>صيغة وحدة. كل يوم.</h2>
+<p class="sub">Every video is the same 20 seconds: the "magic moment" Cal AI sells, in Najdi. Real screen recordings only.</p>
+<div class="strip">
+<div><div class="frame"><div class="in"><div class="t">0–2s</div><div class="say">"الراتب نزل يوم 27… ويوم 5 وينه؟"</div><div class="soft" style="font-size:12px">hook: a pain they say out loud</div></div></div><p class="cap">المشكلة</p></div>
+<div><div class="frame"><div class="in"><div class="t">2–8s</div><div class="mic" aria-hidden="true"></div><div class="say" style="font-size:15px">"شريت قهوة بثمنطعش"</div></div></div><p class="cap">قلها</p></div>
+<div><div class="frame"><div class="in"><div class="t">8–15s</div><div class="cards"><div>قهوة 18 ريال <span class="chip" style="background:#f5a524">فلوس</span></div><div>سكوات 3×8 <span class="chip" style="background:#f2e6cc">نادي</span></div><div>التقرير الأحد <span class="chip" style="background:#8fb3ff">مهمة</span></div></div><div class="soft" style="font-size:12px">cards pop in, one tap to fix</div></div></div><p class="cap">انحفظت</p></div>
+<div><div class="frame"><div class="in" style="background:#f5a524;color:#0f1a3c"><div class="t" style="color:#0f1a3c">15–20s</div><div class="say" style="font-size:22px">قلها،<br>والباقي علينا</div><div style="font-size:12px">دبّر · قريب على الآيفون</div></div></div><p class="cap">الختمة</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="week">
+<div class="wrap">
+<h2>الأسبوع</h2>
+<p class="sub">Same video on TikTok, Reels and Shorts. Times are Riyadh time.</p>
+<div class="scroll">
+<table>
+<thead><tr><th class="l">Phase</th><th>أحد</th><th>اثنين</th><th>ثلاثاء</th><th>أربعاء</th><th>خميس</th><th>جمعة</th><th>سبت</th><th class="l">Time</th></tr></thead>
+<tbody>
+<tr><td class="l">Before launch</td><td><span class="dot">●</span></td><td><span class="dot o">–</span></td><td><span class="dot">●</span></td><td><span class="dot o">–</span></td><td><span class="dot">●</span></td><td><span class="dot o">–</span></td><td><span class="dot s">●</span></td><td class="l en">21:00</td></tr>
+<tr><td class="l">Launch weeks</td><td><span class="dot">●</span></td><td><span class="dot">●</span></td><td><span class="dot">●</span></td><td><span class="dot">●</span></td><td><span class="dot">●</span></td><td><span class="dot s">●</span></td><td><span class="dot">●</span></td><td class="l en">21:00</td></tr>
+<tr><td class="l">Ramadan</td><td><span class="dot">●●</span></td><td><span class="dot">●●</span></td><td><span class="dot">●●</span></td><td><span class="dot">●●</span></td><td><span class="dot">●●</span></td><td><span class="dot">●●</span></td><td><span class="dot">●●</span></td><td class="l en">22:30 · 02:30</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Saffron = demo or day-in-life video. Sand = weekly "my week" share card or creator repost.</p>
+</div>
+</section>
+
+<section class="band night" id="profiles">
+<div class="wrap">
+<h2>الحسابات</h2>
+<p class="sub">One handle everywhere. Availability is being checked in a separate thread; nothing is created until you approve.</p>
+<div class="phones" id="phones"></div>
+<div class="handles"><span class="pick">@dabbirapp</span><span>@dabbir.app</span><span>@dabbir_sa</span><span>@getdabbir</span></div>
+<p class="note">Avatars: night (main), sand (light feeds), Ramadan (from 1 Ramadan). Files are in the repo under marketing/brand/.</p>
+</div>
+</section>
+
+<section class="band" id="voice">
+<div class="wrap voice">
+<div>
+<h2>الصوت: شخص نجدي حقيقي</h2>
+<p class="sub">You said no AI-slop voice. No library voice on ElevenLabs is tagged Najdi, so: hire one real Najdi voice once, then clone it with his written consent.</p>
+<ol class="steps">
+<li><div><b>Audition 3 Najdi voice actors</b><br><span class="soft">First pick: <a href="https://www.voices.com/profile/bader-vo/saudi-documentary-voice-najdi-dialect">Bader, Najdi dialect (voices.com)</a> · <a href="https://www.voices.com/profile/bader-vo/commercial-ad-sample-modern-standard-arabic-najdi-dialect">his ad sample</a></span></div></li>
+<li><div><b>Contract that allows AI cloning</b><br><span class="soft">Written consent, paid once, ours for marketing only.</span></div></li>
+<li><div><b>ElevenLabs Professional Voice Clone</b><br><span class="soft">From about 30 min of his clean recordings, Creator plan.</span></div></li>
+<li><div><b>Script → voice in minutes</b><br><span class="soft">I generate each voiceover; you hear it before anything posts.</span></div></li>
+</ol>
+</div>
+<div class="card">
+<h3>Until he is hired</h3>
+<div class="wave" aria-hidden="true" id="wave"></div>
+<p style="margin:0">For internal drafts only, the closest ElevenLabs library voices: <b class="en">Ali Ahmed, Authentic Saudi Dialect</b>, <b class="en">Abdullah, Saudi Arabic Narrator</b>, <b class="en">Ahmad, Calm Saudi Narrator</b>. Saudi, but not confirmed Najdi; none of them goes public.</p>
+<div class="src"><a href="https://www.famulor.io/voices/elevenlabs/languages/ar/accents/saudi">Saudi voices on ElevenLabs (list)</a></div>
+</div>
+</div>
+</section>
+
+<section class="band night" id="scripts">
+<div class="wrap">
+<h2>أول 10 فيديوهات</h2>
+<p class="sub">Najdi voiceover, 15–30 seconds each. "يتصور الحين" can be made now as motion graphics; the rest wait for the real iPhone build, because nothing fake ships.</p>
+</div>
+</section>
+<section class="band" style="padding-top:28px">
+<div class="wrap"><div class="scripts" id="scripts-list"></div></div>
+</section>
+
+<section class="band night" id="autopost">
+<div class="wrap">
+<h2>النشر التلقائي: ما ينزل شي بدون "تمام" منك</h2>
+<p class="sub">Built in the repo on branch marketing/autopost. It runs as a dry run until you turn it on.</p>
+<div class="flow">
+<div class="st"><b>أكتب وأجهّز</b><small>script, voice, video, caption</small></div>
+<div class="st"><b>تشوفه هنا</b><small>the exact video + caption</small></div>
+<div class="st gate"><b>تقول: تمام</b><small>approval locked to that exact file</small></div>
+<div class="st"><b>ينتظر موعده</b><small>any edit after approval = blocked</small></div>
+<div class="st"><b>ينزل</b><small>official APIs only</small></div>
+</div>
+<div class="plats">
+<div><b>TikTok</b>Goes to your TikTok drafts; you tap Post. Full auto-post needs TikTok's app audit.</div>
+<div><b>Instagram Reels</b>Posts directly through Meta's official API on a Business or Creator account.</div>
+<div><b>YouTube Shorts</b>Uploads through the YouTube Data API; private until Google audits the app.</div>
+</div>
+<p class="note">Tested: 10 checks pass (no approval, changed caption, changed video, approval not from ali, schedule, no double posting).</p>
+</div>
+</section>
+
+<section class="band" id="decide">
+<div class="wrap">
+<h2>قراراتك</h2>
+<p class="sub">Reply in the thread with approved or not approved, by number.</p>
+<ol class="dec" style="counter-reset:d">
+<li><span class="q">Handle @dabbirapp everywhere<small>if free on TikTok, Instagram, YouTube, Snapchat</small></span><span class="yn"><em class="y">approve</em><em class="n">no</em></span></li>
+<li><span class="q">Night avatar + bios as shown<small>then I prepare everything; you create the accounts</small></span><span class="yn"><em class="y">approve</em><em class="n">no</em></span></li>
+<li><span class="q">Hire one real Najdi voice and clone it<small>Bader first, with a cloning contract</small></span><span class="yn"><em class="y">approve</em><em class="n">no</em></span></li>
+<li><span class="q">Add Snapchat as the 4th channel<small>25M Saudi reach, more than Instagram</small></span><span class="yn"><em class="y">approve</em><em class="n">no</em></span></li>
+<li><span class="q">Start 5 licensed micro-creators at launch<small>flat fee, Mawthooq licensed, one format</small></span><span class="yn"><em class="y">approve</em><em class="n">no</em></span></li>
+<li><span class="q">Make videos 7, 9, 10 now as teasers<small>motion graphics, no app footage</small></span><span class="yn"><em class="y">approve</em><em class="n">no</em></span></li>
+</ol>
+</div>
+</section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon='<svg viewBox="0 0 112 112" aria-hidden="true"><rect width="112" height="112" fill="#0f1a3c"/><circle cx="56" cy="56" r="34" fill="none" stroke="#f2e6cc" stroke-width="6" opacity=".35"/><path d="M56 22a34 34 0 0 1 34 34" fill="none" stroke="#f5a524" stroke-width="6" stroke-linecap="round"/><rect x="38" y="42" width="36" height="6" rx="3" fill="#f2e6cc"/><rect x="38" y="53" width="28" height="6" rx="3" fill="#f2e6cc"/><rect x="38" y="64" width="20" height="6" rx="3" fill="#f5a524"/></svg>';
+const profiles=[
+{p:'TikTok · 80 characters',bio:'قلها، والباقي علينا.\nنادي، مهام، أكل وفلوس… بصوتك.\nقريب على الآيفون'},
+{p:'Instagram · 150 characters',bio:'دبّر | Dabbir\nقلها، والباقي علينا\nسجّل تمرينك ومهامك ومصاريفك بصوتك\nيومك على أوقات الصلاة\nقبل رمضان على الآيفون ⬇'},
+{p:'YouTube · channel description',bio:'دبّر تطبيق آيفون سعودي: تضغط وتتكلم، وهو يرتب يومك.\nتمرينك، مهامك، أكلك ومصاريفك، بين أوقات الصلاة.\nفيديو قصير كل يوم عن الوقت والنادي والفلوس، بالنجدي.'}];
+const tiles=['قلها','وين راح الراتب؟','يوم طالب','رمضان قرب','بين الجولات','ذكرني'];
+document.getElementById('phones').innerHTML=profiles.map((x,i)=>`<div><div class="ph"><div class="in"><div class="plat">${esc(x.p)}</div><div class="top">${icon}<div><div class="nm">دبّر</div><div class="h">@dabbirapp</div></div></div><div class="bio">${esc(x.bio)}</div><div class="tiles">${tiles.map(t=>`<div>${esc(t)}</div>`).join('')}</div></div></div><button class="copy" data-bio="${i}">نسخ البايو</button></div>`).join('');
+const S=[
+{t:'قلها، والباقي علينا',now:0,len:'20s',pillar:'سولف له',hook:'جملة وحدة… وثلاث أشياء انحفظت',vo:'ترى ما يحتاج تفتح خمس تطبيقات. اضغط وقل: لعبت سكوات ثلاث جولات ثمانين كيلو، وشريت قهوة بثمنطعش، وذكرني أسلّم التقرير يوم الأحد. خلاص. دبّر رتّبها لك: تمرين، مصروف، ومهمة. قلها، والباقي علينا.',shot:'Thumb on the mic, then the real screen: three cards appear.'},
+{t:'وين راح الراتب؟',now:0,len:'25s',pillar:'الفلوس',hook:'الراتب نزل يوم 27… ويوم 5 وينه؟',vo:'كل شهر نفس السالفة. الراتب ينزل، وبعد أسبوع تقول: وين راح؟ قهوة هنا، توصيل هناك، واشتراك ناسيه. في دبّر تقول: شريت قهوة بثمنطعش، وتنحفظ. وآخر الشهر تشوف وين راحت فلوسك بالضبط. لا جداول ولا إكسل.',shot:'Wallet close-up, then the monthly money view from real test data.'},
+{t:'يوم طالب',now:0,len:'30s',pillar:'يوم في حياة',hook:'محاضرة ثمان الصبح، ونادي بالليل. كيف يمديه؟',vo:'الفجر، وبعدها المحاضرة. بين المحاضرتين يقول: ذكرني أذاكر الفصل الثالث بعد العصر. يتغدى ويقول: تغديت شاورما. بعد المغرب النادي: بنش ثلاث جولات ستين كيلو. وبعد العشاء يشوف يومه كله في بطاقة وحدة. ما كتب ولا حرف. بس تكلّم.',shot:'Campus, café, gym, home at night; a voice note at each stop.'},
+{t:'يوم موظف',now:0,len:'30s',pillar:'يوم في حياة',hook:'اجتماع ورا اجتماع… والنادي متى؟',vo:'الدوام سبعة ونص. يطلع من الاجتماع ويقول: ذكرني أرسل العرض قبل الظهر. يصلي الظهر ويرجع. العصر يمر النادي: ديدلفت خمس جولات. وبالطريق: عبّيت بنزين بستين. وبالليل يجيه ملخص يومه: وش خلّص، وش باقي، وكم صرف. هذا يوم مدبّر.',shot:'Office lift, prayer room door, gym, car; the night summary card.'},
+{t:'بين الجولات',now:0,len:'15s',pillar:'النادي',hook:'لا توقف تكتب بين الجولات',vo:'خلصت الجولة؟ لا تمسك الجوال وتدوّر وين تكتب. اضغط وقل: سكوات، ثمانين كيلو، ثمان عدّات. وارجع للحديد. وآخر الأسبوع تشوف وش زاد وزنك.',shot:'Rack, chalk, one press of the mic, weekly progress chart.'},
+{t:'الشاورما كم سعرة؟',now:0,len:'20s',pillar:'الأكل',hook:'شاورما عربي… كم سعرة؟ خمّن',vo:'قل: تغديت شاورما عربي. ودبّر يعطيك رقم قريب، ويقولك إنه تقدير. ما نكذب عليك برقم دقيق وهو مو دقيق. المهم تعرف وين ماشي.',shot:'Shawarma on the table; the number on screen must come from the app’s real food data.'},
+{t:'يومك على أوقات الصلاة',now:1,len:'20s',pillar:'الفكرة',hook:'ليش يومك مقسوم على الساعات؟',vo:'إحنا يومنا أصلاً مقسوم: الفجر، الظهر، العصر، المغرب، العشاء. دبّر يرتّب مهامك بين الصلوات. بين الفجر والظهر للشغل الثقيل، بعد العصر للنادي، وبعد العشاء لك. يوم واضح، بدون تعقيد.',shot:'Motion graphic: a day bar splitting into five prayer blocks, cards dropping in.'},
+{t:'ذكرني',now:0,len:'15s',pillar:'المهام',hook:'قل "ذكرني"… وانسَ',vo:'ذكرني أسلّم التقرير يوم الأحد. ذكرني أدفع فاتورة الجوال آخر الشهر. ذكرني أكلم أمي بعد المغرب. تقولها مرة، ودبّر يفهم الموعد ويذكّرك.',shot:'Three quick voice notes, three reminder cards with dates.'},
+{t:'رمضان قرب',now:1,len:'20s',pillar:'رمضان',hook:'كل سنة نقول: هالرمضان غير',vo:'كل سنة نقول: هالرمضان غير. نرتب النوم، ما نفوّت التراويح، نلعب حديد بعد الفطور، وما نصرف على الفاضي. هالسنة دبّرها صدق. دبّر جاي قبل رمضان، على الآيفون. تابعنا وكن أول من يجربه.',shot:'Night sky to Fajr colours, crescent, countdown in days.'},
+{t:'ليش اسمه دبّر؟',now:1,len:'20s',pillar:'القصة',hook:'وش يعني "دبّر"؟',vo:'يوم كنا صغار، كل ما ضاعت علومنا قالوا لنا: دبّر حالك. كبرنا، وصار عندنا دراسة ودوام ونادي، وراتب يطير. دبّر تطبيق يسمعك: تقول اللي صار، وهو يرتّبه. قلها، والباقي علينا.',shot:'Old family photo texture to the app icon drawing itself.'}];
+document.getElementById('scripts-list').innerHTML=S.map((s,i)=>`<article class="sc"><div class="no"><span>${i+1} · ${esc(s.pillar)} · <span class="en">${esc(s.len)}</span></span><span class="tag ${s.now?'now':'wait'}">${s.now?'يتصور الحين':'ينتظر التطبيق'}</span></div><div class="hook">${esc(s.hook)}</div><p class="vo">${esc(s.vo)}</p><div class="meta">${esc(s.shot)}</div><button class="copy" data-s="${i}">نسخ السكربت</button></article>`).join('');
+const w=document.getElementById('wave');w.innerHTML=Array.from({length:40},(_,i)=>`<i style="height:${Math.round(18+62*Math.abs(Math.sin(i*0.55)*Math.cos(i*0.17)))}%"></i>`).join('');
+document.addEventListener('click',async e=>{const b=e.target.closest('button.copy');if(!b)return;let t='';if(b.dataset.s!=null){const s=S[+b.dataset.s];t=`${s.t}\nHook: ${s.hook}\n\n${s.vo}\n\nShots: ${s.shot}`}else t=profiles[+b.dataset.bio].bio;const old=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='تم النسخ'}catch{b.textContent='ما قدرت أنسخ'}setTimeout(()=>b.textContent=old,1600)});
+}
+</script>
+</body>
+</html>

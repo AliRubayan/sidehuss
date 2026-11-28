@@ -1,0 +1,35 @@
+# Dabbir autopost. Hourly. Dry-run unless the repo variable AUTOPOST_LIVE is "true".
+# Posts only items in marketing/approvals.json whose hash still matches (see marketing/README.md).
+name: autopost
+on:
+  schedule: [{ cron: '0 * * * *' }]
+  workflow_dispatch:
+concurrency: { group: autopost, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    environment: autopost
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node marketing/autopost/test.mjs
+      - name: Post approved items
+        env:
+          AUTOPOST_LIVE: ${{ vars.AUTOPOST_LIVE == 'true' && '1' || '0' }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          MEDIA_BASE_URL: ${{ secrets.MEDIA_BASE_URL }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: node marketing/autopost/post.mjs --live
+      - name: Save post log
+        run: |
+          git config user.name "dabbir-autopost"; git config user.email "actions@users.noreply.github.com"
+          git add marketing/posted.json
+          git diff --cached --quiet || (git commit -m "autopost: log" && git push)

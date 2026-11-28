@@ -1,0 +1,22 @@
+// node marketing/autopost/test.mjs : checks the approval gate (no network).
+import { mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os'; import { join } from 'node:path';
+import assert from 'node:assert/strict';
+import { fingerprint, checkItem } from './post.mjs';
+const root = mkdtempSync(join(tmpdir(), 'dabbir-')); mkdirSync(join(root, 'media'));
+writeFileSync(join(root, 'media/v.mp4'), 'video-bytes');
+const item = { id: 'v01', video: 'media/v.mp4', caption: 'قلها، والباقي علينا', platforms: ['tiktok', 'instagram'] };
+const appr = [{ id: 'v01', approved_by: 'ali', sha256: fingerprint(item, root) }];
+const ctx = (o = {}) => ({ approvals: appr, posted: [], root, ...o });
+let n = 0; const t = (name, fn) => { fn(); n++; console.log('ok', name); };
+t('approved item posts to all platforms', () => assert.deepEqual(checkItem(item, ctx()).todo, ['tiktok', 'instagram']));
+t('unapproved item is skipped', () => assert.equal(checkItem(item, ctx({ approvals: [] })).reason, 'not approved'));
+t('approval by someone else is refused', () => assert.equal(checkItem(item, ctx({ approvals: [{ ...appr[0], approved_by: 'claude' }] })).reason, 'approval not from ali'));
+t('caption edit voids approval', () => assert.match(checkItem({ ...item, caption: 'x' }, ctx()).reason, /changed after approval/));
+t('added platform voids approval', () => assert.match(checkItem({ ...item, platforms: ['tiktok', 'instagram', 'youtube'] }, ctx()).reason, /changed/));
+t('video edit voids approval', () => { writeFileSync(join(root, 'media/v.mp4'), 'other'); assert.match(checkItem(item, ctx()).reason, /changed/); writeFileSync(join(root, 'media/v.mp4'), 'video-bytes'); });
+t('future schedule waits', () => { const i = { ...item, scheduled_at: '2099-01-01T00:00:00Z' }; const a = [{ ...appr[0], sha256: fingerprint(i, root) }]; assert.match(checkItem(i, ctx({ approvals: a })).reason, /scheduled/); });
+t('posted platform is not reposted', () => assert.deepEqual(checkItem(item, ctx({ posted: [{ id: 'v01', platform: 'tiktok', ok: true }] })).todo, ['instagram']));
+t('failed post is retried', () => assert.deepEqual(checkItem(item, ctx({ posted: [{ id: 'v01', platform: 'tiktok', ok: false }] })).todo, ['tiktok', 'instagram']));
+t('missing video is skipped', () => assert.equal(checkItem({ ...item, video: 'media/none.mp4' }, ctx()).reason, 'video file missing'));
+console.log(`${n} passed`);
