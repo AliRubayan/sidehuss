@@ -1,0 +1,46 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:R;src:url(../fonts/ReadexPro.ttf)}
+html,body{margin:0;width:540px;height:960px;overflow:hidden;background:#0f1a3c;font-family:R,sans-serif}
+svg{display:block}
+</style></head><body>
+<svg id="s" width="540" height="960" viewBox="0 0 540 960"></svg>
+<script>
+const S=document.getElementById('s');
+const P=[['الفجر',0.05],['الظهر',0.30],['العصر',0.52],['المغرب',0.74],['العشاء',0.95]];
+const C=[['مهمة','#8fb3ff',0.17],['تمرين','#f2e6cc',0.63],['وقتك','#9fe0b8',0.85]];
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), ease=x=>1-Math.pow(1-cl(x),3);
+const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+// arc geometry
+const cx=270,cy=640,R=185;
+const pt=f=>{const a=Math.PI*f; // Fajr on the right, Isha on the left (reads right to left)
+  return [cx+R*Math.cos(a),cy-R*Math.sin(a)]};
+function render(t,T){
+  let h='';
+  // sky: night -> soft dawn -> back to night following the sun
+  const sun=cl((t-3)/6), sky=sun<0.5?mix('#0f1a3c','#18265a',sun*2):mix('#18265a','#0f1a3c',(sun-0.5)*2);
+  h+=`<rect width="540" height="960" fill="${sky}"/>`;
+  // phase 1: 24 hour cells (0-3.2s), then fade
+  const g1=1-ease((t-2.4)/0.8);
+  if(g1>0){for(let i=0;i<24;i++){const col=i%6,row=Math.floor(i/6),x=75+col*68,y=380+row*68,on=((i*7+Math.floor(t*6))%5)==0;
+    h+=`<rect x="${x}" y="${y}" width="52" height="52" rx="10" fill="#f2e6cc" opacity="${(on?0.55:0.16)*g1*ease(t/0.6)}"/><text x="${x+26}" y="${y+33}" font-size="18" text-anchor="middle" fill="#0f1a3c" opacity="${g1*0.7}" font-family="R">${i}</text>`}}
+  // phase 2: the day arc with five prayers (3s-8s)
+  const g2=ease((t-3)/0.8);
+  if(g2>0){
+    h+=`<path d="M${cx+R} ${cy} A${R} ${R} 0 0 0 ${cx-R} ${cy}" fill="none" stroke="#f2e6cc" stroke-opacity="${0.25*g2}" stroke-width="10" stroke-linecap="round"/>`;
+    const prog=cl((t-3.4)/4.6), [sx,sy]=pt(0.05+0.9*prog);
+    h+=`<path d="M${cx+R} ${cy} A${R} ${R} 0 0 0 ${sx} ${sy}" fill="none" stroke="#f2e6cc" stroke-opacity="${0.9*g2}" stroke-width="10" stroke-linecap="round"/>`;
+    P.forEach(([n,f],i)=>{const a=ease((t-3.4-i*0.9)/0.5);if(a<=0)return;const [x,y]=pt(f),lab=(f<0.1||f>0.9)?[x,y+44]:[x+(x-cx)*0.3,y+(y-cy)*0.3-6];
+      h+=`<circle cx="${x}" cy="${y}" r="${9*a}" fill="#f2e6cc"/><text x="${lab[0]}" y="${lab[1]}" font-size="25" font-weight="600" text-anchor="middle" fill="#f2e6cc" opacity="${a}" font-family="R">${n}</text>`});
+    h+=`<circle cx="${sx}" cy="${sy}" r="${24*g2}" fill="#f5a524" stroke="${sky}" stroke-width="7"/>`;
+  }
+  // phase 3: the user's own cards drop between prayers (8.5s-12s)
+  C.forEach(([n,c,f],i)=>{const a=ease((t-8.6-i*0.7)/0.55);if(a<=0)return;const [px,py]=pt(f),x=cx+(px-cx)*0.55,y=cy+(py-cy)*0.55,yy=y-20-(1-a)*120,w=96;
+    h+=`<g opacity="${a}"><rect x="${x-w/2}" y="${yy}" width="${w}" height="40" rx="20" fill="${c}"/><text x="${x}" y="${yy+27}" font-size="19" font-weight="600" text-anchor="middle" fill="#0f1a3c" font-family="R">${n}</text></g>`});
+  // phase 4: "يومك، بطريقتك" under the arc
+  const g4=0;
+  if(g4>0)h+=`<text x="270" y="${760+(1-g4)*20}" font-size="40" font-weight="700" text-anchor="middle" fill="#f5a524" opacity="${g4}" font-family="R">يومك، بطريقتك</text>`;
+  S.innerHTML=h;
+}
+window.render=render;render(0,15);
+</script></body></html>
