@@ -9,7 +9,7 @@ import { planFor, quota, useNote, usedUpText } from "../../lib/plan.js";
 import { routePrompt, normalizeRouted, guessCat, EXPENSE_CATS } from "../../lib/route.js";
 import { CAT_PROMPT, merchantCat } from "../../lib/statement.js";
 import { gramsFromWords, nutritionRaw, nutritionFor, mealTotal } from "../../lib/portion.js";
-const VER = "0.12.2";
+const VER = "0.12.3";
 const LIMITS = { statement: 10, note: 80, demo: 300, demoDev: 40, ai: 150, feedback: 20, ch: 600, mail: 30, push: 300, auth: 120, log: 60 }; // per IP per day (soft)
 const MAX_BODY = 7 * 1024 * 1024;
 
@@ -361,7 +361,7 @@ async function aiFoodFresh(env, text) {
   const cands = foodCandidates(text);
   const out = await aiFor("aiFoodFresh", env, [
     { role: "system", content: `You log food described in Saudi Arabic. Split the text into separate food items. For each item:
-- If one of the CANDIDATES is the same food, return its "id" and the amount: either "units" (how many of its "unit") or "grams". Use the PORTIONS dictionary to turn words like صحن، ربع دجاج، رغيف، حبة into grams. If no amount is given assume one normal portion (a restaurant plate of rice dish ≈ 400 g).
+- If one of the CANDIDATES is the same food, return its "id" and the amount: either "units" (how many of its "unit") or "grams". Use the PORTIONS dictionary to turn words like صحن، ربع دجاج، رغيف، حبة into grams. If no amount is said, return "units":1 (one of the candidate's own "unit", e.g. one sandwich, one plate) and grams null. Only when the unit is grams (like "100 غ") and no amount is said, give grams for one normal portion (a restaurant plate of rice dish ≈ 400 g, a plate of ful ≈ 250 g).
 - Only if NO candidate is the same food, set "id":null and give your best estimate for the whole item in "est":{"kcal","p","c","f"} (shown to the user as an estimate).
 Never change the numbers of a candidate. Return JSON only:
 {"items":[{"said":"words for this item","id":"candidate id or null","units":number|null,"grams":number|null,"est":null|{"kcal":int,"p":int,"c":int,"f":int}}],"note":"one short Arabic sentence about what you assumed"}
