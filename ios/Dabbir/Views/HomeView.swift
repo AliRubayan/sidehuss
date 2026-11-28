@@ -7,6 +7,7 @@ import DabbirCore
 struct HomeView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var phase
+    @Environment(Store.self) private var store
     @Query(sort: \Entry.createdAt, order: .reverse) private var entries: [Entry]
 
     @State private var listener = SpeechListener()
@@ -17,6 +18,7 @@ struct HomeView: View {
     @State private var routing = false
     @State private var problem: String?
     @State private var now = Date()
+    @State private var showPaywall = false
     @FocusState private var typing: Bool
 
     private let router = NoteRouter()
@@ -58,6 +60,7 @@ struct HomeView: View {
         .scrollDismissesKeyboard(.interactively)
         .background(Brand.background.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) { typeBar }
+        .sheet(isPresented: $showPaywall) { PaywallView() }
         .onAppear { clock.locate() }
         .onReceive(tick) { now = $0; clock.refresh(now: $0) }
         .onChange(of: phase) { _, p in if p == .active { now = Date(); clock.refresh() } }
@@ -128,6 +131,7 @@ struct HomeView: View {
     private func send(_ raw: String) {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
+        guard store.isPro || FreeQuota.leftToday > 0 else { heard = text; showPaywall = true; return }
         typed = ""
         heard = text
         routing = true
@@ -136,6 +140,7 @@ struct HomeView: View {
             defer { routing = false }
             do {
                 let items = try await router.route(text)
+                if !store.isPro { FreeQuota.use() }
                 if items.isEmpty { problem = "ما فهمتها، جرّب تقولها بطريقة ثانية" }
                 drafts.append(contentsOf: items)
             } catch {
