@@ -43,3 +43,15 @@ for (const f of FOODS) {
   for (const v of Object.values(n)) assert.ok(Number.isFinite(v) && v >= 0, f.id);
 }
 console.log("portion ok:", FOODS.length, "foods checked");
+// a meal is added up before rounding: three parts of 0.4 g protein = 1 g, not 0
+import { nutritionRaw, mealTotal } from "../../lib/portion.js";
+const tiny = { g: 100, kcal: 10, p: 0.4, c: 0, f: 0 };
+assert.equal(mealTotal([nutritionRaw(tiny, 100), nutritionRaw(tiny, 100), nutritionRaw(tiny, 100)]).protein, 1);
+console.log("meal total ok");
+// the food's own name is not an amount
+const eggFood = { ar: ["بيضة مسلوقة", "بيض"], g: 50, kcal: 72, p: 6, c: 0, f: 5 };
+assert.equal(gramsFromWords("بيضة مسلوقة", eggFood), null);
+assert.equal(gramsFromWords("بيضتين", eggFood), 100);
+assert.equal(gramsFromWords("٣ بيضة مسلوقة", { ...eggFood, unit: "حبة" }), 150, "3 pieces");
+assert.equal(gramsFromWords("٣ كبسة", { ar: ["كبسة"], g: 100, unit: "100 غ", kcal: 1, p: 0, c: 0, f: 0 }), null, "not 300 g");
+console.log("name is not an amount ok");

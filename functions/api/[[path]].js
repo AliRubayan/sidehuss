@@ -7,7 +7,7 @@ import { FOODS, PORTIONS } from "../../lib/foods.js";
 import { authRoutes, currentUser, gz, gunz } from "../../lib/auth.js";
 import { routePrompt, normalizeRouted, guessCat, EXPENSE_CATS } from "../../lib/route.js";
 import { CAT_PROMPT, merchantCat } from "../../lib/statement.js";
-import { gramsFromWords, nutritionFor } from "../../lib/portion.js";
+import { gramsFromWords, nutritionRaw, nutritionFor, mealTotal } from "../../lib/portion.js";
 const VER = "0.12.1";
 const LIMITS = { statement: 10, note: 80, demo: 300, demoDev: 40, ai: 150, feedback: 20, ch: 600, mail: 30, push: 300, auth: 120, log: 60 }; // per IP per day (soft)
 const MAX_BODY = 7 * 1024 * 1024;
@@ -370,12 +370,13 @@ PORTIONS: ${JSON.stringify(Object.fromEntries(Object.entries(PORTIONS).map(([k, 
     if (!f) return null;
     const said = clip(it.said, 120) || text;
     let grams = gramsFromWords(said, f), how = "words";
-    if (grams == null) { const ai = +it.grams || (+it.units ? +it.units * f.g : 0); grams = ai >= 1 && ai <= 5000 ? Math.round(ai) : null; how = "ai_portion"; }
-    if (grams == null) { grams = f.g >= 100 ? 350 : f.g; how = "default"; }
-    return { n: f.ar[0], ...nutritionFor(f, grams), grams, how, src: f.src, est: !!f.est || how !== "words", amt: grams + " غ" };
+    if (grams == null) { const ai = +it.grams || (+it.units ? +it.units * f.g : 0); grams = ai >= 0.1 && ai <= 5000 ? ai : null; how = "ai_portion"; }
+    if (grams == null) { grams = f.g; how = "default"; } // one unit of the food, as before
+    return { n: f.ar[0], ...nutritionFor(f, grams), raw: nutritionRaw(f, grams), grams, how, src: f.src, est: !!f.est || how !== "words", amt: Math.round(grams) + " غ" };
   }).filter(Boolean);
   if (!parts.length) throw pub(422, "food_none", "ما لقينا هالأكلة في قائمتنا، جرّب اسم ثاني");
-  const sum = k => parts.reduce((a, p) => a + p[k], 0);
+  const tot = mealTotal(parts.map(p => p.raw)); parts.forEach(p => delete p.raw);
+  const sum = k => tot[k];
   return { name: clip(text, 40), kcal: sum("kcal"), protein: sum("protein"), carbs: sum("carbs"), fat: sum("fat"), parts, note: clip(out.note, 140), grounded: 1 };
 }
 
