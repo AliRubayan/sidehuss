@@ -1,0 +1,32 @@
+{
+  "id": "w1-15",
+  "day": "احتياط",
+  "date": null,
+  "slot": null,
+  "title": "الكيبورد ضد الصوت",
+  "pillar": "الفكرة",
+  "needs_app": false,
+  "hook": "كم كلمة تكتب بالدقيقة… وكم كلمة تقول؟",
+  "vo": "سنة ألف وثمانمية وثمانية وثمانين، صارت أول بطولة للطباعة على الكيبورد. من يومها وإحنا نتسابق مين يكتب أسرع. بس على الجوال؟ أغلبنا يكتب تقريباً ستة وثلاثين كلمة بالدقيقة. والكلام؟ أسرع بثلاث مرات. ليش تكتب يومك… وانت تقدر تقوله؟ دبّر. قلها، والباقي علينا.",
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 vintage 1880s typewriter competition hall, sepia film grain, typists racing, cinematic"
+    },
+    {
+      "prompt": "Vertical 9:16 modern close-up of thumbs typing fast on a phone keyboard, screen not readable, cold light, then cut to a calm young Saudi man speaking into his phone, warm light"
+    }
+  ],
+  "clips": [],
+  "sources": [
+    "1888 Cincinnati typing contest (Frank McGurrin)",
+    "Palin et al. 2019, mobile typing ~36 wpm",
+    "Ruan et al. 2016 (Stanford), speech ~3x faster than phone typing"
+  ],
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": null,
+  "caption": "كم كلمة تكتب بالدقيقة… وكم كلمة تقول؟\n\nقلها، والباقي علينا. دبّر قريب على الآيفون.\n#دبّر #تنظيم_الوقت #السعودية"
+}

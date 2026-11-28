@@ -7,13 +7,13 @@
   "pillar": "الفلوس",
   "needs_app": false,
   "hook": "كوب القهوة اليومي… كم يكلّفك بالشهر؟",
-  "vo": "ثمنطعش ريال كل يوم. شي بسيط؟ ثلاثين يوم يعني خمسمية وأربعين ريال. ما نقولك لا تشرب قهوة، نقولك اعرف كم تصرف. قل بس: شريت قهوة بثمنطعش. ودبّر يجمعها لك ويوريك آخر الشهر. وبعدها انت قرّر.",
+  "vo": "ثمنطعش ريال كل يوم. شي بسيط؟ ثلاثين يوم يعني خمسمية وأربعين ريال. ولا تحتاج تسجّل كل كوب. ارفع كشف حسابك في دبّر، وهو يقسّم مصاريفك ويوريك كم راح على القهوة. ما نقولك لا تشرب. نقولك اعرف.",
   "broll": [
     {
       "prompt": "Vertical 9:16 specialty coffee pour-over close-up in a Riyadh cafe, steam, slow motion, warm tones"
     },
     {
-      "prompt": "Vertical 9:16 stack of iced coffee cups growing on a table, one per day, playful stop-motion, sand background"
+      "prompt": "Vertical 9:16 stack of coffee cups growing on a table, one per day, playful stop-motion, sand-coloured background"
     }
   ],
   "clips": [],
