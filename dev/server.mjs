@@ -16,9 +16,9 @@ globalThis.__DB=sdb;
 // fake Google: our own RSA key, served as Google's JWKS
 const kp=await crypto.subtle.generateKey({name:"RSASSA-PKCS1-v1_5",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},true,["sign","verify"]);
 const pubJwk={...(await crypto.subtle.exportKey("jwk",kp.publicKey)),kid:"k1",alg:"RS256",use:"sig"};
-const realFetch=globalThis.fetch; globalThis.fetch=(u,o)=>String(u).startsWith("https://www.googleapis.com/oauth2/v3/certs")?Promise.resolve(new Response(JSON.stringify({keys:[pubJwk]}),{headers:{"content-type":"application/json"}})):realFetch(u,o);
+const realFetch=globalThis.fetch; globalThis.fetch=(u,o)=>(String(u).startsWith("https://www.googleapis.com/oauth2/v3/certs")||String(u).startsWith("https://appleid.apple.com/auth/keys"))?Promise.resolve(new Response(JSON.stringify({keys:[pubJwk]}),{headers:{"content-type":"application/json"}})):realFetch(u,o);
 const b64u=u8=>Buffer.from(u8).toString("base64url");
-async function mint(sub,nonce,email){ const h=b64u(Buffer.from(JSON.stringify({alg:"RS256",kid:"k1",typ:"JWT"}))), p=b64u(Buffer.from(JSON.stringify({iss:"https://accounts.google.com",aud:"test-client",sub,email,name:"علي الربيعان",nonce,exp:Math.floor(Date.now()/1000)+600}))); const sig=new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5",kp.privateKey,Buffer.from(h+"."+p))); return h+"."+p+"."+b64u(sig); }
+async function mint(sub,nonce,email,apple){ const h=b64u(Buffer.from(JSON.stringify({alg:"RS256",kid:"k1",typ:"JWT"}))), p=b64u(Buffer.from(JSON.stringify(apple?{iss:"https://appleid.apple.com",aud:"com.dabbir.app",sub,email,nonce,exp:Math.floor(Date.now()/1000)+600}:{iss:"https://accounts.google.com",aud:"test-client",sub,email,name:"علي الربيعان",nonce,exp:Math.floor(Date.now()/1000)+600}))); const sig=new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5",kp.privateKey,Buffer.from(h+"."+p))); return h+"."+p+"."+b64u(sig); }
 const env={ KV, DB, GOOGLE_CLIENT_ID:"test-client", DEEPSEEK_API_KEY:"test", DEEPSEEK_BASE:"http://127.0.0.1:8799", MAIL_DOMAIN:"routine.test", ADMIN_KEY:"adm" };
 // fake DeepSeek
 http.createServer(async (req,res)=>{ let b=""; for await (const c of req) b+=c; const j=JSON.parse(b), sys=j.messages[0].content, u=j.messages[j.messages.length-1].content;
@@ -36,7 +36,7 @@ http.createServer(async (req,res)=>{ let b=""; for await (const c of req) b+=c; 
   res.writeHead(200,{"content-type":"application/json"}); res.end(JSON.stringify({choices:[{message:{content:JSON.stringify(out)}}],_img:hasImg})); }).listen(8799);
 const types={".html":"text/html; charset=utf-8",".js":"text/javascript",".png":"image/png",".webmanifest":"application/manifest+json",".json":"application/json"};
 http.createServer(async (req,res)=>{ const u=new URL(req.url,"http://x");
-  if(u.pathname==="/__mint"){ res.end(await mint(u.searchParams.get("sub"),u.searchParams.get("nonce"),u.searchParams.get("email"))); return; }
+  if(u.pathname==="/__mint"){ res.end(await mint(u.searchParams.get("sub"),u.searchParams.get("nonce"),u.searchParams.get("email"),u.searchParams.get("apple"))); return; }
   if(u.pathname==="/__push"){ const code=u.searchParams.get("code"); const items=[{id:"a1",title:"واجب ٢ برمجة",course:"CS101",due:"2026-11-20",kind:"assignment"},{id:"v1",kind:"verify",link:"https://mail-settings.google.com/mail/vf-test"}]; store.set("inbox:"+code,JSON.stringify(items)); res.end("ok"); return; }
   if(u.pathname.startsWith("/api/")){ let body=[]; for await (const c of req) body.push(c); body=Buffer.concat(body);
     const r=new Request("http://localhost:8788"+req.url,{method:req.method,headers:{...req.headers,"cf-connecting-ip":"1.2.3.4"},body:["GET","HEAD"].includes(req.method)?undefined:body});

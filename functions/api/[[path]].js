@@ -81,11 +81,11 @@ export async function onRequest(ctx) {
     }
 
     // ---------- Dabbir iPhone app: one voice note -> food / gym / task / expense ----------
-    // The phone does speech-to-text on the device; only the note's text arrives here. Limit is per install, not per IP.
+    // The phone does speech-to-text on the device; only the note's text arrives here. Needs sign-in; the daily limit is per account.
     if (method === "POST" && path === "note") {
       if (!env.DEEPSEEK_API_KEY) return err(503, "ai_off", "الذكاء الاصطناعي مو مفعّل بعد");
-      const dev = clip(request.headers.get("x-dabbir-install"), 64).replace(/[^\w-]/g, "");
-      if (!(await limit(env, dev ? "i:" + dev : ip, "note"))) return err(429, "limit", "وصلت حد اليوم، جرّب بكرة");
+      const me = await currentUser(request, env); if (!me) return err(401, "auth", "سجّل دخولك مرة ثانية");
+      if (!(await limit(env, "u:" + me.id, "note"))) return err(429, "limit", "وصلت حد اليوم، جرّب بكرة");
       return json(await aiNote(env, body));
     }
 
