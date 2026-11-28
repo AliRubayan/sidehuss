@@ -83,7 +83,7 @@ export async function onRequest(ctx) {
     // ---------- Dabbir iPhone app: one voice note -> food / gym / task / expense ----------
     // The phone does speech-to-text on the device; only the note's text arrives here. Needs sign-in; the daily limit is per account.
     if (method === "POST" && path === "note") {
-      if (!env.DEEPSEEK_API_KEY) return err(503, "ai_off", "الذكاء الاصطناعي مو مفعّل بعد");
+      if (!env.DEEPSEEK_API_KEY && !env.AI_KEY) return err(503, "ai_off", "الذكاء الاصطناعي مو مفعّل بعد");
       const me = await currentUser(request, env); if (!me) return err(401, "auth", "سجّل دخولك مرة ثانية");
       if (!(await limit(env, "u:" + me.id, "note"))) return err(429, "limit", "وصلت حد اليوم، جرّب بكرة");
       return json(await aiNote(env, body));
@@ -435,8 +435,16 @@ async function pickModel(env, want) {
     const pick = (want === "vision" ? ids.find(i => /vision/.test(i)) : null) || ids.find(i => /flash/.test(i) && !/vision/.test(i)) || ids.find(i => /flash/.test(i)) || ids[0];
     if (pick && want !== "vision") { MODEL_CACHE = pick; if (env.KV) await env.KV.put("ds_model", pick, { expirationTtl: 86400 }); } return pick; } catch (e) { return null; }
 }
+// Which model answers: set AI_KEY (+ AI_BASE, AI_MODEL) to use any OpenAI-compatible provider, e.g. the
+// Saudi-partnered GroqCloud: AI_BASE=https://api.groq.com/openai/v1, AI_MODEL=openai/gpt-oss-120b. Otherwise DeepSeek.
+function aiProvider(env) {
+  if (env.AI_KEY) return { base: (env.AI_BASE || "https://api.groq.com/openai/v1").replace(/\/$/, ""), key: env.AI_KEY, model: env.AI_MODEL || "openai/gpt-oss-120b", fixed: true };
+  return { base: (env.DEEPSEEK_BASE || "https://api.deepseek.com").replace(/\/$/, ""), key: env.DEEPSEEK_API_KEY, model: null, fixed: false };
+}
 async function deepseek(env, messages, maxTokens, retry) {
-  const base = (env.DEEPSEEK_BASE || "https://api.deepseek.com").replace(/\/$/, "");
+  const P = aiProvider(env);
+  if (P.fixed) return chatJSON(P, messages, maxTokens);
+  const base = P.base;
   if (!retry && !MODEL_CACHE && env.KV) MODEL_CACHE = await env.KV.get("ds_model").catch(() => null);
   const r = await fetch(base + "/chat/completions", {
     method: "POST",
@@ -456,6 +464,13 @@ async function deepseek(env, messages, maxTokens, retry) {
   }
   const j = await r.json();
   const txt = j.choices?.[0]?.message?.content || "{}";
+  try { return JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim()); } catch { throw pub(502, "ai_parse", "ما قدرنا نقرأ الرد، جرّب مرة ثانية"); }
+}
+async function chatJSON(P, messages, maxTokens) {
+  const r = await fetch(P.base + "/chat/completions", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + P.key },
+    body: JSON.stringify({ model: P.model, messages, temperature: 0, max_tokens: maxTokens + 600, ...(/gpt-oss/.test(P.model) ? { reasoning_effort: "low" } : {}), response_format: { type: "json_object" } }) });
+  if (!r.ok) { console.log("ai error", r.status, (await r.text().catch(() => "")).slice(0, 300)); throw pub(502, "ai_error", "الذكاء الاصطناعي ما رد، جرّب بعد شوي"); }
+  const txt = (await r.json()).choices?.[0]?.message?.content || "{}";
   try { return JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim()); } catch { throw pub(502, "ai_parse", "ما قدرنا نقرأ الرد، جرّب مرة ثانية"); }
 }
 const kv = env => { if (!env.KV) throw pub(503, "kv_off", "التخزين مو مفعّل"); return env.KV; };
