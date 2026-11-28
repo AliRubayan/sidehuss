@@ -8,7 +8,7 @@
 // Clips: list image/video paths in the script's "clips" (relative to marketing/). Higgsfield b-roll and
 // real app screen recordings go there. With no clips, a branded night background is used.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -108,17 +108,29 @@ export async function make(id) {
     delete process.env.ELEVENLABS_API_KEY; // silent layout preview only
   }
   mkdirSync(OUT, { recursive: true }); mkdirSync(TMP, { recursive: true });
-  const mp3 = join(TMP, `${id}.mp3`), v = await voice(s.vo, mp3), total = dur(mp3);
-  writeFileSync(join(TMP, `${id}.ass`), ass(s.hook, captions(s.vo, total), total, !!s.motion));
+  const mp3 = join(TMP, `${id}.mp3`);
+  // A voice made by hand in ElevenLabs (media/voice/<id>.mp3) is used as is; otherwise the API (or a silent preview).
+  const v = s.voice_file && existsSync(join(M, s.voice_file)) ? (sh('cp', [join(M, s.voice_file), mp3]), { silent: false }) : await voice(s.vo, mp3);
+  const total = dur(mp3);
+  writeFileSync(join(TMP, `${id}.ass`), ass(s.hook, captions(s.vo, total), total, !!(s.motion || s.kinetic)));
   // Motion piece (HTML with render(t,T)): rendered to the exact voice length. Replaces AI b-roll.
   let cuts = [];
+  if (s.kinetic) {
+    // Beats follow the voice: each spoken phrase (split on pauses) gets the next beat.
+    const sil = [...spawnSync('ffmpeg', ['-i', mp3, '-af', 'silencedetect=n=-35dB:d=0.18', '-f', 'null', '-']).stderr.toString().matchAll(/silence_(start|end): ([\d.]+)/g)].map(m => +m[2]);
+    let starts = [0]; for (let i = 1; i < sil.length; i += 2) if (sil[i] < total - 0.3) starts.push(sil[i]);
+    if (starts.length !== s.kinetic.length) starts = s.kinetic.map((_, i) => total * i / s.kinetic.length);
+    const beats = s.kinetic.map((b, i) => ({ ...b, t0: starts[i], t1: i + 1 < starts.length ? starts[i + 1] : total }));
+    s.motion = 'studio/motion/kinetic.html'; s._hash = '#' + encodeURIComponent(JSON.stringify({ T: total, beats }));
+    s._cuts = beats.slice(1).map(b => b.t0); s.motion_base = total;
+  }
   if (s.motion) {
-    const html = join(M, s.motion), fr = join(TMP, `${id}-frames`), clip = join(M, 'media', 'motion', `${id}.mp4`);
+    const html = join(M, s.motion) + (s._hash || ''), fr = join(TMP, `${id}-frames`), clip = join(M, 'media', 'motion', `${id}.mp4`);
     sh('rm', ['-rf', fr]); mkdirSync(fr, { recursive: true }); mkdirSync(dirname(clip), { recursive: true });
     execFileSync('node', [join(M, 'studio', 'frames.cjs'), html, fr, total.toFixed(2)], { stdio: 'inherit' });
     sh('ffmpeg', ['-y', '-framerate', '30', '-i', join(fr, 'f%04d.jpg'), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', clip]);
-    const m = readFileSync(html, 'utf8').match(/CUTS\s*=\s*\[([^\]]*)\]/);
-    if (m) cuts = m[1].split(',').map(Number).map(c => c * total / (s.motion_base || 15.5));
+    const m = s._cuts ? null : readFileSync(join(M, s.motion), 'utf8').match(/CUTS\s*=\s*\[([^\]]*)\]/);
+    if (s._cuts) cuts = s._cuts; else if (m) cuts = m[1].split(',').map(Number).map(c => c * total / (s.motion_base || 15.5));
     s.broll = []; s.clips = [`media/motion/${id}.mp4`];
   }
   // Visual track: clips split evenly over the voice, then the saffron end card.

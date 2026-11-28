@@ -1,0 +1,104 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<!-- Generic 9:16 kinetic-type engine. The beats come in location.hash as JSON:
+     {"T":18.6,"beats":[{"t0":0,"t1":1.5,"scene":"big","lines":["هذا أول","فيديو <b>لنا</b>"]}, ...]}
+     render(t, T) draws frame t. <b>..</b> marks saffron words. -->
+<style>
+@font-face{font-family:R;src:url(../fonts/ReadexPro.ttf);font-weight:200 700}
+html,body{margin:0;width:540px;height:960px;overflow:hidden;background:#0f1a3c;font-family:R,sans-serif}
+#bg,#fx,#tx{position:absolute;inset:0}
+.t{position:absolute;left:20px;right:20px;text-align:center;font-weight:700;color:#f2e6cc;line-height:1.2;will-change:transform}
+.t b,.s{color:#f5a524;font-weight:700}
+.sm{font-weight:600}
+.chip{position:absolute;padding:12px 26px;border-radius:99px;font-weight:700;font-size:34px;color:#0f1a3c;transform:translate(-50%,-50%);box-shadow:0 12px 28px rgba(0,0,0,.35);white-space:nowrap}
+.tile{position:absolute;width:150px;height:150px;border-radius:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:26px;color:#0f1a3c;transform:translate(-50%,-50%);box-shadow:0 14px 30px rgba(0,0,0,.4)}
+.tile i{font-style:normal;font-size:56px;line-height:1;margin-bottom:8px}
+.field{position:absolute;left:70px;right:70px;height:66px;border-radius:16px;background:#f2e6cc;opacity:.9}
+</style></head><body>
+<div id="bg"></div><svg id="fx" width="540" height="960" viewBox="0 0 540 960"></svg><div id="tx"></div>
+<script>
+const bg=document.getElementById('bg'),fx=document.getElementById('fx'),tx=document.getElementById('tx');
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const eo=x=>1-Math.pow(1-cl(x),3), eb=x=>{x=cl(x);const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const N='#0f1a3c',SAND='#f2e6cc',SAF='#f5a524';
+const SPEC=(()=>{try{return JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(e){return{T:6,beats:[{t0:0,t1:3,scene:'big',lines:['تجربة','<b>دبّر</b>']},{t0:3,t1:6,scene:'wave',lines:['تقول يومك <b>بصوتك</b>']}]}}})();
+const MARK=`<g transform="translate(-60,-60)"><rect width="120" height="120" rx="30" fill="${N}" stroke="${SAND}" stroke-opacity=".25" stroke-width="3"/><circle cx="60" cy="62" r="30" fill="none" stroke="${SAND}" stroke-width="9"/><path d="M60 62 V44 M60 62 L72 70" stroke="${SAND}" stroke-width="8" stroke-linecap="round"/><circle cx="88" cy="34" r="12" fill="${SAF}"/></g>`;
+let stars='';for(let i=0;i<60;i++){const x=(i*137.5)%540,y=(i*71.3)%960;stars+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i%3?1:1.8}" fill="${SAND}"/>`}
+
+// text lines that pop in one after another
+function lines(L,top,size,p,dur,opt={}){let X='';
+  L.forEach((l,i)=>{const a=eb((p-i*(opt.step||0.12))/(opt.inT||0.3));
+    X+=`<div style="font-size:${size}px;opacity:${a<=0?0:cl(a*1.4)};transform:scale(${lerp(1.5,1,cl(a,0,2))}) translateY(${(1-cl(a))*24}px);${opt.color?'color:'+opt.color:''}">${l}</div>`});
+  return `<div class="t${opt.cls?' '+opt.cls:''}" style="top:${top}px">${X}</div>`}
+
+const SC={
+ // huge statement, optional giant number behind
+ big(b,p,lt){let F='',X='';if(b.num){F+=`<text x="270" y="560" font-family="R" font-weight="700" font-size="${lerp(520,440,eo(p*2))}" text-anchor="middle" fill="${SAF}" opacity="${.14*eo(p*3)}">${b.num}</text>`}
+   const n=b.lines.length,sz=b.size||(n>2?78:92);X=lines(b.lines,480-n*sz*0.62,sz,lt/0.9,0);return{B:b.bg||'',F,X}},
+ // logo mark lands, name appears
+ logo(b,p,lt){const a=eb(lt/0.45),r=lerp(0,1,a);let F=`<g transform="translate(270 360) scale(${1.9*r}) rotate(${(1-a)*-25})">${MARK}</g>`;
+   F+=`<circle cx="270" cy="360" r="${lerp(60,330,eo(lt/0.6))}" fill="none" stroke="${SAF}" stroke-width="3" opacity="${cl(1-lt/0.6)}"/>`;
+   return{B:'',F,X:lines(b.lines,560,b.size||76,(lt-0.25)/0.9,0)}},
+ // a voice note: mic button + live waveform
+ wave(b,p,lt,t){let F='';const cx=270,cy=640;
+   for(let i=0;i<23;i++){const x=cx+(i-11)*21,h=12+Math.abs(Math.sin(t*9+i*0.8)*Math.sin(t*3.3+i*0.37))*120*eo(lt/0.3);F+=`<rect x="${x-6}" y="${cy-170-h/2}" width="12" height="${h}" rx="6" fill="${i%5==2?SAF:SAND}" opacity=".9"/>`}
+   const pr=1+0.06*Math.sin(t*10);F+=`<circle cx="${cx}" cy="${cy}" r="${120*pr}" fill="${SAF}" opacity=".18"/><circle cx="${cx}" cy="${cy}" r="${84}" fill="${SAF}"/><rect x="${cx-18}" y="${cy-44}" width="36" height="60" rx="18" fill="${N}"/><path d="M${cx-32} ${cy-4} a32 32 0 0 0 64 0 M${cx} ${cy+28} v18" stroke="${N}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+   return{B:'',F,X:lines(b.lines,110,b.size||64,lt/0.8,0)}},
+ // chips drop in, then (merge:true) fly into one card
+ chips(b,p,lt){let X='',F='';const C=b.chips,cols=['#8fb3ff',SAND,'#f6d08c','#9fe0b8','#f2a3a3'];const mg=b.merge?eo((p-0.55)/0.35):0;
+   C.forEach((c,i)=>{const a=eb((lt-i*0.22)/0.35);if(a<=0)return;const x=i%2?175:365,y=(b.chipTop||400)+Math.floor(i/2)*120+(C.length%2&&i==C.length-1?0:0);
+     const fx_=C.length%2&&i==C.length-1?270:x,X0=lerp(fx_,270,mg),Y0=lerp(y,700,mg);
+     X+=`<div class="chip" style="left:${X0}px;top:${Y0-(1-a)*120}px;background:${cols[i%5]};opacity:${cl(a*1.5)*(1-mg*0.9)};transform:translate(-50%,-50%) scale(${lerp(1,0.4,mg)})">${c}</div>`});
+   if(mg>0){const s=eb(mg);F+=`<g transform="translate(270 700) scale(${1.4*s})">${MARK}</g>`}
+   X+=lines(b.lines,b.top||150,b.size||70,(lt-(b.lineDelay||0))/0.8,0);return{B:'',F,X}},
+ // form fields getting crossed out
+ form(b,p,lt){let X='';for(let i=0;i<5;i++){const a=eo((lt-i*0.07)/0.25);X+=`<div class="field" style="top:${330+i*92}px;opacity:${.85*a};transform:translateX(${(1-a)*80}px)"></div>`}
+   const k=eo((p-0.35)/0.3);let F=`<path d="M100 330 L440 760 M440 330 L100 760" stroke="#e5484d" stroke-width="26" stroke-linecap="round" stroke-dasharray="560" stroke-dashoffset="${560*(1-k)}"/>`;
+   return{B:'',F,X:X+lines(b.lines,150,b.size||70,lt/0.8,0)}},
+ // countdown of days to launch
+ count(b,p,lt){const from=b.from||14,n=Math.max(0,Math.round(lerp(from+16,from,eo(lt/0.8))));const ar=String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+   let X=`<div class="t" style="top:250px;font-size:250px;color:${SAF}">${ar}</div><div class="t" style="top:560px;font-size:64px">${b.unit||'يوم'}</div>`;
+   return{B:'',F:'',X:X+lines(b.lines,700,b.size||52,(lt-0.3)/0.8,0,{cls:'sm'})}},
+ // blueprint grid being drawn: "we're building it"
+ grid(b,p,lt){let F='';const k=eo(lt/0.8);for(let i=0;i<=12;i++){F+=`<path d="M${i*45} 0 V${960*k}" stroke="#5b7bd5" stroke-opacity=".35" stroke-width="1.5"/><path d="M0 ${i*80} H${540*k}" stroke="#5b7bd5" stroke-opacity=".35" stroke-width="1.5"/>`}
+   const q=eo((lt-0.3)/0.6);F+=`<rect x="150" y="${400}" width="240" height="440" rx="44" fill="none" stroke="${SAND}" stroke-width="5" stroke-dasharray="1300" stroke-dashoffset="${1300*(1-q)}"/>`;
+   F+=`<g opacity="${eo((lt-0.8)/0.4)}" transform="translate(270 600) scale(.9)">${MARK}</g>`;
+   return{B:'background:#102352',F,X:lines(b.lines,110,b.size||56,lt/0.8,0)}},
+ // app tiles; sad:true greys them out with red badges
+ apps(b,p,lt){let X='';const A=b.apps||[['🕌','صلاة','#8fb3ff'],['🏋️','نادي','#f6d08c'],['✅','مهام','#9fe0b8'],['🍽️','أكل','#f2a3a3']];
+   A.forEach(([ic,nm,c],i)=>{const a=eb(((b.stagger?lt:lt+1)-i*(b.stagger||0))/0.3);if(a<=0)return;const x=i%2?175:365,y=420+Math.floor(i/2)*200;const g=b.sad?eo((lt-0.2-i*0.12)/0.3):0;
+     X+=`<div class="tile" style="left:${x}px;top:${y}px;background:${c};filter:grayscale(${g}) brightness(${1-g*0.45});transform:translate(-50%,-50%) scale(${a}) rotate(${g*(i%2?6:-6)}deg)"><i>${ic}</i>${nm}</div>`;
+     if(b.sad&&g>0.3)X+=`<div class="chip" style="left:${x+62}px;top:${y-62}px;background:#e5484d;color:#fff;font-size:26px;padding:6px 14px;transform:translate(-50%,-50%) scale(${eb((g-0.3)/0.5)})">٠</div>`});
+   return{B:'',F:'',X:X+lines(b.lines,150,b.size||72,lt/0.8,0)}},
+ // one big button
+ button(b,p,lt,t){const a=eb(lt/0.4),pr=1+0.05*Math.sin(t*8);let F=`<circle cx="270" cy="560" r="${230*a}" fill="${SAF}" opacity=".12"/><circle cx="270" cy="560" r="${150*a*pr}" fill="${SAF}"/>`;
+   F+=`<g transform="translate(270 560) scale(${a})"><rect x="-24" y="-60" width="48" height="80" rx="24" fill="${N}"/><path d="M-42 -6 a42 42 0 0 0 84 0 M0 36 v22" stroke="${N}" stroke-width="9" fill="none" stroke-linecap="round"/></g>`;
+   return{B:'',F,X:lines(b.lines,150,b.size||74,lt/0.8,0)}},
+ // a spinning clock: the day is too short
+ clock(b,p,lt,t){const a=eb(lt/0.35),h=t*4,m=t*48;let F=`<g transform="translate(270 580) scale(${a})"><circle r="170" fill="none" stroke="${SAND}" stroke-width="12"/>`;
+   for(let i=0;i<12;i++)F+=`<path d="M0 -150 V-132" stroke="${SAND}" stroke-width="8" stroke-linecap="round" transform="rotate(${i*30})"/>`;
+   F+=`<path d="M0 0 V-90" stroke="${SAND}" stroke-width="12" stroke-linecap="round" transform="rotate(${h*57})"/><path d="M0 0 V-135" stroke="${SAF}" stroke-width="8" stroke-linecap="round" transform="rotate(${m*57})"/><circle r="12" fill="${SAF}"/></g>`;
+   return{B:'',F,X:lines(b.lines,150,b.size||66,lt/0.8,0)}},
+ // warm memory: sepia, grain, slow zoom
+ memory(b,p,lt,t){let F='';for(let i=0;i<220;i++){const x=(i*97.1+t*300)%540,y=(i*53.7+t*700*(i%3))%960;F+=`<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="2" height="2" fill="#000" opacity=".25"/>`}
+   F+=`<rect width="540" height="960" fill="none" stroke="#2b1d10" stroke-width="60" opacity=".35"/>`;
+   const z=1+p*0.06;return{B:`background:radial-gradient(circle at 50% 45%,#d9b98a,#8a6238);transform:scale(${z})`,F,X:lines(b.lines,b.top||380,b.size||84,lt/0.9,0,{color:'#2b1d10'})}},
+ // a pile of things stacking up
+ stack(b,p,lt){let X='';const C=b.items,cols=['#8fb3ff','#f6d08c','#9fe0b8','#f2a3a3',SAND];
+   C.forEach((c,i)=>{const a=eo((lt-0.1-i*0.28)/0.3);if(a<=0)return;const y=800-i*96;X+=`<div class="chip" style="left:${270+(i%2?-30:30)}px;top:${y-(1-a)*500}px;background:${cols[i%5]};font-size:44px;padding:16px 40px;transform:translate(-50%,-50%) rotate(${(i%2?4:-5)}deg)">${c}</div>`});
+   return{B:'',F:'',X:X+lines(b.lines,140,b.size||70,lt/0.8,0)}},
+};
+
+function render(t,T){
+  const B=SPEC.beats;let i=B.findIndex(b=>t<b.t1);if(i<0)i=B.length-1;const b=B[i];
+  const lt=t-b.t0,p=cl(lt/Math.max(0.3,b.t1-b.t0));
+  const r=SC[b.scene||'big'](b,p,lt,t);
+  // shared backdrop: drifting night gradient + stars, a flash and punch on every cut
+  const flash=cl(1-lt/0.12)*(i>0?1:0), punch=lerp(1.06,1,eo(lt/0.25));
+  bg.style.cssText=r.B||`background:radial-gradient(circle at ${50+20*Math.sin(t*0.4)}% ${40+10*Math.cos(t*0.3)}%,#1d2b63,${N} 70%)`;
+  fx.innerHTML=(r.B?'':`<g opacity=".35" transform="translate(0 ${-(t*12)%960})">${stars}<g transform="translate(0 960)">${stars}</g></g>`)+`<g transform="translate(270 480) scale(${punch}) translate(-270 -480)">${r.F}</g>`+(flash>0?`<rect width="540" height="960" fill="${SAND}" opacity="${flash*0.35}"/>`:'');
+  tx.style.transform=`scale(${punch})`;tx.innerHTML=r.X;
+}
+window.CUTS=SPEC.beats.slice(1).map(b=>b.t0);
+window.render=render;render(0,SPEC.T);
+</script></body></html>

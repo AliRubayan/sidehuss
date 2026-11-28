@@ -1,31 +1,10 @@
 [
   {
-    "id": "w1-01",
-    "approved_by": "ali",
-    "approved_at": "2026-11-28T03:03:51.355Z",
-    "note": "approved week 1 on 2026-11-28 with his edits to 3, 8, 9, 12, 13",
-    "sha256": "e7ee005c25296f356109a50e70954bba4de7e09c756f3fa3d8ac52d7aa204803"
-  },
-  {
-    "id": "w1-02",
-    "approved_by": "ali",
-    "approved_at": "2026-11-28T03:03:51.355Z",
-    "note": "approved week 1 on 2026-11-28 with his edits to 3, 8, 9, 12, 13",
-    "sha256": "40b9503beda04a00fc56969dd4d45f4bc853bc8365ad303349fe1ac3f51e9bc4"
-  },
-  {
     "id": "w1-03",
     "approved_by": "ali",
     "approved_at": "2026-11-28T03:03:51.355Z",
     "note": "approved week 1 on 2026-11-28 with his edits to 3, 8, 9, 12, 13",
     "sha256": "0c8da1dd0a118cc6e462b4ec92cd6879a75cfe71c27ae8fa8f64ae1c4f8bb402"
-  },
-  {
-    "id": "w1-04",
-    "approved_by": "ali",
-    "approved_at": "2026-11-28T03:03:51.355Z",
-    "note": "approved week 1 on 2026-11-28 with his edits to 3, 8, 9, 12, 13",
-    "sha256": "bd5df68615ca878b509f1f95f211ccd8f0cd05370eaa9093c001f76b08dc3e61"
   },
   {
     "id": "w1-05",
@@ -96,5 +75,26 @@
     "approved_at": "2026-11-28T03:03:51.355Z",
     "note": "approved week 1 on 2026-11-28 with his edits to 3, 8, 9, 12, 13",
     "sha256": "19648fe8b9bd602caf6123872044386dd4aaf2f676f55bb5119662d6869ffcfa"
+  },
+  {
+    "id": "w1-01",
+    "approved_by": "ali",
+    "approved_at": "2026-11-28T23:19:14.972Z",
+    "sha256": "381861773c6ec70ab5e100db644a085a4d92bb76526428bfa28acf0c70592b72",
+    "note": "pre-launch rewrite, approved in thread 29 Nov"
+  },
+  {
+    "id": "w1-02",
+    "approved_by": "ali",
+    "approved_at": "2026-11-28T23:19:14.973Z",
+    "sha256": "c4960b969a03dea5cf3925588f970858dc2f6a10bf466ce68595edf8a0171db7",
+    "note": "pre-launch rewrite, approved in thread 29 Nov"
+  },
+  {
+    "id": "w1-04",
+    "approved_by": "ali",
+    "approved_at": "2026-11-28T23:19:14.973Z",
+    "sha256": "744f283d5d64c9e25c055975f9b0bee6cdcb9924f2cf42f9cd86909bebc65a4b",
+    "note": "pre-launch rewrite, approved in thread 29 Nov"
   }
 ]

@@ -23,5 +23,65 @@
     "instagram",
     "youtube"
   ],
-  "scheduled_at": "2026-12-14T22:30:00+03:00"
+  "scheduled_at": "2026-12-14T22:30:00+03:00",
+  "kinetic": [
+    {
+      "scene": "apps",
+      "stagger": 0.9,
+      "lines": [
+        "تطبيق… وتطبيق",
+        "وتطبيق… <b>وتطبيق</b>"
+      ],
+      "size": 62
+    },
+    {
+      "scene": "big",
+      "lines": [
+        "أربع",
+        "<b>تطبيقات…</b>"
+      ],
+      "size": 100
+    },
+    {
+      "scene": "apps",
+      "sad": true,
+      "lines": [
+        "ولا واحد منها",
+        "<b>مستخدمه صح</b>"
+      ],
+      "size": 64
+    },
+    {
+      "scene": "logo",
+      "lines": [
+        "هذي المشكلة",
+        "اللي خلّتنا نبدأ <b>دبّر</b>"
+      ],
+      "size": 64
+    },
+    {
+      "scene": "button",
+      "lines": [
+        "<b>زر واحد</b>، تتكلم",
+        "وكل شي يروح مكانه"
+      ],
+      "size": 62
+    },
+    {
+      "scene": "big",
+      "lines": [
+        "وانت،"
+      ],
+      "size": 110
+    },
+    {
+      "scene": "big",
+      "lines": [
+        "كم تطبيق",
+        "<b>عندك؟</b>"
+      ],
+      "size": 104
+    }
+  ],
+  "voice_file": "media/voice/w1-04.mp3"
 }
