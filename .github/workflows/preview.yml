@@ -1,6 +1,6 @@
 # Builds Dabbir in test mode for the iPhone simulator and puts it on Appetize, so it can be tried in any browser
 # (Windows too). Needs the repo secret APPETIZE_API_TOKEN (appetize.io > Account > API token). The first upload
-# creates the app; set the repo variable APPETIZE_APP_KEY to its key so later builds update the same link.
+# creates the app; set the repo variable APPETIZE_APP_KEY to its key so later builds update the same link. Free plan: limited minutes a month.
 name: preview
 on:
   push:
