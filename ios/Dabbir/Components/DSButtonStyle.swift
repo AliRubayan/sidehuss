@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// shadcn Button: default (primary), secondary, outline, ghost, destructive, plus brand for the
-/// one main action on a screen. Use with `.buttonStyle(.ds(.primary))`.
+/// Pill button. primary (saffron, the one main action), secondary, outline, ghost, destructive.
+/// Use with `.buttonStyle(.ds(.primary))`.
 struct DSButtonStyle: ButtonStyle {
-    enum Variant { case primary, secondary, outline, ghost, destructive, brand }
+    enum Variant { case primary, secondary, outline, ghost, destructive }
     enum Size { case sm, regular, lg }
 
     var variant: Variant = .primary
@@ -29,13 +29,14 @@ struct DSButtonBody: View {
             .foregroundStyle(foreground)
             .padding(.horizontal, size == .sm ? Space.s3 : Space.s4)
             .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: height)
-            .background(fill(pressed: configuration.isPressed), in: .rect(cornerRadius: Radius.md))
+            .background(fill(pressed: configuration.isPressed), in: .capsule)
             .overlay {
                 if variant == .outline {
-                    RoundedRectangle(cornerRadius: Radius.md).strokeBorder(Brand.input, lineWidth: 1)
+                    Capsule().strokeBorder(Brand.input, lineWidth: 1)
                 }
             }
-            .contentShape(.rect(cornerRadius: Radius.md))
+            .contentShape(.capsule)
+            .shadow(color: variant == .primary && isEnabled ? Brand.primary.opacity(0.35) : .clear, radius: 12, y: 6)
             .opacity(isEnabled ? 1 : 0.5)
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
             .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
@@ -45,14 +46,13 @@ struct DSButtonBody: View {
         switch size {
         case .sm: ControlHeight.sm
         case .regular: ControlHeight.regular
-        case .lg: ControlHeight.lg
+        case .lg: 52
         }
     }
 
     private var foreground: Color {
         switch variant {
         case .primary: Brand.primaryForeground
-        case .brand: Brand.brandForeground
         case .destructive: .white
         case .secondary, .outline, .ghost: Brand.foreground
         }
@@ -60,8 +60,7 @@ struct DSButtonBody: View {
 
     private func fill(pressed: Bool) -> Color {
         switch variant {
-        case .primary: Brand.primary.opacity(pressed ? 0.9 : 1)
-        case .brand: Brand.brand.opacity(pressed ? 0.9 : 1)
+        case .primary: pressed ? Brand.primaryPressed : Brand.primary
         case .secondary: Brand.secondary.opacity(pressed ? 0.8 : 1)
         case .destructive: Brand.destructive.opacity(pressed ? 0.9 : 1)
         case .outline: pressed ? Brand.accent : Brand.inputFill
@@ -79,7 +78,6 @@ extension ButtonStyle where Self == DSButtonStyle {
 #Preview {
     VStack(spacing: Space.s3) {
         Button("تمّ") {}.buttonStyle(.ds(.primary, size: .lg, fullWidth: true))
-        Button("أوافق وأبدأ") {}.buttonStyle(.ds(.brand, size: .lg, fullWidth: true))
         Button("ثانوي") {}.buttonStyle(.ds(.secondary))
         Button("إطار") {}.buttonStyle(.ds(.outline))
         Button("شفاف") {}.buttonStyle(.ds(.ghost))

@@ -1,16 +1,19 @@
 import SwiftUI
 import DabbirCore
 
-/// The Dabbir design system: shadcn/ui, dark and neutral. Same tokens as `brand/ds/dabbir-ds.css`,
-/// so the iPhone app and the prototype look the same. Grey does the work; saffron is the one accent.
+/// The Dabbir design system v4: shadcn/ui, dark and neutral, with pill buttons and a saffron primary.
+/// Same tokens as `brand/ds/dabbir-ds.css`, so the iPhone app and the prototype look the same.
+/// Saffron is for the one main action and the selected choice. Choices are small pills, never big boxes.
 enum Brand {
     // Base
     static let background = Color(hex: 0x0A0A0A)
     static let foreground = Color(hex: 0xFAFAFA)
     static let card = Color(hex: 0x171717)
-    static let primary = Color(hex: 0xE5E5E5)
+    static let primary = Color(hex: 0xF5A524)
+    static let primaryPressed = Color(hex: 0xE09612)
     static let primaryForeground = Color(hex: 0x171717)
     static let secondary = Color(hex: 0x262626)
+    static let mutedBackground = Color(hex: 0x262626)
     static let mutedForeground = Color(hex: 0xA1A1A1)
     static let accent = Color(hex: 0x262626)
     static let destructive = Color(hex: 0xFF6467)

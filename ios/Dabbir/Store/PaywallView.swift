@@ -23,7 +23,7 @@ struct PaywallView: View {
                     Text("دبّر").font(.ds(.display)).foregroundStyle(Brand.foreground)
                     Text("برو").font(.ds(.label)).foregroundStyle(Brand.brandForeground)
                         .padding(.horizontal, Space.s2).padding(.vertical, 2)
-                        .background(Brand.brand, in: .rect(cornerRadius: Radius.md))
+                        .background(Brand.brand, in: .capsule)
                 }
                 Text(pitch).font(.ds(.body)).foregroundStyle(Brand.mutedForeground)
             }
