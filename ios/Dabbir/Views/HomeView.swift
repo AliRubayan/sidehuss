@@ -8,6 +8,7 @@ struct HomeView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var phase
     @Environment(Store.self) private var store
+    @Environment(Session.self) private var session
     @Query(sort: \Entry.createdAt, order: .reverse) private var entries: [Entry]
 
     @State private var listener = SpeechListener()
@@ -19,6 +20,7 @@ struct HomeView: View {
     @State private var problem: String?
     @State private var now = Date()
     @State private var showPaywall = false
+    @State private var showAccount = false
     @State private var paywallReason = PaywallView.Reason.notes
     @FocusState private var typing: Bool
 
@@ -28,6 +30,14 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
+                HStack {
+                    Text("دبّر").font(.readex(22, .bold)).foregroundStyle(Brand.ink)
+                    Spacer()
+                    Button { showAccount = true } label: {
+                        Image(systemName: "person.crop.circle").font(.system(size: 24)).foregroundStyle(Brand.soft).frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("حسابي")
+                }
                 PrayerCard(day: clock.day, now: now)
 
                 VStack(spacing: 10) {
@@ -62,6 +72,7 @@ struct HomeView: View {
         .background(Brand.background.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) { typeBar }
         .sheet(isPresented: $showPaywall) { PaywallView(reason: paywallReason) }
+        .sheet(isPresented: $showAccount) { AccountSheet() }
         .onAppear { clock.locate() }
         .onReceive(tick) { now = $0; clock.refresh(now: $0) }
         .onChange(of: phase) { _, p in if p == .active { now = Date(); clock.refresh() } }
@@ -140,10 +151,12 @@ struct HomeView: View {
         Task {
             defer { routing = false }
             do {
-                let items = try await router.route(text)
+                let items = try await router.route(text, token: session.token)
                 if !store.isPro { FreeQuota.use() }
                 if items.isEmpty { problem = "ما فهمتها، جرّب تقولها بطريقة ثانية" }
                 drafts.append(contentsOf: items)
+            } catch NoteRouter.Failure.signedOut {
+                session.signOut()
             } catch {
                 problem = error.localizedDescription
             }
