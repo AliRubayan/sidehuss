@@ -7,6 +7,9 @@ on:
 concurrency: { group: deploy, cancel-in-progress: true }
 jobs:
   deploy:
+    # Deploys from the original repo, or from any copy (e.g. AliRubayan/sidehuss) once its
+    # secrets are added and the repo variable DEPLOY_FROM_HERE is set to true.
+    if: github.repository == 'AliRubayan/testingMynewproject' || vars.DEPLOY_FROM_HERE == 'true'
     runs-on: ubuntu-latest
     environment: CLOUDFLARE_API_TOKEN
     env:

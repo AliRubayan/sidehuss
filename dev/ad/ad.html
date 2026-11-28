@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:D;src:url(file:///usr/share/fonts/opentype/inter/InterDisplay-Bold.otf)}
+@font-face{font-family:DM;src:url(file:///usr/share/fonts/opentype/inter/InterDisplay-Medium.otf)}
+@font-face{font-family:AR;src:url(file:///usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#F4F4F8;color:#0B0B12}
+.stage{position:absolute;inset:0;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(10px)}
+h1{position:absolute;left:90px;right:90px;top:170px;font:84px/1.04 D;letter-spacing:-2.5px}
+p.sub{position:absolute;left:90px;right:120px;top:0;font:40px/1.3 DM;color:#55556A;letter-spacing:-.4px}
+.phone{position:absolute;left:50%;width:640px;height:1381px;margin-left:-320px;border-radius:84px;background:#0B0B12;padding:16px;box-shadow:0 40px 90px rgba(20,20,60,.22)}
+.phone img{width:608px;height:1316px;border-radius:70px;display:block}
+.hook{position:absolute;left:90px;top:520px;font:150px/1.02 D;letter-spacing:-5px}
+.hook span{display:block}
+.end{background:radial-gradient(circle at 50% 38%,#3A9E6E,#1F6F49 70%)}
+</style></head><body>
+<div class="stage" id="st"></div>
+<script>
+const SH='shots/';
+const ease=x=>x<=0?0:x>=1?1:1-Math.pow(1-x,3);
+const io=x=>x<=0?0:x>=1?1:x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const k=(t,a,b)=>ease((t-a)/(b-a));
+const FEAT=[
+ {img:'today.jpg',c:'#5856D6',h:'Your whole day<br>on one screen.',s:'Gym, study and food rings, and one tap for what to do next.'},
+ {img:'calendar.jpg',c:'#B38A2E',h:'Planned around<br>the five prayers.',s:'Classes, study and gym fit into the gaps between prayer times.'},
+ {img:'workout2.jpg',c:'#5856D6',h:'A coach that<br>adapts every set.',s:'Plans for every level. Weights go up when you\'re ready.'},
+ {img:'food.jpg',c:'#22B07D',h:'Type what you ate.<br>In Arabic.',s:'Calories from Saudi food tables, kabsa included.'},
+ {img:'focus2.jpg',c:'#D9467A',h:'Focus for real.<br>Grow a palm.',s:'Flip your phone face down. Leave the app and the palm wilts.'},
+ {img:'money2.jpg',c:'#0EA5B7',h:'See where your<br>money went.',s:'Upload a bank statement. Spending is sorted for you.'},
+];
+const st=document.getElementById('st');
+function feature(f,t,D){
+  const a=k(t,0,.55), b=k(t,.15,.7), ph=k(t,.1,.9), drift=io(t/D)*40;
+  const blob=.85+.15*ease(t/1.2);
+  st.className='stage'; st.style.background='#F4F4F8';
+  st.innerHTML=`<div class="blob" style="width:1100px;height:1100px;left:-10px;top:760px;background:${f.c};opacity:.16;transform:scale(${blob})"></div>
+  <h1 style="opacity:${a};transform:translateY(${(1-a)*40}px)">${f.h}</h1>
+  <p class="sub" style="top:375px;opacity:${b};transform:translateY(${(1-b)*30}px)">${f.s}</p>
+  <div class="phone" style="top:${560+(1-ph)*700-drift}px"><img src="${SH+f.img}"></div>`;
+}
+function hook(t){
+  const W=[['Gym.','#5856D6'],['Study.','#D9467A'],['Food.','#22B07D'],['Prayer.','#B38A2E'],['Money.','#0EA5B7']];
+  const out=k(t,2.45,2.8), inn=k(t,2.75,3.25);
+  st.className='stage'; st.style.background='#F4F4F8';
+  st.innerHTML=`<div class="hook" style="opacity:${1-out};transform:translateY(${-out*60}px)">${W.map((w,i)=>{const v=k(t,.15+i*.36,.55+i*.36);return `<span style="color:${w[1]};opacity:${v};transform:translateX(${(1-v)*-50}px)">${w[0]}</span>`}).join('')}</div>
+  <div class="hook" style="top:700px;opacity:${inn};transform:translateY(${(1-inn)*60}px)">All in one<br><span style="color:#5856D6">routine.</span></div>`;
+}
+function end(t){
+  const a=k(t,0,.7), b=k(t,.35,1), c=k(t,.7,1.3), d=k(t,1,1.6);
+  st.className='stage end'; st.style.background='';
+  st.innerHTML=`<img src="../../public/icons/icon-512.png" style="position:absolute;left:50%;top:360px;width:420px;height:420px;margin-left:-210px;border-radius:96px;box-shadow:0 30px 80px rgba(0,0,0,.3);opacity:${a};transform:scale(${.85+.15*a})">
+  <div style="position:absolute;left:0;right:0;top:860px;text-align:center;color:#fff;font:150px/1 D;letter-spacing:-5px;opacity:${b};transform:translateY(${(1-b)*30}px)">Routine</div>
+  <div style="position:absolute;left:0;right:0;top:1040px;text-align:center;color:#CFF2DE;font:84px/1.2 AR;direction:rtl;opacity:${b}">روتين</div>
+  <div style="position:absolute;left:0;right:0;top:1240px;text-align:center;color:#fff;font:46px/1.35 DM;opacity:${c}">Gym, study, food, prayer and money.<br>Free, on any phone.</div>
+  <div style="position:absolute;left:50%;top:1500px;transform:translateX(-50%) translateY(${(1-d)*20}px);opacity:${d};background:#fff;color:#1F6F49;font:44px/1 D;padding:34px 56px;border-radius:999px;white-space:nowrap;letter-spacing:-.5px">routine-87v.pages.dev</div>`;
+}
+window.SCENES=[{n:'hook',d:3.6},...FEAT.map((f,i)=>({n:'f'+i,d:4.2})),{n:'end',d:4.6}];
+window.render=(i,t)=>{ const s=SCENES[i]; if(s.n==='hook') hook(t); else if(s.n==='end') end(t); else feature(FEAT[+s.n.slice(1)],t,s.d);
+  return Promise.all([...document.images].map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r})));
+};
+</script></body></html>
