@@ -5,8 +5,9 @@
 
 import { FOODS, PORTIONS } from "../../lib/foods.js";
 import { authRoutes, currentUser, gz, gunz } from "../../lib/auth.js";
+import { routePrompt, normalizeRouted } from "../../lib/route.js";
 const VER = "0.12.0";
-const LIMITS = { ai: 150, feedback: 20, ch: 600, mail: 30, push: 300, auth: 120, log: 60 }; // per IP per day (soft)
+const LIMITS = { note: 80, ai: 150, feedback: 20, ch: 600, mail: 30, push: 300, auth: 120, log: 60 }; // per IP per day (soft)
 const MAX_BODY = 7 * 1024 * 1024;
 
 export async function onRequest(ctx) {
@@ -77,6 +78,15 @@ export async function onRequest(ctx) {
       const day = Date.now() - 864e5, q = (sql, ...a) => env.DB.prepare(sql).bind(...a).first();
       return json({ users: (await q("SELECT COUNT(*) n FROM users")).n, active24h: (await q("SELECT COUNT(*) n FROM users WHERE last_seen > ?", day)).n, synced24h: (await q("SELECT COUNT(*) n FROM docs WHERE updated > ?", day)).n,
         errors24h: (await q("SELECT COUNT(*) n FROM errors WHERE at > ?", day)).n, lastErrors: (await env.DB.prepare("SELECT at, ver, view, msg FROM errors ORDER BY id DESC LIMIT 30").all()).results });
+    }
+
+    // ---------- Dabbir iPhone app: one voice note -> food / gym / task / expense ----------
+    // The phone does speech-to-text on the device; only the note's text arrives here. Limit is per install, not per IP.
+    if (method === "POST" && path === "note") {
+      if (!env.DEEPSEEK_API_KEY) return err(503, "ai_off", "الذكاء الاصطناعي مو مفعّل بعد");
+      const dev = clip(request.headers.get("x-dabbir-install"), 64).replace(/[^\w-]/g, "");
+      if (!(await limit(env, dev ? "i:" + dev : ip, "note"))) return err(429, "limit", "وصلت حد اليوم، جرّب بكرة");
+      return json(await aiNote(env, body));
     }
 
     // ---------- AI ----------
@@ -336,6 +346,18 @@ PORTIONS: ${JSON.stringify(Object.fromEntries(Object.entries(PORTIONS).map(([k, 
   if (!parts.length) throw pub(422, "food_none", "ما فهمنا الأكل، جرّب تكتبه بطريقة ثانية");
   const sum = k => parts.reduce((a, p) => a + p[k], 0);
   return { name: clip(text, 40), kcal: sum("kcal"), protein: sum("protein"), carbs: sum("carbs"), fat: sum("fat"), parts, note: clip(out.note, 140), grounded: parts.filter(p => !p.ai).length / parts.length };
+}
+
+async function aiNote(env, b) {
+  const text = clip(b && b.text, 600); if (!text) throw pub(400, "empty", "ما وصلنا كلام");
+  const out = await deepseek(env, [{ role: "system", content: routePrompt({ today: dateOk(b.today) || today(), weekday: clip(b.weekday, 12) }) }, { role: "user", content: text }], 700);
+  const items = normalizeRouted(out, text);
+  // food is grounded in our checked food list (same as the web app), one cached lookup per dish
+  await Promise.all(items.filter(i => i.kind === "food").slice(0, 4).map(async it => {
+    try { const f = await aiFood(env, { text: it.what }); Object.assign(it, { kcal: f.kcal, protein: f.protein, carbs: f.carbs, fat: f.fat, est: f.grounded < 1, src: (f.parts[0] || {}).src || null }); }
+    catch (e) { Object.assign(it, { kcal: null, est: true }); }
+  }));
+  return { items, ver: VER };
 }
 
 async function aiChat(env, b) {
