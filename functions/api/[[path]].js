@@ -398,7 +398,7 @@ PORTIONS: ${JSON.stringify(Object.fromEntries(Object.entries(PORTIONS).map(([k, 
 async function aiNote(env, b) {
   const text = clip(b && b.text, 600); if (!text) throw pub(400, "empty", "ما وصلنا كلام");
   const out = await aiFor("aiNote", env, [{ role: "system", content: routePrompt({ today: dateOk(b.today) || today(), weekday: clip(b.weekday, 12) }) }, { role: "user", content: text }], 700);
-  const items = normalizeRouted(out, text);
+  const items = normalizeRouted(out, text, dateOk(b.today) || today());
   // food is grounded in our checked food list (same as the web app), one cached lookup per dish
   await Promise.all(items.filter(i => i.kind === "food").slice(0, 4).map(async it => {
     try { const f = await aiFood(env, { text: it.what }); Object.assign(it, { kcal: f.kcal, protein: f.protein, carbs: f.carbs, fat: f.fat, est: f.parts.some(p => p.est), src: (f.parts[0] || {}).src || null }); }
