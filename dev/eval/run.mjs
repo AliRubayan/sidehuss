@@ -32,7 +32,7 @@ export function score(c, items) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   if (!P.key) { console.error("set AI_KEY or DEEPSEEK_API_KEY"); process.exit(1); }
   const T = { kinds: 0, full: 0, wrongAmount: 0, moneyAsFood: 0, aw: 0, ar: 0 }, bad = [], raw = [];
-  let inTok = 0, outTok = 0, ms = 0;
+  let inTok = 0, outTok = 0, ms = 0; const errs = {};
   for (const c of cases) {
     const t0 = Date.now(); let out = {}, j = {};
     for (let tries = 0; tries < 3; tries++) {
@@ -40,8 +40,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         const r = await fetch(P.base + "/chat/completions", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + P.key },
           body: JSON.stringify({ model: P.model, temperature: 0, max_tokens: 1300, ...(/gpt-oss/.test(P.model) ? { reasoning_effort: "low" } : {}), response_format: { type: "json_object" },
             messages: [{ role: "system", content: sys }, { role: "user", content: c.t }] }) });
-        j = await r.json(); out = JSON.parse(j.choices[0].message.content); break;
-      } catch (e) { await new Promise(r => setTimeout(r, 1500)); }
+        j = await r.json(); if (!r.ok) throw new Error(`HTTP ${r.status}: ${j.error?.message || JSON.stringify(j).slice(0, 160)}`);
+        out = JSON.parse(j.choices[0].message.content); break;
+      } catch (e) { if (tries === 2) errs[e.message] = (errs[e.message] || 0) + 1; await new Promise(r => setTimeout(r, 1500)); }
     }
     ms += Date.now() - t0; inTok += j.usage?.prompt_tokens || 0; outTok += j.usage?.completion_tokens || 0; raw.push({ t: c.t, out });
     const items = normalizeRouted(out, c.t), s = score(c, items);
@@ -49,6 +50,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (!s.fieldsOk) bad.push(`${c.t}\n      got  ${JSON.stringify(items.map(({ said, ...i }) => i))}\n      want ${JSON.stringify(c.want)}`);
   }
   const n = cases.length, pct = x => (x / n * 100).toFixed(1) + "%";
+  if (Object.keys(errs).length) console.log("API errors:", JSON.stringify(errs));
   console.log(`${P.model} on ${n} notes: right type ${pct(T.kinds)}, fully right ${pct(T.full)}, money amounts right ${T.ar}/${T.aw}, wrong amounts saved ${T.wrongAmount}, money filed as food ${T.moneyAsFood}`);
   console.log(`avg ${Math.round(ms / n)} ms, ${Math.round(inTok / n)} in + ${Math.round(outTok / n)} out tokens per note`);
   bad.forEach(b => console.log("  ✗ " + b));
