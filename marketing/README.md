@@ -2,10 +2,11 @@
 
 ## The machine
 1. **Script**: Claude writes `scripts/<id>.json` (hook, Najdi voiceover, caption, b-roll prompts).
-2. **Render**: `studio/make.mjs` (or the `studio` workflow): ElevenLabs voice → Higgsfield b-roll (pay per use, cached) + real app screen recordings → ffmpeg vertical video with Arabic captions and the saffron end card → draft in `queue/`.
-3. **Review**: ali watches the draft in the project thread and says approved / not approved.
-4. **Lock**: the approval line (hash of the exact video + caption) goes into `approvals.json`.
-5. **Post**: the hourly `autopost` workflow posts only locked, due items. Dry-run until `AUTOPOST_LIVE=true`.
+2. **Gate 1, script**: every day Claude sends ali 2 ideas + scripts (hook, voiceover, Higgsfield prompts, caption). ali edits, approves or refuses. Only approved scripts (hash in `script-approvals.json`, `make.mjs approve-script <id>`) can use paid voice or Higgsfield.
+3. **Render**: `studio/make.mjs` (or the `studio` workflow): ElevenLabs voice → Higgsfield b-roll (pay per use, cached) + real app screen recordings → ffmpeg vertical video with Arabic captions and the saffron end card → draft in `queue/`.
+4. **Gate 2, video**: ali watches the draft in the project thread and says approved / not approved.
+5. **Lock**: the approval line (hash of the exact video + caption) goes into `approvals.json`.
+6. **Post**: the hourly `autopost` workflow posts only locked, due items. Dry-run until `AUTOPOST_LIVE=true`.
 
 Without keys, `make.mjs` renders a silent preview so layout can be checked for free.
 

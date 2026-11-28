@@ -9,6 +9,7 @@
 // real app screen recordings go there. With no clips, a branded night background is used.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -87,8 +88,22 @@ function ass(hook, caps, total) {
   return head + ev.join('\n') + '\n';
 }
 
+// Gate 1: ali approves the idea + script before any paid step (voice, Higgsfield) runs.
+export function scriptHash(s) {
+  return createHash('sha256').update(JSON.stringify({ hook: s.hook, vo: s.vo, broll: s.broll || [], caption: s.caption })).digest('hex');
+}
+export function scriptApproved(s) {
+  const f = join(M, 'script-approvals.json');
+  const list = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : [];
+  return list.some(a => a.id === s.id && a.approved_by === 'ali' && a.sha256 === scriptHash(s));
+}
+
 export async function make(id) {
   const s = JSON.parse(readFileSync(join(M, 'scripts', `${id}.json`), 'utf8'));
+  if (!scriptApproved(s)) {
+    if (process.env.ELEVENLABS_API_KEY || process.env.HF_API_KEY_ID) throw new Error(`${id}: script not approved by ali (or changed since): no paid render`);
+    delete process.env.ELEVENLABS_API_KEY; // silent layout preview only
+  }
   mkdirSync(OUT, { recursive: true }); mkdirSync(TMP, { recursive: true });
   const mp3 = join(TMP, `${id}.mp3`), v = await voice(s.vo, mp3), total = dur(mp3);
   writeFileSync(join(TMP, `${id}.ass`), ass(s.hook, captions(s.vo, total), total));
@@ -127,7 +142,12 @@ export async function make(id) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const a = process.argv[2];
-  if (!a) { console.error('usage: make.mjs <id>|all'); process.exit(1); }
+  if (!a) { console.error('usage: make.mjs <id>|all|approve-script <id>'); process.exit(1); }
+  if (a === 'approve-script') {
+    const id = process.argv[3], s = JSON.parse(readFileSync(join(M, 'scripts', `${id}.json`), 'utf8'));
+    console.log(JSON.stringify({ id, approved_by: 'ali', approved_at: new Date().toISOString(), sha256: scriptHash(s) }));
+    process.exit(0);
+  }
   const ids = a === 'all' ? readdirSync(join(M, 'scripts')).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)) : [a];
   for (const id of ids) console.log(await make(id));
 }
