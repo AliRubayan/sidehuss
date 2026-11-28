@@ -39,7 +39,7 @@ struct HomeView: View {
                     .accessibilityLabel("حسابي")
                 }
                 if AppMode.demo {
-                    Text("وضع التجربة: الترتيب على الجوال بدون ذكاء اصطناعي، والسعرات تطلع في النسخة الحقيقية")
+                    Text("نسخة تجربة")
                         .font(.readex(12)).foregroundStyle(Brand.soft).multilineTextAlignment(.center)
                 }
                 PrayerCard(day: clock.day, now: now)
@@ -157,8 +157,9 @@ struct HomeView: View {
             do {
                 let items: [RoutedItem]
                 if AppMode.demo {
-                    try? await Task.sleep(for: .milliseconds(400))
-                    items = LocalRouter.route(text)
+                    // real AI on the server when it answers; simple on-phone rules when it doesn't
+                    if let real = try? await router.route(text, token: session.token) { items = real }
+                    else { items = LocalRouter.route(text); problem = "السيرفر ما رد، رتّبتها بطريقة بسيطة" }
                 } else {
                     items = try await router.route(text, token: session.token)
                 }

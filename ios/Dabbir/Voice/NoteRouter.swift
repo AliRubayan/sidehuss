@@ -18,12 +18,13 @@ struct NoteRouter {
     var base: URL = API.base
 
     func route(_ text: String, token: String?, now: Date = Date()) async throws -> [RoutedItem] {
-        guard let token else { throw Failure.signedOut }
+        guard token != nil || AppMode.demo else { throw Failure.signedOut }
         var req = URLRequest(url: base.appending(path: "note"))
         req.httpMethod = "POST"
         req.timeoutInterval = 20
         req.setValue("application/json", forHTTPHeaderField: "content-type")
-        req.setValue("Bearer \(token)", forHTTPHeaderField: "authorization")
+        if let token { req.setValue("Bearer \(token)", forHTTPHeaderField: "authorization") }
+        if AppMode.demo { req.setValue(DemoInstall.id, forHTTPHeaderField: "x-dabbir-demo") }
         let day = DateFormatter()
         day.calendar = Calendar(identifier: .gregorian)
         day.locale = Locale(identifier: "en_US_POSIX")
@@ -43,5 +44,16 @@ struct NoteRouter {
             throw Failure.server(msg ?? "صار خطأ، جرّب مرة ثانية")
         }
         return try JSONDecoder().decode(NoteResponse.self, from: data).items
+    }
+}
+
+/// Test builds only: a random id per install for the server's test caps.
+enum DemoInstall {
+    static var id: String {
+        let key = "dabbir.demo.install"
+        if let v = UserDefaults.standard.string(forKey: key) { return v }
+        let v = UUID().uuidString
+        UserDefaults.standard.set(v, forKey: key)
+        return v
     }
 }
