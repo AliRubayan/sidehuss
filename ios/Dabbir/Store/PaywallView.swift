@@ -49,7 +49,7 @@ struct PaywallView: View {
                 Spacer()
                 Link("الشروط", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
                 Text("·").foregroundStyle(Brand.soft)
-                Link("الخصوصية", destination: URL(string: Bundle.main.object(forInfoDictionaryKey: "DabbirPrivacyURL") as? String ?? "https://routine-87v.pages.dev/privacy.html")!)
+                Link("الخصوصية", destination: Consent.privacyURL)
             }
             .font(.readex(13)).foregroundStyle(Brand.soft)
             Text("يتجدد تلقائياً. تقدر تلغيه أي وقت من إعدادات حسابك في أبل.")

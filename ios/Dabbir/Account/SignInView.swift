@@ -86,7 +86,7 @@ struct AccountSheet: View {
                 }
                 Section {
                     Button("سجّل خروج") { session.signOut(); dismiss() }
-                    Button("احذف حسابي", role: .destructive) { confirmDelete = true }
+                    Button("اسحب موافقتي واحذف حسابي", role: .destructive) { confirmDelete = true }
                 }
                 if let m = session.message { Text(m).foregroundStyle(Brand.saffron) }
             }

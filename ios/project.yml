@@ -36,6 +36,7 @@ targets:
         NSLocationWhenInUseUsageDescription: نحسب أوقات الصلاة لمدينتك. موقعك ما يطلع من جوالك.
         ITSAppUsesNonExemptEncryption: false
         DabbirAPIBase: https://routine-87v.pages.dev/api
+        DabbirPrivacyURL: https://routine-87v.pages.dev/privacy.html
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.dabbir.app

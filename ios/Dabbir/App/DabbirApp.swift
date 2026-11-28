@@ -5,11 +5,13 @@ import SwiftUI
 struct DabbirApp: App {
     @State private var store = Store()
     @State private var session = Session()
+    @AppStorage(Consent.key) private var consentAt: Double = 0
 
     var body: some Scene {
         WindowGroup {
             Group {
-                if session.signedIn { HomeView() } else { SignInView() }
+                // consent first, then sign in, then the app
+                if consentAt == 0 { ConsentView() } else if session.signedIn { HomeView() } else { SignInView() }
             }
                 // Arabic first: right-to-left and Arabic wording even if the phone is set to English.
                 .environment(\.layoutDirection, .rightToLeft)
