@@ -7,7 +7,8 @@ import { FOODS, PORTIONS } from "../../lib/foods.js";
 import { authRoutes, currentUser, gz, gunz } from "../../lib/auth.js";
 import { routePrompt, normalizeRouted, guessCat, EXPENSE_CATS } from "../../lib/route.js";
 import { CAT_PROMPT, merchantCat } from "../../lib/statement.js";
-const VER = "0.12.0";
+import { gramsFromWords, nutritionFor } from "../../lib/portion.js";
+const VER = "0.12.1";
 const LIMITS = { statement: 10, note: 80, demo: 300, demoDev: 40, ai: 150, feedback: 20, ch: 600, mail: 30, push: 300, auth: 120, log: 60 }; // per IP per day (soft)
 const MAX_BODY = 7 * 1024 * 1024;
 
@@ -352,24 +353,30 @@ async function aiFoodFresh(env, text) {
   const out = await aiFor("aiFoodFresh", env, [
     { role: "system", content: `You log food described in Saudi Arabic. Split the text into separate food items. For each item:
 - If one of the CANDIDATES is the same food, return its "id" and the amount: either "units" (how many of its "unit") or "grams". Use the PORTIONS dictionary to turn words like صحن، ربع دجاج، رغيف، حبة into grams. If no amount is given assume one normal portion (a restaurant plate of rice dish ≈ 400 g).
-- Only if NO candidate fits, set "id":null and give your best estimate for the whole item in "est":{"kcal","p","c","f"}.
-Never change the numbers of a candidate. Return JSON only:
-{"items":[{"said":"words for this item","id":"candidate id or null","units":number|null,"grams":number|null,"est":null|{"kcal":int,"p":int,"c":int,"f":int}}],"note":"one short Arabic sentence about what you assumed"}
+- If NO candidate is the same food, set "id":null. Never write calories or macros yourself.
+Return JSON only:
+{"items":[{"said":"words for this item","id":"candidate id or null","units":number|null,"grams":number|null}],"note":"one short Arabic sentence about what you assumed"}
 - If the user names a household measure that appears in a candidate's "pp" list (e.g. ملعقة كبيرة، كوب، حبة وسط), use that entry's grams × the count.
 CANDIDATES: ${JSON.stringify(cands.map(f => ({ id: f.id, name: f.ar[0], unit: f.unit, g: f.g, kcal: f.kcal, ...(f.pp ? { pp: f.pp } : {}) })))}
 PORTIONS: ${JSON.stringify(Object.fromEntries(Object.entries(PORTIONS).map(([k, v]) => [k, v.g ?? ("x" + v.x)])))}` },
     { role: "user", content: text }
   ], 700);
-  const byId = Object.fromEntries(FOODS.map(f => [f.id, f])), r = v => Math.max(0, Math.round(+v || 0));
+  // The AI only says WHICH food. Every number is code: the food's checked values × grams.
+  // Grams come from the user's own words (gramsFromWords); only when the words say no amount do we use the
+  // AI's reading of a portion word, and failing that one normal portion. Nothing fits our list → no numbers.
+  const byId = Object.fromEntries(FOODS.map(f => [f.id, f]));
   const parts = (Array.isArray(out.items) ? out.items : []).slice(0, 8).map(it => {
-    let f = it.id && byId[it.id];
-    if (!f && !it.est && it.said) f = foodCandidates(it.said)[0] || null;
-    if (f) { const k = +it.grams && f.g ? (+it.grams) / f.g : Math.max(.1, Math.min(20, +it.units || 1)); return { n: f.ar[0], kcal: r(f.kcal * k), protein: r(f.p * k), carbs: r(f.c * k), fat: r(f.f * k), src: f.src, est: !!f.est, amt: +it.grams ? Math.round(+it.grams) + " غ" : (Math.round(k * 10) / 10) + " × " + f.unit }; }
-    const e = it.est || {}; return { n: clip(it.said, 30) || "أكلة", kcal: r(e.kcal), protein: r(e.p), carbs: r(e.c), fat: r(e.f), src: null, est: true, ai: true };
-  }).filter(p => p.kcal || p.protein);
-  if (!parts.length) throw pub(422, "food_none", "ما فهمنا الأكل، جرّب تكتبه بطريقة ثانية");
+    const f = (it.id && byId[it.id]) || (it.said ? foodCandidates(it.said)[0] : null);
+    if (!f) return null;
+    const said = clip(it.said, 120) || text;
+    let grams = gramsFromWords(said, f), how = "words";
+    if (grams == null) { const ai = +it.grams || (+it.units ? +it.units * f.g : 0); grams = ai >= 1 && ai <= 5000 ? Math.round(ai) : null; how = "ai_portion"; }
+    if (grams == null) { grams = f.g >= 100 ? 350 : f.g; how = "default"; }
+    return { n: f.ar[0], ...nutritionFor(f, grams), grams, how, src: f.src, est: !!f.est || how !== "words", amt: grams + " غ" };
+  }).filter(Boolean);
+  if (!parts.length) throw pub(422, "food_none", "ما لقينا هالأكلة في قائمتنا، جرّب اسم ثاني");
   const sum = k => parts.reduce((a, p) => a + p[k], 0);
-  return { name: clip(text, 40), kcal: sum("kcal"), protein: sum("protein"), carbs: sum("carbs"), fat: sum("fat"), parts, note: clip(out.note, 140), grounded: parts.filter(p => !p.ai).length / parts.length };
+  return { name: clip(text, 40), kcal: sum("kcal"), protein: sum("protein"), carbs: sum("carbs"), fat: sum("fat"), parts, note: clip(out.note, 140), grounded: 1 };
 }
 
 async function aiNote(env, b) {
@@ -378,7 +385,7 @@ async function aiNote(env, b) {
   const items = normalizeRouted(out, text);
   // food is grounded in our checked food list (same as the web app), one cached lookup per dish
   await Promise.all(items.filter(i => i.kind === "food").slice(0, 4).map(async it => {
-    try { const f = await aiFood(env, { text: it.what }); Object.assign(it, { kcal: f.kcal, protein: f.protein, carbs: f.carbs, fat: f.fat, est: f.grounded < 1, src: (f.parts[0] || {}).src || null }); }
+    try { const f = await aiFood(env, { text: it.what }); Object.assign(it, { kcal: f.kcal, protein: f.protein, carbs: f.carbs, fat: f.fat, est: f.parts.some(p => p.est), src: (f.parts[0] || {}).src || null }); }
     catch (e) { Object.assign(it, { kcal: null, est: true }); }
   }));
   return { items, ver: VER };

@@ -14,7 +14,13 @@ assert.equal(kinds(r), "food,expense"); assert.equal(r[1].amount, 25);
 r = normalizeRouted({ items: [{ kind: "food", what: "كبسة دجاج", said: "تغديت كبسة دجاج" }] }, "تغديت كبسة دجاج");
 assert.equal(kinds(r), "food");
 // gym + task + bad values dropped
-r = normalizeRouted({ items: [{ kind: "gym", exercise: "سكوات", sets: 3, reps: "٨", kg: 80 }, { kind: "task", title: "تسليم التقرير", due: "2026-11-29", time: "9am" }, { kind: "expense", amount: -4 }, { kind: "x" }] }, "سكوات وذكرني");
+r = normalizeRouted({ items: [{ kind: "gym", exercise: "سكوات", sets: 3, reps: "٨", kg: 80 }, { kind: "task", title: "تسليم التقرير", due: "2026-11-29", time: "9am" }, { kind: "expense", amount: -4 }, { kind: "x" }] }, "سكوات ٣ جولات ٨ عدات ٨٠ كيلو وذكرني");
 assert.equal(kinds(r), "gym,task"); assert.equal(r[0].reps, 8); assert.equal(r[1].time, null);
 assert.ok(saysAte("شربت موية")); assert.ok(!saysAte("شريت قهوة"));
 console.log("route ok");
+// gym numbers nobody said are dropped (the AI never invents a number the user sees)
+r = normalizeRouted({ items: [{ kind: "gym", exercise: "سكوات", sets: 3, reps: 10, kg: 60, said: "لعبت سكوات ثلاث جولات" }] }, "لعبت سكوات ثلاث جولات");
+assert.equal(r[0].sets, 3); assert.equal(r[0].reps, null); assert.equal(r[0].kg, null);
+r = normalizeRouted({ items: [{ kind: "gym", exercise: "بنش", sets: 4, reps: 8, kg: 80, said: "بنش ٤ جولات ٨ عدات ثمانين كيلو" }] }, "بنش ٤ جولات ٨ عدات ثمانين كيلو");
+assert.equal(r[0].sets, 4); assert.equal(r[0].reps, 8); assert.equal(r[0].kg, 80);
+console.log("gym numbers ok");
