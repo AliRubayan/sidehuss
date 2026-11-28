@@ -63,6 +63,7 @@ final class Session {
         }
         Keychain.delete()
         self.token = nil
+        Consent.withdraw()
         return true
     }
 
