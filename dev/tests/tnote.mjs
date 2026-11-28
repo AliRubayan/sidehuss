@@ -19,3 +19,10 @@ assert.equal((await r.json()).items[0].kind, "expense");
 for (let i = 0; i < 40; i++) await post("/api/note", { text: "x" }, { "x-dabbir-demo": "install-2" });
 r = await post("/api/note", { text: "x" }, { "x-dabbir-demo": "install-2" }); assert.equal(r.status, 429, "per-install demo cap");
 console.log("demo ok");
+// bank statement text -> spending lines with categories
+r = await post("/api/statement", { text: "Al Rajhi statement ... HUNGERSTATION -48 ... SALARY +3000 ... PANDA -210.50" }, { "x-dabbir-demo": "install-3" });
+assert.equal(r.status, 200); const st = await r.json();
+assert.equal(st.txs.length, 3); assert.equal(st.spent, 258.5);
+assert.equal(st.txs.find(t => t.what === "هنقرستيشن").cat, "food"); assert.equal(st.txs.find(t => !t.out).cat, null);
+r = await post("/api/statement", { text: "x" }); assert.equal(r.status, 401, "statement needs sign-in or test build");
+console.log("statement ok");

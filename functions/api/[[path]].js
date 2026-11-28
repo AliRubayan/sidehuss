@@ -5,9 +5,9 @@
 
 import { FOODS, PORTIONS } from "../../lib/foods.js";
 import { authRoutes, currentUser, gz, gunz } from "../../lib/auth.js";
-import { routePrompt, normalizeRouted } from "../../lib/route.js";
+import { routePrompt, normalizeRouted, guessCat } from "../../lib/route.js";
 const VER = "0.12.0";
-const LIMITS = { note: 80, demo: 300, demoDev: 40, ai: 150, feedback: 20, ch: 600, mail: 30, push: 300, auth: 120, log: 60 }; // per IP per day (soft)
+const LIMITS = { statement: 10, note: 80, demo: 300, demoDev: 40, ai: 150, feedback: 20, ch: 600, mail: 30, push: 300, auth: 120, log: 60 }; // per IP per day (soft)
 const MAX_BODY = 7 * 1024 * 1024;
 
 export async function onRequest(ctx) {
@@ -95,6 +95,19 @@ export async function onRequest(ctx) {
       }
       if (!(await limit(env, "u:" + me.id, "note"))) return err(429, "limit", "وصلت حد اليوم، جرّب بكرة");
       return json(await aiNote(env, body));
+    }
+
+    // ---------- Dabbir: money from a bank statement (Pro). The phone reads the PDF's text on the device and
+    // sends only the text; we return the spending lines with a category. Nothing is stored here.
+    if (method === "POST" && path === "statement") {
+      if (!env.DEEPSEEK_API_KEY && !env.AI_KEY) return err(503, "ai_off", "الذكاء الاصطناعي مو مفعّل بعد");
+      const me = await currentUser(request, env), dev = clip(request.headers.get("x-dabbir-demo"), 64).replace(/[^\w-]/g, "");
+      if (!me && !(env.DEMO_OPEN === "1" && dev)) return err(401, "auth", "سجّل دخولك مرة ثانية");
+      if (!(await limit(env, me ? "u:" + me.id : "d:" + dev, "statement"))) return err(429, "limit", "وصلت حد اليوم، جرّب بكرة");
+      if (!body || !clip(body.text, 10)) return err(400, "empty", "الكشف ما وصل");
+      const st = await aiStatement(env, { text: body.text });
+      const txs = st.txs.map(t => ({ date: t.date, amount: Math.abs(t.amount), out: t.amount < 0, what: t.desc, cat: t.amount < 0 ? guessCat(t.desc) : null }));
+      return json({ bank: st.bank, txs, spent: Math.round(txs.filter(t => t.out).reduce((a, t) => a + t.amount, 0) * 100) / 100 });
     }
 
     // ---------- AI ----------
