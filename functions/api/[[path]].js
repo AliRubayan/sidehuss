@@ -5,7 +5,8 @@
 
 import { FOODS, PORTIONS } from "../../lib/foods.js";
 import { authRoutes, currentUser, gz, gunz } from "../../lib/auth.js";
-import { routePrompt, normalizeRouted, guessCat } from "../../lib/route.js";
+import { routePrompt, normalizeRouted, guessCat, EXPENSE_CATS } from "../../lib/route.js";
+import { CAT_PROMPT, merchantCat } from "../../lib/statement.js";
 const VER = "0.12.0";
 const LIMITS = { statement: 10, note: 80, demo: 300, demoDev: 40, ai: 150, feedback: 20, ch: 600, mail: 30, push: 300, auth: 120, log: 60 }; // per IP per day (soft)
 const MAX_BODY = 7 * 1024 * 1024;
@@ -97,17 +98,19 @@ export async function onRequest(ctx) {
       return json(await aiNote(env, body));
     }
 
-    // ---------- Dabbir: money from a bank statement (Pro). The phone reads the PDF's text on the device and
-    // sends only the text; we return the spending lines with a category. Nothing is stored here.
-    if (method === "POST" && path === "statement") {
+    // ---------- Dabbir: categories for shop names (Pro). The phone reads the bank statement itself, in code, and
+    // the file never leaves it. Only shop names our list on the phone does not know come here: no amounts, dates,
+    // account or card numbers (digits are stripped), no customer name. Nothing is stored.
+    if (method === "POST" && path === "merchants") {
       if (!env.DEEPSEEK_API_KEY && !env.AI_KEY) return err(503, "ai_off", "الذكاء الاصطناعي مو مفعّل بعد");
       const me = await currentUser(request, env), dev = clip(request.headers.get("x-dabbir-demo"), 64).replace(/[^\w-]/g, "");
       if (!me && !(env.DEMO_OPEN === "1" && dev)) return err(401, "auth", "سجّل دخولك مرة ثانية");
       if (!(await limit(env, me ? "u:" + me.id : "d:" + dev, "statement"))) return err(429, "limit", "وصلت حد اليوم، جرّب بكرة");
-      if (!body || !clip(body.text, 10)) return err(400, "empty", "الكشف ما وصل");
-      const st = await aiStatement(env, { text: body.text });
-      const txs = st.txs.map(t => ({ date: t.date, amount: Math.abs(t.amount), out: t.amount < 0, what: t.desc, cat: t.amount < 0 ? guessCat(t.desc) : null }));
-      return json({ bank: st.bank, txs, spent: Math.round(txs.filter(t => t.out).reduce((a, t) => a + t.amount, 0) * 100) / 100 });
+      const names = [...new Set((Array.isArray(body && body.names) ? body.names : []).map(n => clip(n, 40).replace(/[\d٠-٩*#]+/g, " ").replace(/\s+/g, " ").trim()).filter(n => n.length >= 2))].slice(0, 40);
+      if (!names.length) return err(400, "empty", "ما وصلت أسماء");
+      const out = await aiFor("aiMerchants", env, [{ role: "system", content: CAT_PROMPT(names) }, { role: "user", content: "Return the JSON." }], 900);
+      const cats = {}; for (const n of names) { const c = out && out.cats && out.cats[n]; cats[n] = EXPENSE_CATS.includes(c) ? c : (merchantCat(n) || "other"); }
+      return json({ cats });
     }
 
     // ---------- AI ----------
@@ -295,7 +298,7 @@ export async function onRequest(ctx) {
 // ---------------- AI tasks ----------------
 async function aiTimetable(env, b) {
   const img = imageOk(b.image); if (!img) throw pub(400, "image", "الصورة ما وصلت");
-  const out = await deepseek(env, [
+  const out = await aiFor("aiTimetable", env, [
     { role: "system", content: `You read university timetables (Arabic or English) from photos. Return JSON only:
 {"courses":[{"t":"course name as written","days":[0..6],"start":"HH:MM","dur":minutes,"room":"optional"}]}
 Days: Sunday=0, Monday=1, Tuesday=2, Wednesday=3, Thursday=4, Friday=5, Saturday=6. Arabic: الأحد=0 الاثنين=1 الثلاثاء=2 الأربعاء=3 الخميس=4. Letters ح ن ث ر خ mean Sun Mon Tue Wed Thu.
@@ -314,7 +317,7 @@ async function aiStatement(env, b) {
   const text = clip(b.text, 60000);
   if (!imgs.length && !text) throw pub(400, "empty", "الكشف ما وصل");
   const content = [{ type: "text", text: `Extract every transaction from this bank statement${text ? " text" : " (pages are images)"}.` + (text ? "\n\n" + text : "") }, ...imgs.map(u => ({ type: "image_url", image_url: { url: u } }))];
-  const out = await deepseek(env, [
+  const out = await aiFor("aiStatement", env, [
     { role: "system", content: `You read Saudi bank statements (Arabic or English). Return JSON only:
 {"bank":"name if shown","opening":number|null,"closing":number|null,"txs":[{"date":"YYYY-MM-DD","desc":"merchant or description","amount":number}]}
 amount is negative for money out (purchases, transfers out, fees) and positive for money in (salary, transfers in, refunds). Use SAR numbers without currency text. Keep the merchant name as written. Never invent rows; skip unreadable rows.` },
@@ -346,7 +349,7 @@ async function aiFood(env, b) {
 }
 async function aiFoodFresh(env, text) {
   const cands = foodCandidates(text);
-  const out = await deepseek(env, [
+  const out = await aiFor("aiFoodFresh", env, [
     { role: "system", content: `You log food described in Saudi Arabic. Split the text into separate food items. For each item:
 - If one of the CANDIDATES is the same food, return its "id" and the amount: either "units" (how many of its "unit") or "grams". Use the PORTIONS dictionary to turn words like صحن، ربع دجاج، رغيف، حبة into grams. If no amount is given assume one normal portion (a restaurant plate of rice dish ≈ 400 g).
 - Only if NO candidate fits, set "id":null and give your best estimate for the whole item in "est":{"kcal","p","c","f"}.
@@ -371,7 +374,7 @@ PORTIONS: ${JSON.stringify(Object.fromEntries(Object.entries(PORTIONS).map(([k, 
 
 async function aiNote(env, b) {
   const text = clip(b && b.text, 600); if (!text) throw pub(400, "empty", "ما وصلنا كلام");
-  const out = await deepseek(env, [{ role: "system", content: routePrompt({ today: dateOk(b.today) || today(), weekday: clip(b.weekday, 12) }) }, { role: "user", content: text }], 700);
+  const out = await aiFor("aiNote", env, [{ role: "system", content: routePrompt({ today: dateOk(b.today) || today(), weekday: clip(b.weekday, 12) }) }, { role: "user", content: text }], 700);
   const items = normalizeRouted(out, text);
   // food is grounded in our checked food list (same as the web app), one cached lookup per dish
   await Promise.all(items.filter(i => i.kind === "food").slice(0, 4).map(async it => {
@@ -384,7 +387,7 @@ async function aiNote(env, b) {
 async function aiChat(env, b) {
   const msgs = (Array.isArray(b.messages) ? b.messages : []).slice(-10).map(m => ({ role: m.role === "assistant" ? "assistant" : "user", content: clip(m.content, 1200) })).filter(m => m.content);
   if (!msgs.length) throw pub(400, "empty");
-  const out = await deepseek(env, [
+  const out = await aiFor("aiChat", env, [
     { role: "system", content: `أنت «سند»، مساعد داخل تطبيق «روتين» لطالب جامعي سعودي ينظم النادي والمذاكرة والأكل والصلاة والفلوس.
 تكلم باللهجة السعودية، ردود قصيرة (٤ أسطر بالكثير)، عملية ومحددة بالأرقام من بياناته.
 اعتمد فقط على البيانات تحت. إذا شي مو موجود قل إنك ما تعرفه. لا تعطي نصايح طبية أو مالية حاسمة.
@@ -399,7 +402,7 @@ ${clip(b.context, 6000)}` },
 
 async function aiParse(env, b) {
   const text = clip(b.text, 1500); if (!text) throw pub(400, "empty", "اكتب شي");
-  const out = await deepseek(env, [
+  const out = await aiFor("aiParse", env, [
     { role: "system", content: `You turn what a Saudi university student typed (Saudi dialect Arabic or English, may be several things) into app actions.
 Today is ${clip(b.today, 10)} (${clip(b.weekday, 10)}). Week starts Sunday. Weekday words mean the next such day (today if it is that day). Default date for tasks with no date: ${clip(b.defDate, 10) || "today"}.
 Their courses: ${clip(JSON.stringify(b.courses || []), 600)}.
@@ -427,7 +430,7 @@ Estimate "est" realistically for a student (assignment 60-180, project/report 18
 
 async function aiCoach(env, b) {
   const data = clip(JSON.stringify(b.data || {}), 14000);
-  const out = await deepseek(env, [
+  const out = await aiFor("aiCoach", env, [
     { role: "system", content: `You are an evidence-based hypertrophy coach (RP volume landmarks, Pelland 2024 volume meta-regression, ACSM 2026). You review one lifter's last 2-3 weeks inside the app «روتين» and propose AT MOST 3 small changes for next week.
 Rules:
 - Volume is weekly fractional sets per muscle (direct set = 1, helper = 0.5). Keep each muscle between its target and cap. Change by 1-2 sets at a time.
@@ -458,12 +461,18 @@ async function pickModel(env, want) {
 }
 // Which model answers: set AI_KEY (+ AI_BASE, AI_MODEL) to use any OpenAI-compatible provider, e.g. the
 // Saudi-partnered GroqCloud: AI_BASE=https://api.groq.com/openai/v1, AI_MODEL=openai/gpt-oss-120b. Otherwise DeepSeek.
-function aiProvider(env) {
+// Each task can use its own model without code changes: AI_NOTE_*, AI_FOOD_*, AI_MERCHANTS_*, AI_STATEMENT_*, AI_CHAT_* (KEY, BASE, MODEL).
+// A task setting falls back to AI_*, then DeepSeek. Example: cheap fast model for notes, a stronger one for statements.
+const TASK_OF = { aiMerchants: "MERCHANTS", aiNote: "NOTE", aiFoodFresh: "FOOD", aiStatement: "STATEMENT", aiTimetable: "TIMETABLE", aiChat: "CHAT", aiParse: "PARSE", aiCoach: "COACH" };
+function aiProvider(env, task) {
+  const T = task && TASK_OF[task], k = n => (T && env[`AI_${T}_${n}`]) || null;
+  if (k("KEY") || k("MODEL")) return { base: (k("BASE") || env.AI_BASE || "https://api.groq.com/openai/v1").replace(/\/$/, ""), key: k("KEY") || env.AI_KEY || env.DEEPSEEK_API_KEY, model: k("MODEL") || env.AI_MODEL || "openai/gpt-oss-120b", fixed: true };
   if (env.AI_KEY) return { base: (env.AI_BASE || "https://api.groq.com/openai/v1").replace(/\/$/, ""), key: env.AI_KEY, model: env.AI_MODEL || "openai/gpt-oss-120b", fixed: true };
   return { base: (env.DEEPSEEK_BASE || "https://api.deepseek.com").replace(/\/$/, ""), key: env.DEEPSEEK_API_KEY, model: null, fixed: false };
 }
-async function deepseek(env, messages, maxTokens, retry) {
-  const P = aiProvider(env);
+const aiFor = (task, env, messages, maxTokens) => deepseek(env, messages, maxTokens, undefined, task);
+async function deepseek(env, messages, maxTokens, retry, task) {
+  const P = aiProvider(env, task);
   if (P.fixed) return chatJSON(P, messages, maxTokens);
   const base = P.base;
   if (!retry && !MODEL_CACHE && env.KV) MODEL_CACHE = await env.KV.get("ds_model").catch(() => null);
@@ -478,7 +487,7 @@ async function deepseek(env, messages, maxTokens, retry) {
     if (r.status === 400 && !retry && /model|image/i.test(t)) {
       // the model name changed or this model can't read images: ask DeepSeek which models exist and retry once
       const want = /image/i.test(t) ? "vision" : "flash", m = await pickModel(env, want);
-      if (m) return deepseek(env, messages, maxTokens, m);
+      if (m) return deepseek(env, messages, maxTokens, m, task);
     }
     if (r.status === 402) throw pub(503, "ai_balance", "رصيد الذكاء الاصطناعي خلص");
     throw pub(502, "ai_error", "الذكاء الاصطناعي ما رد، جرّب بعد شوي");

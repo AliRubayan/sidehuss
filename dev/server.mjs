@@ -25,6 +25,7 @@ http.createServer(async (req,res)=>{ let b=""; for await (const c of req) b+=c; 
   const hasImg=JSON.stringify(j.messages).includes("image_url");
   let out={};
   if(/timetables/.test(sys)) out={courses:[{t:"تفاضل وتكامل ١",days:[0,2],start:"8:00",dur:90},{t:"فيزياء ١٠١",days:[1,3],start:"10:00",dur:75},{t:"",days:[1]}]};
+  else if(/Saudi shop or payee names/.test(sys)){ const names=JSON.parse(sys.split("Names: ")[1]); out={cats:Object.fromEntries(names.map(n=>[n,/HUNGER/i.test(n)?"food":"other"]))}; }
   else if(/bank statements/.test(sys)) out={bank:"الراجحي",opening:2500,closing:null,txs:[{date:"2026-11-02",desc:"هنقرستيشن",amount:-48},{date:"2026-11-03",desc:"راتب",amount:3000},{date:"2026-11-05",desc:"بنده",amount:-210.5},{date:"bad",desc:"x",amount:-1}]};
   else if(/CANDIDATES/.test(sys)){ const id=((sys.split("CANDIDATES:")[1]||"").match(/"id":"([^"]+)"/)||[])[1]; out={items:id?[{said:u,id,units:null,grams:350,est:null},{said:"بيبسي",id:null,est:{kcal:150,p:0,c:39,f:0}}]:[{said:u,id:null,est:{kcal:610,p:28,c:70,f:22}}],note:"افترضت صحن عادي"}; }
   else if(/into a personal app/.test(sys)) out={items:[{kind:"food",what:"قهوة",said:"شريت قهوة بـ18"},{kind:"gym",exercise:"سكوات",sets:3,reps:8,kg:80,said:"سكوات"},{kind:"task",title:"تسليم التقرير",due:"2026-11-29",time:null,said:"ذكرني"},{kind:"food",what:"شاورما",said:"تغديت شاورما"}]};
