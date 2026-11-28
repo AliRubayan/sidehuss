@@ -22,4 +22,4 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project Dabbir.xcodeproj -scheme Dabbir -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -80
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E "error:|warning:|BUILD" | sort -u | tail -80

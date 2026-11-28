@@ -14,8 +14,9 @@ final class PrayerClock: NSObject, CLLocationManagerDelegate {
 
     override init() {
         let d = UserDefaults.standard
-        coord = d.object(forKey: "dabbir.lat") != nil ? (d.double(forKey: "dabbir.lat"), d.double(forKey: "dabbir.lng")) : (24.7136, 46.6753)
-        day = PrayerCalculator.day(for: Date(), latitude: coord.lat, longitude: coord.lng, timeZone: .current)
+        let c = d.object(forKey: "dabbir.lat") != nil ? (lat: d.double(forKey: "dabbir.lat"), lng: d.double(forKey: "dabbir.lng")) : (lat: 24.7136, lng: 46.6753)
+        coord = c
+        day = PrayerCalculator.day(for: Date(), latitude: c.lat, longitude: c.lng, timeZone: .current)
         super.init()
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyKilometer
