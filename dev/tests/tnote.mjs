@@ -13,3 +13,9 @@ assert.equal(r.status, 200); const { items } = await r.json();
 assert.equal(items[0].kind, "expense"); assert.equal(items[0].amount, 18);
 r = await post("/api/auth/apple-app", { token: tok, nonce: raw }); assert.equal((await r.json()).user.id, user.id, "same account on second sign-in");
 console.log("note e2e ok");
+// test builds: no sign-in, per-install header, capped
+r = await post("/api/note", { text: "شريت قهوة بـ18" }, { "x-dabbir-demo": "install-1" }); assert.equal(r.status, 200, "demo note ok");
+assert.equal((await r.json()).items[0].kind, "expense");
+for (let i = 0; i < 40; i++) await post("/api/note", { text: "x" }, { "x-dabbir-demo": "install-2" });
+r = await post("/api/note", { text: "x" }, { "x-dabbir-demo": "install-2" }); assert.equal(r.status, 429, "per-install demo cap");
+console.log("demo ok");

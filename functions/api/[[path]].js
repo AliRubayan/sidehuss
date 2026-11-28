@@ -7,7 +7,7 @@ import { FOODS, PORTIONS } from "../../lib/foods.js";
 import { authRoutes, currentUser, gz, gunz } from "../../lib/auth.js";
 import { routePrompt, normalizeRouted } from "../../lib/route.js";
 const VER = "0.12.0";
-const LIMITS = { note: 80, ai: 150, feedback: 20, ch: 600, mail: 30, push: 300, auth: 120, log: 60 }; // per IP per day (soft)
+const LIMITS = { note: 80, demo: 300, demoDev: 40, ai: 150, feedback: 20, ch: 600, mail: 30, push: 300, auth: 120, log: 60 }; // per IP per day (soft)
 const MAX_BODY = 7 * 1024 * 1024;
 
 export async function onRequest(ctx) {
@@ -84,7 +84,15 @@ export async function onRequest(ctx) {
     // The phone does speech-to-text on the device; only the note's text arrives here. Needs sign-in; the daily limit is per account.
     if (method === "POST" && path === "note") {
       if (!env.DEEPSEEK_API_KEY && !env.AI_KEY) return err(503, "ai_off", "الذكاء الاصطناعي مو مفعّل بعد");
-      const me = await currentUser(request, env); if (!me) return err(401, "auth", "سجّل دخولك مرة ثانية");
+      const me = await currentUser(request, env);
+      if (!me) {
+        // Test builds before launch (DEMO_OPEN = "1" in wrangler.toml): no sign-in, a small shared daily cap
+        // plus a per-install cap, so a leaked test build can only spend cents. Turn off before launch.
+        const dev = clip(request.headers.get("x-dabbir-demo"), 64).replace(/[^\w-]/g, "");
+        if (env.DEMO_OPEN !== "1" || !dev) return err(401, "auth", "سجّل دخولك مرة ثانية");
+        if (!(await limit(env, "all", "demo")) || !(await limit(env, "d:" + dev, "demoDev"))) return err(429, "limit", "وصلت حد التجربة اليوم");
+        return json(await aiNote(env, body));
+      }
       if (!(await limit(env, "u:" + me.id, "note"))) return err(429, "limit", "وصلت حد اليوم، جرّب بكرة");
       return json(await aiNote(env, body));
     }
