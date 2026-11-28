@@ -82,8 +82,9 @@ function ass(hook, caps, total) {
     `Style: Cap,Readex Pro,86,${bgr(SAND)},${bgr(SAND)},${bgr(NIGHT)},&H66${NIGHT.slice(4, 6)}${NIGHT.slice(2, 4)}${NIGHT.slice(0, 2)},1,0,0,0,100,100,0,0,3,18,0,2,90,90,430,1\n` +
     `Style: Hook,Readex Pro,104,${bgr(NIGHT)},${bgr(NIGHT)},${bgr(SAF)},&H00${SAF.slice(4, 6)}${SAF.slice(2, 4)}${SAF.slice(0, 2)},1,0,0,0,100,100,0,0,3,26,0,8,80,80,260,1\n` +
     `Style: End,Readex Pro,120,${bgr(NIGHT)},${bgr(NIGHT)},${bgr(SAF)},&H00000000,1,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1\n` +
+    `Style: Label,Readex Pro,34,&H99${SAND.slice(4, 6)}${SAND.slice(2, 4)}${SAND.slice(0, 2)},&H00000000,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,9,40,40,60,1\n` +
     `Style: Small,Readex Pro,52,${bgr(NIGHT)},${bgr(NIGHT)},${bgr(SAF)},&H00000000,0,0,0,0,100,100,0,0,1,0,0,2,80,80,300,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n`;
-  const ev = [`Dialogue: 1,${ts(0)},${ts(Math.min(2.2, total))},Hook,,0,0,0,,${rl(hook)}`]
+  const ev = [`Dialogue: 1,${ts(0)},${ts(Math.min(2.2, total))},Hook,,0,0,0,,${rl(hook)}`, `Dialogue: 2,${ts(0)},${ts(total)},Label,,0,0,0,,${rl('صوت مولّد بالذكاء الاصطناعي')}`]
     .concat(caps.map(c => `Dialogue: 0,${ts(c.start)},${ts(c.end)},Cap,,0,0,0,,${rl(c.text)}`))
     .concat([`Dialogue: 0,${ts(total)},${ts(total + END)},End,,0,0,0,,${rl('قلها،\\Nوالباقي علينا')}`, `Dialogue: 0,${ts(total)},${ts(total + END)},Small,,0,0,0,,${rl('دبّر · قريب على الآيفون')}`]);
   return head + ev.join('\n') + '\n';
