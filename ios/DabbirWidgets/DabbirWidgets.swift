@@ -65,6 +65,10 @@ struct PrayerWidgetView: View {
             default: PrayerSmallView(look: entry.look, hint: entry.hint)
             }
         }
+        // A prayer's time on a locked phone is the person's to hide. Marked as private, it follows the phone's own
+        // switch (Settings, Face ID & Passcode, Allow Access When Locked, Lock Screen Widgets): with that switch off
+        // the phone draws a placeholder in its place until it is unlocked. With it on, nothing changes.
+        .privacySensitive()
         .dabbirWidget()
         .widgetURL(WidgetLook.opens)
         .containerBackground(for: .widget) { family == .systemSmall ? WidgetLook.card : Color.clear }
@@ -122,6 +126,7 @@ struct DayWidgetView: View {
             default: DaySmallView(look: entry.look, hint: entry.hint)
             }
         }
+        .privacySensitive() // the same for the day's rings and its question: see the prayer widget above
         .dabbirWidget()
         .widgetURL(WidgetLook.opens)
         .containerBackground(for: .widget) { family == .accessoryCircular ? Color.clear : WidgetLook.card }
