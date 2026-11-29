@@ -1,0 +1,136 @@
+/* =====================================================================================
+   دبّر · polish layer, loaded after dabbir-ds.css · 29 Nov 2026
+   Every screen was walked with dev/ui/audit.cjs and read against the Vercel Web Interface Guidelines,
+   Emil Kowalski's design-engineering notes and the anti-slop checks. The approved look stays as it is:
+   this layer makes small things easier to tap, stops content being cut, and makes the page behave like
+   an app on a phone. Rules that only apply inside the iPhone app start with html.in-app.
+   ===================================================================================== */
+
+/* ---------- 1. tap areas: 44px at least, and nothing looks different ----------
+   A small control keeps its size; an invisible ::after around it takes the tap. */
+.lnk,.switch,.ftask,.sheet h3 button,.label .r a,.hint a,.ck,.focusbtn,.sw,.k[data-k],#toastUndo,.hbtn,.avatar,.ob-back,
+.arrows button,.seg button,.pseg button,.chip,.opick,.odays button,.ochips button,.tap.small,.mbtn,.task .del,.gr .del{position:relative}
+.lnk::after,.switch::after,.ftask::after,.sheet h3 button::after,.label .r a::after,.hint a::after,.ck::after,.focusbtn::after,.sw::after,
+.k[data-k]::after,#toastUndo::after,.hbtn::after,.avatar::after,.ob-back::after,.arrows button::after,.seg button::after,.pseg button::after,
+.chip::after,.opick::after,.odays button::after,.ochips button::after,.tap.small::after,.mbtn::after,.task .del::after,.gr .del::after{content:"";position:absolute;inset:0}
+/* (an inset is measured from inside the border, so a control with a 1px border gets 1px more) */
+.lnk::after,.switch::after,.ftask::after{inset:-12px -10px}
+.label .r a::after,.hint a::after{inset:-13px -10px}
+.sheet h3 button::after{inset:-9px -10px}
+.sw::after{inset:-11px -1px}
+.ck::after{inset:-12px}
+.focusbtn::after{inset:-9px -4px}
+.k[data-k]::after{inset:-11px -6px}
+#toastUndo::after{inset:-7px -4px}
+.hbtn::after,.arrows button::after{inset:-4px}
+.avatar::after{inset:-5px}
+.ob-back::after{inset:-6px}
+.ochips button::after{inset:-4px 0}
+.seg button::after,.tap.small::after{inset:-5px 0}
+.seg.sm button::after{inset:-9px 0}
+.pseg button::after{inset:-7px 0}
+.chip::after{inset:-4px 0}
+.opick::after{inset:-3px 0}
+.odays button::after,.mbtn::after{inset:-2px 0}
+.task .del::after,.gr .del::after{inset:-8px}
+#ob .oadv.lnk::after{inset:-4px 0}
+#ob.prem .ob-top{position:relative;z-index:1}     /* the back button's area reaches over the list under it */
+.fopts{row-gap:var(--s3)} .fopts .ftask::after{inset:-7px -10px -14px}   /* the task link doesn't eat the minutes above it */
+.chiprow.sc .chip::after{content:none}            /* a sideways scroller must not grow taller */
+/* where the box itself has to grow a little */
+.arrows{gap:var(--s2)} .arrows button{min-width:36px;height:36px}
+.ochips button{min-height:36px;min-width:44px}
+.seg.sm button{min-width:44px}
+.stepper button{width:44px;height:44px} .stepper input{height:44px}
+.label select{min-height:44px;margin-block:-4px}
+
+/* ---------- 2. nothing is cut hard: lists fade under the bar and the main button ---------- */
+#ob.prem .ob-body{padding-bottom:28px;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 28px),transparent 100%);
+          mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 28px),transparent 100%)}
+h1,h2,h3,h4,.now .nt,.ocons b{text-wrap:balance}
+p,.hint,.lead,.ohint,.ocons small,.osplit span{text-wrap:pretty}
+
+/* ---------- 3. small text and contrast ---------- */
+.opick.on small{color:rgba(23,23,23,.8)!important}          /* 4.1:1 -> 6:1 on saffron */
+.oinst b{color:var(--primary-foreground);font-weight:600}   /* the 1 2 3 badges: dark on saffron, like every other badge */
+.oweek i{font-size:11px!important} .omac span,.bp>span,.mv small{font-size:11px}   /* nothing under 11px */
+
+/* ---------- 4. every press answers ---------- */
+.lnk,.switch,.ftask,.sheet h3 button,.label .r a{transition:opacity var(--t-ui) ease}
+.lnk:active,.switch:active,.ftask:active,.sheet h3 button:active,.label .r a:active{opacity:.55;transition-duration:var(--t-press)}
+.ck,.hbtn,.avatar,.ob-back,.sbtn,.arrows button,.focusbtn,.wd .wd-d{transition:transform var(--t-release) var(--ease-out),background-color var(--t-ui) ease,border-color var(--t-ui) ease}
+.ck:active,.hbtn:active,.avatar:active,.ob-back:active,.sbtn:active,.arrows button:active,.focusbtn:active{transform:scale(.94);transition-duration:var(--t-press)}
+nav.tabs a svg{transition:transform var(--t-release) var(--ease-out)} nav.tabs a:active svg{transition-duration:var(--t-press)}
+/* the toast comes in quickly and leaves quicker */
+.toast{transition:transform 260ms var(--ease-out),opacity var(--t-ui) ease!important}
+.toast:not(.show){transition-duration:180ms,120ms!important}
+
+/* a toast that says how to fix something is never cut: it takes a second line */
+.toast{padding:9px var(--s4);text-align:start}
+.toast:has(#toastUndo:not([hidden])){padding-inline-end:var(--s2)}
+.toast span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.45;text-wrap:balance}
+/* a note is with the AI: the box holds still and the mic turns into a spinner until the answer comes */
+body.sorting .smart{pointer-events:none}
+body.sorting .smart input{color:var(--muted-foreground)}
+body.sorting #micBtn{position:relative}
+body.sorting #micBtn svg{visibility:hidden}
+body.sorting #micBtn::before{content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;border:2px solid currentColor;border-inline-start-color:transparent;border-radius:50%;animation:ds-spin .7s linear infinite}
+
+/* ---------- 5. behaves like an app ---------- */
+a,button,img,svg,label{-webkit-touch-callout:none}
+.sheet,#ob.prem .ob-body,.ob{overscroll-behavior:contain}
+.scrim{touch-action:none}
+body.obon .scrim{z-index:51} body.obon .sheet{z-index:52}    /* a sheet opened from onboarding sits above it */
+body:has(.sheet.on) .scroller,body.obon .scroller{overflow:hidden}
+@media (pointer:coarse){body:has(.sheet.on),body.obon{overflow:hidden}}   /* the page behind a sheet stays still */
+.sheet.drag{transition:none!important}                        /* following the finger */
+.grab,.sheet h3{touch-action:none}                             /* a pull on the handle or the title moves the sheet */
+html{touch-action:manipulation}                               /* a quick double tap never zooms; pinch still does */
+/* inside the iPhone app: labels are not selectable text (what you typed still is), and what scrolls under
+   the clock and battery gets the same material as the tab bar */
+html.in-app body{-webkit-user-select:none;user-select:none}
+html.in-app input,html.in-app textarea,html.in-app .doc{-webkit-user-select:text;user-select:text}
+html.in-app body::before{content:"";position:fixed;z-index:30;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);
+  background:var(--bar);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);pointer-events:none}
+
+/* ---------- 6. reduced motion: no movement, but fades, colour and the spinner stay ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-property:opacity,color,background-color,border-color,box-shadow!important;transition-duration:150ms!important}
+  .sheet{opacity:0} .sheet.on{opacity:1}
+  .spin,.ds-spin,body.sorting #micBtn::before{animation:ds-spin .7s linear infinite!important}
+}
+
+/* ---------- 7. new pieces, in the system's own parts ---------- */
+/* consent: the two documents, one quiet line under the ticks */
+.olinks{display:flex;justify-content:center;gap:var(--s6);margin-top:var(--s4)}
+#ob .olinks .lnk{color:var(--muted-foreground);font-size:var(--text-sm);font-weight:500}
+/* The first page fits every iPhone without scrolling. With the clock and the home bar taken off, an iPhone 15
+   has 35px less than the page needs at full size, so the page is a column in which only the logo gives way:
+   190px where there is room (the big phones), down to 72px. Nothing else changes size. */
+#ob.prem .ob-body.cons{display:flex;flex-direction:column}
+#ob.prem .ob-body.cons>*{flex:none}
+#ob.prem .ob-body.cons>.opalm{flex:0 1 190px;min-height:72px;height:auto;margin-top:var(--s6)}
+#ob.prem .ob-body.cons>.owel{padding-top:0;min-height:0}
+#ob.prem .ob-body.cons>.olinks{margin-top:var(--s2)}   /* 16px under the second tick, as before (margins don't fold together in a column) */
+@media (max-height:700px){   /* an iPhone SE: the same page, a little tighter */
+  #ob.prem .ob-body.cons{padding-top:14px}
+  #ob.prem .ob-body.cons>.opalm{margin-top:0}
+  #ob.prem .ob-body.cons .owel h2{margin-bottom:var(--s2)}
+  #ob.prem .ob-body.cons .lead{margin-bottom:var(--s3)}
+  #ob.prem .ob-body.cons .ocons{padding:var(--s3) var(--s4)}
+}
+/* the terms and the privacy text */
+.doc h4{margin:var(--s5) 0 var(--s1);font-size:var(--text-base);font-weight:600}
+.doc h4:first-child{margin-top:0}
+.doc p{margin:0 0 var(--s2);font-size:var(--text-sm);line-height:1.7;color:var(--muted-foreground)}
+/* the plans on the paywall: two rows, one is picked */
+.plans{display:grid;gap:var(--s2);margin:var(--s3) 0}
+.opt.plan{margin:0;min-height:64px;padding:var(--s3) var(--s4);gap:var(--s3)}
+.opt.plan .okc{margin:0}
+.opt.plan .pn{flex:1;min-width:0;display:flex;flex-direction:column}
+.opt.plan .pn b{font-size:var(--text-base);font-weight:600;color:var(--foreground)}
+.opt.plan .pn span,.opt.plan .pp span{font-size:var(--text-xs);color:var(--muted-foreground)}
+.opt.plan .pp{flex:none;display:flex;flex-direction:column;align-items:flex-end}
+.opt.plan .pp b{font-size:var(--text-lg);font-weight:700;color:var(--foreground);transition:color var(--t-ui) ease}
+.opt.plan.on .pp b{color:var(--primary)}

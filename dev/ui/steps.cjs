@@ -1,0 +1,33 @@
+// The journey through the app, one step per screen. Each step is page JavaScript (it may await).
+// Helpers in the page while a journey runs: W(ms) wait, C(sel) click, Q(sel) query.
+// Used by ref.cjs and audit.cjs (local Chromium) and by the iPhone simulator check (sim.cjs writes one script per shot).
+module.exports = [
+  ["00-consent", ``],
+  ["00a-privacy", `C('#ob [data-doc="privacy"]'); await W(800);`],
+  ["01-consent-ticked", `sheet(false); await W(450); C('[data-cons="1"]'); C('[data-cons="2"]'); await W(250);`],
+  ["02-welcome", `C('[data-consok]'); await W(700);`],
+  ["03-about", `C('#ob [data-login="apple"]'); await W(700); const n = Q('#obName'); if (n) { n.value = 'علي'; }`],
+  ["04-goals", `C('#ob [data-ob=next]'); await W(700);`],
+  ["05-training", `C('#ob [data-ob=next]'); await W(700);`],
+  ["06-analyzing", `C('#ob [data-ob=next]'); await W(1200);`],
+  ["07-plan", `await W(2600);`],
+  ["08-schedule", `C('#ob [data-ob=next]'); await W(700);`],
+  ["09-summary", `C('#ob [data-ob=next]'); await W(700);`],
+  ["10-notify", `C('#ob [data-ob=next]'); await W(700);`],
+  ["11-today", `C('#ob [data-ob=next]'); await W(1500);`],
+  ["12-today-scrolled", `window.scrollTo(0, 700); await W(500);`],
+  ["13-workout", `window.scrollTo(0, 0); C('nav.tabs [data-v=workout]'); await W(800);`],
+  ["14-calendar", `C('nav.tabs [data-v=calendar]'); await W(800);`],
+  ["15-focus", `C('nav.tabs [data-v=focus]'); await W(800);`],
+  ["16-money-locked", `C('nav.tabs [data-v=money]'); await W(800);`],
+  ["17-paywall", `C('[data-pro]'); await W(700);`],
+  ["17a-paywall-plus", `C('#sheetBody [data-plan="plus"]'); await W(400);`],
+  ["17b-terms", `C('#sheetBody [data-doc="terms"]'); await W(500);`],
+  ["18-paywall-confirm", `C('#sheetBody [data-close]'); await W(300); C('#sheetBody [data-buy]'); await W(500);`],
+  ["19-money-pro", `C('#sheetBody [data-paid]'); await W(900);`],
+  ["20-today-note", `C('nav.tabs [data-v=today]'); await W(600); const i = Q('#smartIn'); if (i) i.value = 'تغديت كبسة دجاج بـ35 ولعبت سكوات ثلاث جولات'; await W(200);`],
+  ["21-review", `smartSubmit('شريت قهوة بـ18 وتغديت شاورما'); await W(2500);`],
+  ["22-after-save", `C('#sheetBody [data-save]'); await W(1800);`],
+  ["23-profile", `if (Q('.sheet.on')) sheet(false); await W(400); openProfile(); await W(700);`],
+  ["24-progress", `sheet(false); await W(300); location.hash = '#progress'; await W(800);`],
+];

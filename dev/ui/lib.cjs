@@ -1,0 +1,46 @@
+// Shared by ref.cjs, audit.cjs and states.cjs: serves the built screens (ios/Dabbir/Web) and opens them in
+// Chromium the way the iPhone app runs them, with a stand-in for the phone's bridge that talks to dev/server.mjs.
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const WEB = path.join(__dirname, '../../ios/Dabbir/Web');
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2' };
+
+// The phones the app runs on, in points: [width, height, top inset (clock, island), bottom inset (home bar)]
+const PHONES = { se: [375, 667, 20, 0], mini: [375, 812, 50, 34], 14: [390, 844, 47, 34], 15: [393, 852, 59, 34], '16pro': [402, 874, 62, 34], max: [430, 932, 59, 34] };
+
+// opt: root, width, height, dpr, reducedMotion, artifact (no bridge), api(m) -> {status, body} to answer API calls yourself, voice: 'listening' | 'denied' | 'unavailable',
+//      phone: a name from PHONES (sets the size and the safe areas), safe: [top, bottom] in px.
+// Chromium has no notch, so the safe areas are written into the page as it is served: env(safe-area-inset-top) -> 59px.
+async function open(opt = {}) {
+  const root = opt.root || WEB;
+  if (!opt.phone && !opt.width && !opt.artifact) opt = { ...opt, phone: '15' }; // the app is checked as an iPhone 15 shows it, unless told otherwise
+  if (opt.phone) { const p = PHONES[opt.phone]; if (!p) throw new Error('unknown phone ' + opt.phone); opt = { ...opt, width: p[0], height: p[1], safe: [p[2], p[3]] }; }
+  const safe = d => opt.safe ? Buffer.from(String(d).replace(/env\(\s*safe-area-inset-(top|bottom|left|right)\s*(,[^)]*)?\)/g, (m, side) => (side === 'top' ? opt.safe[0] : side === 'bottom' ? opt.safe[1] : 0) + 'px')) : d;
+  const srv = http.createServer((q, r) => { let f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } const ext = path.extname(f); r.writeHead(200, { 'content-type': types[ext] || 'application/octet-stream' }); r.end(/\.(html|js|css)$/.test(ext) ? safe(d) : d); }); });
+  await new Promise(r => srv.listen(0, r));
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: opt.width || 393, height: opt.height || 852 }, deviceScaleFactor: opt.dpr || 1, locale: 'ar-SA', timezoneId: 'Asia/Riyadh', hasTouch: true, isMobile: true, reducedMotion: opt.reducedMotion ? 'reduce' : 'no-preference' });
+  const page = await ctx.newPage();
+  const errs = [], calls = [];
+  page.on('pageerror', e => errs.push(e.message));
+  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
+  await page.exposeFunction('__nativeCall', async m => {
+    calls.push(m.op + (m.path ? ' ' + m.path : ''));
+    if (m.op === 'api') {
+      if (opt.api) { const r = await opt.api(m); if (r) return r; }
+      try { const r = await fetch('http://localhost:8788/api/' + m.path, { method: m.method || 'GET', headers: { 'content-type': 'application/json', 'x-dabbir-demo': opt.install || 'ui-check' }, body: m.body || undefined }); return { status: r.status, body: await r.text() }; }
+      catch (e) { return { status: 503, body: '{"error":"ما فيه نت. جرّب بعد شوي"}' }; }
+    }
+    if (m.op === 'voiceStart') return opt.voice || 'unavailable';
+    if (m.op === 'voiceStop') return opt.heard || '';
+    return '';
+  });
+  if (!opt.artifact) await page.addInitScript(() => { window.webkit = { messageHandlers: { dabbir: { postMessage: m => window.__nativeCall(m) } } }; });
+  await page.addInitScript(() => { window.W = ms => new Promise(r => setTimeout(r, ms)); window.Q = s => document.querySelector(s); window.C = s => { const e = document.querySelector(s); if (e) e.click(); return !!e; }; });
+  await page.goto('http://localhost:' + srv.address().port + '/index.html'); await page.waitForTimeout(1500);
+  const run = async js => { try { await page.evaluate('(async()=>{' + js + '})()'); } catch (e) { errs.push(e.message.split('\n')[0]); } };
+  // the journey up to a named step of steps.cjs (inclusive), without screenshots
+  const goto = async name => { for (const [n, js] of require('./steps.cjs')) { await run(js); await page.waitForTimeout(250); if (n === name) return; } };
+  return { page, errs, calls, run, goto, close: async () => { await b.close(); srv.close(); } };
+}
+module.exports = { open, WEB, PHONES };

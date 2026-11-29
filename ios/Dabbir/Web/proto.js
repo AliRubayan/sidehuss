@@ -1,0 +1,202 @@
+/* دبّر on top of the app's screens: consent first (with the terms and privacy text one tap away), the plans
+   (Free 10 AI notes in total, Plus 100 a month, Pro 300 a month) with the money lock, notes that hold money or
+   gym sorted by the new router, and, in the artifact only, a small "what is real" sheet. */
+{
+const DAB = window.__dabbir, PLANS = DAB.PLANS;
+const isPro = () => DAB.quota().paid; /* money comes with Plus and Pro */
+const CK = "dabbir.proto.consent";
+const consented = () => { try { return localStorage.getItem(CK) === "1"; } catch (e) { return !!window.__cons; } };
+let c1 = false, c2 = false;
+
+/* ---------- 1. consent, before the welcome screen ---------- */
+function drawConsent() {
+  const row = (k, on, t, sub) => `<button type="button" class="ocons ${on ? "on" : ""}" data-cons="${k}" role="checkbox" aria-checked="${on}"><span class="ock"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="oct"><b>${t}</b><small>${sub}</small></span></button>`;
+  /* .cons: the page is a column where only the logo gives way, so both ticks and the two links fit every iPhone (ds/polish.css) */
+  $("#ob").innerHTML = `<div class="ob-body cons"><div class="opalm">${DLOGO}</div><div class="owel"><div class="obrand">دبّر</div><h2>قبل نبدأ</h2><p class="lead">دقيقة وحدة، وبعدها يومك كله في مكان واحد.</p></div>
+    ${row(1, c1, "قرأت الشروط وسياسة الخصوصية وأوافق عليها", "بياناتك لك. ما نبيعها لأحد، وتقدر تحذف حسابك متى ما تبي.")}
+    ${row(2, c2, "أوافق إن ملاحظاتي تنرسل لذكاء اصطناعي يرتبها", "الجوال يحوّل صوتك لنص على جهازك، ويطلع النص بس. كشف حسابك ما يطلع من جوالك.")}
+    <div class="olinks"><button type="button" class="lnk" data-doc="terms">الشروط</button><button type="button" class="lnk" data-doc="privacy">سياسة الخصوصية</button></div></div>
+    <div class="foot"><button type="button" class="obnext" data-consok ${c1 && c2 ? "" : "disabled"}>أوافق وأكمل</button></div>`;
+  $("#ob").classList.add("prem"); document.body.classList.add("obon");
+}
+const _drawOb = drawOb;
+let _lk = null; /* which onboarding screen is showing: -1 consent, then the step number */
+drawOb = function () {
+  const k = consented() ? obStep : -1, changed = k !== _lk, dir = _lk === null ? 0 : k > _lk ? 1 : -1;
+  window.__noMorph = changed; try { if (k < 0) drawConsent(); else _drawOb(); } finally { window.__noMorph = false; }
+  if (changed) { const b = $("#ob .ob-body"); if (b) b.classList.add(dir > 0 ? "ob-fwd" : dir < 0 ? "ob-back" : "ob-fade"); }
+  _lk = k;
+};
+$("#ob").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.doc) { e.stopImmediatePropagation(); openDoc(b.dataset.doc); }
+  else if (b.dataset.cons) { e.stopImmediatePropagation(); if (b.dataset.cons === "1") c1 = !c1; else c2 = !c2; window.__haptic("select"); drawConsent(); }
+  else if (b.dataset.consok !== undefined) { e.stopImmediatePropagation(); try { localStorage.setItem(CK, "1"); } catch (x) { window.__cons = 1; } obStep = 0; drawOb(); }
+}, true);
+if (!$("#ob").hidden) drawOb();
+
+/* ---------- 2. the terms and the privacy text, inside the app ---------- */
+/* Short and in plain words. AI_VENDOR is who the server sends note text to today: change it here in the same
+   change that switches the server's model. The contact line is added when the support email exists. */
+const AI_VENDOR = "DeepSeek";
+const DOCS = {
+  privacy: ["سياسة الخصوصية", [
+    ["وش نجمع", ["حسابك: معرّف تسجيل الدخول من Apple، واسمك إذا شاركته. ما نستلم كلمة سرّك.", "اللي تدخله: الأكل، التمارين، الوزن، المهام، جدولك، جلسات التركيز وأهدافك. ينحفظ على جوالك.", "صوتك: الجوال يحوّله لنص على جهازك، والصوت نفسه ما يطلع من الجوال.", "المال: كشف حسابك يُقرأ على جوالك، والملف وعملياته ما تطلع منه.", "الصلاة: المواقيت تنحسب على جوالك.", "اشتراكك: حالته من Apple. ما نشوف بطاقتك."]],
+    ["الذكاء الاصطناعي", [`لما تكتب أو تقول ملاحظة، نرسل نصها بس لمزوّد ذكاء اصطناعي (${AI_VENDOR}) عشان يرتبها: أكل، نادي، مهمة أو فلوس. ما نرسل معها اسمك ولا حسابك، والمعالجة ممكن تكون خارج المملكة.`, "الملاحظة ممكن يكون فيها معلومات صحية أو مالية، وعشان كذا نطلب موافقتك قبل.", "سيرفرنا ما يحفظ ملاحظاتك. نحفظ جواب الأكلة (مثل «كبسة دجاج») 30 يوم بدون أي شي يدل عليك، عشان يطلع أسرع."]],
+    ["وش ما نسوي", ["ما نبيع بياناتك، وما نستخدمها للإعلانات."]],
+    ["حقوقك", ["تقدر تشوف بياناتك وتصححها وتصدّرها وتحذفها، وتسحب موافقتك، من ملفك في التطبيق في أي وقت.", "ولك حق تشتكي للهيئة السعودية للبيانات والذكاء الاصطناعي (سدايا)."]],
+    ["الحفظ والأمان", ["بياناتك تبقى لين تحذفها أو تحذف حسابك.", "البيانات مشفّرة وهي تنتقل. لو صار تسريب نبلّغ سدايا خلال 72 ساعة، ونبلّغك إذا فيه ضرر محتمل."]],
+    ["العمر", ["دبّر لمن عمره 18 سنة أو أكثر، أو بموافقة ولي الأمر."]],
+    ["التغييرات", ["أي تغيير نعلنه داخل التطبيق قبل ما يبدأ."]]]],
+  terms: ["الشروط", [
+    ["وش هو دبّر", ["دبّر يساعدك تنظم يومك: أكلك، تمرينك، مذاكرتك ومهامك، صلاتك وفلوسك."]],
+    ["الأرقام تقديرات", ["السعرات والبروتين والماء والمجموعات والأوزان تقديرات مبنية على جداول أكل موثقة وأبحاث وعلى اللي تدخله، وتختلف من شخص لشخص."]],
+    ["مو نصيحة طبية", ["دبّر ما يغني عن الطبيب أو أخصائي التغذية. لو عندك حالة صحية أو إصابة أو حمل، استشر مختص قبل تغيّر أكلك أو تمرينك. ووقّف أي تمرين يسبب لك ألم."]],
+    ["المال", ["دبّر يرتب مصاريفك من الكشف اللي ترفعه أنت. ما يربط حسابك البنكي، وما يعطي نصايح استثمار."]],
+    ["الاشتراك", [`المجاني فيه ${PLANS.free.notes} ملاحظات ذكية. Plus بـ ${PLANS.plus.price} ريال بالشهر وفيه ${PLANS.plus.notes} ملاحظة ذكية بالشهر. Pro بـ ${PLANS.pro.price} ريال بالشهر وفيه ${PLANS.pro.notes} ملاحظة ذكية بالشهر. المال مع Plus و Pro.`, "الدفع عن طريق Apple. الاشتراك يتجدد كل شهر تلقائياً لين تلغيه من إعدادات حسابك في Apple، قبل التجديد بيوم على الأقل."]],
+    ["حسابك", ["أنت مسؤول عن حسابك. لا تستخدم التطبيق بشكل يضر غيرك أو يضر الخدمة.", "دبّر لمن عمره 18 سنة أو أكثر، أو بموافقة ولي الأمر."]],
+    ["التغييرات", ["ممكن نحدّث التطبيق أو هذي الشروط، ولو التغيير كبير نعلمك داخل التطبيق."]]]] };
+/* back: what to draw again when the reader is done (the paywall), or nothing to just close the sheet */
+function openDoc(kind, back) {
+  const [title, parts] = DOCS[kind];
+  $("#sheetBody").innerHTML = `<h3><span>${title}</span><button type="button" data-close>${back ? "رجوع" : "تم"}</button></h3>
+    <div class="doc">${parts.map(([h, ps]) => `<h4>${h}</h4>${ps.map(t => `<p>${esc(t)}</p>`).join("")}`).join("")}<p class="hint">آخر تحديث: 29 نوفمبر 2026</p></div>`;
+  $("#sheetBody").oninput = null;
+  $("#sheetBody").onclick = e => { const b = e.target.closest("button"); if (b && b.dataset.close !== undefined) { if (back) back(); else sheet(false); } };
+  $("#sheet").scrollTop = 0; sheet(true);
+}
+window.__doc = openDoc;
+
+/* ---------- 3. the plans: meter under the box, and the paywall ---------- */
+window.__meter = () => { const el = $("#aiMeter"); if (!el) return; const q = DAB.quota();
+  el.textContent = q.paid ? `${q.name}: باقي لك ${q.left} من ${q.limit} ملاحظة ذكية هالشهر` : `باقي لك ${q.left} من ${q.limit} ملاحظات ذكية مجانية`; };
+/* why: "notes" (Free used up), "upgrade" (Plus used up, only Pro is offered), "money" (the money section) */
+function paywall(why, note, pick) {
+  const q = DAB.quota(), shown = q.tier === "plus" ? ["pro"] : ["pro", "plus"];
+  pick = shown.includes(pick) ? pick : "pro";
+  const line = note || (why === "notes" ? `خلصت ملاحظاتك الذكية المجانية (${q.limit} من ${q.limit}). اختر خطة وكمّل.` : why === "upgrade" ? "خلصت ملاحظاتك لهالشهر. رقّ لـ Pro وكمّل الحين، وتدفع الفرق بس." : "المال مع Plus و Pro: ارفع كشف حسابك ونرتب لك مصاريفك.");
+  const draw = () => { $("#sheetBody").innerHTML = `<h3><span>خطط دبّر</span><button type="button" data-close>بعدين</button></h3>
+    <p class="hint" style="margin:0 0 12px">${esc(line)}</p>
+    <div class="group">${[["ملاحظات ذكية أكثر", "قلها بصوتك، ونرتبها أكل أو نادي أو مهمة أو فلوس"], ["المال", "ارفع كشف حسابك، يُقرأ على جوالك ونرتب مصاريفك"]].map(([t, d]) => `<div class="gr"><span>${t}<small style="display:block;font-size:12px;color:var(--muted)">${d}</small></span><span style="color:var(--good)" aria-hidden="true">✓</span></div>`).join("")}</div>
+    <div class="plans" role="radiogroup" aria-label="الخطة">${shown.map(k => `<button type="button" class="opt plan ${pick === k ? "on" : ""}" role="radio" aria-checked="${pick === k}" data-plan="${k}"><i class="okc"></i><span class="pn"><b>${PLANS[k].name}</b><span>${PLANS[k].notes} ملاحظة ذكية بالشهر</span></span><span class="pp"><b class="num">${PLANS[k].price}</b><span>ريال بالشهر</span></span></button>`).join("")}</div>
+    <button type="button" class="tap primary block" data-buy>اشترك في ${PLANS[pick].name}</button>
+    <p class="hint" style="text-align:center;margin-top:8px">الدفع عن طريق Apple. يتجدد كل شهر، وتلغيه متى ما تبي من إعدادات الجوال.</p>
+    <div class="nlinks"><button type="button" class="lnk" data-restore>استرجع اشتراكي</button><button type="button" class="lnk" data-doc="terms">الشروط</button><button type="button" class="lnk" data-doc="privacy">الخصوصية</button></div>`; };
+  draw();
+  $("#sheetBody").oninput = null;
+  $("#sheetBody").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.close !== undefined) sheet(false);
+    else if (b.dataset.plan) { pick = b.dataset.plan; window.__haptic("select"); draw(); }
+    else if (b.dataset.doc) openDoc(b.dataset.doc, () => paywall(why, note, pick));
+    else if (b.dataset.restore !== undefined) toast("ما لقينا اشتراك على حسابك في Apple");
+    else if (b.dataset.buy !== undefined) { $("#sheetBody").innerHTML = `<h3><span>App Store</span><button type="button" data-close>إلغاء</button></h3><div class="group"><div class="gr"><span>دبّر ${PLANS[pick].name} · شهري</span><b class="num">SAR ${PLANS[pick].price}</b></div></div><button type="button" class="tap primary block" data-paid>تأكيد</button><p class="hint" style="text-align:center;margin-top:8px">نموذج تجريبي، ما فيه دفع حقيقي.</p>`; }
+    else if (b.dataset.paid !== undefined) { DAB.setTier(pick); sheet(false); route(); window.__meter(); window.__haptic("ok"); toast(`صرت ${PLANS[pick].name}، حيّاك`); } };
+  sheet(true);
+}
+window.__paywall = paywall;
+/* the notes are used up. srvTier: the plan the server counted on, when it was the server that said so */
+window.__usedUp = srvTier => { const q = DAB.quota();
+  if (srvTier && srvTier !== q.tier) { toast("وضع التجربة: السيرفر يعدّ لك ملاحظات المجاني بس"); return; } /* a mock purchase adds nothing on the real server */
+  if (q.tier === "pro") toast("خلصت ملاحظاتك لهالشهر، وترجع مع التجديد"); else paywall(q.tier === "plus" ? "upgrade" : "notes"); };
+document.addEventListener("click", e => { const b = e.target.closest("[data-pro]"); if (b) { e.preventDefault(); paywall("money"); } }, true);
+
+/* ---------- 4. money comes with Plus and Pro ---------- */
+const _renderMoney = renderMoney;
+renderMoney = function () {
+  if (isPro()) return _renderMoney();
+  $("#mBody").innerHTML = `<div class="card upload"><div class="ill"><svg viewBox="0 0 24 24">${IC.wallet}</svg></div><h2>المال مع Plus و Pro</h2><p>ارفع كشف حسابك من البنك، ونطلع لك وين تروح فلوسك. الكشف يُقرأ على جوالك، والملف ما يطلع منه.</p><button type="button" class="tap primary block" data-pro>شوف الخطط</button></div>`;
+};
+
+/* ---------- 5. one note -> food / gym / task / money (the new router) ---------- */
+const MONEY = /شريت|اشتريت|دفعت|سددت|سدّدت|حولت|حوّلت|صرفت|عبيت|فاتور|اشتراك|ريال|بـ\s*\d/;
+const GYM = /جولات|جولة|عدات|عدّات|عدة|سكوات|بنش|ديدلفت|ليق برس|تمرنت|لعبت|ركضت|مشيت|بلانك|كيرل|برس/;
+const KC = { food: ["أكل", "var(--flame)"], gym: ["نادي", "var(--gym)"], task: ["مهمة", "var(--study)"], expense: ["فلوس", "var(--tint)"] };
+const head = i => i.kind === "food" ? i.what : i.kind === "gym" ? `${i.exercise}${i.sets ? ` ${i.sets}${i.reps ? "×" + i.reps : " جولات"}` : ""}${i.kg ? ` · ${i.kg} كيلو` : ""}`
+  : i.kind === "task" ? `${i.title}${i.due ? " · " + nice(i.due) : ""}` : `${i.what}${i.amount ? ` · ${fmt(i.amount)} ريال` : ""}`;
+function review(items, raw) {
+  if (!items.length) return _smart(raw);
+  const draw = () => {
+    $("#sheetBody").innerHTML = `<h3><span>تأكد منها</span><button type="button" data-close>إلغاء</button></h3>
+      <div class="group">${items.map((i, n) => `<div class="gr" style="gap:10px"><span style="flex:1;min-width:0"><b style="font-weight:600">${esc(head(i))}</b><small style="display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">“${esc(i.said || raw)}”${i.fixed === "money_not_food" ? " · صلّحناها: فلوس مو أكل" : ""}</small>
+        ${i.kind === "expense" && !i.amount ? `<input inputmode="decimal" placeholder="كم ريال؟" data-amt="${n}" style="margin-top:6px;width:120px;border:0;background:var(--fill);border-radius:10px;padding:8px 10px;font:inherit">` : ""}</span>
+        <button type="button" class="k ${i.kind}" data-k="${n}" aria-label="النوع: ${KC[i.kind][0]}، اضغط للتغيير">${KC[i.kind][0]}</button></div>`).join("")}</div>
+      <p class="hint" style="margin:0 0 10px">ما نحفظ شي قبل ما تأكد. اضغط النوع لو غلط.</p>
+      <button type="button" class="tap primary block" data-save>سجّلها</button>`;
+  };
+  draw(); sheet(true);
+  $("#sheetBody").oninput = e => { const n = e.target.dataset.amt; if (n !== undefined) items[+n].amount = +AR_DIG(e.target.value) || null; };
+  $("#sheetBody").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.close !== undefined) { sheet(false); return; }
+    if (b.dataset.k !== undefined) { const i = items[+b.dataset.k], order = ["food", "gym", "task", "expense"], k = order[(order.indexOf(i.kind) + 1) % 4], s = i.said || raw;
+      items[+b.dataset.k] = k === "food" ? { kind: k, what: i.what || i.title || s, said: s } : k === "gym" ? { kind: k, exercise: i.exercise || s, said: s } : k === "task" ? { kind: k, title: i.title || i.what || s, said: s } : { kind: k, what: i.what || i.title || s.slice(0, 30), amount: DabbirAPI.priceIn(s), said: s }; draw(); return; }
+    if (b.dataset.save !== undefined) {
+      if (isPro() && items.some(i => i.kind === "expense" && !i.amount)) { toast("اكتب المبلغ أول"); return; }
+      const foods = items.filter(i => i.kind === "food"), money = items.filter(i => i.kind === "expense");
+      change(() => {
+        items.filter(i => i.kind === "task").forEach(t => addTaskDraft({ title: t.title, due: t.due || TODAY, est: 15, cat: "other" }, "voice"));
+        items.filter(i => i.kind === "gym").forEach(g => { A.quickSets = A.quickSets || []; A.quickSets.push({ date: TODAY, ex: g.exercise, sets: g.sets, reps: g.reps, kg: g.kg }); });
+        if (isPro()) money.forEach(x => { if (!A.finance) A.finance = { accounts: [], at: TODAY, v2: true }; const accs = finAccounts(); let acc = accs.find(a => a.manual);
+          if (!acc) { acc = { id: Math.max(0, ...accs.map(a => a.id)) + 1, bank: "مصاريفي", kind: "cash", last4: "", open: 0, txs: [], manual: true, src: "صوت", at: TODAY }; accs.push(acc); }
+          acc.txs.push({ date: TODAY, desc: x.what, amount: -x.amount }); });
+        planAll(true);
+      }, "تمّ، سجلتها لك");
+      sheet(false); $("#smartIn") && ($("#smartIn").value = "");
+      if (foods.length) { setTimeout(() => openFoodReview(foods.map(f => f.what).join(" و")), 350); if (money.length && !isPro()) setTimeout(() => toast("الفلوس مع Plus و Pro، سجلنا الباقي"), 400); }
+      else if (money.length && !isPro()) setTimeout(() => paywall("money", "سجلنا الباقي. الفلوس مع Plus و Pro."), 350);
+    } };
+}
+/* While a note is with the AI the box itself shows it (body.sorting, styled in ds/polish.css): the toast is gone
+   in three seconds and an answer can take longer. It starts after 150 ms so a quick answer doesn't flash. */
+let busy = 0;
+const _api = api;
+api = function (path, body, opt) {
+  if (!/^(note|ai\/parse)$/.test(path)) return _api(path, body, opt);
+  busy++; const cl = document.body.classList, t = setTimeout(() => cl.add("sorting"), 150);
+  return _api(path, body, opt).finally(() => { clearTimeout(t); if (!--busy) cl.remove("sorting"); });
+};
+const _smart = smartSubmit;
+smartSubmit = async function (raw) {
+  if (busy) return; /* one note at a time */
+  const text = AR_DIG(raw).trim();
+  if (!text || /[؟?]\s*$/.test(text) || !(MONEY.test(text) || GYM.test(text)) || aiOff()) return _smart(raw);
+  toast("نرتبها…");
+  try { const r = await api("note", { text, today: TODAY, weekday: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][D(TODAY).getDay()] }, { timeout: 40000 }); review(r.items || [], raw); }
+  catch (e) { if (e.status !== 429) toast(netMsg(e)); }
+};
+
+/* ---------- 6. PDF text by lines, for the code-only statement reader ---------- */
+window.pdfText = async function (file) {
+  await loadScript("lib/pdf.min.js"); pdfjsLib.GlobalWorkerOptions.workerSrc = "lib/pdf.worker.min.js";
+  const doc = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise; let out = "";
+  for (let i = 1; i <= Math.min(doc.numPages, 15); i++) { const tc = await (await doc.getPage(i)).getTextContent(), rows = {};
+    for (const x of tc.items) { if (!x.str.trim()) continue; const y = Math.round(x.transform[5] / 3); (rows[y] = rows[y] || []).push(x); }
+    out += Object.keys(rows).sort((a, b) => b - a).map(y => rows[y].sort((a, b) => a.transform[4] - b.transform[4]).map(x => x.str).join(" ")).join("\n") + "\n"; }
+  return out;
+};
+
+/* ---------- 7. what is real here (the artifact only: the app is the real thing) ---------- */
+if (!window.__APP) {
+const pill = document.createElement("button");
+pill.type = "button"; pill.id = "protoPill"; pill.textContent = "نموذج تجريبي"; pill.setAttribute("aria-label", "وش الحقيقي في النموذج");
+pill.style.cssText = "position:fixed;bottom:calc(env(safe-area-inset-bottom) + 76px);left:12px;z-index:60;border:0;border-radius:999px;padding:6px 12px;font:600 12px/1 inherit;font-family:inherit;background:var(--raise);color:var(--tint);box-shadow:0 0 0 1px var(--tint-soft),0 4px 12px rgba(0,0,0,.35)";
+document.body.appendChild(pill);
+const again = document.createElement("button");
+again.type = "button"; again.id = "protoAgain"; again.textContent = "↺ من البداية"; again.setAttribute("aria-label", "ابدأ الرحلة من البداية");
+again.style.cssText = pill.style.cssText; again.style.left = "128px";
+again.addEventListener("click", () => { let ds = "1"; try { ds = localStorage.getItem("dabbir.ds") || "1"; localStorage.clear(); localStorage.setItem("dabbir.ds", ds); } catch (x) {} location.reload(); });
+document.body.appendChild(again);
+
+const st = document.createElement("style"); st.textContent = "body:has(.sheet.on) #protoDs{display:none} body.obon #protoDs{bottom:auto!important;top:calc(env(safe-area-inset-top) + 62px)!important;right:auto!important;left:12px!important} body.obon #protoPill,body.obon #protoAgain,body:has(.sheet.on) #protoPill,body:has(.sheet.on) #protoAgain{display:none}"; document.head.appendChild(st);
+pill.addEventListener("click", () => {
+  $("#sheetBody").innerHTML = `<h3><span>وش الحقيقي هنا؟</span><button type="button" data-close>تم</button></h3>
+    <div class="group">${[["حقيقي", "التطبيق نفسه: نفس الشاشات والحسابات والتسجيل اللي بنيته"], ["حقيقي", "ترتيب الملاحظة (أكل، نادي، مهمة، فلوس) بنفس كود السيرفر. Claude هنا بدل نموذج السيرفر"], ["حقيقي", "السعرات من قائمتنا (505 أكلة)، ومواقيت الصلاة بأم القرى"], ["حقيقي", "كشف الحساب يُقرأ بالكود على جهازك، بدون ذكاء اصطناعي"], ["تجريبي", "تسجيل الدخول بـ Apple، الدفع، التنبيهات، والمزامنة"], ["تجريبي", "البيانات اللي تشوفها بعد التسجيل أمثلة"]].map(([k, t]) => `<div class="gr"><span>${t}</span><span class="chip" style="font-size:12px;${k === "حقيقي" ? "color:var(--good)" : "color:var(--muted)"}">${k}</span></div>`).join("")}</div>
+    <div style="display:grid;gap:8px"><button type="button" class="tap block" data-tp>${isPro() ? "رجّعني مجاني" : "خلّني Pro"}</button><button type="button" class="tap block" data-tn>رجّع ملاحظاتي</button><button type="button" class="tap block" data-ts style="color:var(--bad)">ابدأ من جديد</button></div>`;
+  $("#sheetBody").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.close !== undefined) sheet(false);
+    if (b.dataset.tp !== undefined) { DAB.setTier(isPro() ? "free" : "pro"); sheet(false); route(); window.__meter(); }
+    if (b.dataset.tn !== undefined) { DAB.resetNotes(); sheet(false); window.__meter(); toast("رجعت ملاحظاتك"); }
+    if (b.dataset.ts !== undefined) { try { localStorage.clear(); } catch (x) {} location.reload(); } };
+  sheet(true);
+});
+}
+}

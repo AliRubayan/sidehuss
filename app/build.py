@@ -1,0 +1,178 @@
+# Builds دبّر's screens from the web app (public/index.html of روتين) with the smallest set of changes.
+# The same output runs in two places: the artifact (in a browser) and the iPhone app (ios/Dabbir/Web, shown by
+# WebAppView.swift). Run from the repo root:
+#   npx esbuild app/entry.js --bundle --format=iife --global-name=DabbirAPI --outfile=ios/Dabbir/Web/api.js   (the server's code, for the page)
+#   python3 app/build.py public/index.html ios/Dabbir/Web
+# The second argument is the folder to write to. Fonts, icons and lib/ (pdf.js, Chart.js) already live there.
+import re, os, sys, shutil
+src = open(sys.argv[1], encoding="utf8").read()
+s = src
+OUT = sys.argv[2]
+D = os.path.dirname(os.path.abspath(__file__))
+
+def rep(old, new, count=1):
+    global s
+    if old not in s:
+        raise SystemExit("patch not found: " + old[:80])
+    s = s.replace(old, new, count)
+
+# 1. name only (the palm, colours and layout stay as they are)
+s = re.sub(r'(?<![؀-ۿ])روتين(?![؀-ۿ])', 'دبّر', s)
+
+# 2. the server runs inside the page (shim.js + api.js)
+rep('<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>',
+    '<script src="lib/chart.umd.min.js"></script>\n<script src="api.js"></script>\n<script src="shim.js"></script><script src="motion.js"></script><script src="reminders.js"></script>')
+rep('const KEY=new URLSearchParams(location.search).has("demo")?"routine.demo.v3":"routine.v1"; const IS_DEMO=KEY==="routine.demo.v3";',
+    'const KEY="dabbir.proto.v1"; const IS_DEMO=true;')
+rep('await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");', 'await loadScript("lib/pdf.min.js");')
+rep('pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";', 'pdfjsLib.GlobalWorkerOptions.workerSrc="lib/pdf.worker.min.js";')
+
+# 3. sign-in is required: Apple only, no "start without an account"
+rep('any=(L.apple||L.google)&&!IS_DEMO&&!TOKEN;', 'any=!ME;')
+rep('${TOKEN&&ME?`<p class="ohint" style="text-align:center">دخلت باسم ${esc(ME.email||ME.name||"حسابك")} ✓</p>`:""}',
+    '${ME?`<p class="ohint" style="text-align:center">دخلت بحساب Apple ✓</p>`:""}')
+rep('cta=any?"ابدأ بدون حساب":"ابدأ"; }', 'cta="ابدأ"; ok=!!ME; }')
+rep('function signIn(p){', 'function signIn(p){ ME={id:"apple",name:"",email:""}; toast("دخلت بحساب Apple"); obStep=Math.max(obStep,1); drawOb(); return;')
+
+# 4. last onboarding step: a real app asks for notifications instead of "Add to Home Screen"
+i = s.index('if(obStep===7){ body=`<h2>ثبّته على جوالك</h2>')
+j = s.index('cta="يلا نبدأ"; }', i) + len('cta="يلا نبدأ"; }')
+s = s[:i] + '''if(obStep===7){ body=`<h2>خلّنا نذكّرك</h2>
+      <div class="oinst"><div><b>١</b><span>بالصلاة، قبل الأذان بعشر دقايق</span></div><div><b>٢</b><span>بالنادي، يوم تمرينك بعد الصلاة</span></div><div><b>٣</b><span>بمهامك، قبل موعدها</span></div></div>
+      <p class="ohint" style="text-align:center">بيطلب منك الجوال الإذن، وتقدر تغيّره من الإعدادات.</p>`; cta="يلا نبدأ"; }''' + s[j:]
+
+# 5. voice: this browser's dictation (the iPhone app uses the phone's own on-device speech)
+i = s.index('function startVoice(){'); j = s.index('\n', s.index('try{ r.start(); }catch(e){} }', i))
+s = s[:i] + '''function startVoice(){ const d=window.__dict, b=$("#micBtn");
+  if(!d){ toast("الصوت يشتغل في كروم على الكمبيوتر. اكتبها هنا."); const i=$("#smartIn"); if(i) i.focus(); return; }
+  if(window.__listening){ d.stop().catch(()=>{}); return; }
+  window.__heard=""; window.__listening=true; b&&b.classList.add("rec");
+  d.start().catch(e=>{ window.__listening=false; b&&b.classList.remove("rec"); if(e&&e.code==="not_granted"){ if(window.__settings) toast("المايك مقفل. افتحه من الإعدادات، أو اكتبها.",window.__settings,"الإعدادات"); else toast("المايك مقفل. افتحه من إعدادات المتصفح، أو اكتبها."); }
+    else toast(e&&e.code==="unavailable"?"الإملاء العربي مو متوفر على هالجهاز. اكتبها هنا.":"ما قدرنا نفتح المايك. اكتبها هنا."); const i=$("#smartIn"); if(i) i.focus(); }); }''' + s[j:]
+
+# 6. free plan meter under the box
+rep('<p class="hint" style="margin:8px 0 0">مثل: «شاورما وكوب ماء» · «واجب فيزياء الخميس ٨م» · «٧٨.٤»</p>`;',
+    '<p class="hint" style="margin:8px 0 0">مثل: «تغديت كبسة بـ٣٥» · «واجب فيزياء الخميس ٨م» · «بنش ٣ جولات ٦٠ كيلو»</p><p class="hint" id="aiMeter" style="margin:4px 0 0"></p>`; setTimeout(()=>window.__meter&&window.__meter(),0);')
+
+# 7. bank statement: read by code on the phone; the file never goes to an AI
+rep('''const viaAI=async(payload,label)=>{ if(aiOff()) return fail("قراءة PDF والصور تحتاج الذكاء الاصطناعي، وهو مو مفعّل بعد. صدّر الكشف CSV من تطبيق البنك.");''',
+    '''const byCode=(text,label)=>{ wait(label); const st=DabbirAPI.parseStatement(text||""); if(!st.txs.length) return fail(window.__APP?"ما لقينا عمليات بتاريخ ومبلغ. جرّب كشف PDF من تطبيق البنك أو CSV.":"ما لقينا عمليات بتاريخ ومبلغ. لو الكشف صورة، التطبيق على الآيفون يقرأه بالجوال نفسه. هنا جرّب PDF من تطبيق البنك أو CSV."); setTimeout(()=>done(st.txs,file.name,{bank:st.bank}),400); };
+  const viaAI=async(payload,label)=>{ if(true) return fail(window.__APP?"قراءة صورة الكشف جاية في تحديث قريب. جرّب كشف PDF من تطبيق البنك أو CSV.":"الصور تنقرأ في تطبيق الآيفون بالجوال نفسه، بدون ما تطلع. هنا جرّب PDF من تطبيق البنك أو CSV.");''')
+rep('else viaAI({text:String(r.result).slice(0,60000)},"الملف بصيغة غريبة، نخلي الذكاء الاصطناعي يقرأه"); };',
+    'else byCode(String(r.result),"نقرأ الملف على جهازك"); };')
+rep('pdfToImages(file).then(p=>viaAI({images:p.images,text:p.text.slice(0,40000)},`نقرأ ${p.images.length} صفحات${p.pages>p.images.length?` (أول ${p.images.length} من ${p.pages})`:""}`)).catch(x=>fail(netMsg(x))); return; }',
+    'pdfText(file).then(t=>byCode(t,"نقرأ الكشف على جهازك")).catch(x=>fail("ما قدرنا نفتح الملف")); return; }')
+rep('<div class="hint" style="text-align:center">ملف CSV يُقرأ على جوالك. الصور وPDF يقرأها الذكاء الاصطناعي.</div>',
+    '<div class="hint" style="text-align:center">الكشف يُقرأ على جوالك، والملف ما يطلع منه.</div>')
+
+
+# 12. training: ask which exercises they don't want (swapped for another one for the same muscle),
+#     and a simpler "your plan is ready" screen (cards stacked, no dense text block, nothing cut at the edge)
+rep('const bad=new Set((p.inj||[]).flatMap(k=>INJ[k]||[])),', 'const bad=new Set([...(p.inj||[]).flatMap(k=>INJ[k]||[]),...(p.skip||[])]),')
+rep('p.where,p.inj,p.focus,', 'p.where,p.inj,p.skip,p.focus,')
+rep('<div class="olab">عضلة تبي تركز عليها؟</div>',
+    '<div class="olab">تمارين ما تبيها؟</div>\n      <div class="ochips">${SKIPABLE.map(n=>`<button type="button" class="${(p.skip||[]).includes(n)?"on":""}" data-skip="${n}">${n}</button>`).join("")}</div>\n      <p class="ohint" style="margin-top:6px">نبدّلها بتمرين ثاني لنفس العضلة.</p>\n      <div class="olab">عضلة تبي تركز عليها؟</div>')
+rep('if(b.dataset.inj){ const k=b.dataset.inj;',
+    'if(b.dataset.skip){ const n=b.dataset.skip, sk=p.skip||[]; p.skip=sk.includes(n)?sk.filter(x=>x!==n):[...sk,n]; p.plan=null; drawOb(); return; }\n  if(b.dataset.inj){ const k=b.dataset.inj;')
+rep('const INJ_AR={', 'const SKIPABLE=["سكوات","ديدلفت","ديدلفت روماني","بنش بريس","تجديف بالبار","ضغط أكتاف","ليق برس","سحب أمامي","رفرفة جانبية","سمانة"];\nconst INJ_AR={')
+rep('${an?`<ul class="oan2">${an.lines.map(l=>`<li>${l}</li>`).join("")}</ul>`:""}',
+    '${p.skip&&p.skip.length?`<p class="ohint" style="margin:10px 0 0">بدّلنا: ${p.skip.map(esc).join("، ")}</p>`:""}')
+s = re.sub(r'\n      <div class="olab">مجموعات كل عضلة بالأسبوع</div>\n      <div class="ovol">.*?</div>', '', s, count=1)
+assert 'مجموعات كل عضلة بالأسبوع</div>\n      <div class="ovol">' not in s
+
+# 13. calculation gate fixes (loops/calc): no "-0", no "0 اشتراكات" line, the money tab uses the
+#     tested merchant list (DabbirAPI.merchantCat) when its own short list says "other"
+rep('const fmt = (n,d=0) => n==null||isNaN(n)?"–":Number(n).toLocaleString("en-US",{maximumFractionDigits:d});',
+    'const fmt = (n,d=0) => n==null||isNaN(n)?"–":(Number((+n).toFixed(d))||0).toLocaleString("en-US",{maximumFractionDigits:d});')
+rep('<div class="insight">${ico("ring","#7B61FF")}<span>عندك <b class="num">${subs.length}</b> اشتراكات بـ <b class="num">${fmt(subsT)}</b> ريال شهرياً. راجعها: ${subs.map(s=>esc(s.desc)).slice(0,4).join("، ")}.</span></div>',
+    '${subs.length?`<div class="insight">${ico("ring","#7B61FF")}<span>عندك <b class="num">${subs.length}</b> اشتراكات بـ <b class="num">${fmt(subsT)}</b> ريال شهرياً. راجعها: ${subs.map(s=>esc(s.desc)).slice(0,4).join("، ")}.</span></div>`:""}')
+rep('for(const [k,r] of RULES) if(r.test(d)) return k; return "other"; };',
+    'for(const [k,r] of RULES) if(r.test(d)) return k; const m=window.DabbirAPI&&DabbirAPI.merchantCat&&DabbirAPI.merchantCat(d); return ({food:"food",coffee:"food",transport:"transport",bills:"bills",shopping:"shop"})[m]||"other"; };')
+
+# 14. money never leaves the phone: not synced, not kept on the server
+assert 'const LOCAL_ONLY=["pushIds","mailPulled","snooze","finance","catRules"];' in s  # in the web app itself since 0.12.1
+
+# no web-app manifest in the bundle (the artifact and the iPhone app don't use one)
+rep('<link rel="manifest" href="manifest.webmanifest">\n', '')
+
+# 9. the agreed دبّر identity: logo, colours, font (the journey and screens stay the old app's)
+s = re.sub(r'background:var\(--tint\);color:#fff', 'background:var(--tint);color:var(--on-tint)', s)
+s = re.sub(r'<link rel="preconnect" href="https://fonts\.g[^>]*>\s*', '', s)
+s = re.sub(r'<link href="https://fonts\.googleapis\.com/[^>]*>\s*', '', s)
+s = s.replace('content="#F4F4F8" media="(prefers-color-scheme: light)"', 'content="#0A0A0A" media="(prefers-color-scheme: light)"').replace('content="#000000" media="(prefers-color-scheme: dark)"', 'content="#0A0A0A" media="(prefers-color-scheme: dark)"')
+# the whole look comes from one file: ds/dabbir-ds.css (the دبّر design system). Fonts are bundled.
+rd = lambda f: open(os.path.join(D, f), encoding="utf8").read()
+ID = '<style id="dabbir-ds">\n' + rd('ds/fonts.css') + rd('ds/dabbir-ds.css') + '\n</style>\n<style id="dabbir-polish">\n' + rd('ds/polish.css') + '</style>\n'
+rep('</head>', ID + '</head>')
+rep('<div class="opalm">${treeSVG(1,false)}</div>', '<div class="opalm">${DLOGO}</div>')
+rep('<div class="oanp">${treeSVG(.2,false)}</div>', '<div class="oanp">${DLOGO}</div>')
+rep('if(el) el.innerHTML=treeSVG(Math.min(1,.2+k*.16),false);', 'void el;')
+
+# 10. no palm anywhere: the focus "tree" becomes the دبّر clock ring filling up; wording follows
+rep('function treeSVG(p,dead,size){', r"""function treeSVG(p,dead,size){
+  p=Math.max(0,Math.min(1,p)); const r=40, L=2*Math.PI*r, ring=dead?"var(--muted)":"var(--logo-ring)", sun=dead?"var(--line)":"var(--tint)";
+  const a=(-90+360*Math.max(p,.04))*Math.PI/180, sx=50+r*Math.cos(a), sy=50+r*Math.sin(a);
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"${size?` style="width:${size}px;height:${size}px"`:""}><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${ring}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-Math.max(p,.04))}" transform="rotate(-90 50 50)"/><path d="M50 50V27M50 50l12-12" stroke="${ring}" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${(5+6*p).toFixed(1)}" fill="${sun}"/></svg>`;
+}
+function treeSVG_palm(p,dead,size){""")
+rep("tree:'<path d=\"M12 21v-6M12 15c-4 0-6-2.5-6-5.5S9 3 12 3s6 3.5 6 6.5S16 15 12 15z\"/>'", "tree:'<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 12V8M12 12l3-3\"/>'")
+for a,b in [("واحتك هالأسبوع","تركيزك هالأسبوع"),('title="نخلة ذبلت"','title="جلسة انقطعت"'),
+  ("النخلة الصغيرة = مذاكرة سجلتها بنفسك.","الدائرة الصغيرة = مذاكرة سجلتها بنفسك."),("ازرعوا مع بعض","ذاكروا مع بعض"),
+  ("إذا واحد طلع تذبل نخلة الكل","إذا واحد طلع تنقطع جلسة الكل"),("ويطلع نخلة صغيرة في واحتك.","ويطلع في أسبوعك."),
+  ("نخلتك ذبلت","انقطعت الجلسة"),("بنيت نخلة 🌴","خلّصت جلستك"),("رجّع جوالك على وجهه 🌴","رجّع جوالك على وجهه"),
+  ("والنخلة تذبل.","والجلسة تنقطع."),("خلصت جلسة التركيز 🌴","خلصت جلسة التركيز"),("نخلتك كبرت. قم خذ استراحة بدون جوال.","قم خذ استراحة بدون جوال."),
+  ("طلع، ونخلة المجموعة ذبلت. كمّل نخلتك أنت.","طلع، وانقطعت جلسة المجموعة. كمّل جلستك أنت."),("تذبل نخلة المجموعة.","تنقطع جلسة المجموعة."),
+  ("تعال نذاكر مع بعض في دبّر 🌴","تعال نذاكر مع بعض في دبّر"),("<b>نخلتك تكبر</b>","<b>جلسة تركيز</b>"),('ico("tree","#2E8B57")','ico("tree","var(--tint)")'),('m.state==="dead"?"🥀":"🌴"','m.state==="dead"?"○":"●"'),('<div class="gr"><span>🌴 ','<div class="gr"><span>'),('<a href="#focus" data-v="focus"><svg viewBox="0 0 24 24"><path d="M12 21v-6M12 15c-4 0-6-2.5-6-5.5S9 3 12 3s6 3.5 6 6.5S16 15 12 15z"/></svg>','<a href="#focus" data-v="focus"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 12V8M12 12l3-3"/></svg>')]:
+    n=s.count(a); assert n, a; s=s.replace(a,b)
+
+# 11. anti-slop pass (uizze AI UI Slop, Emil, Vercel): one accent + the five category colours, no emoji as icons
+import colorsys
+PAL = [(20, "#FF8A7A"), (62, "#F5A524"), (180, "#9FE0B8"), (250, "#8FB3FF"), (340, "#C9B8FF"), (361, "#FF8A7A")]
+VAR = {"#FF8A7A": "var(--bad)", "#F5A524": "var(--tint)", "#9FE0B8": "var(--good)", "#8FB3FF": "var(--study)", "#C9B8FF": "var(--salah)"}
+KEEP = {"#4285F4", "#34A853", "#FBBC05", "#EA4335", "#0F1A3C", "#142048", "#18265A", "#26336A", "#F2E6CC", "#A9B0CC"}
+def recolour(m):
+    h = m.group(0)
+    if h.upper() in KEEP: return h
+    r, g, b = (int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    hu, li, sa = colorsys.rgb_to_hls(r, g, b)
+    if sa < .3 or li < .3 or li > .97: return h
+    c = next(c for lim, c in PAL if hu * 360 < lim)
+    return VAR[c] if m.string[m.start() - 1] in ':(, ' else c
+head, sep, rest = s.partition('<style id="dabbir-ds">')
+ident, sep2, tail = rest.partition('</style>')
+s = re.sub(r'#[0-9A-Fa-f]{6}\b', recolour, head) + sep + ident + sep2 + re.sub(r'#[0-9A-Fa-f]{6}\b', recolour, tail)
+for a, b in [('" · 🔁 "+repText', '" · يتكرر "+repText'), ('" · 🔁"', '" · يتكرر"'), ('[["1","😣"],["2","🙂"],["3","🔥"]]', '[["1","صعب"],["2","عادي"],["3","ممتاز"]]'),
+             ('<span class="r">🔥 <span class="num">', '<span class="r">سلسلة <span class="num">'), ('<span>🥩</span>', '<span>•</span>'), ('<span>😴</span>', '<span>•</span>'), ('<span>🚶</span>', '<span>•</span>'), ('<span>🔁 ${repText', '<span>يتكرر ${repText'),
+             ('<span style="color:#D97757">✦</span>', ''), ('>✦ خلّ الذكاء', '>خلّ الذكاء')]:
+    s = s.replace(a, b)
+s = re.sub(r' ?[👏🔥💪📚🤍👌🏆🙏📅]️? ?', lambda m: ' ' if m.group(0).startswith(' ') and m.group(0).endswith(' ') else '', s)
+s = s.replace('⚙️ ', '').replace('⚙ ', '')
+rep('const ico = (k,c) => `<span class="ico" style="background:${c}">', 'const ico = (k,c) => `<span class="ico" style="--c:${c}">')
+
+# 15. polish pass (checked against the Vercel guidelines, Emil Kowalski's notes and the anti-slop list)
+# reduced motion: the old rule switched every animation off, so the "analysing" ticks never appeared and
+# spinners froze. The design system's own rule (ds/dabbir-ds.css + ds/polish.css) keeps fades and drops movement.
+rep('@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}\n', '')
+# hours left this week: "10 ساعات", not "10 ساعة"
+rep('باقي ${fmt(wl.left/60,1)} ساعة على هدف الأسبوع', 'باقي ${fmt(wl.left/60,1)} ${wl.left>=180&&wl.left<=600?"ساعات":"ساعة"} على هدف الأسبوع')
+rep('باقي <b class="num">${fmt(wl.left/60,1)}</b> ساعة على هدف الأسبوع', 'باقي <b class="num">${fmt(wl.left/60,1)}</b> ${wl.left>=180&&wl.left<=600?"ساعات":"ساعة"} على هدف الأسبوع')
+# the toast: its button can say something other than "undo" (the phone's Settings), and a longer message
+# stays long enough to be read (about 55 ms a letter, never under 3 seconds)
+rep('function toast(msg,undo){ $("#toastMsg").textContent=msg; tUndo=undo||null; $("#toastUndo").hidden=!undo;',
+    'function toast(msg,undo,label){ $("#toastMsg").textContent=msg; tUndo=undo||null; $("#toastUndo").hidden=!undo; $("#toastUndo").textContent=label||"تراجع";')
+rep('tTimer=setTimeout(()=>$("#toast").classList.remove("show"),undo?5000:3000); }',
+    'tTimer=setTimeout(()=>$("#toast").classList.remove("show"),Math.max(undo?5000:3000,1400+String(msg).length*55)); }')
+# codes are not words: no autocorrect, no spelling marks
+rep('<input id="jCode" placeholder="RTN-XXXX"', '<input id="jCode" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="RTN-XXXX"')
+rep('<input id="tgCode" placeholder="NKH-XXXX"', '<input id="tgCode" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="NKH-XXXX"')
+
+# 8. دبّر's own layer, after the app's script
+i = s.rindex('</body>')
+s = s[:i] + '<script src="proto.js"></script>\n<script src="polish.js"></script>\n' + s[i:]
+os.makedirs(OUT, exist_ok=True)
+open(os.path.join(OUT, 'index.html'), 'w', encoding="utf8").write(s)
+for f in ['shim.js', 'proto.js', 'motion.js', 'reminders.js', 'polish.js']:
+    shutil.copyfile(os.path.join(D, f), os.path.join(OUT, f))
+missing = [f for f in ['api.js', 'lib/chart.umd.min.js', 'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'fonts/readex-pro-arabic-400-normal.woff2', 'icons/icon-192.png'] if not os.path.exists(os.path.join(OUT, f))]
+if missing: raise SystemExit("missing in " + OUT + ": " + ", ".join(missing))
+print("ok", len(src), "->", len(s), "in", OUT)
