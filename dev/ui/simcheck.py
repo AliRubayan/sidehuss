@@ -339,28 +339,36 @@ def under_seen(path):
     the row of suggestions are part of the keyboard but not of what the test calls its keys: together 89 points
     on iOS 18 and 112 on iOS 26, so up to 140 is taken as the keyboard's own. With the keyboard down the piece
     must have no height (the phone may then not list it at all).
+    The bar over the keys (the "done" capsule and the arrows) is judged by itself where the phone lists it (a sixth
+    number, its top): the piece must start at the bar's top or above it. On iOS 27 the keyboard has been seen to
+    say its size without the bar, and a piece that goes by that alone starts 44 points above the keys, which the
+    allowance above lets through while the page shows through the bar's glass (the twenty-third pass).
     A piece left over the page after the keyboard has gone is the one thing here that stops the upload to the
     test link (under-left.txt, read by preview.yml): it would cover the lower part of every screen."""
     if not os.path.exists(path): return
     rows = [l.rstrip("\n").split("\t") for l in open(path, encoding="utf8") if l.strip()]
     num = lambda v: int(v) if v not in ("-", "") else None
-    up, bad, tops, left = 0, [], [], []
+    up, bad, tops, left, bars = 0, [], [], [], 0
     for r in rows:
         if len(r) < 5: continue
         name, keys, top, bottom, screen = r[0], num(r[1]), num(r[2]), num(r[3]), num(r[4])
+        bar = num(r[5]) if len(r) > 5 else None
         if keys is None:   # (a piece with no height may not be listed by the phone at all)
             if top is not None and bottom is not None and bottom - top > 1: left.append("%s: no keyboard, but the piece is still there (%d to %d)" % (name, top, bottom))
             continue
         if top is None: bad.append("%s: nothing plain was found under the keyboard" % name); continue
         up += 1; tops.append(keys - top)
-        if top > keys + 1: bad.append("%s: the piece starts at %d, below the top of the keys (%d)" % (name, top, keys))
+        if bar is not None: bars += 1
+        if bar is not None and top > bar + 1: bad.append("%s: the piece starts at %d, below the top of the bar over the keys (%d), so the page shows through the bar" % (name, top, bar))
+        elif top > keys + 1: bad.append("%s: the piece starts at %d, below the top of the keys (%d)" % (name, top, keys))
         elif keys - top > 140: bad.append("%s: the piece starts at %d, %d points above the keys (%d)" % (name, top, keys - top, keys))
         elif screen and bottom < screen - 1: bad.append("%s: the piece ends at %d, above the bottom of the screen (%d)" % (name, bottom, screen))
     if left: open(os.path.join(os.path.dirname(path), "under-left.txt"), "w", encoding="utf8").write("\n".join(left) + "\n")
     bad = left + bad
     line = ("Under the keyboard: FAILED: " + "; ".join(bad[:8])) if bad else (
-        "Under the keyboard passed: in %d photos with the keyboard up the page is covered from the keyboard's top edge to the bottom of the screen (the plain piece starts %s), and in %d photos without a keyboard nothing is covered." % (
-            up, "at the top of the keys" if max(tops) <= 1 else "%s points above the keys, where the bar and the suggestions over them are" % ("%d to %d" % (min(tops), max(tops)) if min(tops) != max(tops) else str(tops[0])), len(rows) - up)) if up else "Under the keyboard: no photo had a keyboard up."
+        "Under the keyboard passed: in %d photos with the keyboard up the page is covered from the keyboard's top edge to the bottom of the screen (the plain piece starts %s), and in %d photos without a keyboard nothing is covered. %s" % (
+            up, "at the top of the keys" if max(tops) <= 1 else "%s points above the keys, where the bar and the suggestions over them are" % ("%d to %d" % (min(tops), max(tops)) if min(tops) != max(tops) else str(tops[0])), len(rows) - up,
+            "The phone lists the bar over the keys in %d of them, and the piece starts at the bar's top or above it in each." % bars if bars else "The phone lists no bar over the keys in any of them, so the bar is not judged by itself.")) if up else "Under the keyboard: no photo had a keyboard up."
     print(line)
     if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n" + line + "\n")
 
@@ -377,58 +385,5 @@ def files_seen(path):
     print("%s: %d things on screen that are not the app's page" % (os.path.basename(path), len(out)))
     for l in out[:60]: print("    " + l[:200])
 
-def motion(log, start, film, out):
-    """The keyboard in motion. Photos show it up or down; the film of the simulator's screen (made by preview.yml
-    during the first touch test) shows it on its way. The test says the moment before it touches the note field
-    ("KB: clock rise <seconds>") and before it sends the note ("KB: clock fall <seconds>"); the film began at the
-    moment in `start`. In the twelve seconds from just before each (a touch asked of a slow machine can land
-    seconds later), the film is read 24 frames to a second and the first run of frames in which a good part of the
-    lower screen changed is kept as photos m-rise-01.jpg ..., m-fall-01.jpg ... (at most 22 each): the lower 62% of
-    the screen, 393 points wide. What to look for in them: the plain piece under the keyboard travelling with the
-    keyboard, not ahead of it (the page blanked above the keys) and not behind (the page showing through the keys).
-    m-all.jpg is the whole film at a glance, a frame a second, twelve to a row: for finding a moment by eye if the
-    film's clock and the test's turn out to disagree."""
-    import re, subprocess
-    def run(cmd, wait=150):
-        try: r = subprocess.run(cmd, capture_output=True, text=True, timeout=wait); return r.stdout.strip(), r.stderr.strip()
-        except Exception as e: return "", str(e)
-    try: began = float(open(start).read().strip())
-    except Exception: print("The keyboard in motion: no film was started."); return
-    if not os.path.exists(film) or os.path.getsize(film) < 20000: print("The keyboard in motion: the film is missing or empty."); return
-    marks = {}
-    for what, at in re.findall(r"KB: clock (\w+) ([0-9.]+)", open(log, encoding="utf8", errors="replace").read()): marks.setdefault(what, float(at))
-    if not marks: print("The keyboard in motion: the test said no moment to cut the film at."); return
-    try: length = float(run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", film], 60)[0])
-    except ValueError: length = 0.0
-    # how many pictures the film holds: a simulator on a machine with no graphics card draws few of them
-    try: held = int(run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_packets", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", film], 90)[0].split(",")[0])
-    except ValueError: held = 0
-    rows = max(1, min(10, -(-int((length or 60) + 0.999) // 12)))
-    run(["ffmpeg", "-loglevel", "error", "-y", "-i", film, "-vf", "fps=1,scale=98:-2,tile=12x%d" % rows, "-frames:v", "1", "-q:v", "6", os.path.join(out, "m-all.jpg")])
-    said = []
-    for what, at in marks.items():
-        frm = max(0.0, at - began - 0.5)
-        # only the frames where more than 4% of the picture's small squares changed noticeably (a key that pops or
-        # a cursor that blinks is less than that; a keyboard or a sheet that moves is far more), each named by
-        # its place in the 24 to a second
-        _, err = run(["ffmpeg", "-loglevel", "error", "-y", "-ss", "%.2f" % frm, "-t", "12", "-i", film, "-vf",
-                      "fps=24,crop=iw:ih*0.62:0:ih*0.38,scale=393:-2,mpdecimate=hi=100000:lo=640:frac=0.04", "-fps_mode", "vfr", "-frame_pts", "1",
-                      "-frames:v", "120", "-q:v", "7", os.path.join(out, "t-%s-%%05d.jpg" % what)])
-        got = sorted((int(f[len("t-%s-" % what):-4]), f) for f in os.listdir(out) if f.startswith("t-%s-" % what) and f.endswith(".jpg"))
-        # the first frame of a cut is the still screen it starts on; then the first run that moves, with no more
-        # than half a second of stillness inside it
-        still, moving = got[:1], got[1:]
-        first = [g for k, g in enumerate(moving) if all(b[0] - a[0] <= 12 for a, b in zip(moving[:k], moving[1:k + 1]))]
-        for n, g in enumerate(still + first[:21]): os.replace(os.path.join(out, g[1]), os.path.join(out, "m-%s-%02d.jpg" % (what, n + 1)))
-        for f in os.listdir(out):
-            if f.startswith("t-%s-" % what): os.remove(os.path.join(out, f))
-        if first:
-            a, b = frm + first[0][0] / 24.0 - (at - began), frm + first[-1][0] / 24.0 - (at - began)
-            said.append("%s: the screen moves from %.2f to %.2f seconds after the test's word, in %d frames%s%s" % (what, a, b, len(first), " (the first 21 are kept)" if len(first) > 21 else "", ", and it moves again later (%d frames, not kept)" % (len(moving) - len(first)) if len(moving) > len(first) else ""))
-        else:
-            said.append("%s: nothing moved in the twelve seconds from %.1f seconds into the film (the film's clock may not match the test's)%s" % (what, frm, " (ffmpeg said: %s)" % err[:160] if err else ""))
-    print("The keyboard in motion, from a film of %.1f seconds and %d pictures: %s." % (length, held, "; ".join(said)))
-
 if __name__ == "__main__":
-    if sys.argv[1] == "motion": motion(*sys.argv[2:6]); sys.exit(0)
     device(sys.argv[2] if len(sys.argv) > 2 else None, sys.argv[3] if len(sys.argv) > 3 else "phone") if sys.argv[1] == "device" else keyboard(sys.argv[2]) if sys.argv[1] == "keyboard" else person(sys.argv[2]) if sys.argv[1] == "person" else check(sys.argv[2])

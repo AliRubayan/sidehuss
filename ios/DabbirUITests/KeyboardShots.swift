@@ -26,9 +26,35 @@ final class KeyboardShots: XCTestCase {
         let box = open("note", Self.toToday + "mark('#smartIn');")
         guard found(box, "note") else { return }
         photo("k10-note-before")
-        clock("rise"); box.tap(); keyboardUp(); photo("k11-note-keyboard")
+        box.tap(); keyboardUp(); photo("k11-note-keyboard")
         app.typeText("واجب رياضيات بكرة 5م"); pause(0.8); photo("k12-note-typed")
-        clock("fall"); app.typeText("\n"); pause(2.2); photo("k13-note-done") // the keyboard goes and the review sheet comes up
+        app.typeText("\n"); pause(2.2); photo("k13-note-done") // the keyboard goes and the review sheet comes up
+    }
+
+    /// The keyboard's size said once more without the bar over the keys (the "done" capsule and the arrows), as
+    /// iOS 27 has been seen to say it a third of a second after the keyboard came up (twenty-third pass: the plain
+    /// piece under the keyboard followed, and the page showed through the bar's glass). It came by chance, once in
+    /// three passes, so here the app is asked to say it on purpose (`sayBarLeftOut` in WebAppView.swift), and the
+    /// photo's own numbers show whether the piece still starts at the bar's top.
+    func test1NoteBarLeftOut() {
+        let script = Self.toToday + """
+            const onTop = b => { const r = b.getBoundingClientRect(); if (r.width < 8 || r.height < 8) return false;
+              const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && (e === b || b.contains(e)); };
+            let told = false;
+            new MutationObserver(() => { if (told || !document.documentElement.classList.contains('keys')) return; told = true;
+              // the keyboard is up: once it has stopped, the phone says its size again, without the bar
+              setTimeout(async () => { let a; try { a = await post({ op: 'barLeftOut' }); } catch (e) { a = 'the phone did not answer: ' + (e && e.message || e); }
+                note('bar left out, ' + a); await W(1200); note('bar left out +1s');
+                const b = [...document.querySelectorAll('button')].find(onTop); if (b) b.setAttribute('aria-label', 'kbsaid'); }, 1500);
+            }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+            mark('#smartIn');
+            """
+        let box = open("barout", script)
+        guard found(box, "barout") else { return }
+        box.tap(); keyboardUp()
+        if !element("kbsaid").waitForExistence(timeout: 30) { print("KB: the page did not say within 30 seconds that the keyboard's size was said again") }
+        pause(0.8); photo("k14-note-bar-left-out")
+        app.typeText("ماء"); pause(0.8); photo("k15-note-bar-left-out-typed") // typing makes the keyboard speak for itself again
     }
 
     /// The helper is a conversation: its keyboard stays for the next question, and the answer has to show above it.
@@ -517,10 +543,6 @@ final class KeyboardShots: XCTestCase {
 
     private func pause(_ seconds: TimeInterval) { Thread.sleep(forTimeInterval: seconds) }
 
-    /// Says the time just before something moves. The pass films the simulator's screen during the first test, and
-    /// cuts the film at these moments, to see the keyboard on its way up and down (preview.yml, "The keyboard in motion").
-    private func clock(_ what: String) { print("KB: clock \(what) \(Date().timeIntervalSince1970)") }
-
     private func photo(_ name: String) {
         let shot = XCUIScreen.main.screenshot()
         do { try shot.pngRepresentation.write(to: Self.out.appendingPathComponent(name + ".png")) } catch { print("KB: could not write \(name): \(error)") }
@@ -530,22 +552,36 @@ final class KeyboardShots: XCTestCase {
         // One look at the screen as the phone describes it serves for both the keys and the plain piece under them.
         // (Asking for each by name looks five times, and a slow machine then spends minutes of a pass on it.)
         guard let all = try? app.snapshot() else { print("KB: photo \(name), keyboard not looked for (the phone gave no description of the screen)"); return }
-        var keys: CGRect?, plain: CGRect?
+        var keys: CGRect?, plain: CGRect?, said: String?, toolbars: [CGRect] = []
         var rest: [XCUIElementSnapshot] = [all]
         while let one = rest.popLast() {
-            if one.elementType == .keyboard { if keys == nil { keys = one.frame }; continue }
-            if one.identifier == "underKeyboard" { plain = one.frame; continue }
+            if one.elementType == .keyboard, keys == nil { keys = one.frame }
+            if one.identifier == "underKeyboard" { plain = one.frame; said = one.value as? String; continue }
+            if one.elementType == .toolbar { toolbars.append(one.frame); continue }
             rest.append(contentsOf: one.children.reversed())
         }
-        print("KB: photo \(name), keyboard \(keys == nil ? "down" : "up")\(underNote(name, keys: keys, plain: plain, screen: all.frame.height))")
+        // the bar over the keys (the "done" capsule and the arrows), as the phone lists it: a toolbar that ends
+        // where the keyboard begins. The plain piece has to start at its top or above it.
+        var bar: CGRect?
+        if let k = keys {
+            for t in toolbars where t.height > 20 && t.maxY <= k.minY + 4 && t.minY >= k.minY - 140 {
+                if let highest = bar, highest.minY <= t.minY { continue }
+                bar = t
+            }
+        }
+        var line = "KB: photo \(name), keyboard \(keys == nil ? "down" : "up")\(underNote(name, keys: keys, plain: plain, bar: bar, screen: all.frame.height))"
+        // what the keyboard told the piece, in order (test builds keep the last ten: see `note` in WebAppView.swift)
+        if keys != nil, let said, !said.isEmpty { line += "; heard: \(said)" }
+        print(line)
     }
 
     /// What the keyboard covers is plain (`UnderKeyboard` in WebAppView.swift): where that piece of background is
     /// in this photo, beside where the keys start. One line per photo goes to `under.txt` for the pass to judge:
-    /// the name, the top of the keys (or "-" with no keyboard), the plain piece's top and bottom, the screen's height.
-    private func underNote(_ name: String, keys: CGRect?, plain f: CGRect?, screen: CGFloat) -> String {
+    /// the name, the top of the keys (or "-" with no keyboard), the plain piece's top and bottom, the screen's
+    /// height, and the top of the bar over the keys (or "-" if the phone lists none).
+    private func underNote(_ name: String, keys: CGRect?, plain f: CGRect?, bar: CGRect?, screen: CGFloat) -> String {
         let n = { (v: CGFloat?) -> String in v.map { String(Int($0.rounded())) } ?? "-" }
-        let line = [name, n(keys?.minY), n(f?.minY), n(f?.maxY), n(screen)].joined(separator: "\t") + "\n"
+        let line = [name, n(keys?.minY), n(f?.minY), n(f?.maxY), n(screen), n(bar?.minY)].joined(separator: "\t") + "\n"
         let file = Self.out.appendingPathComponent("under.txt")
         if let h = try? FileHandle(forWritingTo: file) { _ = try? h.seekToEnd(); try? h.write(contentsOf: Data(line.utf8)); try? h.close() } else { try? line.write(to: file, atomically: true, encoding: .utf8) }
         guard let keys else {
@@ -553,7 +589,8 @@ final class KeyboardShots: XCTestCase {
             return ", A PLAIN PIECE IS LEFT from \(Int(f.minY)) to \(Int(f.maxY))"
         }
         guard let f else { return ", nothing plain found under it" }
-        return ", plain under it from \(Int(f.minY)) (the keys from \(Int(keys.minY)), the screen ends at \(Int(screen)))"
+        let over = bar.map { ", the bar over them from \(Int($0.minY)) to \(Int($0.maxY))" } ?? ""
+        return ", plain under it from \(Int(f.minY)) (the keys from \(Int(keys.minY))\(over), the screen ends at \(Int(screen)))"
     }
 
     /// How the phone describes the screen, for when a field or a picker is not where the test looked.

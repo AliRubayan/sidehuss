@@ -26,7 +26,7 @@ done
 # the page inside it is the one that reaches nothing outside the app (app/build.py, section 24)
 grep -q 'http-equiv="Content-Security-Policy"' "$APP/Web/index.html" || { echo "the page in the iPhone archive has lost its own rule"; exit 1; }
 # the hooks the simulator checks use are not compiled in
-if strings -a "$APP/Dabbir" | grep -E "dabbirRemindStandIn|name: 'error'"; then echo "test hooks are in the iPhone archive"; exit 1; fi
+if strings -a "$APP/Dabbir" | grep -E "dabbirRemindStandIn|name: 'error'|barLeftOut|BarLeftOut"; then echo "test hooks are in the iPhone archive"; exit 1; fi
 # what the signature carries: Sign in with Apple has to be written in it
 ENT=$(codesign -d --entitlements - --xml "$APP" 2>/dev/null)
 [ -n "$ENT" ] || ENT=$(codesign -d --entitlements :- "$APP" 2>/dev/null)

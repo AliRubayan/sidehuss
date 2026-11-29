@@ -59,8 +59,19 @@ struct WebAppView: UIViewRepresentable {
 /// piece is simply not seen), and not one that floats or is undocked (an iPad), nor the strip a hardware
 /// keyboard leaves. It goes by the keyboard's own notices, which every system sends, not by
 /// `keyboardLayoutGuide`, which on iOS 17 can stay where a keyboard was after a sheet closes.
+///
+/// The bar over the keys (the "done" capsule and the arrows) is the page's view's own, and the keyboard's notice
+/// usually counts it in. Not always: on iOS 27 the notice has been seen to leave the bar out a third of a second
+/// after the keyboard came up, with the bar still drawn where it was (twenty-third pass: the keyboard's top went
+/// from 478 to 546 points, and the page showed through the bar's glass again). So the bar is asked where it is,
+/// and if it sits on top of the frame the keyboard gave, the piece starts at the bar's top. The touch tests make
+/// that notice happen on purpose (`sayBarLeftOut`, test builds only).
 final class UnderKeyboard: UIView {
     private weak var web: WKWebView?
+    /// The keyboard's frame in its last notice, on the screen: looked at once more a moment after it stops.
+    private var lastEnd: CGRect?
+    /// How many notices have come: the second look is not taken if the keyboard has said something new by then.
+    private var heard = 0
 
     init(over web: WKWebView) {
         self.web = web
@@ -81,21 +92,42 @@ final class UnderKeyboard: UIView {
     /// The keyboard is about to move: to where, how fast and along which curve is in the notice.
     @objc private func keysMoving(_ notice: Notification) { follow(notice, moving: true) }
 
-    /// The keyboard has stopped: the piece is put where the keyboard is, in case it was not carried there.
-    @objc private func keysSettled(_ notice: Notification) { follow(notice, moving: false) }
+    /// The keyboard has stopped: the piece is put where the keyboard is, in case it was not carried there. The
+    /// bar over the keys can take its place a moment later still, so the piece is placed once more after that.
+    @objc private func keysSettled(_ notice: Notification) {
+        follow(notice, moving: false)
+        let then = heard
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+            guard let self, self.heard == then, let end = self.lastEnd, !self.isHidden else { return }
+            self.place(end, moving: false, info: nil, word: "r")
+        }
+    }
 
     /// The keyboard has gone, whoever sent it away.
     @objc private func keysLeft() {
+        heard += 1
         isHidden = true
+        lastEnd = nil
+        note("gone")
         if let web { frame = CGRect(x: 0, y: web.bounds.maxY, width: web.bounds.width, height: 0) }
     }
 
     private func follow(_ notice: Notification, moving: Bool) {
-        guard let web, let window = web.window, let info = notice.userInfo,
-              let end = (info[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue else { return }
+        guard let info = notice.userInfo, let end = (info[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue else { return }
+        heard += 1
+        lastEnd = end
+        #if DEBUG
+        lastNotice = notice
+        #endif
+        place(end, moving: moving, info: info, word: moving ? "w" : "d")
+    }
+
+    private func place(_ end: CGRect, moving: Bool, info: [AnyHashable: Any]?, word: String) {
+        guard let web, let window = web.window else { return }
         // the notice speaks in the screen's coordinates
+        let screen = window.windowScene?.screen.coordinateSpace
         let keys: CGRect
-        if let scene = window.windowScene { keys = web.convert(end, from: scene.screen.coordinateSpace) } else { keys = web.convert(end, from: nil) }
+        if let screen { keys = web.convert(end, from: screen) } else { keys = web.convert(end, from: nil) }
         let page = web.bounds
         let part = page.intersection(keys)
         // docked: a keyboard with keys (the strip a hardware keyboard leaves is not one) that lies across the
@@ -104,14 +136,25 @@ final class UnderKeyboard: UIView {
         let across = part.width >= page.width * 0.8
         let docked = tall && across && part.maxY >= page.maxY - 40
         let bottom = CGRect(x: 0, y: page.maxY, width: page.width, height: 0)
-        let to = docked ? CGRect(x: 0, y: part.minY, width: page.width, height: page.maxY - part.minY) : bottom
+        var top = part.minY
+        var words = word + (docked ? "\(Int(part.minY))" : "-")
+        // The bar over the keys is left out of the keyboard's frame if it sits exactly on the frame's top edge:
+        // the piece then starts at the bar's top. (A bar the frame counts in lies inside the frame. And while a
+        // keyboard is on its way to a shorter one, letters to a number pad, the new frame cuts through the bar's
+        // old place: that bar goes down with its keyboard, and the piece with them.)
+        if docked, let bar = barOverKeys(in: web, screen: screen) {
+            words += "|bar\(Int(bar.minY))-\(Int(bar.maxY))"
+            if abs(bar.maxY - top) <= 4 && bar.height < 120 { top = bar.minY; words += "^" }
+        }
+        note(words)
+        let to = docked ? CGRect(x: 0, y: top, width: page.width, height: page.maxY - top) : bottom
         if docked && isHidden {
             web.bringSubviewToFront(self) // over anything the page's view has added since
             frame = bottom
             isHidden = false
         }
         guard !isHidden else { return }
-        guard moving else {
+        guard moving, let info else {
             frame = to
             if !docked { isHidden = true }
             return
@@ -124,6 +167,68 @@ final class UnderKeyboard: UIView {
             if done && self.frame.height < 1 { self.isHidden = true }
         })
     }
+
+    /// Where the bar over the keys is, in the page's view's own measures, if it is on screen: the accessory view
+    /// the page's view answers with (WebKit hands out there the bar it shows for a field), or that of whoever
+    /// inside the page's view holds the keyboard. Nil when there is none (a hardware keyboard, a picker).
+    private func barOverKeys(in web: WKWebView, screen: UICoordinateSpace?) -> CGRect? {
+        let shown = { (v: UIView?) -> UIView? in
+            guard let v, v.window != nil, !v.isHidden, v.alpha > 0.01, v.bounds.height > 1 else { return nil }
+            return v
+        }
+        guard let bar = shown(web.inputAccessoryView) ?? shown(Self.holder(in: web)?.inputAccessoryView) else { return nil }
+        if let screen { return web.convert(bar.convert(bar.bounds, to: screen), from: screen) }
+        return web.convert(bar.bounds, from: bar)
+    }
+
+    /// Whoever holds the keyboard, among a view and what is in it.
+    private static func holder(in view: UIView) -> UIView? {
+        if view.isFirstResponder { return view }
+        for inner in view.subviews { if let found = holder(in: inner) { return found } }
+        return nil
+    }
+
+    #if DEBUG
+    /// What the keyboard said and where the bar was, the last ten times, as the piece's accessibility value: the
+    /// touch tests print it beside each keyboard photo, so a pass shows in which order a system sent its notices
+    /// ("w478" about to move to a top of 478, "d478" stopped there, "r" looked at again, "|bar478-546" where the
+    /// bar was, "^" the piece was raised to the bar's top, "-" no docked keyboard, "gone").
+    private var said: [String] = []
+    private func note(_ what: String) {
+        said.append(what)
+        if said.count > 10 { said.removeFirst(said.count - 10) }
+        accessibilityValue = said.joined(separator: " ")
+    }
+
+    /// The keyboard's last notice whole: who sent it, how fast, which curve, and what the system adds for itself.
+    private var lastNotice: Notification?
+
+    /// For the touch tests: the keyboard's notice once more, as iOS 27 has been seen to send it, with the bar over
+    /// the keys left out of the keyboard's frame. Everyone who listens to the keyboard hears it, the page's view
+    /// included, as they hear the real one. Answers with what was said, or why nothing was.
+    func sayBarLeftOut() -> String {
+        guard let web, let window = web.window, let end = lastEnd, let last = lastNotice, let heardInfo = last.userInfo, !isHidden else { return "nothing said: no keyboard is up over the page" }
+        let screen = window.windowScene?.screen.coordinateSpace
+        guard let bar = barOverKeys(in: web, screen: screen) else { return "nothing said: no bar over the keys was found" }
+        let onScreen: CGRect // the notice speaks in the screen's coordinates
+        if let screen { onScreen = web.convert(bar, to: screen) } else { onScreen = web.convert(bar, to: nil) }
+        guard onScreen.maxY > end.minY + 1, onScreen.maxY < end.maxY - 100 else {
+            return "nothing said: the bar (\(Int(onScreen.minY)) to \(Int(onScreen.maxY))) is not the top of the keyboard's frame (\(Int(end.minY)) to \(Int(end.maxY)))"
+        }
+        let without = CGRect(x: end.minX, y: onScreen.maxY, width: end.width, height: end.maxY - onScreen.maxY)
+        var changed = heardInfo
+        changed[UIResponder.keyboardFrameBeginUserInfoKey] = NSValue(cgRect: end)
+        changed[UIResponder.keyboardFrameEndUserInfoKey] = NSValue(cgRect: without)
+        // (said as the last real one was, by the same sender, with only the frame changed)
+        let about = Notification(name: UIResponder.keyboardWillChangeFrameNotification, object: last.object, userInfo: changed)
+        let stopped = Notification(name: UIResponder.keyboardDidChangeFrameNotification, object: last.object, userInfo: changed)
+        NotificationCenter.default.post(about)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { NotificationCenter.default.post(stopped) }
+        return "said: the keyboard from \(Int(without.minY)), where it was from \(Int(end.minY)); the bar is from \(Int(onScreen.minY)) to \(Int(onScreen.maxY))"
+    }
+    #else
+    private func note(_ what: String) {}
+    #endif
 }
 
 /// Serves the bundled screens at `dabbir://app/…`. A real origin (not `file://`) keeps the page's storage in one
@@ -417,7 +522,8 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
 /// `xcrun simctl launch booted com.dabbir.app -dabbirEval <base64 of JavaScript>`. The script runs once the first
 /// screen is drawn. From it, `postMessage({ op: "shot", name })` writes `Documents/shots/<name>.want` and answers
 /// when CI has taken the screenshot and removed that file; `{ op: "write", name, text }` leaves a text file there;
-/// `{ op: "phone" }` answers with the calendar and digits the phone's own pickers will use (`PhoneFormat.report`).
+/// `{ op: "phone" }` answers with the calendar and digits the phone's own pickers will use (`PhoneFormat.report`);
+/// `{ op: "barLeftOut" }` sends the keyboard's notice once more with the bar over the keys left out (`UnderKeyboard`).
 /// With `-dabbirReal YES` the same build opens as a person's own app instead of on the example data (`AppMode.real`).
 extension WebBridge {
     private static var shots: URL {
@@ -486,6 +592,10 @@ extension WebBridge {
             return true
         case "phone":
             reply(PhoneFormat.report, nil)
+            return true
+        case "barLeftOut":
+            let under = web?.subviews.compactMap { $0 as? UnderKeyboard }.first
+            reply(under?.sayBarLeftOut() ?? "nothing said: the plain piece under the keyboard is not there", nil)
             return true
         default:
             return false
