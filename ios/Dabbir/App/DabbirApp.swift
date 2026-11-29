@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 @main
 struct DabbirApp: App {
@@ -23,17 +24,40 @@ struct DabbirApp: App {
 enum PhoneFormat {
     private static let key = "AppleLocale"
 
-    /// Called before anything is drawn. The app's own copy of the setting is read ahead of the phone-wide one, and
-    /// it is worked out again from the phone-wide one at every launch, so a change in Settings is still followed.
+    /// Called before anything is drawn. The app's own copy of the setting is read ahead of the phone-wide one, so
+    /// last launch's copy is taken away first: what is read next is what the phone says today, and a change in
+    /// Settings is followed.
     static func pin() {
         let defaults = UserDefaults.standard
-        let phone = defaults.persistentDomain(forName: UserDefaults.globalDomain)?[key] as? String
-        guard let phone, !phone.isEmpty else { return } // the phone did not say: leave everything as it is
+        defaults.removeObject(forKey: key)
+        guard let phone = defaults.string(forKey: key), !phone.isEmpty else { return } // the phone did not say: leave everything as it is
         var parts = Locale.Components(identifier: phone)
         parts.calendar = .gregorian
         parts.numberingSystem = Locale.NumberingSystem("latn")
-        let wanted = Locale(components: parts).identifier
-        let mine = Bundle.main.bundleIdentifier.flatMap { defaults.persistentDomain(forName: $0)?[key] as? String }
-        if mine != wanted { defaults.set(wanted, forKey: key) }
+        defaults.set(Locale(components: parts).identifier, forKey: key)
+        #if DEBUG
+        defaults.set(phone, forKey: saidKey)
+        #endif
     }
+
+    #if DEBUG
+    private static let saidKey = "dabbirPhoneLocale"
+
+    /// Test builds only, for the simulator check's log: what the phone said, what the app goes by, and what a date
+    /// picker made now would show.
+    @MainActor static var report: [String: String] {
+        let picker = UIDatePicker()
+        return [
+            "phoneSaid": UserDefaults.standard.string(forKey: saidKey) ?? "",
+            "appSetting": UserDefaults.standard.string(forKey: key) ?? "",
+            "byName": (UserDefaults.standard.persistentDomain(forName: UserDefaults.globalDomain)?[key] as? String) ?? "none",
+            "locale": Locale.current.identifier,
+            "calendar": "\(Calendar.current.identifier)",
+            "digits": Locale.current.numberingSystem.identifier,
+            "pickerCalendar": "\(picker.calendar.identifier)",
+            "pickerLocale": picker.locale?.identifier ?? "none",
+            "languages": Locale.preferredLanguages.joined(separator: ","),
+        ]
+    }
+    #endif
 }

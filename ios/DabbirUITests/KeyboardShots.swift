@@ -42,12 +42,12 @@ final class KeyboardShots: XCTestCase {
 
     /// A sheet with a title to type and the phone's own time wheels.
     func test3Event() {
-        let title = open("event", Self.toToday + "location.hash = '#calendar'; await W(1000); C('#addEv'); await W(1000); mark('#evTitle'); mark('#evStart', 'kbtarget2');")
+        let title = open("event", Self.toToday + "location.hash = '#calendar'; await W(1000); C('#addEv'); await W(1000); mark('#evTitle'); mark('#evStart', 'kbnext');")
         guard found(title, "event") else { return }
         title.tap(); keyboardUp(); photo("k31-event-keyboard")
         app.typeText("محاضرة الفيزياء"); pause(0.8); photo("k32-event-typed")
         app.typeText("\n"); pause(1.5); photo("k33-event-done") // the whole sheet again, the title kept
-        let time = element("kbtarget2")
+        let time = element("kbnext")
         guard time.waitForExistence(timeout: 5) else { tree("event-time"); return }
         time.tap(); pause(2); photo("k34-event-time-picker")
         // one wheel, then another: the picker has to stay open between them
@@ -74,8 +74,13 @@ final class KeyboardShots: XCTestCase {
         let box = open("weight", Self.toToday + "location.hash = '#workout'; await W(1500); mark(() => [...document.querySelectorAll('#wBody input[inputmode=decimal]')].find(i => i.getBoundingClientRect().height > 0));")
         guard found(box, "weight") else { return }
         photo("k50-weight-before")
-        box.tap(); keyboardUp(); photo("k51-weight-keyboard")
-        app.typeText("62.5"); pause(0.8); photo("k52-weight-typed")
+        box.tap(); keyboardUp(); photo("k51-weight-keyboard") // the whole number is picked: typing replaces it
+        // the pad's own keys, as a finger presses them: on an Arabic keyboard they type ٦٢٫٥
+        if !press(["٦", "٢"]) || !press(point: ["٫", ",", "."]) || !press(["٥"]) {
+            print("KB: number pad keys are \(app.keyboards.keys.allElementsBoundByIndex.map(\.label))")
+            app.typeText("62.5")
+        }
+        pause(0.8); photo("k52-weight-typed")
         let done = app.toolbars.buttons.matching(NSPredicate(format: "label IN %@", ["Done", "تم"])).firstMatch
         if done.exists { done.tap() } else { tree("weight-bar"); away() }
         pause(1.5); photo("k53-weight-done")
@@ -83,12 +88,12 @@ final class KeyboardShots: XCTestCase {
 
     /// A search field in a tall sheet, and a field at the very bottom of it.
     func test6Swap() {
-        let search = open("swap", Self.toToday + "location.hash = '#workout'; await W(1500); C('.swapbtn'); await W(1000); mark('#swQ'); mark('#swNew', 'kbtarget2');")
+        let search = open("swap", Self.toToday + "location.hash = '#workout'; await W(1500); C('.swapbtn'); await W(1000); mark('#swQ'); mark('#swNew', 'kbnext');")
         guard found(search, "swap") else { return }
         search.tap(); keyboardUp(); photo("k61-swap-search-keyboard")
         app.typeText("سكوات"); pause(1); photo("k62-swap-search-typed")
         app.typeText("\n"); pause(1.5); photo("k63-swap-search-done")
-        let new = element("kbtarget2")
+        let new = element("kbnext")
         guard new.waitForExistence(timeout: 5) else { tree("swap-new"); return }
         new.tap(); keyboardUp(); photo("k64-swap-new-keyboard")
     }
@@ -113,37 +118,49 @@ final class KeyboardShots: XCTestCase {
 
     /// What every page script starts with: the walk's helpers, and a diary of what the keyboard did to the page.
     private static let prelude = """
+    // every load
     const W = ms => new Promise(r => setTimeout(r, ms)), Q = s => document.querySelector(s), C = s => { const e = Q(s); if (e) e.click(); return !!e; };
-    const post = m => window.webkit.messageHandlers.dabbir.postMessage(m), vv = window.visualViewport, diary = [], t0 = Date.now();
+    const post = m => window.webkit.messageHandlers.dabbir.postMessage(m), vv = window.visualViewport, t0 = Date.now();
+    // the diary outlives a reload of the page (the script is then run again from the top)
+    let diary = []; try { diary = JSON.parse(sessionStorage.getItem('kbDiary') || '[]'); } catch (e) {}
+    const tb = diary.length ? diary[diary.length - 1].t : 0;
     const note = why => { const a = document.activeElement, on = a && a !== document.body, r = on ? a.getBoundingClientRect() : null;
-      diary.push({ t: Date.now() - t0, why, innerH: innerHeight, vvH: Math.round(vv.height), vvTop: Math.round(vv.offsetTop), y: Math.round(scrollY),
+      let sel = null; try { if (on && a.selectionStart != null) sel = a.selectionStart + '-' + a.selectionEnd; } catch (e) {}
+      let strip = null; try { strip = Math.round(new DOMMatrix(getComputedStyle(document.body, '::before').transform).m42); } catch (e) {}
+      diary.push({ t: tb + Date.now() - t0, why, innerH: innerHeight, vvH: Math.round(vv.height), vvTop: Math.round(vv.offsetTop), y: Math.round(scrollY),
         field: on ? (a.id || a.type || a.tagName) : '', top: r && Math.round(r.top), bottom: r && Math.round(r.bottom),
-        inView: r ? r.top >= vv.offsetTop - 1 && r.bottom <= vv.offsetTop + vv.height + 1 : null,
-        value: on && 'value' in a ? String(a.value).slice(0, 40) : '', key: on && a.getAttribute ? a.getAttribute('enterkeyhint') : null,
+        // on an iPhone a field's place is counted from the top of what the keyboard leaves showing
+        inView: r ? r.top >= -1 && r.bottom <= vv.height + 1 : null,
+        value: on && 'value' in a ? String(a.value).slice(0, 40) : '', key: on && a.getAttribute ? a.getAttribute('enterkeyhint') : null, sel, strip,
         words: on && a.getAttribute ? a.getAttribute('data-show') : null, sheet: Q('.sheet.on') ? ((Q('#sheetBody h3 span') || {}).textContent || '') : null,
         lang: navigator.language, cal: Intl.DateTimeFormat().resolvedOptions().calendar });
+      try { sessionStorage.setItem('kbDiary', JSON.stringify(diary)); } catch (e) {}
       post({ op: 'write', name: 'kb-NAME', text: JSON.stringify(diary) }); };
     vv.addEventListener('resize', () => note('page resized'));
+    vv.addEventListener('scroll', () => { clearTimeout(window.__slidNote); window.__slidNote = setTimeout(() => note('page slid'), 400); });
     document.addEventListener('focusin', () => { note('focus'); setTimeout(() => note('focus +1s'), 1000); setTimeout(() => note('focus +2.5s'), 2500); });
     document.addEventListener('focusout', () => { note('blur'); setTimeout(() => note('blur +1.5s'), 1500); });
     document.addEventListener('change', () => note('change'), true);
     let quiet = 0; document.addEventListener('input', () => { clearTimeout(quiet); quiet = setTimeout(() => note('typed'), 500); }, true);
     // the field to touch gets a name the test can find; a redraw may take it off, so it is put back
     const mark = (sel, name = 'kbtarget') => { const put = () => { const e = typeof sel === 'string' ? Q(sel) : sel(); if (e && e.getAttribute('aria-label') !== name) e.setAttribute('aria-label', name); }; put(); setInterval(put, 300); };
-    note('start');
+    note(diary.length ? 'start again: the page reloaded' : 'start');
+    try { post({ op: 'phone' }).then(p => { if (p) { diary[0].phone = p; note('phone'); } }, () => {}); } catch (e) {}
     """
 
     /// Starts the app and runs `js` in its page; `js` ends by marking the field to touch. Returns that field.
     private func open(_ name: String, _ js: String) -> XCUIElement {
         app = XCUIApplication()
-        let script = Self.prelude.replacingOccurrences(of: "NAME", with: name) + "\n" + js + "\nnote('ready');"
+        let script = Self.prelude.replacingOccurrences(of: "NAME", with: name) + "\ntry {\n" + js + "\nnote('ready');\n} catch (e) { note('the script broke: ' + (e && e.message || e)); }"
         app.launchArguments = ["-dabbirEval", Data(script.utf8).base64EncodedString()]
         app.launch()
         return element("kbtarget")
     }
 
+    /// The field the page marked. A field that also has a written label is described as "that label, the mark",
+    /// so the mark is looked for inside the description.
     private func element(_ label: String) -> XCUIElement {
-        app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
     }
 
     private func found(_ field: XCUIElement, _ name: String) -> Bool {
@@ -159,6 +176,23 @@ final class KeyboardShots: XCTestCase {
         for label in ["Continue", "متابعة"] where app.buttons[label].exists { app.buttons[label].tap() }
         if !up { print("KB: no keyboard came up") }
         pause(1.2)
+    }
+
+    /// Presses keys of the keyboard on screen by what is written on them. False if one is not there.
+    private func press(_ keys: [String]) -> Bool {
+        for k in keys {
+            let key = app.keyboards.keys[k]
+            guard key.exists else { print("KB: no key \(k)"); return false }
+            key.tap(); pause(0.25)
+        }
+        return true
+    }
+
+    /// The decimal point is written differently from keyboard to keyboard: the first of these that is there.
+    private func press(point candidates: [String]) -> Bool {
+        for k in candidates where app.keyboards.keys[k].exists { app.keyboards.keys[k].tap(); pause(0.25); return true }
+        print("KB: no key for the point among \(candidates)")
+        return false
     }
 
     /// A touch on an empty part of the screen, near the top: what a person does to put a picker away.

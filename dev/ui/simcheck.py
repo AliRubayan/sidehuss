@@ -58,6 +58,8 @@ def check(folder):
     lines = ["Simulator check passed: %d screens, no page errors." % shots,
              "Live AI note: " + ("answered. " + note.get("text", "")[:160] if note.get("sheet") == "تأكد منها" else "NO ANSWER (%s)" % server("note")),
              "Live AI food: " + ("answered. " + food.get("text", "")[:160] if food.get("sheet") == "راجع الحسبة" else "NO ANSWER (%s)" % server("ai/food"))]
+    phone = info.get("phone") or {}
+    if phone: lines.append("The phone's own pickers on this first launch: calendar %s, digits %s (the phone is set to %s, the app goes by %s)." % (phone.get("pickerCalendar"), phone.get("digits"), phone.get("phoneSaid") or "?", phone.get("locale")))
     if info.get("zone") and info.get("zone") != "Asia/Riyadh": lines.append("Note: the simulator's clock is on %s, so prayer times are shown in that zone, not Saudi time." % info.get("zone"))
     print("\n".join(lines))
     if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n\n".join(lines) + "\n")
@@ -70,15 +72,24 @@ def keyboard(folder):
         try: rows = json.loads(open(os.path.join(folder, f), encoding="utf8").read())
         except Exception as e: print(f, "could not be read:", e); continue
         print("%s  (page %s px tall; language %s, calendar %s)" % (f[3:-4], rows[0].get("innerH") if rows else "?", rows[0].get("lang") if rows else "?", rows[0].get("cal") if rows else "?"))
+        # what the phone's own pickers go by (PhoneFormat.report, test builds)
+        if rows and rows[0].get("phone"): print("  the phone: " + json.dumps(rows[0]["phone"], ensure_ascii=False, sort_keys=True))
         last = None
         for r in rows:
-            line = "  %-13s page shows %s px from %s, scrolled %s | field %s at %s..%s %s | holds %s%s%s%s" % (
-                r.get("why"), r.get("vvH"), r.get("vvTop"), r.get("y"), r.get("field") or "-", r.get("top"), r.get("bottom"),
+            # "slid" is how far the phone moved the page up for the keyboard; the strip under the clock should have come down by the same
+            line = "  %-13s page shows %s px, slid %s (strip %s), scrolled %s | field %s at %s..%s %s | holds %s%s%s%s%s" % (
+                r.get("why"), r.get("vvH"), r.get("vvTop"), r.get("strip"), r.get("y"), r.get("field") or "-", r.get("top"), r.get("bottom"),
                 {True: "IN VIEW", False: "HIDDEN", None: ""}[r.get("inView")], json.dumps(r.get("value") or "", ensure_ascii=False),
+                " | picked " + r["sel"] if r.get("sel") else "",
                 " | words " + json.dumps(r["words"], ensure_ascii=False) if r.get("words") is not None else "",
                 " | key " + r["key"] if r.get("key") else "", " | sheet " + r["sheet"] if r.get("sheet") else "")
             if line[15:] != last: print("  %6.1fs%s" % (r.get("t", 0) / 1000.0, line))
             last = line[15:]
+    # a field the test could not find: how the phone described the screen's text fields
+    for f in sorted(x for x in os.listdir(folder) if x.startswith("tree-") and x.endswith(".txt")) if os.path.isdir(folder) else []:
+        lines = [l.strip() for l in open(os.path.join(folder, f), encoding="utf8", errors="replace") if any(k in l for k in ("TextField", "SearchField", "kbtarget", "kbnext", "Picker", "Key,"))]
+        print("%s: %d lines about fields, pickers and keys" % (f, len(lines)))
+        for l in lines[:14]: print("    " + l[:220])
 
 if __name__ == "__main__":
     device() if sys.argv[1] == "device" else keyboard(sys.argv[2]) if sys.argv[1] == "keyboard" else check(sys.argv[2])

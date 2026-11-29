@@ -243,7 +243,8 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
 /// Test builds only (compiled out of Release). CI drives the screens with a script and photographs them:
 /// `xcrun simctl launch booted com.dabbir.app -dabbirEval <base64 of JavaScript>`. The script runs once the first
 /// screen is drawn. From it, `postMessage({ op: "shot", name })` writes `Documents/shots/<name>.want` and answers
-/// when CI has taken the screenshot and removed that file; `{ op: "write", name, text }` leaves a text file there.
+/// when CI has taken the screenshot and removed that file; `{ op: "write", name, text }` leaves a text file there;
+/// `{ op: "phone" }` answers with the calendar and digits the phone's own pickers will use (`PhoneFormat.report`).
 extension WebBridge {
     private static var shots: URL {
         let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("shots", isDirectory: true)
@@ -252,8 +253,11 @@ extension WebBridge {
     }
 
     fileprivate func runTestScript(in webView: WKWebView) {
-        guard !ranTestScript, let encoded = UserDefaults.standard.string(forKey: "dabbirEval"),
+        guard let encoded = UserDefaults.standard.string(forKey: "dabbirEval"),
               let data = Data(base64Encoded: encoded), let script = String(data: data, encoding: .utf8) else { return }
+        // once: a walk must not start over if the page reloads. A script that only sets a screen up says so in its
+        // first line and is run again after a reload, or the screen it set up would be gone.
+        guard !ranTestScript || script.hasPrefix("// every load") else { return }
         ranTestScript = true
         webView.evaluateJavaScript("(async () => {\n\(script)\n})().catch(e => window.webkit.messageHandlers.dabbir.postMessage({ op: 'write', name: 'error', text: String(e && e.stack || e) }))", completionHandler: nil)
     }
@@ -273,6 +277,9 @@ extension WebBridge {
         case "write":
             try? Data(((m["text"] as? String) ?? "").utf8).write(to: Self.shots.appendingPathComponent(name + ".txt"))
             reply(nil, nil)
+            return true
+        case "phone":
+            reply(PhoneFormat.report, nil)
             return true
         default:
             return false

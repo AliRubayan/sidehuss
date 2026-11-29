@@ -49,7 +49,9 @@ await native({ op: 'write', name: 'info', text: JSON.stringify({
   zone: Intl.DateTimeFormat().resolvedOptions().timeZone, utcOffsetMin: -new Date().getTimezoneOffset(), lang: navigator.language, digits: new Intl.NumberFormat().format(1234.5),
   store: (() => { try { localStorage.setItem('dabbir.t', '1'); return localStorage.getItem('dabbir.t') === '1'; } catch (e) { return String(e); } })(),
   fonts: document.fonts ? [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family + ' ' + f.weight).join(', ') : '',
-  chart: typeof Chart, api: typeof DabbirAPI, share: 'share' in navigator, wakeLock: 'wakeLock' in navigator, ua: navigator.userAgent }) });
+  chart: typeof Chart, api: typeof DabbirAPI, share: 'share' in navigator, wakeLock: 'wakeLock' in navigator, ua: navigator.userAgent,
+  // the calendar and digits the phone's own pickers will use, on this first launch (test builds answer; nothing else does)
+  phone: await native({ op: 'phone' }).catch(() => null) }) });
 await W(1200);
 const seen = {};
 const steps = [${steps.map(([name, js]) => `[${JSON.stringify(name)}, async () => { ${patient[name] || js} }]`).join(',\n')}];

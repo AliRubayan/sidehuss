@@ -2,8 +2,9 @@
    1. A sheet follows the finger and closes when it is pulled down by its handle or title.
    2. Inside the iPhone app, the phone gives a light tap where a native app would.
    3. A tap on the tab you are already on goes back to its top, as tab bars do on an iPhone.
-   4. The keyboard leaves when the person is done with it.
-   5. In the iPhone app, date and time fields read like the rest of the screens. */
+   4. The keyboard leaves when the person is done with it, and a number field reads what an Arabic number pad types.
+   5. In the iPhone app, date and time fields read like the rest of the screens.
+   6. In the iPhone app, the strip under the clock stays there while the keyboard is up. */
 (function () {
   "use strict";
 
@@ -65,6 +66,26 @@
     if (t && t.matches && t.matches("input:not([type=search]):not([type=date]):not([type=time]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range])") && !t.getAttribute("enterkeyhint")) t.setAttribute("enterkeyhint", "done"); });
   /* another tab: nothing is being typed there */
   window.addEventListener("hashchange", () => { const a = typing(); if (a && !(el && el.contains(a))) a.blur(); });
+  /* A number field (weight, reps, calories, steps, balance, barcode). A tap on it picks the whole number, so
+     what is typed next replaces it instead of landing in front of it; a second tap puts the cursor as usual. */
+  const NUM = "input[inputmode=numeric],input[inputmode=decimal]";
+  let fresh = null;
+  const whole = t => { if (fresh !== t || document.activeElement !== t) return; try { t.setSelectionRange(0, t.value.length); } catch (x) {} };
+  document.addEventListener("focusin", e => { const t = e.target; fresh = t && t.matches && t.matches(NUM) && t.value ? t : null;
+    /* now, and once more after the phone has put its own cursor where the finger was */
+    if (fresh) { setTimeout(() => whole(t), 0); setTimeout(() => { whole(t); if (fresh === t) fresh = null; }, 120); } });
+  /* An Arabic number pad types ٠١٢٣ and ٫ for the point. The screens count in 0123, and their sums only read
+     those: before this, a weight typed as ٨٢٫٥ was saved as 0. The field is put right as each key lands, ahead
+     of the screen's own reading of it (this listener runs first: it is on the way down, theirs on the way up). */
+  const western = s => s.replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776).replace(/٫/g, ".").replace(/٬/g, "");
+  document.addEventListener("input", e => { const t = e.target; fresh = null; /* typing has started: the cursor is theirs */
+    if (!t || !t.matches || !t.matches(NUM)) return;
+    let v = t.value; const at = t.selectionStart;
+    /* a decimal pad has one key for the point, and on some keyboards that key types a comma */
+    if (e.inputType === "insertText" && e.data === "," && t.getAttribute("inputmode") === "decimal" && at > 0 && v[at - 1] === ",") v = v.slice(0, at - 1) + "." + v.slice(at);
+    const w = western(v); if (w === t.value) return;
+    const caret = at == null ? null : western(v.slice(0, at)).length;
+    t.value = w; if (caret != null) try { t.setSelectionRange(caret, caret); } catch (x) {} }, true);
 
   /* ---------- 5. date and time fields read like the rest of the screens (the iPhone app) ----------
      The phone writes these fields in its own calendar and digits: on an iPhone set to Arabic and Saudi Arabia
@@ -84,5 +105,16 @@
     ["input", "change", "focusout"].forEach(ev => document.addEventListener(ev, e => { const t = e.target; if (t && t.matches && t.matches(FIELDS)) show(t); }, true));
     window.__showField = show; /* a redraw that keeps the field (motion.js) asks for its words again */
     all(document);
+  }
+
+  /* ---------- 6. the strip under the clock stays under the clock (the iPhone app) ----------
+     With the keyboard up, the phone slides the whole page up to bring the field into view, and what is pinned to
+     the top of the page leaves with it: the strip behind the clock and battery (ds/polish.css) and any message.
+     The page is told how far it has slid (--slid), and those two come back down by that much. */
+  if (window.__APP && window.visualViewport) {
+    const vv = window.visualViewport, root = document.documentElement; let last = 0;
+    const follow = () => { const top = Math.max(0, Math.round(vv.offsetTop)); if (top === last) return; last = top;
+      root.style.setProperty("--slid", top + "px"); root.classList.toggle("slid", top > 0); };
+    vv.addEventListener("scroll", follow); vv.addEventListener("resize", follow);
   }
 })();

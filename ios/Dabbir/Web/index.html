@@ -1252,7 +1252,11 @@ html{touch-action:manipulation}                               /* a quick double 
 html.in-app body{-webkit-user-select:none;user-select:none}
 html.in-app input,html.in-app textarea,html.in-app .doc{-webkit-user-select:text;user-select:text}
 html.in-app body::before{content:"";position:fixed;z-index:30;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);
-  background:var(--bar);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  background:var(--bar);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transform:translateY(var(--slid,0px))}
+/* With the keyboard up the phone slides the page up by --slid (polish.js keeps it), and the strip and a message
+   come back down by the same. A tall sheet can slide under the clock too, so there the strip goes over it. */
+html.in-app.slid body::before{z-index:58}
+html.in-app .toast{top:calc(env(safe-area-inset-top,0px) + 10px + var(--slid,0px))}
 
 /* ---------- 6. reduced motion: no movement, but fades, colour and the spinner stay ---------- */
 @media (prefers-reduced-motion:reduce){
