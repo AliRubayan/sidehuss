@@ -27,7 +27,7 @@ CHART = '<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/char
 CHART_CDN = bool(os.environ.get("CHART_CDN"))
 rep(CHART, (CHART if CHART_CDN else '<script src="lib/chart.umd.min.js"></script>') + '\n<script src="api.js"></script>\n<script src="shim.js"></script><script src="motion.js"></script><script src="reminders.js"></script>')
 rep('const KEY=new URLSearchParams(location.search).has("demo")?"routine.demo.v3":"routine.v1"; const IS_DEMO=KEY==="routine.demo.v3";',
-    'const KEY="dabbir.proto.v1"; const IS_DEMO=true;')
+    'const IS_DEMO=!window.__REAL, KEY=IS_DEMO?"dabbir.proto.v1":"dabbir.v1";')
 rep('await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");', 'await loadScript("lib/pdf.min.js");')
 rep('pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";', 'pdfjsLib.GlobalWorkerOptions.workerSrc="lib/pdf.worker.min.js";')
 
@@ -241,6 +241,18 @@ rep('const MCP_URL="https://mcp.routine.app/mcp";', 'const MCP_URL="https://mcp.
 # the invite is the code alone, until there is an App Store link to send with it.
 rep('const url=location.origin+location.pathname+"?join="+code, text=`انضم لتحديي في دبّر\\nالكود: ${code}\\n${url}`;', 'const text=`انضم لتحديي في دبّر\\nالكود: ${code}`;')
 rep('const url=location.origin+location.pathname+"?tg="+TG.code, text=`تعال نذاكر مع بعض في دبّر\\nالكود: ${TG.code}\\n${url}`;', 'const text=`تعال نذاكر مع بعض في دبّر\\nالكود: ${TG.code}`;')
+
+# 17. small truths
+# a week that runs over two months is headed by both. It was headed by its Wednesday's month, so on Sunday
+# 29 November, with that day picked, the calendar said "December".
+rep('<span class="mo">${MONTHS[D(ds[3]).getMonth()]}</span>',
+    '<span class="mo">${D(ds[0]).getMonth()===D(ds[6]).getMonth()?MONTHS[D(ds[0]).getMonth()]:MONTHS[D(ds[0]).getMonth()]+" – "+MONTHS[D(ds[6]).getMonth()]}</span>')
+# «المذاكرة» is feminine: «متأخرة»
+rep('weak.t+" متأخر هالأسبوع"', 'weak.t+(weak.k==="study"?" متأخرة":" متأخر")+" هالأسبوع"')
+# a statement is read from a CSV or a PDF. A photo of one is not read yet (the sheet says so when one is
+# picked), so the invitation does not promise it.
+rep('(CSV أو PDF أو صورة)', '(CSV أو PDF)')
+rep('fail("نقبل CSV أو PDF أو صورة.")', 'fail("نقبل CSV أو PDF.")')
 
 # 8. دبّر's own layer, after the app's script
 i = s.rindex('</body>')

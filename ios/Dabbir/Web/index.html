@@ -1316,6 +1316,10 @@ html.in-app input:focus,html.in-app textarea:focus{will-change:transform}
 .opt.plan .pp{flex:none;display:flex;flex-direction:column;align-items:flex-end}
 .opt.plan .pp b{font-size:var(--text-lg);font-weight:700;color:var(--foreground);transition:color var(--t-ui) ease}
 .opt.plan.on .pp b{color:var(--primary)}
+/* A number and its unit stay on one line. On a fresh launch the label under a ring ("0/86 د") was sometimes
+   measured a moment before its font arrived, and the unit then dropped to a line of its own. The label takes
+   the ring's full width, so there is nothing to measure, and it never breaks (as .bp>span already does). */
+.tr>span{align-self:stretch;text-align:center;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1494,7 +1498,7 @@ function untilText(p){
 }
 
 /* ================= storage (this browser only) ================= */
-const KEY="dabbir.proto.v1"; const IS_DEMO=true;
+const IS_DEMO=!window.__REAL, KEY=IS_DEMO?"dabbir.proto.v1":"dabbir.v1";
 function load(){ try{ const v=localStorage.getItem(KEY); return v?JSON.parse(v):null; }catch(e){ return null; } }
 const TOKEN_KEY="routine.token", RID_KEY="routine.rid";
 let TOKEN=(()=>{ try{ return localStorage.getItem(TOKEN_KEY); }catch(e){ return null; } })(), ME=null, syncT=null, syncBusy=false;
@@ -2130,7 +2134,7 @@ function renderBalance(){ if(!$("#t-bal")) return;
   $("#t-bal").innerHTML=`<button type="button" class="balbtn" id="balBtn" aria-label="ليش سكورك ${score}%؟">
     <div class="label"><span>توازن أسبوعك</span><span class="bscore"><span class="num">${score}</span>%</span></div>
     <div class="bal">${B.map(x=>`<div class="bp"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="${R}" stroke="${x.c}" opacity=".16" stroke-width="6" fill="none"/><circle cx="30" cy="30" r="${R}" stroke="${x.c}" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-x.p)}" transform="rotate(-90 30 30)"/><text x="30" y="35" text-anchor="middle" class="bpt">${Math.round(x.p*100)}</text></svg><b>${x.t}</b><span><span class="num">${x.v}</span> ${x.u}</span></div>`).join("")}</div>
-    <div class="bcoach"><span class="cdot" style="background:${weak.c}"></span><span><b>${weak.p>=.85?"أسبوعك متوازن":weak.t+" متأخر هالأسبوع"}</b><small>اضغط وشوف ليش سكورك ${score}%</small></span><span class="go">‹</span></div></button>`;
+    <div class="bcoach"><span class="cdot" style="background:${weak.c}"></span><span><b>${weak.p>=.85?"أسبوعك متوازن":weak.t+(weak.k==="study"?" متأخرة":" متأخر")+" هالأسبوع"}</b><small>اضغط وشوف ليش سكورك ${score}%</small></span><span class="go">‹</span></div></button>`;
 }
 function openBalance(){
   const B=balanceData(), score=Math.round(B.reduce((a,x)=>a+x.p,0)/B.length*100);
@@ -2364,7 +2368,7 @@ function renderCalendar(){
   const ds=weekDates(addDays(TODAY,calWeek*7)), pt=prayerTimes(calSel,P().city||"riyadh"), np=nextPrayer(), now=nowHM(), sal=P().salah!==false;
   const cells=ds.map(d=>{ const cats=[...new Set(eventsOn(d).map(e=>e.cat))]; return `<button type="button" class="wd ${d===TODAY?"today":""} ${d===calSel?"sel":""}" data-day="${d}"><div class="wd-n">${DAY1[D(d).getDay()]}</div><div class="wd-d">${D(d).getDate()}</div><div class="dots">${cats.slice(0,3).map(c=>`<i style="background:${CATS[c].c}"></i>`).join("")}</div></button>`; }).join("");
   planAll(); const exN=A.events.filter(e=>e.auto==="exam"&&(e.date||"")>=TODAY).length;
-  $("#c-week").innerHTML=`<div class="cal-head"><span class="mo">${MONTHS[D(ds[3]).getMonth()]}</span><span class="arrows"><button type="button" data-wk="-1" aria-label="الأسبوع السابق">›</button><button type="button" class="tdy" data-wk="0">اليوم</button><button type="button" data-wk="1" aria-label="الأسبوع الجاي">‹</button></span></div>
+  $("#c-week").innerHTML=`<div class="cal-head"><span class="mo">${D(ds[0]).getMonth()===D(ds[6]).getMonth()?MONTHS[D(ds[0]).getMonth()]:MONTHS[D(ds[0]).getMonth()]+" – "+MONTHS[D(ds[6]).getMonth()]}</span><span class="arrows"><button type="button" data-wk="-1" aria-label="الأسبوع السابق">›</button><button type="button" class="tdy" data-wk="0">اليوم</button><button type="button" data-wk="1" aria-label="الأسبوع الجاي">‹</button></span></div>
     <div class="week">${cells}</div>
     ${A.examMode?`<div class="exbar">${ico("book","var(--study)")}<span><b>${(A.exams||[]).filter(x=>x.date>=TODAY).sort((a,b)=>a.date<b.date?-1:1).slice(0,2).map(x=>`${esc(x.course)} بعد ${daysTo(x.date)} أيام`).join(" · ")}</b><small>${exN} جلسات مراجعة بالجدول · كل تمرين ناقص مجموعة</small></span><button type="button" class="tap small" id="examBtn">اختباراتك</button></div>`:""}`;
   const items=[...eventsOn(calSel).map(e=>({...e,k:"ev"})),...(sal?PRAYERS.map(n=>({k:"pr",n,start:pt[n]})):[])].sort((a,b)=>a.start<b.start?-1:1);
@@ -2775,11 +2779,11 @@ function loadStatement(file){
   if(/pdf/i.test(file.type)||/\.pdf$/i.test(file.name)){ wait("نجهّز صفحات الـ PDF");
     pdfText(file).then(t=>byCode(t,"نقرأ الكشف على جهازك")).catch(x=>fail("ما قدرنا نفتح الملف")); return; }
   if(/^image\//.test(file.type)){ wait("نجهّز الصورة"); fileToJpeg(file,1800,.85).then(img=>viaAI({images:[img]},"نقرأ الصورة")).catch(x=>fail(netMsg(x))); return; }
-  fail("نقبل CSV أو PDF أو صورة.");
+  fail("نقبل CSV أو PDF.");
 }
 function renderMoney(){
   const B=$("#mBody");
-  if(!A.finance){ B.innerHTML=`<div class="card upload"><div class="ill"><svg viewBox="0 0 24 24">${IC.wallet}</svg></div><h2>كل حساباتك في مكان واحد</h2><p>ارفع كشف كل حساب (جاري، بطاقة، محفظة) ونجمعها لك، ونطابق التحويلات بينها. ارفع كشف حسابك من البنك (CSV أو PDF أو صورة)، ونطلع لك وين تروح فلوسك، اشتراكاتك، ونصايح توفير.</p>
+  if(!A.finance){ B.innerHTML=`<div class="card upload"><div class="ill"><svg viewBox="0 0 24 24">${IC.wallet}</svg></div><h2>كل حساباتك في مكان واحد</h2><p>ارفع كشف كل حساب (جاري، بطاقة، محفظة) ونجمعها لك، ونطابق التحويلات بينها. ارفع كشف حسابك من البنك (CSV أو PDF)، ونطلع لك وين تروح فلوسك، اشتراكاتك، ونصايح توفير.</p>
     <button type="button" class="tap primary block" id="upSt">ارفع كشف الحساب</button>${IS_DEMO?`<button type="button" class="tap block" id="demoSt" style="margin-top:8px;background:transparent;color:var(--tint)">جرّب بثلاث حسابات تجريبية</button>`:""}
     <div class="hint" style="text-align:center">الكشف يُقرأ على جوالك، والملف ما يطلع منه.</div></div>`; return; }
   const accs=finAccounts(); if(mAcc!=="all"&&!accs.some(a=>a.id===mAcc)) mAcc="all";
