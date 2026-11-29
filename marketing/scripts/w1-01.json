@@ -104,5 +104,82 @@
       ]
     }
   ],
-  "voice_file": "media/voice/w1-01.mp3"
+  "voice_file": "media/voice/w1-01.mp3",
+  "hf": [
+    {
+      "type": "headline",
+      "sticker": "١",
+      "lines": [
+        "هذا أول",
+        "فيديو [لنا]"
+      ]
+    },
+    {
+      "type": "logo",
+      "lines": [
+        "نبني تطبيق",
+        "اسمه {دبّر}"
+      ],
+      "size": 110
+    },
+    {
+      "type": "headline",
+      "lines": [
+        "الفكرة",
+        "[بسيطة]"
+      ],
+      "size": 170
+    },
+    {
+      "type": "phone",
+      "screen": "voice",
+      "label": "بصوتك",
+      "color": "#f5a524",
+      "lines": [
+        "تقول يومك…",
+        "وهو {يرتّبه}"
+      ],
+      "size": 84
+    },
+    {
+      "type": "phone",
+      "screen": "day",
+      "label": "يومك على الصلاة",
+      "color": "#9fe0b8",
+      "lines": [
+        "صلاتك، نادي، دراستك"
+      ]
+    },
+    {
+      "type": "apps",
+      "merge": true,
+      "lines": [
+        "في مكان [واحد]"
+      ]
+    },
+    {
+      "type": "form",
+      "lines": [
+        "ما نبيك",
+        "[تعبّي خانات]"
+      ]
+    },
+    {
+      "type": "count",
+      "from": 14,
+      "unit": "يوم",
+      "lines": [
+        "ونطلق على الآيفون"
+      ]
+    },
+    {
+      "type": "headline",
+      "lines": [
+        "وهنا بنوريك",
+        "كل شي وإحنا",
+        "[نبنيه]"
+      ],
+      "size": 120
+    }
+  ]
 }

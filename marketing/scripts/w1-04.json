@@ -83,5 +83,67 @@
       "size": 104
     }
   ],
-  "voice_file": "media/voice/w1-04.mp3"
+  "voice_file": "media/voice/w1-04.mp3",
+  "hf": [
+    {
+      "type": "apps",
+      "stagger": 0.9,
+      "lines": [
+        "تطبيق… وتطبيق",
+        "وتطبيق… [وتطبيق]"
+      ],
+      "size": 96
+    },
+    {
+      "type": "headline",
+      "lines": [
+        "أربع",
+        "[تطبيقات…]"
+      ],
+      "size": 170
+    },
+    {
+      "type": "apps",
+      "sad": true,
+      "lines": [
+        "ولا واحد منها",
+        "{مستخدمه صح}"
+      ],
+      "size": 100
+    },
+    {
+      "type": "logo",
+      "lines": [
+        "هذي المشكلة",
+        "اللي خلّتنا نبدأ {دبّر}"
+      ],
+      "size": 96
+    },
+    {
+      "type": "phone",
+      "screen": "voice",
+      "label": "زر واحد",
+      "color": "#f5a524",
+      "lines": [
+        "تتكلم… وكل شي",
+        "يروح {مكانه}"
+      ],
+      "size": 80
+    },
+    {
+      "type": "headline",
+      "lines": [
+        "وانت،"
+      ],
+      "size": 190
+    },
+    {
+      "type": "question",
+      "q": "كم تطبيق تستخدم عشان تنظّم يومك؟",
+      "lines": [
+        "قولنا في",
+        "[التعليقات]"
+      ]
+    }
+  ]
 }
