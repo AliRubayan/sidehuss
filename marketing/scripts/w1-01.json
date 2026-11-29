@@ -108,78 +108,98 @@
   "hf": [
     {
       "type": "headline",
-      "sticker": "١",
+      "theme": "light",
+      "chap": "البداية",
       "lines": [
-        "هذا أول",
-        "فيديو [لنا]"
-      ]
+        "<span class=\"sm\" style=\"font-size:.55em\">هذا أول فيديو</span>",
+        "[لنا]"
+      ],
+      "size": 230
     },
     {
-      "type": "logo",
+      "type": "chapter",
+      "theme": "dark",
+      "chap": "الاسم",
+      "kicker": "نبني تطبيق اسمه",
+      "num": "دبّر",
+      "word": ""
+    },
+    {
+      "type": "stretch",
+      "theme": "light",
+      "chap": "الفكرة",
       "lines": [
-        "نبني تطبيق",
-        "اسمه {دبّر}"
+        "الفكرة"
       ],
-      "size": 110
+      "word": "بسـ|ـيطة",
+      "k": 5,
+      "size": 100,
+      "wsize": 180
+    },
+    {
+      "type": "voice",
+      "theme": "dark",
+      "chap": "الصوت",
+      "lines": [
+        "تقول يومك",
+        "[بصوتك]"
+      ],
+      "size": 140
+    },
+    {
+      "type": "list",
+      "theme": "light",
+      "chap": "يومك",
+      "items": [
+        "صلاتك",
+        "نادي",
+        "[دراستك]",
+        "دوامك"
+      ],
+      "size": 160
     },
     {
       "type": "headline",
+      "theme": "dark",
+      "chap": "مكان واحد",
       "lines": [
-        "الفكرة",
-        "[بسيطة]"
+        "<span class=\"sm\" style=\"font-size:.5em\">في مكان</span>",
+        "[واحد]"
       ],
-      "size": 170
-    },
-    {
-      "type": "phone",
-      "screen": "voice",
-      "label": "بصوتك",
-      "color": "#f5a524",
-      "lines": [
-        "تقول يومك…",
-        "وهو {يرتّبه}"
-      ],
-      "size": 84
-    },
-    {
-      "type": "phone",
-      "screen": "day",
-      "label": "يومك على الصلاة",
-      "color": "#9fe0b8",
-      "lines": [
-        "صلاتك، نادي، دراستك"
-      ]
-    },
-    {
-      "type": "apps",
-      "merge": true,
-      "lines": [
-        "في مكان [واحد]"
-      ]
+      "size": 260
     },
     {
       "type": "form",
+      "theme": "light",
+      "chap": "بدون خانات",
       "lines": [
         "ما نبيك",
         "[تعبّي خانات]"
-      ]
-    },
-    {
-      "type": "count",
-      "from": 14,
-      "unit": "يوم",
-      "lines": [
-        "ونطلق على الآيفون"
-      ]
-    },
-    {
-      "type": "headline",
-      "lines": [
-        "وهنا بنوريك",
-        "كل شي وإحنا",
-        "[نبنيه]"
       ],
       "size": 120
+    },
+    {
+      "type": "chapter",
+      "theme": "dark",
+      "chap": "الإطلاق",
+      "kicker": "نطلق بعد",
+      "num": "١٤",
+      "from": 30,
+      "to": 14,
+      "word": "يوم",
+      "lines": [
+        "على الآيفون"
+      ]
+    },
+    {
+      "type": "terminal",
+      "theme": "light",
+      "chap": "نبنيه قدامك",
+      "lines": [
+        "وهنا بنوريك كل شي",
+        "وإحنا [نبنيه]"
+      ],
+      "size": 92
     }
   ]
 }
