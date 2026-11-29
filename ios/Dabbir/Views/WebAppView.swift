@@ -16,6 +16,10 @@ struct WebAppView: UIViewRepresentable {
         let config = WKWebViewConfiguration()
         config.setURLSchemeHandler(WebFiles(), forURLScheme: WebFiles.scheme)
         config.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: "dabbir")
+        #if DEBUG
+        // test builds only: the store's photographs are taken with the page's clock at a moment of the walk's choosing (first, so every later script reads that clock)
+        if let clock = WebBridge.clock { config.userContentController.addUserScript(WKUserScript(source: clock, injectionTime: .atDocumentStart, forMainFrameOnly: true)) }
+        #endif
         // what the screens must know before their first line runs: whose data this is, and the app's version
         config.userContentController.addUserScript(WKUserScript(source: WebBridge.facts, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         // a person's own data: the page's storage is filled from the phone's copy if that is the later one (Kept.swift)
@@ -525,11 +529,21 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
 /// `{ op: "phone" }` answers with the calendar and digits the phone's own pickers will use (`PhoneFormat.report`);
 /// `{ op: "barLeftOut" }` sends the keyboard's notice once more with the bar over the keys left out (`UnderKeyboard`).
 /// With `-dabbirReal YES` the same build opens as a person's own app instead of on the example data (`AppMode.real`).
+/// With `-dabbirNow <moment>` the page's clock starts at that moment (`clock`).
 extension WebBridge {
     private static var shots: URL {
         let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("shots", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
+    }
+
+    /// `-dabbirNow 2026-11-29T09:41:00+03:00`: the page believes it is opened at that moment, and its clock runs on
+    /// from there (the same stand-in as `now` in dev/ui/lib.cjs). The App Store's photographs are taken this way, so
+    /// what the screens say about the time of day agrees with the status bar's 9:41 whenever the walk happens to run.
+    static var clock: String? {
+        guard let said = UserDefaults.standard.string(forKey: "dabbirNow"), let at = ISO8601DateFormatter().date(from: said) else { return nil }
+        let ms = Int64((at.timeIntervalSince1970 * 1000).rounded())
+        return "(() => { const Real = Date, off = \(ms) - Real.now(); window.Date = class extends Real { constructor(...a) { if (a.length) super(...a); else super(Real.now() + off); } static now() { return Real.now() + off; } }; })();"
     }
 
     fileprivate func runTestScript(in webView: WKWebView) {

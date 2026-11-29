@@ -7,11 +7,16 @@
 #   python3 dev/ui/simcheck.py person <folder>   -> reads what the two walks of a person's own app left (new-done.txt,
 #                                                   back-done.txt): a new person starts empty, on their own data, and
 #                                                   finds it again when the app is opened the second time
-import json, os, sys
+#   python3 dev/ui/simcheck.py store <folder> <width>x<height> -> reads what the walk for the App Store's screenshots
+#                                                   left (store-done.txt, s*.png): a person's own app, nothing of the
+#                                                   six left-out things on it, no passing message in a photo, each
+#                                                   photo of exactly the size Apple asks for (.github/workflows/store-shots.yml)
+import json, os, struct, sys
 
-def device(system=None, kind="phone"):
+def device(system=None, kind="phone", named=None):
     """The simulator a pass runs on. `system` is the iOS it must have ("18", "26", "27"); without it, the newest.
-    `kind` "pad" is an iPad, where an iPhone app runs in a window of its own (Apple's reviewers try that too)."""
+    `kind` "pad" is an iPad, where an iPhone app runs in a window of its own (Apple's reviewers try that too).
+    `named` asks for one model by its exact name ("iPhone 17 Pro Max": the store's screenshots are of a given size)."""
     best, family = None, "iPad" if kind == "pad" else "iPhone"
     for runtime, devices in json.load(sys.stdin)["devices"].items():
         if "iOS" not in runtime: continue
@@ -19,11 +24,12 @@ def device(system=None, kind="phone"):
         for d in devices:
             n = d["name"]
             if not n.startswith(family) or not d.get("isAvailable", True): continue
+            if named and n != named: continue
             parts = n.split()
             # an iPad: the plain one first. An iPhone: the usual size first (393 x 852), then any plain iPhone. Newest system first.
             score = (n.startswith("iPad (") or n == "iPad", False, runtime) if kind == "pad" else (n in ("iPhone 16", "iPhone 15", "iPhone 17"), len(parts) == 2 and parts[1].isdigit(), runtime)
             if best is None or score > best[0]: best = (score, d["udid"], n, runtime)
-    if not best: sys.exit("no %s simulator%s on this machine" % (family, " with iOS " + system if system else ""))
+    if not best: sys.exit("no %s simulator%s on this machine" % (named or family, " with iOS " + system if system else ""))
     sys.stderr.write("simulator: %s (%s)\n" % (best[2], best[3].split(".")[-1]))
     print(best[1])
 
@@ -292,6 +298,35 @@ def files_picked(rows, restore):
     print(line)
     if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n" + line + "\n")
 
+# The App Store's screenshots, in the order they are shown there. The second is taken only when the AI answers.
+STORE_SHOTS = ("s1-today", "s2-note", "s3-workout", "s4-calendar", "s5-focus", "s6-progress", "s7-money", "s8-helper")
+
+def store(folder, size):
+    """What the walk for the store's screenshots left: fails if a photo is missing, of another size than Apple
+    asks for, or shows something a person's own app does not have."""
+    want = tuple(int(x) for x in size.lower().split("x"))
+    try: done = json.load(open(os.path.join(folder, "store-done.txt"), encoding="utf-8"))
+    except Exception as e: sys.exit("Store screenshots failed: the walk did not finish (%s)" % e)
+    bad, seen, me, found = [], done.get("seen") or {}, done.get("person") or {}, done.get("store") or {}
+    if done.get("errs"): bad.append("page errors: " + " | ".join(done["errs"][:3]))
+    if not (me.get("real") and me.get("key") == "dabbir.v1" and me.get("onboarded")): bad.append("not a person's own app: %s" % json.dumps(me, ensure_ascii=False)[:200])
+    offered = [what for key, what in SIX if (done.get("offer") or {}).get(key)]
+    if offered: bad.append("the screens offered " + ", ".join(offered))
+    taken = []
+    for name in STORE_SHOTS:
+        path = os.path.join(folder, name + ".png")
+        if not os.path.exists(path):
+            if name != "s2-note": bad.append(name + ": no photo")
+            continue
+        with open(path, "rb") as f: head = f.read(26)
+        got = struct.unpack(">II", head[16:24]) if head[:8] == b"\x89PNG\r\n\x1a\n" else None
+        if got != want: bad.append("%s is %s, not %d x %d" % (name, "%d x %d" % got if got else "not a PNG", want[0], want[1]))
+        if (seen.get(name) or {}).get("toast"): bad.append("%s has a passing message on it: %s" % (name, seen[name]["toast"]))
+        taken.append(name)
+    note = "The note sorted by the AI is among them." if "s2-note" in taken else "The note sorted by the AI was not taken (%s)." % (found.get("note") or "no word")
+    if bad: sys.exit("Store screenshots failed: " + "; ".join(bad))
+    print("Store screenshots passed: %d photos of %d x %d from a person's own app with sample data, none of the six left-out things on any screen, and no passing message in any photo. %s The money tab read: %s" % (len(taken), want[0], want[1], note, (found.get("money") or "")[:160]))
+
 def keyboard(folder):
     names = sorted(f for f in os.listdir(folder) if f.startswith("kb-") and f.endswith(".txt")) if os.path.isdir(folder) else []
     photos = sorted(f for f in os.listdir(folder) if f.startswith("k") and f.endswith(".png")) if os.path.isdir(folder) else []
@@ -386,4 +421,4 @@ def files_seen(path):
     for l in out[:60]: print("    " + l[:200])
 
 if __name__ == "__main__":
-    device(sys.argv[2] if len(sys.argv) > 2 else None, sys.argv[3] if len(sys.argv) > 3 else "phone") if sys.argv[1] == "device" else keyboard(sys.argv[2]) if sys.argv[1] == "keyboard" else person(sys.argv[2]) if sys.argv[1] == "person" else check(sys.argv[2])
+    device(sys.argv[2] if len(sys.argv) > 2 else None, sys.argv[3] if len(sys.argv) > 3 else "phone", sys.argv[4] if len(sys.argv) > 4 else None) if sys.argv[1] == "device" else store(sys.argv[2], sys.argv[3]) if sys.argv[1] == "store" else keyboard(sys.argv[2]) if sys.argv[1] == "keyboard" else person(sys.argv[2]) if sys.argv[1] == "person" else check(sys.argv[2])

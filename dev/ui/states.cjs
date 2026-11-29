@@ -194,7 +194,26 @@ const cases = {
     check('helper: three months of a subscription are one subscription', /4 اشتراكات بـ 97 ريال، شيك إذا تستخدمها كلها/.test(m) && !/التسوق/.test(m), m);
     await t.run(`sheet(false); C('nav.tabs [data-v=today]'); await W(500); chat = []; openSanad(); await W(600); C('#sheetBody [data-ask="money"]'); await W(1100);`); await shot(t, 'helper-own-saving');
     await t.run(`A.log = []; A.days = {}; save(); chat = [{ me: true, html: 'كيف كان أسبوعي؟' }, { me: false, html: sanadReply('كيف كان أسبوعي؟') }]; openSanad(); await W(700);`); await shot(t, 'helper-own-first-week');
-    t.errs.push(...first.errs);
+    const own = t; await t.close();
+    // 4. what a question takes along to the AI: no name, nothing about money or prayer, and nothing an answer made on the phone held
+    const sent = [];
+    t = await open({ real: true, signIn: true, store: true, storeHas: 'pro', phone: '16pro', now: NOW, api: async m => { if (m.path === 'ai/chat') { sent.push(JSON.parse(m.body)); return { status: 200, body: JSON.stringify({ reply: 'تمام' }) }; } } });
+    await t.goto('11-today'); await t.page.waitForTimeout(1500);
+    await saving(file('helper-three-months.csv', THREE_MONTHS));
+    await t.run(`P().name = 'عبدالرحمن'; save(); sheet(false); C('nav.tabs [data-v=today]'); await W(500); SRV.ai = true; chat = []; openSanad(); await W(600);`);
+    await t.run(`C('#sheetBody [data-ask="money"]'); await W(1100); C('#sheetBody [data-ask="prayer"]'); await W(1100);`);
+    const said = await t.page.evaluate(() => [...document.querySelectorAll('#sheetBody .chat .bub.ai')].map(b => b.innerText));
+    check('helper: a money question and a prayer question are answered on the phone, and the AI is not asked', sent.length === 0 && said.length === 2 && /ريال/.test(said[0]) && /^صلاة (الفجر|الظهر|العصر|المغرب|العشاء) /.test(said[1]), JSON.stringify({ asked: sent.length, said }));
+    const type = q => t.run(`document.querySelector('#sanadIn').value = ${JSON.stringify(q)}; document.querySelector('#sanadForm').requestSubmit(); await W(1300);`);
+    await type('وش أتعشى الليلة؟'); await type('وبكرة؟');
+    const all = JSON.stringify(sent), ctx = (sent[0] || {}).context || '';
+    check('helper: the AI is asked the other questions, with the earlier one and its answer along', sent.length === 2 && JSON.stringify(sent[1].messages.map(x => x.content)) === JSON.stringify(['وش أتعشى الليلة؟', 'تمام', 'وبكرة؟']), JSON.stringify(sent.map(x => x.messages)));
+    check('helper: what goes to the AI holds today\'s numbers', /أهداف يومية: بروتين \d+ غ/.test(ctx) && /مهام مفتوحة:/.test(ctx), ctx.slice(0, 200));
+    check('helper: nothing about prayer goes to the AI', !/صلاة|صلاه|الفجر|الظهر|العصر|المغرب|العشاء|أذان/.test(all), (all.match(/.{0,30}(صلاة|الفجر|الظهر|العصر|المغرب|العشاء).{0,30}/) || [''])[0]);
+    check('helper: nothing about money goes to the AI', !/ريال|مصاريف|اشتراكات|كشف/.test(all), (all.match(/.{0,30}(ريال|مصاريف|اشتراكات|كشف).{0,30}/) || [''])[0]);
+    check('helper: the person\'s name does not go to the AI', !/عبدالرحمن/.test(all));
+    await shot(t, 'helper-own-asked');
+    t.errs.push(...first.errs, ...own.errs);
     await t.close(); return t;
   },
 };

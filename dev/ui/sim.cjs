@@ -12,6 +12,11 @@
 //   node dev/ui/sim.cjs back   the same person opening the app again: what they entered must still be there
 //   node dev/ui/sim.cjs lost   and once more after the web view's storage was emptied: the phone's own copy (Kept.swift) brings it back
 // They leave new-done.txt, back-done.txt and lost-done.txt.
+//
+// And one for the App Store's screenshots (store.yml): `-dabbirReal YES -dabbirNow 2026-12-02T09:41:00+03:00`
+//   node dev/ui/sim.cjs store   a person's own app, set up from the first screen, given four weeks of sample data,
+//                               then photographed screen by screen with no passing message on it
+// It leaves store-done.txt. The screen where the AI has sorted a note is photographed only if the AI answered.
 const all = require('./steps.cjs');
 const mode = process.argv[2] || 'demo';
 // a bank statement of four lines (dev/ui/statement.py), handed to the app's reader at the end of the walk
@@ -36,8 +41,40 @@ const steps = mode === 'demo' ? all.map(([n]) => [n, say(n), true])
     ['n24a-week-plan', `C('#balBtn'); await W(800);`, true],
     // one thing entered, to be found again when the app is opened the second time
     ['n25-water', `sheet(false); await W(450); C('nav.tabs [data-v=today]'); await W(700); C('[data-water="0.5"]'); await W(1000);`, true]]
+  : mode === 'store' ? [
+    ...journey.map(n => ['x' + n, say(n), false]),
+    ['x11-today', say('11-today'), false],
+    // four weeks of the example person's days as a person's own (the same numbers the test link shows), with the
+    // example lectures as if typed in, and without what a person's own app does not have: no challenge with friends
+    ['x12-sample', `{ const p = Object.assign({}, A.profile, { name: 'فيصل', tt: 'typed', courses: courseCopy() }), ex = buildDemo(p); ex.challenges = [];
+      A = Object.assign(ex, { uid: A.uid, _owner: A._owner, createdAt: addDays(TODAY, -27) }); planAll(true); save(); render(); await W(1500); await quiet(); }`, false],
+    ['s1-today', `window.scrollTo({ top: 0, behavior: 'instant' }); await W(600); await quiet();`, true],
+    // a note sorted by the AI: photographed only if the AI answered with something to review (the live AI may be off)
+    ['s2-note', `smartSubmit(NOTE); const review = () => !!(Q('.sheet.on') && Q('#sheetBody [data-save]'));
+      await until(() => review() || (calls.some(c => c.path === 'note') && !document.body.classList.contains('sorting')), 45000); await W(900); const got = review(); await quiet();
+      store.note = got ? (Q('#sheetBody').innerText || '').replace(/\\s+/g, ' ').slice(0, 300) : 'no review: ' + ((said[said.length - 1] || [])[1] || 'nothing said');
+      if (got) await native({ op: 'shot', name: 's2-note' }); sheet(false); await W(500); await quiet();`, false],
+    ['s3-workout', `C('nav.tabs [data-v=workout]'); await W(900); await quiet();`, true],
+    ['s4-calendar', `C('nav.tabs [data-v=calendar]'); await W(900); await quiet();`, true],
+    ['s5-focus', `C('nav.tabs [data-v=focus]'); await W(900); await quiet();`, true],
+    ['s6-progress', `location.hash = '#progress'; await W(1200); await quiet();`, true],
+    ['s8-helper', `C('nav.tabs [data-v=today]'); await W(600); openSanad(); await W(700); C('#sheetBody [data-ask="week"]'); await W(1500); await quiet();`, true],
+    // the money tab comes with a plan: the plan is taken as on the test link (no App Store on a simulator), then a
+    // statement of one month is handed to the same reader a picked file goes to
+    ['x13-plan', `sheet(false); await W(450); C('nav.tabs [data-v=money]'); await W(800); C('[data-pro]'); await W(700); C('#sheetBody [data-buy]'); await W(600); C('#sheetBody [data-paid]'); await W(1000); await quiet();`, false],
+    ['s7-money', `A.catRules = Object.assign({}, A.catRules, { 'سوبرماركت الحي': 'grocery' }); // a place the person has sorted themselves
+      loadStatement(new File(['date,description,amount\\n' + STATEMENT.map(([n, what, amount]) => addDays(TODAY, -n) + ',' + what + ',' + amount).join('\\n') + '\\n'], 'statement.csv', { type: 'text/csv' }));
+      await W(2600); const acc = finAccounts()[0]; if (acc) { acc.open = 1850; save(); renderMoney(); } await W(700); await quiet(); window.scrollTo({ top: 0, behavior: 'instant' }); await W(500);
+      store.money = ((Q('#mBody') || {}).innerText || '').replace(/\\s+/g, ' ').slice(0, 300);`, true]]
   : mode === 'lost' ? [['n91-storage-emptied', `await W(1200);`, true]]
   : [['n90-opened-again', `await W(1200);`, true]];
+// for the store's screenshots: the note of the listing's first line, and one month of a made-up statement as
+// [days ago, what, amount] (plain descriptions, no shop's or bank's own name)
+const NOTE = 'تغديت كبسة دجاج وعندي واجب فيزياء الخميس';
+const STATEMENT = [[29, 'سوبرماركت الحي', -212.5], [28, 'مطعم مندي الديرة', -48], [27, 'محطة وقود', -90], [26, 'قهوة مختصة', -19], [25, 'اشتراك النادي الرياضي', -249], [24, 'مطعم شاورما', -27],
+  [23, 'تاكسي المطار', -64.75], [22, 'سوبرماركت الحي', -178.2], [21, 'فاتورة الجوال', -115], [20, 'مكتبة', -86], [19, 'قهوة مختصة', -17], [18, 'مطعم برقر', -39], [17, 'بقالة', -55], [16, 'محطة وقود', -85],
+  [15, 'سوبرماركت الحي', -143.6], [14, 'توصيل مطعم', -52], [13, 'فاتورة الكهرباء', -160], [12, 'قهوة مختصة', -21], [11, 'ملابس رياضية', -189], [10, 'مطعم كبسة', -44], [9, 'محطة وقود', -80],
+  [8, 'سوبرماركت الحي', -196.4], [7, 'اشتراك تطبيق', -29.99], [6, 'مطعم فطور', -23], [5, 'راتب الشهر', 4800], [4, 'قهوة مختصة', -18], [2, 'سوبرماركت الحي', -164.3], [1, 'مطعم مشويات', -58]];
 const body = `
 const MODE = ${JSON.stringify(mode)};
 const native = m => window.webkit.messageHandlers.dabbir.postMessage(m);
@@ -47,6 +84,9 @@ window.setTimeout = (f, ms, ...a) => realTimeout(() => { if (typeof f !== 'funct
 const release = () => { hold = false; for (const f of held.splice(0)) { try { f(); } catch (e) { errs.push('held timer: ' + (e && e.message)); } } };
 const W = ms => new Promise(r => realTimeout(r, ms)), Q = s => document.querySelector(s), C = s => { const e = Q(s); if (e) e.click(); return !!e; };
 const until = async (f, ms) => { for (let t = 0; t < ms && !f(); t += 200) await W(200); return !!f(); };
+// a passing message is put away before a photo that is meant for the App Store
+const quiet = async () => { const t = Q('#toast'); if (t && t.classList.contains('show')) { t.classList.remove('show'); await W(450); } };
+const NOTE = ${JSON.stringify(NOTE)}, STATEMENT = ${JSON.stringify(STATEMENT)}, store = {};
 const errs = [];
 window.addEventListener('error', e => errs.push(String(e.message)));
 window.addEventListener('unhandledrejection', e => errs.push('rejection: ' + String(e.reason && e.reason.message || e.reason)));
@@ -137,6 +177,6 @@ if (MODE === 'demo') {
   pdf.onPage = !!Q('script[src*="pdf.worker"]'); pdf.refused = refused.splice(0);
   try { pdf.origin = new URL(location.href).origin; } catch (e) { pdf.origin = 'unknown'; }
 }
-await native({ op: 'write', name: MODE === 'demo' ? 'done' : MODE + '-done', text: JSON.stringify({ steps: steps.filter(s => s[2]).length, errs, seen, calls, said, safe: safeNow(), person: MODE === 'demo' ? null : person(), reminders, offer, outside, pdf }) });
+await native({ op: 'write', name: MODE === 'demo' ? 'done' : MODE + '-done', text: JSON.stringify({ steps: steps.filter(s => s[2]).length, errs, seen, calls, said, safe: safeNow(), person: MODE === 'demo' ? null : person(), reminders, offer, outside, pdf, store: MODE === 'store' ? store : undefined }) });
 `;
 process.stdout.write(body);

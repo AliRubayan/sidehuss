@@ -2935,7 +2935,7 @@ function sanadContext(){
 اليوم: أكل ${t.kcal||0} سعرة، بروتين ${t.protein||0} غ، ماء ${t.water||0} لتر، كافيين ${t.caf||0} ملغ، خطوات ${t.steps??"ما سجل"}، نوم ${t.sleep??"ما سجل"} ساعة.
 آخر ٧ أيام: متوسط بروتين ${avg("protein")} غ، نوم ${avg("sleep")} س، خطوات ${avg("steps")}. أيام نادي ${gd}، مجموعات صعبة ${hard}. تركيز ${fh} ساعة.
 توازن الأسبوع: ${B2}.
-مواعيد اليوم: ${evs}. الصلاة الجاية: ${PR_AR[np.name]} ${np.time}.
+مواعيد اليوم: ${evs}.
 مهام مفتوحة: ${open}.`;
 }
 function sanadReply(q){
@@ -2949,11 +2949,11 @@ function openSanad(){
     <form class="food" id="sanadForm" style="margin:0"><label class="sr" for="sanadIn">اكتب لسند</label><input id="sanadIn" placeholder="اكتب لسند… مثلاً: سجّل ماء" autocomplete="off" enterkeyhint="send"><button class="tap primary" type="submit">إرسال</button></form>
     <p class="hint" style="text-align:center">${aiOff()?"الردود من بياناتك على الجهاز.":"سند يرسل سؤالك وملخص أرقامك للذكاء الاصطناعي عشان يرد، بدون اسمك وبدون مصاريفك."}</p>`; };
   const show=()=>{ if($("#sheet").classList.contains("on")){ draw(); const sc=$("#sheet"); sc.scrollTop=sc.scrollHeight; } };
-  const ask=async q=>{ chat.push({me:true,html:esc(q),text:q}); chat.push({me:false,html:'<span class="spin"></span>'}); draw();
-    if(/(سجل|سجّل).*(ماء|موية|مويه)|^ماء$/.test(q)||aiOff()||ASKS[2][3].test(q)){ setTimeout(()=>{ chat[chat.length-1].html=sanadReply(q); show(); },500); return; }
-    try{ const msgs=chat.slice(0,-1).slice(-8).map(m=>({role:m.me?"user":"assistant",content:m.text||m.html.replace(/<[^>]+>/g," ")}));
+  const ask=async q=>{ const mq={me:true,html:esc(q),text:q}, ma={me:false,html:'<span class="spin"></span>'}; chat.push(mq,ma); draw();
+    if(/(سجل|سجّل).*(ماء|موية|مويه)|^ماء$/.test(q)||aiOff()||ASKS[2][3].test(q)||ASKS[5][3].test(q)){ setTimeout(()=>{ ma.html=sanadReply(q); mq.local=ma.local=true; show(); },500); return; }
+    try{ const msgs=chat.slice(0,-1).filter(m=>!m.local).slice(-8).map(m=>({role:m.me?"user":"assistant",content:m.text||m.html.replace(/<[^>]+>/g," ")}));
       const r=await api("ai/chat",{messages:msgs,context:sanadContext()},{timeout:40000}); chat[chat.length-1]={me:false,html:esc(r.reply).replace(/\n/g,"<br>"),text:r.reply}; }
-    catch(e){ chat[chat.length-1].html=sanadReply(q); } show(); };
+    catch(e){ ma.html=sanadReply(q); mq.local=ma.local=true; } show(); };
   draw(); sheet(true);
   $("#sheetBody").onchange=null;
   $("#sheetBody").onsubmit=e=>{ e.preventDefault(); e.stopPropagation(); const i=$("#sanadIn"), q=i.value.trim(); if(q){ i.value=""; ask(q); } };

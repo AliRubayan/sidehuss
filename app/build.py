@@ -176,11 +176,20 @@ rep('<div class="cgh">قريباً مع تطبيق الآيفون</div>', '<div 
 rep('\n    <p class="hint" style="text-align:center">هذي تحتاج تطبيق آيفون من الآب ستور، لأن أبل ما تسمح فيها لتطبيقات الويب.</p>`;', '`;')
 rep('القراءة التلقائية تجي مع تطبيق الآيفون.', 'القراءة التلقائية جاية في تحديث قريب.')
 rep('القراءة التلقائية من الآيفون تجي مع تطبيق الآيفون.', 'القراءة التلقائية جاية في تحديث قريب.')
-# what the helper (سند) sends to the AI matches the privacy text: no name, and nothing about money.
-# Money questions are answered on the phone, from the statement that never leaves it.
+# what the helper (سند) sends to the AI matches the privacy text: no name, and nothing about money or prayer.
+# Money questions are answered on the phone, from the statement that never leaves it. So are questions about
+# prayer: the times are worked out on the phone and stay there, and the AI is never asked about prayer.
 rep('). الاسم: ${p.name||"-"}. الهدف:', '). الهدف:')
+rep('مواعيد اليوم: ${evs}. الصلاة الجاية: ${PR_AR[np.name]} ${np.time}.', 'مواعيد اليوم: ${evs}.')
 rep('\nمهام مفتوحة: ${open}.\nالمصاريف حسب التصنيف: ${fin}.`;', '\nمهام مفتوحة: ${open}.`;')
-rep('if(/(سجل|سجّل).*(ماء|موية|مويه)|^ماء$/.test(q)||aiOff()){', 'if(/(سجل|سجّل).*(ماء|موية|مويه)|^ماء$/.test(q)||aiOff()||ASKS[2][3].test(q)){')
+rep('if(/(سجل|سجّل).*(ماء|موية|مويه)|^ماء$/.test(q)||aiOff()){', 'if(/(سجل|سجّل).*(ماء|موية|مويه)|^ماء$/.test(q)||aiOff()||ASKS[2][3].test(q)||ASKS[5][3].test(q)){')
+# An answer made on the phone stays on the phone: it and its question are left out of what a later question
+# takes along to the AI (the last eight messages), or a saving answer's amounts would go with the next question.
+rep("""const ask=async q=>{ chat.push({me:true,html:esc(q),text:q}); chat.push({me:false,html:'<span class="spin"></span>'}); draw();""",
+    """const ask=async q=>{ const mq={me:true,html:esc(q),text:q}, ma={me:false,html:'<span class="spin"></span>'}; chat.push(mq,ma); draw();""")
+rep('setTimeout(()=>{ chat[chat.length-1].html=sanadReply(q); show(); },500); return; }', 'setTimeout(()=>{ ma.html=sanadReply(q); mq.local=ma.local=true; show(); },500); return; }')
+rep('const msgs=chat.slice(0,-1).slice(-8).map(', 'const msgs=chat.slice(0,-1).filter(m=>!m.local).slice(-8).map(')
+rep('catch(e){ chat[chat.length-1].html=sanadReply(q); } show(); };', 'catch(e){ ma.html=sanadReply(q); mq.local=ma.local=true; } show(); };')
 rep('"سند يرسل ملخص أرقامك لـ DeepSeek عشان يرد، بدون اسمك الكامل أو تفاصيل حساباتك."', '"سند يرسل سؤالك وملخص أرقامك للذكاء الاصطناعي عشان يرد، بدون اسمك وبدون مصاريفك."')
 # a tab always opens at its top. On a phone the page itself scrolls (the inner scroller only exists in the
 # desktop frame), so the old reset did nothing there: a tab opened wherever the last one had been left.
