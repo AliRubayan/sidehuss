@@ -1,5 +1,6 @@
 # Builds the Dabbir iPhone app and runs its tests on every PR that touches ios/ or the screens' sources.
-# No signing, no upload. Also checks that the screens in the app (ios/Dabbir/Web) are built from the current sources.
+# No signing, no upload. Also checks that the screens in the app (ios/Dabbir/Web) are built from the current sources,
+# and ends by archiving the app for a real iPhone, which is everything Xcode does before it signs and uploads.
 name: ios
 on:
   pull_request:
@@ -48,3 +49,32 @@ jobs:
           # the hooks the simulator checks use (a script run in the page, stand-ins for the phone's answers) are not compiled in
           if strings -a "$APP/Dabbir" | grep -E "dabbirRemindStandIn|name: 'error'"; then echo "test hooks are in the Release build"; exit 1; fi
           echo "Release build: not test mode, privacy file in place, no test hooks. $(du -sh "$APP" | cut -f1) on a simulator."
+      - name: Archive it for a real iPhone (the last step before signing)
+        working-directory: ios
+        run: |
+          # every build above is for the simulator, which runs on the Mac's own processor. This one is for the phone itself:
+          # the archive Xcode makes just before it signs and uploads. It needs no Apple account, so it can be checked today.
+          set -o pipefail
+          xcodebuild -project Dabbir.xcodeproj -scheme Dabbir -configuration Release -derivedDataPath "$RUNNER_TEMP/device" \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Dabbir.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DABBIR_DEMO=NO archive 2>&1 | grep -E "error:|warning:|ARCHIVE|BUILD" | sort -u | tail -80
+          APP="$RUNNER_TEMP/Dabbir.xcarchive/Products/Applications/Dabbir.app"
+          [ -d "$APP" ] || { echo "the archive has no app in it"; find "$RUNNER_TEMP/Dabbir.xcarchive" -maxdepth 3 | head -20; exit 1; }
+          P() { /usr/libexec/PlistBuddy -c "Print :$1" "$APP/Info.plist"; }
+          must() { [ "$2" = "$3" ] || { echo "the iPhone archive: $1 is '$2', not '$3'"; exit 1; }; }
+          must "the processor it is built for" "$(lipo -archs "$APP/Dabbir")" arm64
+          must "test mode (DabbirDemo)" "$(P DabbirDemo)" NO
+          must "the app's id" "$(P CFBundleIdentifier)" com.dabbir.app
+          must "the oldest iOS it opens on" "$(P MinimumOSVersion)" 17.0
+          must "the answer to Apple's encryption question" "$(P ITSAppUsesNonExemptEncryption)" false
+          # what an upload is refused without: the icon, the privacy file, and the screens themselves
+          plutil -p "$APP/Info.plist" | grep -q '"CFBundleIconName" => "AppIcon"' || { echo "the iPhone archive names no app icon"; plutil -p "$APP/Info.plist" | grep -i icon; exit 1; }
+          for f in Assets.car PrivacyInfo.xcprivacy Web/index.html Web/api.js Web/lib/pdf.worker.min.js; do
+            [ -s "$APP/$f" ] || { echo "the iPhone archive has no $f"; ls "$APP"; exit 1; }
+          done
+          # the page inside it is the one that reaches nothing outside the app (app/build.py, section 24)
+          grep -q 'http-equiv="Content-Security-Policy"' "$APP/Web/index.html" || { echo "the page in the iPhone archive has lost its own rule"; exit 1; }
+          if strings -a "$APP/Dabbir" | grep -E "dabbirRemindStandIn|name: 'error'"; then echo "test hooks are in the iPhone archive"; exit 1; fi
+          echo "iPhone archive: arm64, iOS $(P MinimumOSVersion) and later, version $(P CFBundleShortVersionString) ($(P CFBundleVersion)), made with Xcode $(P DTXcode) and the iOS $(P DTPlatformVersion) kit. $(du -sh "$APP" | cut -f1) before signing."
+          # for the walk on an older system that is still to do: which systems this machine can pretend to be
+          echo "Simulator systems on this machine: $(xcrun simctl list runtimes | grep -o 'iOS [0-9.]*' | sort -u | tr '\n' ',' | sed 's/,$//')"
