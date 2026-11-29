@@ -425,6 +425,9 @@ def keyboard(folder):
     names = sorted(f for f in os.listdir(folder) if f.startswith("kb-") and f.endswith(".txt")) if os.path.isdir(folder) else []
     photos = sorted(f for f in os.listdir(folder) if f.startswith("k") and f.endswith(".png")) if os.path.isdir(folder) else []
     print("keyboard photos: %d (%s)" % (len(photos), ", ".join(p[:-4] for p in photos)))
+    # no test left a word: the touch tests did not run at all (their runner stopped before the first, or the step ran
+    # out of time). Said in so many words, because the step itself never fails and the job stays green.
+    if not names: print("Touch tests on the simulator: DID NOT RUN: no test left a word, so nothing below was tried by a touch on this system (Health, reminders, a question's buttons, plans, sign in)")
     for f in names:
         try: rows = json.loads(open(os.path.join(folder, f), encoding="utf8").read())
         except Exception as e: print(f, "could not be read:", e); continue
