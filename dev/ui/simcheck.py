@@ -9,18 +9,21 @@
 #                                                   finds it again when the app is opened the second time
 import json, os, sys
 
-def device():
-    best = None
+def device(system=None, kind="phone"):
+    """The simulator a pass runs on. `system` is the iOS it must have ("18", "26", "27"); without it, the newest.
+    `kind` "pad" is an iPad, where an iPhone app runs in a window of its own (Apple's reviewers try that too)."""
+    best, family = None, "iPad" if kind == "pad" else "iPhone"
     for runtime, devices in json.load(sys.stdin)["devices"].items():
         if "iOS" not in runtime: continue
+        if system and ("iOS-%s-" % system) not in runtime + "-": continue
         for d in devices:
             n = d["name"]
-            if not n.startswith("iPhone") or not d.get("isAvailable", True): continue
-            # the usual size first (393 x 852), then any plain iPhone, newest system first
+            if not n.startswith(family) or not d.get("isAvailable", True): continue
             parts = n.split()
-            score = (n in ("iPhone 16", "iPhone 15", "iPhone 17"), len(parts) == 2 and parts[1].isdigit(), runtime)
+            # an iPad: the plain one first. An iPhone: the usual size first (393 x 852), then any plain iPhone. Newest system first.
+            score = (n.startswith("iPad (") or n == "iPad", False, runtime) if kind == "pad" else (n in ("iPhone 16", "iPhone 15", "iPhone 17"), len(parts) == 2 and parts[1].isdigit(), runtime)
             if best is None or score > best[0]: best = (score, d["udid"], n, runtime)
-    if not best: sys.exit("no iPhone simulator on this machine")
+    if not best: sys.exit("no %s simulator%s on this machine" % (family, " with iOS " + system if system else ""))
     sys.stderr.write("simulator: %s (%s)\n" % (best[2], best[3].split(".")[-1]))
     print(best[1])
 
@@ -297,4 +300,4 @@ def files_seen(path):
     for l in out[:60]: print("    " + l[:200])
 
 if __name__ == "__main__":
-    device() if sys.argv[1] == "device" else keyboard(sys.argv[2]) if sys.argv[1] == "keyboard" else person(sys.argv[2]) if sys.argv[1] == "person" else check(sys.argv[2])
+    device(sys.argv[2] if len(sys.argv) > 2 else None, sys.argv[3] if len(sys.argv) > 3 else "phone") if sys.argv[1] == "device" else keyboard(sys.argv[2]) if sys.argv[1] == "keyboard" else person(sys.argv[2]) if sys.argv[1] == "person" else check(sys.argv[2])

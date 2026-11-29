@@ -3,6 +3,8 @@
 # creates the app; set the repo variable APPETIZE_APP_KEY to its key so later builds update the same link. Free plan: limited minutes a month.
 # Before the upload, the build is opened in a simulator and walked screen by screen (dev/ui/sim.cjs): a build
 # whose screens do not come up is not uploaded, and the screenshots are kept with the run.
+# The same pass runs four times (the matrix below). Only the first decides the upload and makes it; the others
+# are there to be read and looked at: this year's iOS, the oldest one a GitHub Mac can pretend to be, and an iPad.
 name: preview
 on:
   push:
@@ -12,7 +14,22 @@ on:
 concurrency: { group: preview, cancel-in-progress: true }
 jobs:
   appetize:
-    runs-on: macos-15
+    name: iOS ${{ matrix.system }}${{ matrix.pad && ' on an iPad' || '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # the app as it is built for the store (Xcode 26), on the system every pass so far was photographed on. This one is uploaded.
+          - { system: "26", xcode: "26", os: macos-15, upload: true }
+          # this year's system, which most phones are on by now. GitHub's machine for it has this year's Xcode and no other,
+          # so here the app is also made with Xcode 27. Its photos are to be compared with the first one's; it uploads nothing.
+          - { system: "27", xcode: "27", os: xcode-27, upload: false }
+          # and the oldest system the first machine has, which is where phones too old for iOS 26 stay: the store build on it
+          - { system: "18", xcode: "26", os: macos-15, upload: false }
+          # an iPad, where an iPhone app runs in a window of its own. Apple's reviewers open iPhone apps on one. The walks only.
+          - { system: "26", xcode: "26", os: macos-15, upload: false, pad: true }
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ !matrix.upload }}
     timeout-minutes: 36
     env:
       TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
@@ -22,10 +39,10 @@ jobs:
         run: echo "APPETIZE_API_TOKEN is not set yet; skipping the browser preview." >> $GITHUB_STEP_SUMMARY
       - if: env.TOKEN != ''
         uses: actions/checkout@v4
-      - name: Use the Xcode that Apple accepts uploads from (26, not the machine's default)
+      - name: Use the Xcode this pass is for (26 is what Apple accepts uploads from and what people get)
         if: env.TOKEN != ''
         # the test build is made with the same Xcode as the build people get, so the photos show the same app
-        run: sh dev/ui/xcode.sh >> "$GITHUB_ENV"
+        run: sh dev/ui/xcode.sh ${{ matrix.xcode }} >> "$GITHUB_ENV"
       - name: Build test mode for the simulator
         if: env.TOKEN != ''
         working-directory: ios
@@ -45,7 +62,7 @@ jobs:
           date
           # the simulator shows its own keyboard, as a phone does (it hides it when it thinks a Mac keyboard is attached)
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false || true
-          UDID=$(xcrun simctl list devices available -j | python3 dev/ui/simcheck.py device)
+          UDID=$(xcrun simctl list devices available -j | python3 dev/ui/simcheck.py device ${{ matrix.system }} ${{ matrix.pad && 'pad' || 'phone' }})
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b > /dev/null
@@ -80,7 +97,7 @@ jobs:
           cp "$SHOTS"/*.txt "$OUT"/ 2>/dev/null || true
           python3 dev/ui/simcheck.py check "$OUT"
       - name: Keyboard and picker photos (a real touch on each kind of field)
-        if: env.TOKEN != '' && !cancelled()
+        if: env.TOKEN != '' && !cancelled() && !matrix.pad
         continue-on-error: true   # these photos are for a person to look at; they do not decide the upload
         timeout-minutes: 14
         run: |
@@ -151,7 +168,7 @@ jobs:
         if: env.TOKEN != '' && !cancelled()
         uses: actions/upload-artifact@v4
         with:
-          name: simulator-screens
+          name: simulator-screens-ios${{ matrix.system }}${{ matrix.pad && '-pad' || '' }}
           path: ${{ runner.temp }}/shots
           retention-days: 14
           if-no-files-found: ignore
@@ -165,7 +182,7 @@ jobs:
             echo "::group::${f%.png}"; echo "B64-BEGIN ${f%.png}"; base64 -b 76 < "$RUNNER_TEMP/small.jpg"; echo "B64-END"; echo "::endgroup::"
           done
       - name: Upload to Appetize
-        if: env.TOKEN != ''
+        if: env.TOKEN != '' && matrix.upload
         run: |
           URL=https://api.appetize.io/v1/apps${APP_KEY:+/$APP_KEY}
           R=$(curl -sS -X POST "$URL" -H "X-API-KEY: $TOKEN" -F "file=@$RUNNER_TEMP/Dabbir.zip" -F "platform=ios" -F "note=${GITHUB_REF_NAME} ${GITHUB_SHA::7}")
