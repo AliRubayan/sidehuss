@@ -116,13 +116,35 @@ jobs:
           # a bank statement in the simulator's own Files ("On My iPhone"), for the test that picks one as a person does
           LOCAL=$(xcrun simctl get_app_container "$UDID" com.apple.DocumentsApp groups 2>/dev/null | awk '/FileProvider.LocalStorage/ {print $2}')
           if [ -n "$LOCAL" ] && mkdir -p "$LOCAL/File Provider Storage" && cp dev/ui/statement.pdf "$LOCAL/File Provider Storage/statement.pdf"; then echo "a statement is in the simulator's Files"; else echo "the simulator's Files were not found, so no statement can be picked: $(xcrun simctl get_app_container "$UDID" com.apple.DocumentsApp groups 2>&1 | head -3)"; fi
+          # The simulator's screen is filmed during the first test (the note field), on the phone that decides:
+          # photos show the keyboard up or down, the film shows it on its way (the job's last step cuts it).
+          # The film starts as that test starts, while the app is opening and the screen is changing, so that its
+          # clock starts there too: a film of a still screen gets its first frame only when something moves.
+          rm -f "$RUNNER_TEMP/kb-test.done"; WATCH=""
+          if [ "${{ matrix.upload }}" = "true" ]; then
+            ( until grep -q "KeyboardShots test1Note\]' started" "$RUNNER_TEMP/kb-test.log" 2>/dev/null; do
+                [ -e "$RUNNER_TEMP/kb-test.done" ] && exit 0
+                sleep 0.3
+              done
+              xcrun simctl io "$UDID" recordVideo --codec=h264 --force "$RUNNER_TEMP/kb.mov" 2> "$RUNNER_TEMP/film.err" &
+              F=$!
+              for i in $(seq 1 80); do grep -q "Recording started" "$RUNNER_TEMP/film.err" 2>/dev/null && break; sleep 0.1; done
+              python3 -c 'import time; print(time.time())' > "$RUNNER_TEMP/film-start.txt"
+              until grep -Eq "KeyboardShots test1Note\]' (passed|failed)" "$RUNNER_TEMP/kb-test.log" 2>/dev/null || [ -e "$RUNNER_TEMP/kb-test.done" ]; do sleep 0.3; done
+              kill -INT $F 2>/dev/null
+              # a film is whole only if its recorder ends by itself: one that has not ended in 15 seconds is stopped
+              for i in $(seq 1 75); do kill -0 $F 2>/dev/null || break; sleep 0.2; done
+              if kill -0 $F 2>/dev/null; then kill -TERM $F 2>/dev/null; sleep 1; kill -KILL $F 2>/dev/null; fi ) &
+            WATCH=$!
+          fi
           (cd ios && xcodebuild test -project Dabbir.xcodeproj -scheme Dabbir -configuration Debug -sdk iphonesimulator \
             -destination "id=$UDID" -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/kb.xcresult" \
             -test-timeouts-enabled YES -default-test-execution-time-allowance 150 -maximum-test-execution-time-allowance 150 \
             ONLY_ACTIVE_ARCH=NO DABBIR_DEMO=YES 2>&1) | tee "$RUNNER_TEMP/kb-test.log" | grep --line-buffered -E "^Test (Case|Suite) .*(started|passed|failed)|Testing started|^\*\* |BUILD (SUCCEEDED|FAILED)|xcodebuild: error|: error: |KB: " | sed -l 's/^/  now: /'
           CODE=${PIPESTATUS[0]}
+          touch "$RUNNER_TEMP/kb-test.done"; [ -z "$WATCH" ] || wait $WATCH 2>/dev/null
           echo "touch test finished with exit code $CODE"
-          grep -E "error:|Test Case|TEST (SUCCEEDED|FAILED)|KB:|XCTFail|Testing failed|BUILD" "$RUNNER_TEMP/kb-test.log" | sort -u | tail -80
+          grep -E "error:|Test Case|TEST (SUCCEEDED|FAILED)|KB:|XCTFail|Testing failed|BUILD" "$RUNNER_TEMP/kb-test.log" | sort -u | tail -240
           [ "$CODE" = 0 ] || tail -30 "$RUNNER_TEMP/kb-test.log"
           OUT="$RUNNER_TEMP/shots"; mkdir -p "$OUT"
           cp /tmp/dabbir-kb/* "$OUT"/ 2>/dev/null
@@ -206,3 +228,24 @@ jobs:
           # Saudi time and Arabic, on the same iOS the walk above was photographed on
           echo "Try it: https://appetize.io/app/$KEY?device=iphone15pro&osVersion=26&language=ar&timezone=Asia%2FRiyadh" | tee -a $GITHUB_STEP_SUMMARY
           [ -n "$APP_KEY" ] || echo "Set repo variable APPETIZE_APP_KEY=$KEY to keep this link for later builds." >> $GITHUB_STEP_SUMMARY
+      - name: The keyboard in motion (the note field's keyboard on its way up and down, from the film)
+        if: env.TOKEN != '' && !cancelled() && matrix.upload
+        continue-on-error: true   # for a person to look at. It comes last, so it never holds the test link back
+        timeout-minutes: 8
+        run: |
+          # The plain piece under the keyboard (UnderKeyboard in WebAppView.swift) has to travel with the keyboard:
+          # ahead of it, it would blank the page above the keys; behind it, the page would show through them.
+          # The note test says the moment before it touches the field and before it sends the note
+          # ("KB: clock rise", "KB: clock fall"), and the frames of the film in which a good part of the screen
+          # moved after each are printed here as photos (dev/ui/simcheck.py motion), with the whole film at a glance.
+          [ -s "$RUNNER_TEMP/kb.mov" ] || { echo "The keyboard in motion: no film was made. $(head -c 300 "$RUNNER_TEMP/film.err" 2>/dev/null)"; exit 0; }
+          command -v ffmpeg > /dev/null || HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install ffmpeg > "$RUNNER_TEMP/brew.log" 2>&1 || true
+          command -v ffmpeg > /dev/null || { echo "The keyboard in motion: this machine has no ffmpeg to cut the film with. $(tail -3 "$RUNNER_TEMP/brew.log" 2>/dev/null | tr '\n' ' ')"; exit 0; }
+          mkdir -p "$RUNNER_TEMP/motion"
+          python3 dev/ui/simcheck.py motion "$RUNNER_TEMP/kb-test.log" "$RUNNER_TEMP/film-start.txt" "$RUNNER_TEMP/kb.mov" "$RUNNER_TEMP/motion"
+          cd "$RUNNER_TEMP/motion" || exit 0
+          for f in m-*.jpg; do
+            [ -e "$f" ] || continue
+            echo "::group::${f%.jpg}"; echo "B64-BEGIN ${f%.jpg}"; base64 -b 76 < "$f"; echo "B64-END"; echo "::endgroup::"
+          done
+          exit 0

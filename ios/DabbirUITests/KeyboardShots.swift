@@ -26,9 +26,9 @@ final class KeyboardShots: XCTestCase {
         let box = open("note", Self.toToday + "mark('#smartIn');")
         guard found(box, "note") else { return }
         photo("k10-note-before")
-        box.tap(); keyboardUp(); photo("k11-note-keyboard")
+        clock("rise"); box.tap(); keyboardUp(); photo("k11-note-keyboard")
         app.typeText("واجب رياضيات بكرة 5م"); pause(0.8); photo("k12-note-typed")
-        app.typeText("\n"); pause(2.2); photo("k13-note-done") // the keyboard goes and the review sheet comes up
+        clock("fall"); app.typeText("\n"); pause(2.2); photo("k13-note-done") // the keyboard goes and the review sheet comes up
     }
 
     /// The helper is a conversation: its keyboard stays for the next question, and the answer has to show above it.
@@ -57,8 +57,8 @@ final class KeyboardShots: XCTestCase {
         // one wheel, then another: the picker has to stay open between them
         let wheels = app.pickerWheels
         if wheels.count > 0 {
-            turn(wheels.element(boundBy: 0)); pause(1.2); photo("k35-event-time-hour")
-            if wheels.count > 1 { turn(wheels.element(boundBy: 1)); pause(1.2); photo("k36-event-time-minute") }
+            turn(wheels.element(boundBy: 0)); pause(0.6); photo("k35-event-time-first-wheel")
+            if wheels.count > 1 { turn(wheels.element(boundBy: 1)); pause(0.6); photo("k36-event-time-second-wheel") }
         } else { tree("event-time-picker") }
         away(); pause(1.5); photo("k37-event-time-done")
     }
@@ -206,9 +206,7 @@ final class KeyboardShots: XCTestCase {
     /// the page hands over its week. Then the page asks for one more reminder a few seconds ahead, the app is left,
     /// and the banner is touched: the app must come back on that reminder's tab. Clears the data, like the test after it.
     func test8Notify() {
-        app = XCUIApplication()
-        app.launchArguments = ["-dabbirEval", Data("localStorage.clear();".utf8).base64EncodedString()]
-        app.launch(); pause(3); app.terminate()
+        emptied()
         let go = open("notify", """
             document.addEventListener('visibilitychange', () => note('the page is ' + (document.hidden ? 'hidden' : 'on screen')));
             const until = async (f, ms) => { for (let t = 0; t < ms && !f(); t += 200) await W(200); return !!f(); };
@@ -329,9 +327,7 @@ final class KeyboardShots: XCTestCase {
     /// press reaches the phone, the phone asks Apple, and when Apple cannot, the page says so plainly and stays on
     /// the first step. Clears the data, like the tests around it.
     func test8SignIn() {
-        app = XCUIApplication()
-        app.launchArguments = ["-dabbirEval", Data("localStorage.clear();".utf8).base64EncodedString()]
-        app.launch(); pause(3); app.terminate()
+        emptied()
         let apple = open("signin", """
             const phone = window.__phoneAccount;
             note('the phone asks Apple itself: ' + !!phone);
@@ -354,9 +350,7 @@ final class KeyboardShots: XCTestCase {
 
     /// The first thing anyone types: their name, on a phone that has never opened the app. Runs last (it clears the data).
     func test9Name() {
-        app = XCUIApplication()
-        app.launchArguments = ["-dabbirEval", Data("localStorage.clear();".utf8).base64EncodedString()]
-        app.launch(); pause(3); app.terminate()
+        emptied()
         let name = open("name", "await W(1200); C('[data-cons=\"1\"]'); C('[data-cons=\"2\"]'); await W(400); C('[data-consok]'); await W(1000); C('#ob [data-login=\"apple\"]'); await W(1200); mark('#obName');")
         guard found(name, "name") else { return }
         photo("k91-name-before")
@@ -409,6 +403,28 @@ final class KeyboardShots: XCTestCase {
     try { post({ op: 'phone' }).then(p => { if (p) { diary[0].phone = p; note('phone'); } }, () => {}); } catch (e) {}
     """
 
+    /// Empties the app's data, as on a phone that has never opened it: one start whose script clears the page's
+    /// storage, and the app is closed again. The script runs once the first screen is drawn, which on a slow
+    /// machine is later than any fixed wait (three seconds were not enough on GitHub's Xcode 27 machine in the
+    /// twentieth pass, and the three tests that start here then never saw setup). So the script says on the
+    /// page's first button that it has run, and the test waits for that.
+    private func emptied() {
+        app = XCUIApplication()
+        let script = """
+            localStorage.clear();
+            // said on a button a person could press right now: one that is on top at its own middle
+            const onTop = b => { const r = b.getBoundingClientRect(); if (r.width < 8 || r.height < 8) return false;
+              const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && (e === b || b.contains(e)); };
+            const b = [...document.querySelectorAll('button')].find(onTop);
+            if (b) b.setAttribute('aria-label', 'kbemptied');
+            """
+        app.launchArguments = ["-dabbirEval", Data(script.utf8).base64EncodedString()]
+        app.launch()
+        if !element("kbemptied").waitForExistence(timeout: 40) { print("KB: the page did not say within 40 seconds that its data was emptied") }
+        pause(2.5) // the emptied storage is written down a moment later
+        app.terminate()
+    }
+
     /// Starts the app and runs `js` in its page; `js` ends by marking the field to touch. Returns that field.
     private func open(_ name: String, _ js: String, extra: [String] = []) -> XCUIElement {
         app = XCUIApplication()
@@ -450,16 +466,22 @@ final class KeyboardShots: XCTestCase {
     /// A touch on an empty part of the screen, near the top: what a person does to put a picker away.
     private func away() { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.09)).tap() }
 
-    /// Turns a picker's wheel by a swipe. On iOS 27 the phone says a wheel inside its glass picker has nothing
-    /// visible to swipe on ("visible frame is empty") although it is on screen, and a swipe asked of the wheel
-    /// fails the test: there the same drag is made on the screen, at the place the wheel says it is.
+    /// Turns a picker's wheel as a finger does: a slow drag on the screen, at the place the wheel says it is, held a
+    /// moment at its end so the wheel is not flung and stops two rows on in every pass. The wheel itself is not
+    /// asked to swipe: on iOS 27 the phone says a wheel inside its glass picker has nothing visible to swipe on
+    /// ("visible frame is empty") although it is on screen and says it can be touched, and that fails the test.
     private func turn(_ wheel: XCUIElement) {
-        if wheel.isHittable { wheel.swipeUp(); return }
-        let f = wheel.frame
-        guard f.width > 1, f.height > 1 else { print("KB: a wheel has no place on the screen to drag at"); return }
-        print("KB: a wheel could not be swiped by name, so the screen is dragged at \(Int(f.midX)), \(Int(f.midY))")
-        let from = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX, dy: f.midY))
-        from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -64)))
+        let f = wheel.frame, screen = app.frame
+        guard f.width > 1, f.height > 1, screen.contains(CGPoint(x: f.midX, y: f.midY)) else {
+            XCTFail("a wheel has no place on the screen to drag at: it says \(f)")
+            return
+        }
+        let was = wheel.value as? String ?? ""
+        let from = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX - screen.minX, dy: f.midY - screen.minY))
+        from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -64)), withVelocity: .slow, thenHoldForDuration: 0.3)
+        pause(0.8)
+        let now = wheel.value as? String ?? ""
+        if now == was { XCTFail("a drag on a wheel at \(Int(f.midX)), \(Int(f.midY)) did not turn it: it stays at \(was)") } else { print("KB: a wheel turned from \(was) to \(now)") }
     }
 
     /// Waits for the phone's file browser. The app has no bars of its own (it is one page), so a navigation bar,
@@ -486,6 +508,10 @@ final class KeyboardShots: XCTestCase {
     }
 
     private func pause(_ seconds: TimeInterval) { Thread.sleep(forTimeInterval: seconds) }
+
+    /// Says the time just before something moves. The pass films the simulator's screen during the first test, and
+    /// cuts the film at these moments, to see the keyboard on its way up and down (preview.yml, "The keyboard in motion").
+    private func clock(_ what: String) { print("KB: clock \(what) \(Date().timeIntervalSince1970)") }
 
     private func photo(_ name: String) {
         let shot = XCUIScreen.main.screenshot()
