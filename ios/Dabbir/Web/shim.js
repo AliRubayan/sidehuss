@@ -56,11 +56,14 @@ if (window.__APP) document.documentElement.classList.add("in-app");
   if (window.__APP) window.__settings = () => { try { native("settings"); } catch (e) {} };
   /* the screen stays on during a focus session (a page can't promise that; the phone can) */
   if (window.__APP) window.__awake = on => { try { native("awake", { on: !!on }); } catch (e) {} };
+  /* reminders: the page plans them and the phone rings (proto.js, section 8). ask: the phone's own question, once.
+     set: what the phone holds is replaced by this list, { state, count } comes back. state: "on", "off" or "ask". */
+  if (window.__APP) window.__phoneRemind = { ask: () => native("remindAsk"), set: list => native("remind", { list }), state: () => native("remindState") };
   if (window.__APP) {
     // the phone listens and writes the words itself (on the device); it tells us what it has heard so far
     const on = {}; let live = false;
     const finish = text => { if (!live) return; live = false; on.final && on.final({ text: text || "" }); on.state && on.state({ state: "idle" }); };
-    window.__native = (event, data) => { if (!live) return; if (event === "voice") on.partial && on.partial({ text: (data && data.text) || "" }); else if (event === "voiceEnd") finish(data && data.text); };
+    window.__native = (event, data) => { if (event === "go") { if (window.__go) window.__go(data && data.to); return; } if (!live) return; if (event === "voice") on.partial && on.partial({ text: (data && data.text) || "" }); else if (event === "voiceEnd") finish(data && data.text); };
     wireDictation({
       start: async () => { const r = await native("voiceStart"); if (r !== "listening") throw Object.assign(new Error(r), { code: r === "denied" ? "not_granted" : r }); live = true; },
       stop: async () => { finish(await native("voiceStop")); },

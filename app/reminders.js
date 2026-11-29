@@ -1,7 +1,12 @@
 /* Smart reminders, same rules as the iPhone app (ios/DabbirCore/Sources/DabbirCore/Reminders.swift).
    Pure: planReminders(state, now) -> [{time, kind, text, body}] and remindersMuted(sent, history, now).
    state = { history:[{kind:"food|gym|task|expense", at}], tasks:[{title, due, hasTime}], prayers:[time], muted:["lunch",...], isPro }
-   Times are Date or milliseconds, in the device's own time zone. No AI, no server. */
+   Times are Date or milliseconds, in the device's own time zone. No AI, no server.
+
+   Also pure: phoneReminders(state, now) -> [{id, at, title, body, go}], what the iPhone app asks the phone to
+   ring for in the days ahead. It is what the last screen of setup promises: the prayer ten minutes before its
+   adhan, the gym on a training day, a task before it is due (by the rules above), plus the study time after a
+   prayer when one was chosen, and the end of a focus session. */
 (function () {
   const MAX_PER_DAY = 4, QUIET_FROM = 23 * 60, QUIET_UNTIL = 6 * 60, PRAYER_BEFORE = 5 * 60e3, PRAYER_AFTER = 20 * 60e3;
   const NUDGE_AFTER = 45, LEARN_DAYS = 21, MIN_DAYS = 3, DAY = 864e5;
@@ -93,7 +98,38 @@
     return out;
   }
 
-  const api = { planReminders, remindersMuted };
+  /* state = { days: [{ day, prayers: { Fajr: time, ... } | null, gym: time | null, gymText, study: time | null, studyText }],
+               tasks: [{ title, due, hasTime }], focusEnd: time | null }
+     days: today first, one entry a day. A time that is null is not rung for (no prayer times wanted, not a gym
+     day, already trained today). go: the tab the app opens on when the reminder is touched.
+     The phone holds 64 at most: the soonest 60 are kept. */
+  const PRAYER_NAMES = [["Fajr", "الفجر"], ["Dhuhr", "الظهر"], ["Asr", "العصر"], ["Maghrib", "المغرب"], ["Isha", "العشاء"]];
+  const BEFORE_ADHAN = 10 * 60e3, PHONE_MAX = 60;
+  const clock = t => { const d = new Date(ms(t)), h = d.getHours(); return (h % 12 || 12) + ":" + String(d.getMinutes()).padStart(2, "0") + " " + (h >= 12 ? "م" : "ص"); };
+
+  function phoneReminders(state, now) {
+    now = ms(now ?? Date.now());
+    const days = state.days || [], out = [], prayers = [];
+    for (const d of days) {
+      const k = key(d.day);
+      if (d.prayers) for (const [p, name] of PRAYER_NAMES) if (d.prayers[p] != null) {
+        const t = ms(d.prayers[p]); prayers.push(t);
+        out.push({ id: "salah-" + k + "-" + p, at: t - BEFORE_ADHAN, title: "أذان " + name + " بعد عشر دقايق", body: clock(t), go: "today" });
+      }
+      if (d.gym != null) out.push({ id: "gym-" + k, at: ms(d.gym), title: "وقت النادي", body: d.gymText || "تمرينك ينتظرك", go: "workout" });
+      if (d.study != null) out.push({ id: "study-" + k, at: ms(d.study), title: "وقت المذاكرة", body: d.studyText || "ركّز ٢٥ دقيقة", go: "focus" });
+    }
+    // tasks by the rules above, day by day (planReminders looks two days ahead of the moment it is given)
+    const seen = new Set(), quiet = RULES.filter(r => r !== "task");
+    for (const d of days) for (const r of planReminders({ tasks: state.tasks, prayers, muted: quiet }, Math.max(now, startOfDay(d.day)))) {
+      if (r.kind !== "task" || seen.has(r.id)) continue;
+      seen.add(r.id); out.push({ id: r.id, at: +r.time, title: r.text, body: r.body, go: "calendar" });
+    }
+    if (state.focusEnd != null) out.push({ id: "focus", at: ms(state.focusEnd), title: "خلصت جلسة التركيز", body: "نخلتك كبرت. قم خذ استراحة بدون جوال.", go: "focus" });
+    return out.filter(r => r.at > now + 30e3).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1)).slice(0, PHONE_MAX);
+  }
+
+  const api = { planReminders, remindersMuted, phoneReminders };
   if (typeof window !== "undefined") Object.assign(window, api);
   if (typeof module !== "undefined") module.exports = api;
 })();

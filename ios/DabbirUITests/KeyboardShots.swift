@@ -131,6 +131,77 @@ final class KeyboardShots: XCTestCase {
         copy.tap(); pause(1.2); photo("k75-copy-said") // "نسخنا الرابط" when the phone's clipboard took it
     }
 
+    /// Reminders, with the phone's real question and its real list (`-dabbirNotify real`; a scripted walk only has a
+    /// stand-in for them). The last step of setup is pressed by touch: the phone asks, the answer is "allow", and
+    /// the page hands over its week. Then the page asks for one more reminder a few seconds ahead, the app is left,
+    /// and the banner is touched: the app must come back on that reminder's tab. Clears the data, like the test after it.
+    func test8Notify() {
+        app = XCUIApplication()
+        app.launchArguments = ["-dabbirEval", Data("localStorage.clear();".utf8).base64EncodedString()]
+        app.launch(); pause(3); app.terminate()
+        let go = open("notify", """
+            document.addEventListener('visibilitychange', () => note('the page is ' + (document.hidden ? 'hidden' : 'on screen')));
+            const until = async (f, ms) => { for (let t = 0; t < ms && !f(); t += 200) await W(200); return !!f(); };
+            const told = async why => { try { note(why + ': ' + JSON.stringify(await post({ op: 'reminders' }))); } catch (e) { note(why + ': could not ask the phone: ' + (e && e.message || e)); } };
+            if (A && A.onboarded) {
+              // the app was opened again (after the banner was touched): where it landed
+              await W(1500); note('opened again on ' + location.hash); await told('the phone holds');
+            } else {
+              await W(1200); C('[data-cons="1"]'); C('[data-cons="2"]'); await W(400); C('[data-consok]'); await W(1000);
+              C('#ob [data-login="apple"]'); await W(1200); if (Q('#obName')) Q('#obName').value = 'علي';
+              for (let i = 0; i < 12 && obStep < 7; i++) {
+                const was = obStep; C('#ob [data-ob=next]');
+                if (was === 3) await until(() => (Q('#ob h2') || {}).textContent === 'خطتك جاهزة', 12000);
+                await W(900);
+              }
+              note('setup is at step ' + obStep); await told('before the question');
+              mark('#ob [data-ob=next]');
+              // once the phone's question is answered the first day opens, and the page hands its week over
+              (async () => {
+                await until(() => A && A.onboarded && Q('#ob').hidden, 90000);
+                // the page hands its week over a moment after the first save; "on" is the phone's answer to that
+                const handed = await until(() => window.__remindState === 'on', 20000); await W(600); if (!handed) note('the phone has not answered the hand-over');
+                note('the first day is open, reminders ' + window.__remindState); await told('after the answer');
+                // one more, a few seconds ahead, to see it arrive and to touch it
+                const r = await window.__phoneRemind.set([{ id: 'test', at: Date.now() + 9000, title: 'وقت النادي', body: 'تمرين علوي ينتظرك', go: 'workout' }]);
+                note('asked for one in 9 seconds: ' + JSON.stringify(r)); mark('#smartIn', 'kbasked');
+                window.__go0 = window.__go; window.__go = to => { note('told to go to ' + to); window.__go0(to); setTimeout(() => note('now on ' + location.hash), 900); };
+              })();
+            }
+            """, extra: ["-dabbirNotify", "real"])
+        guard found(go, "notify") else { return }
+        photo("k81-notify-before")
+        go.tap()
+        // the phone's own question, over the app
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        var allow = board.buttons.matching(NSPredicate(format: "label IN %@", ["Allow", "السماح", "سماح"])).firstMatch
+        if !allow.waitForExistence(timeout: 10) {
+            // not the words expected: how the phone describes the question is kept, and its last button ("allow") is taken
+            try? board.debugDescription.write(to: Self.out.appendingPathComponent("tree-notify-question.txt"), atomically: true, encoding: .utf8)
+            let answers = board.alerts.buttons
+            if answers.count > 1 { allow = answers.element(boundBy: answers.count - 1) }
+        }
+        if allow.exists {
+            pause(0.8); photo("k82-notify-question")
+            allow.tap()
+        } else {
+            photo("k82-notify-no-question")
+        }
+        pause(4); photo("k83-notify-first-day")
+        // the page has asked for one more by now: leave the app and wait for it
+        _ = element("kbasked").waitForExistence(timeout: 30)
+        XCUIDevice.shared.press(.home)
+        let banner = board.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "وقت النادي")).firstMatch
+        if banner.waitForExistence(timeout: 20) {
+            pause(0.6); photo("k84-notify-banner")
+            banner.tap(); pause(4); photo("k85-notify-opened") // the workout tab
+        } else {
+            photo("k84-notify-no-banner")
+            try? board.debugDescription.write(to: Self.out.appendingPathComponent("tree-notify-banner.txt"), atomically: true, encoding: .utf8)
+            app.activate(); pause(3); photo("k85-notify-back")
+        }
+    }
+
     /// The first thing anyone types: their name, on a phone that has never opened the app. Runs last (it clears the data).
     func test9Name() {
         app = XCUIApplication()
@@ -189,10 +260,10 @@ final class KeyboardShots: XCTestCase {
     """
 
     /// Starts the app and runs `js` in its page; `js` ends by marking the field to touch. Returns that field.
-    private func open(_ name: String, _ js: String) -> XCUIElement {
+    private func open(_ name: String, _ js: String, extra: [String] = []) -> XCUIElement {
         app = XCUIApplication()
         let script = Self.prelude.replacingOccurrences(of: "NAME", with: name) + "\ntry {\n" + js + "\nnote('ready');\n} catch (e) { note('the script broke: ' + (e && e.message || e)); }"
-        app.launchArguments = ["-dabbirEval", Data(script.utf8).base64EncodedString()]
+        app.launchArguments = ["-dabbirEval", Data(script.utf8).base64EncodedString()] + extra
         app.launch()
         return element("kbtarget")
     }
@@ -235,7 +306,8 @@ final class KeyboardShots: XCTestCase {
         let shot = XCUIScreen.main.screenshot()
         do { try shot.pngRepresentation.write(to: Self.out.appendingPathComponent(name + ".png")) } catch { print("KB: could not write \(name): \(error)") }
         let kept = XCTAttachment(screenshot: shot); kept.name = name; kept.lifetime = .keepAlways; add(kept)
-        print("KB: photo \(name), keyboard \(app.keyboards.count > 0 ? "up" : "down")")
+        // the keyboard is only looked for while the app is in front (a photo of the home screen has none of ours)
+        print("KB: photo \(name), keyboard \(app.state != .runningForeground ? "not looked for" : app.keyboards.count > 0 ? "up" : "down")")
     }
 
     /// How the phone describes the screen, for when a field or a picker is not where the test looked.

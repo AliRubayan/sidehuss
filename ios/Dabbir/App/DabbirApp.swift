@@ -3,7 +3,10 @@ import UIKit
 
 @main
 struct DabbirApp: App {
-    init() { PhoneFormat.pin() }
+    init() {
+        PhoneFormat.pin()
+        PageReminders.shared.start() // before the app is up, so a reminder touched to open it is heard
+    }
 
     var body: some Scene {
         WindowGroup {

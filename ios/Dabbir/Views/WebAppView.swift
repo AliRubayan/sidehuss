@@ -1,12 +1,13 @@
 import SafariServices
 import SwiftUI
 import UIKit
+import UserNotifications
 import WebKit
 
 /// The app's screens are the approved prototype: the files in `Web/` (built by `app/build.py`, the same files the
 /// artifact shows), drawn full screen. The phone gives them what a page can't have by itself: the live server for
 /// AI calls, dictation on the device, haptics, the Settings page, a screen that stays on during a focus session,
-/// and a second copy of what the person logged (`Kept`).
+/// a second copy of what the person logged (`Kept`), and reminders that ring when the app is closed (`PageReminders`).
 struct WebAppView: UIViewRepresentable {
     func makeCoordinator() -> WebBridge { WebBridge() }
 
@@ -105,6 +106,13 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
     private let notify = UINotificationFeedbackGenerator()
     #if DEBUG
     private var ranTestScript = false
+    /// A scripted walk cannot answer the phone's own question about notifications, and the question would sit
+    /// over every photo. So in a walk it is taken as answered "yes", and the list the page hands over is only
+    /// written down (`{ op: "reminders" }` reads it back). A touch test that wants the real question and the
+    /// phone's real list launches with `-dabbirNotify real`.
+    fileprivate static let scriptedReminders = UserDefaults.standard.string(forKey: "dabbirEval") != nil && UserDefaults.standard.string(forKey: "dabbirNotify") != "real"
+    fileprivate var givenReminders: [[String: Any]] = []
+    fileprivate var askedReminders = 0
     #endif
 
     override init() {
@@ -145,6 +153,19 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
         case "awake":
             UIApplication.shared.isIdleTimerDisabled = (m["on"] as? Bool) == true
             replyHandler(nil, nil)
+        case "remindState", "remindAsk", "remind":
+            // reminders: the page plans them, the phone rings (PageReminders)
+            #if DEBUG
+            if Self.scriptedReminders { replyHandler(scripted(op, m), nil); return }
+            #endif
+            let list = (m["list"] as? [[String: Any]]) ?? []
+            Task {
+                switch op {
+                case "remindAsk": replyHandler(await PageReminders.shared.ask(), nil)
+                case "remind": replyHandler(await PageReminders.shared.set(list), nil)
+                default: replyHandler(await PageReminders.shared.state(), nil)
+                }
+            }
         case "keep":
             // a save the page made (or a key it removed: text is null), for the phone's own copy
             if AppMode.real, let key = m["key"] as? String, let at = m["at"] as? Double {
@@ -247,6 +268,8 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         UIView.animate(withDuration: 0.2) { webView.alpha = 1 }
+        // a reminder that was touched opens the app on its tab, once the page is there to be told
+        PageReminders.shared.listen { [weak self] tab in self?.tell("go", ["to": tab]) }
         #if DEBUG
         runTestScript(in: webView)
         #endif
@@ -292,9 +315,41 @@ extension WebBridge {
         webView.evaluateJavaScript("(async () => {\n\(script)\n})().catch(e => window.webkit.messageHandlers.dabbir.postMessage({ op: 'write', name: 'error', text: String(e && e.stack || e) }))", completionHandler: nil)
     }
 
+    /// The stand-in for the phone's reminders in a scripted walk. What was decided is remembered between launches,
+    /// as the phone remembers the real answer.
+    fileprivate func scripted(_ op: String, _ m: [String: Any]) -> Any {
+        let key = "dabbirRemindStandIn"
+        var state = UserDefaults.standard.string(forKey: key) ?? "ask"
+        switch op {
+        case "remindAsk":
+            if state == "ask" { askedReminders += 1; state = "on"; UserDefaults.standard.set(state, forKey: key) }
+            return state
+        case "remind":
+            guard state == "on" else { return ["state": state, "count": 0] as [String: Any] }
+            givenReminders = (m["list"] as? [[String: Any]]) ?? []
+            return ["state": state, "count": givenReminders.count] as [String: Any]
+        default:
+            return state
+        }
+    }
+
     fileprivate func testOp(_ op: String, _ m: [String: Any], _ reply: @escaping (Any?, String?) -> Void) -> Bool {
         let name = ((m["name"] as? String) ?? "x").replacingOccurrences(of: "/", with: "-")
         switch op {
+        case "reminders":
+            // what the phone holds: in a walk, what the page handed over; otherwise the phone's own pending list
+            if Self.scriptedReminders {
+                let state = UserDefaults.standard.string(forKey: "dabbirRemindStandIn") ?? "ask"
+                let ids = givenReminders.compactMap { $0["id"] as? String }
+                reply(["real": false, "state": state, "asked": askedReminders, "count": ids.count, "ids": ids] as [String: Any], nil)
+                return true
+            }
+            Task {
+                let pending = await UNUserNotificationCenter.current().pendingNotificationRequests()
+                let state = await PageReminders.shared.state()
+                reply(["real": true, "state": state, "count": pending.count, "ids": pending.map(\.identifier).sorted()] as [String: Any], nil)
+            }
+            return true
         case "shot":
             let mark = Self.shots.appendingPathComponent(name + ".want")
             try? Data().write(to: mark)

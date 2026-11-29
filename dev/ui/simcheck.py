@@ -61,6 +61,8 @@ def check(folder):
     lines = ["Simulator check passed: %d screens, no page errors." % shots,
              "Live AI note: " + ("answered. " + note.get("text", "")[:160] if note.get("sheet") == "تأكد منها" else "NO ANSWER (%s)" % server("note")),
              "Live AI food: " + ("answered. " + food.get("text", "")[:160] if food.get("sheet") == "راجع الحسبة" else "NO ANSWER (%s)" % server("ai/food"))]
+    rem = done.get("reminders") or {}
+    if rem: lines.append("Reminders: the phone was asked %s time(s) at the end of setup, says %s, and was handed %s for the week (in a walk the phone's question is a stand-in)." % (rem.get("asked"), rem.get("state"), rem.get("count")))
     phone = info.get("phone") or {}
     if phone: lines.append("The phone's own pickers on this first launch: calendar %s, digits %s (the phone is set to %s, the app goes by %s)." % (phone.get("pickerCalendar"), phone.get("digits"), phone.get("phoneSaid") or "?", phone.get("locale")))
     if info.get("zone") and info.get("zone") != "Asia/Riyadh": lines.append("Note: the simulator's clock is on %s, so prayer times are shown in that zone, not Saudi time." % info.get("zone"))
@@ -76,6 +78,8 @@ def person(folder):
     for label, d in (("first launch", new), ("opened again", back), ("storage emptied", lost)):
         if not d: continue
         print(label + ":", json.dumps(d.get("person"), ensure_ascii=False))
+        rem = dict(d.get("reminders") or {}); ids = rem.pop("ids", None) or []
+        print("  reminders:", json.dumps(rem, ensure_ascii=False), "first:", ", ".join(ids[:3]))
         for name, what in d.get("seen", {}).items():
             if not name.startswith("n0") and name != "n10-notify": print("  " + name.ljust(20), json.dumps(what, ensure_ascii=False))
         for step, msg in d.get("said", []): print("  said at %-18s %s" % (step, msg))
@@ -96,6 +100,9 @@ def person(folder):
         if "متأخر" in week or "%" in (a.get("week") or ""): bad.append("on the first day the week is already judged: " + (a.get("week") or "").replace("\n", " | "))
         if a.get("water") != 0.5: bad.append("the glass of water was not logged (%s)" % a.get("water"))
         if a.get("kept") is not True: bad.append("the phone is not keeping its own copy of the data (app/keep.js did not run)")
+        ra = new.get("reminders") or {}
+        if ra.get("asked") != 1 or ra.get("state") != "on": bad.append("setup did not ask the phone about reminders exactly once (%s)" % json.dumps({k: ra.get(k) for k in ("asked", "state", "error")}))
+        elif (ra.get("count") or 0) < 10 or not any(i.startswith("salah-") for i in ra.get("ids") or []) or not any(i.startswith("gym-") for i in ra.get("ids") or []): bad.append("after setup the phone was not handed the week's reminders (%s)" % ra.get("count"))
         if new.get("errs"): bad.append("page errors on the first launch: " + " | ".join(new["errs"][:5]))
     if back:
         if b.get("real") is not True: bad.append("opened again, the page shows the example data")
@@ -105,6 +112,8 @@ def person(folder):
         if "باقي لك" not in (b.get("meter") or ""): bad.append("opened again, the first screen has no count of AI notes under the box (%r)" % b.get("meter"))
         if back.get("errs"): bad.append("page errors when opened again: " + " | ".join(back["errs"][:5]))
         if b.get("restored"): bad.append("opened again with nothing lost, yet the page was filled from the phone's copy (%s)" % ", ".join(b["restored"]))
+        rb = back.get("reminders") or {}
+        if rb.get("state") != "on" or (rb.get("count") or 0) < 10 or rb.get("asked"): bad.append("opened again, the week's reminders were not handed over, or the phone asked a second time (%s)" % json.dumps({k: rb.get(k) for k in ("asked", "state", "count", "error")}))
     if lost:
         # the web view's storage was emptied while the app was closed: the page starts with nothing of its own
         if "dabbir.v1" not in (c.get("restored") or []): bad.append("the storage was not emptied, or the phone's copy did not fill it (filled: %s)" % c.get("restored"))
@@ -115,10 +124,40 @@ def person(folder):
         if lost.get("errs"): bad.append("page errors after the storage was emptied: " + " | ".join(lost["errs"][:5]))
     for f in ("new-done-error.txt", "back-done-error.txt", "lost-done-error.txt"):
         if os.path.exists(os.path.join(folder, f)): bad.append("the walk script broke: " + open(os.path.join(folder, f), encoding="utf8").read()[:300])
-    line = "A new person's app: FAILED: " + "; ".join(bad) if bad else "A new person's app passed: it starts empty on their own data (version %s), the first day judges nothing, what they entered is there when the app is opened again, and it is still there after the web view's storage is emptied (the phone's own copy)." % a.get("ver")
+    line = "A new person's app: FAILED: " + "; ".join(bad) if bad else "A new person's app passed: it starts empty on their own data (version %s), the first day judges nothing, what they entered is there when the app is opened again, and it is still there after the web view's storage is emptied (the phone's own copy). The phone was asked about reminders once and handed %s for the week." % (a.get("ver"), (new.get("reminders") or {}).get("count"))
     print(line)
     if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n" + line + "\n")
     if bad: sys.exit(1)
+
+def reminders_seen(rows):
+    """The touch test of the phone's real reminders (KeyboardShots.test8Notify): what its diary says happened."""
+    said = [str(r.get("why") or "") for r in rows]
+    def told(prefix):
+        for w in said:
+            if w.startswith(prefix + ": "):
+                try: return json.loads(w[len(prefix) + 2:])
+                except Exception: return {"unreadable": w[len(prefix) + 2:][:120]}
+        return None
+    before, after, one = told("before the question"), told("after the answer"), told("asked for one in 9 seconds")
+    bad = []
+    if not before: bad.append("the page never reached the last step of setup")
+    elif before.get("real") is not True: bad.append("the test ran on the stand-in, not the phone's own reminders")
+    elif before.get("state") != "ask": bad.append("before the question the phone already said %s" % before.get("state"))
+    if not after: bad.append("the first day did not open after the phone's question")
+    else:
+        if after.get("state") != "on": bad.append("after the answer the phone says %s, not on" % after.get("state"))
+        if (after.get("count") or 0) < 10: bad.append("the phone holds %s reminders after the page handed its week over" % after.get("count"))
+    if not one or one.get("count") != 1: bad.append("the phone did not take the one reminder asked for a few seconds ahead (%s)" % one)
+    if "told to go to workout" not in said: bad.append("touching the reminder did not tell the page which tab to open")
+    elif "now on #workout" not in said: bad.append("the page was told to open the workout tab and did not")
+    if "the page is hidden" not in said or "the page is on screen" not in said: bad.append("the page did not hear the app leave and come back (%s)" % ", ".join(w for w in said if w.startswith("the page is")))
+    kinds = {}
+    for i in (after or {}).get("ids") or []: kinds[i.split("-")[0]] = kinds.get(i.split("-")[0], 0) + 1
+    line = ("Reminders on the simulator: FAILED: " + "; ".join(bad)) if bad else (
+        "Reminders on the simulator passed: the phone asked and was allowed, took %s reminders for the week (%s), rang for one sent a few seconds ahead, and touching it opened the app on the workout tab." % (
+            after.get("count"), ", ".join("%s %s" % (v, k) for k, v in sorted(kinds.items()))))
+    print(line)
+    if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n" + line + "\n")
 
 def keyboard(folder):
     names = sorted(f for f in os.listdir(folder) if f.startswith("kb-") and f.endswith(".txt")) if os.path.isdir(folder) else []
@@ -143,9 +182,10 @@ def keyboard(folder):
                 " | key " + r["key"] if r.get("key") else "", " | sheet " + r["sheet"] if r.get("sheet") else "")
             if line[15:] != last: print("  %6.1fs%s" % (r.get("t", 0) / 1000.0, line))
             last = line[15:]
+        if f == "kb-notify.txt": reminders_seen(rows)
     # a field the test could not find: how the phone described the screen's text fields
     for f in sorted(x for x in os.listdir(folder) if x.startswith("tree-") and x.endswith(".txt")) if os.path.isdir(folder) else []:
-        lines = [l.strip() for l in open(os.path.join(folder, f), encoding="utf8", errors="replace") if any(k in l for k in ("TextField", "SearchField", "kbtarget", "kbnext", "Picker", "Key,", "Activity", "Sheet"))]
+        lines = [l.strip() for l in open(os.path.join(folder, f), encoding="utf8", errors="replace") if any(k in l for k in ("TextField", "SearchField", "kbtarget", "kbnext", "Picker", "Key,", "Activity", "Sheet") + (("Alert", "Button", "Notification", "StaticText") if "notify" in f else ()))]
         print("%s: %d lines about fields, pickers, keys and sheets" % (f, len(lines)))
         for l in lines[:14]: print("    " + l[:220])
 

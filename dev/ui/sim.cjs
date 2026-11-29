@@ -98,6 +98,9 @@ const person = () => { const has = k => { try { return localStorage.getItem(k) !
     joined: A ? A.createdAt || null : null, today: TODAY, name: A && A.profile ? A.profile.name : null, sets: A ? A.log.length : null, daysWithData: A ? Object.keys(A.days).length : null,
     water: A && A.days[TODAY] ? A.days[TODAY].water || 0 : null, week: (Q('#t-bal') || {}).innerText || null, meter: (Q('#aiMeter') || {}).textContent || '',
     kept: typeof window.__keepNow === 'function', restored: window.__restored || null, consent: has('dabbir.proto.consent') }; } catch (e) { return { error: String(e && e.message || e) }; } };
-await native({ op: 'write', name: MODE === 'demo' ? 'done' : MODE + '-done', text: JSON.stringify({ steps: steps.filter(s => s[2]).length, errs, seen, calls, said, safe: safeNow(), person: MODE === 'demo' ? null : person() }) });
+// what the phone was asked to ring for (test builds answer { op: 'reminders' }; the page hands its week over a moment after it opens)
+let reminders = null;
+try { await until(() => window.__remindState, 3000); for (let i = 0; i < 12; i++) { reminders = await native({ op: 'reminders' }); if (!reminders || reminders.state !== 'on' || reminders.count > 0) break; await W(500); } } catch (e) { reminders = { error: String(e && e.message || e) }; }
+await native({ op: 'write', name: MODE === 'demo' ? 'done' : MODE + '-done', text: JSON.stringify({ steps: steps.filter(s => s[2]).length, errs, seen, calls, said, safe: safeNow(), person: MODE === 'demo' ? null : person(), reminders }) });
 `;
 process.stdout.write(body);

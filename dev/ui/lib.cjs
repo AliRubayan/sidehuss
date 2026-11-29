@@ -22,7 +22,9 @@ const KEPT_KEYS = JSON.parse((fs.readFileSync(path.join(__dirname, '../../ios/Da
 //      now: the moment the page believes it is opened at ('2026-11-29T08:17:00+03:00'); its clock runs on from there.
 //      real: true -> a new person's own data instead of the example data (window.__REAL, which the app sets outside test mode).
 //      kept: { key: { at, text } | null } -> the phone's own copy of what the page saved, to start from (a person's own app only).
-// Returns { page, errs, calls, kept, run, goto, again, close }. again({ lost }) closes the app and opens it again: a new page
+//      remind: 'ask' (default: the phone has not asked about notifications yet) | 'on' | 'off', and remindAnswer: what the person
+//      answers when asked ('on' by default). t.remind = { state, asked, sets, list }: what the phone was asked to ring for.
+// Returns { page, errs, calls, kept, remind, run, goto, again, close }. again({ lost }) closes the app and opens it again: a new page
 // that is given what the phone has kept by then. lost: the page's storage was emptied in between. Read the page from the
 // returned object afterwards (t.page), not from a copy taken before.
 // Chromium has no notch, so the safe areas are written into the page as it is served: env(safe-area-inset-top) -> 59px.
@@ -38,7 +40,10 @@ async function open(opt = {}) {
   let ctx = await b.newContext(look), page;
   const errs = [], calls = [];
   const kept = Object.assign(Object.fromEntries(KEPT_KEYS.map(k => [k, null])), opt.kept);
+  const remind = { state: opt.remind || 'ask', asked: 0, sets: 0, list: [] };
+  let askedNow = 0;
   const start = async () => {
+  askedNow = 0;
   page = await ctx.newPage();
   page.on('pageerror', e => errs.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
@@ -52,6 +57,11 @@ async function open(opt = {}) {
       try { const r = await fetch('http://localhost:8788/api/' + m.path, { method: m.method || 'GET', headers: { 'content-type': 'application/json', 'x-dabbir-demo': opt.install || 'ui-check' }, body: m.body || undefined }); return { status: r.status, body: await r.text() }; }
       catch (e) { return { status: 503, body: '{"error":"ما فيه نت. جرّب بعد شوي"}' }; }
     }
+    // reminders (PageReminders.swift): the phone asks once, and holds the list only while it is allowed to ring
+    if (m.op === 'remindState') return remind.state;
+    if (m.op === 'remindAsk') { if (remind.state === 'ask') { remind.asked++; askedNow++; remind.state = opt.remindAnswer || 'on'; } return remind.state; }
+    if (m.op === 'remind') { if (remind.state !== 'on') return { state: remind.state, count: 0 }; remind.sets++; remind.list = Array.isArray(m.list) ? m.list : []; return { state: 'on', count: remind.list.length }; }
+    if (m.op === 'reminders') return { real: false, state: remind.state, asked: askedNow, count: remind.list.length, ids: remind.list.map(r => r.id) }; // test builds: what the phone holds, and how often it asked since this launch
     if (m.op === 'voiceStart') return opt.voice || 'unavailable';
     if (m.op === 'voiceStop') return opt.heard || '';
     return '';
@@ -71,7 +81,7 @@ async function open(opt = {}) {
   const run = async js => { try { await page.evaluate('(async()=>{' + js + '})()'); } catch (e) { errs.push(e.message.split('\n')[0]); } };
   // the journey up to a named step of steps.cjs (inclusive), without screenshots
   const goto = async name => { for (const [n, js] of require('./steps.cjs')) { await run(js); await page.waitForTimeout(250); if (n === name) return; } };
-  const t = { page, errs, calls, kept, run, goto, close: async () => { await b.close(); srv.close(); },
+  const t = { page, errs, calls, kept, remind, run, goto, close: async () => { await b.close(); srv.close(); },
     again: async (o = {}) => { await page.close(); if (o.lost) { await ctx.close(); ctx = await b.newContext(look); } t.page = await start(); return t.page; } };
   return t;
 }

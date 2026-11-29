@@ -32,6 +32,12 @@ $("#ob").addEventListener("click", e => {
   if (b.dataset.doc) { e.stopImmediatePropagation(); openDoc(b.dataset.doc); }
   else if (b.dataset.cons) { e.stopImmediatePropagation(); if (b.dataset.cons === "1") c1 = !c1; else c2 = !c2; window.__haptic("select"); drawConsent(); }
   else if (b.dataset.consok !== undefined) { e.stopImmediatePropagation(); try { localStorage.setItem(CK, "1"); } catch (x) { window.__cons = 1; } obStep = 0; drawOb(); }
+  /* "خلّنا نذكّرك": the phone asks its own question at "يلا نبدأ", and the first day opens once it is answered (section 8) */
+  else if (b.dataset.ob === "next" && obStep === 7 && consented() && window.__phoneRemind && !b.dataset.asked) {
+    e.stopImmediatePropagation(); b.dataset.asked = "1"; b.disabled = true;
+    const go = () => { b.disabled = false; b.click(); };
+    Promise.resolve().then(() => window.__phoneRemind.ask()).then(go, go);
+  }
 }, true);
 if (!$("#ob").hidden) drawOb();
 
@@ -41,7 +47,7 @@ if (!$("#ob").hidden) drawOb();
 const AI_VENDOR = "DeepSeek";
 const DOCS = {
   privacy: ["سياسة الخصوصية", [
-    ["وش نجمع", ["حسابك: معرّف تسجيل الدخول من Apple، واسمك إذا شاركته. ما نستلم كلمة سرّك.", "اللي تدخله: الأكل، التمارين، الوزن، المهام، جدولك، جلسات التركيز وأهدافك. ينحفظ على جوالك.", "صوتك: الجوال يحوّله لنص على جهازك، والصوت نفسه ما يطلع من الجوال.", "المال: كشف حسابك يُقرأ على جوالك، والملف وعملياته ما تطلع منه.", "الصلاة: المواقيت تنحسب على جوالك.", "اشتراكك: حالته من Apple. ما نشوف بطاقتك.", "ملاحظاتك لنا: لو أرسلت لنا ملاحظة من ملفك، توصلنا هي ونسخة التطبيق ونوع جوالك، بدون اسمك."]],
+    ["وش نجمع", ["حسابك: معرّف تسجيل الدخول من Apple، واسمك إذا شاركته. ما نستلم كلمة سرّك.", "اللي تدخله: الأكل، التمارين، الوزن، المهام، جدولك، جلسات التركيز وأهدافك. ينحفظ على جوالك.", "صوتك: الجوال يحوّله لنص على جهازك، والصوت نفسه ما يطلع من الجوال.", "المال: كشف حسابك يُقرأ على جوالك، والملف وعملياته ما تطلع منه.", "الصلاة والتنبيهات: المواقيت والتنبيهات تنحسب على جوالك، وما تمر على سيرفرنا.", "اشتراكك: حالته من Apple. ما نشوف بطاقتك.", "ملاحظاتك لنا: لو أرسلت لنا ملاحظة من ملفك، توصلنا هي ونسخة التطبيق ونوع جوالك، بدون اسمك."]],
     ["الذكاء الاصطناعي", [`لما تكتب أو تقول ملاحظة، نرسل نصها بس لمزوّد ذكاء اصطناعي (${AI_VENDOR}) عشان يرتبها: أكل، نادي، مهمة أو فلوس. ما نرسل معها اسمك ولا حسابك، والمعالجة ممكن تكون خارج المملكة.`, "الملاحظة ممكن يكون فيها معلومات صحية أو مالية، وعشان كذا نطلب موافقتك قبل.", "ولما تسأل سند، نرسل سؤالك مع ملخص أرقامك (أكلك، تمرينك، مهامك)، بدون اسمك وبدون مصاريفك. ومدربك الأسبوعي يرسل ملخص تمارينك عشان يقترح عليك.", "سيرفرنا ما يحفظ ملاحظاتك. نحفظ جواب الأكلة (مثل «كبسة دجاج») 30 يوم بدون أي شي يدل عليك، عشان يطلع أسرع."]],
     ["وش ما نسوي", ["ما نبيع بياناتك، وما نستخدمها للإعلانات."]],
     ["حقوقك", ["تقدر تشوف بياناتك وتصححها وتصدّرها وتحذفها، وتسحب موافقتك، من ملفك في التطبيق في أي وقت.", "ولك حق تشتكي للهيئة السعودية للبيانات والذكاء الاصطناعي (سدايا)."]],
@@ -204,7 +210,57 @@ pill.addEventListener("click", () => {
 });
 }
 
-/* ---------- 8. a person who opens the app again ---------- */
+/* ---------- 8. reminders on the phone (the iPhone app only) ---------- */
+/* The page knows what to remind of: the prayer times, the gym days, the tasks, a focus session. The phone only
+   rings. So the page hands the phone the whole list for the week ahead (phoneReminders in reminders.js) every time
+   something that changes it is saved, when the app opens and when it comes back to the screen; the phone replaces
+   what it had. Nothing goes to a server. The web app's own pushes (planPushes, pushAt) need a browser's
+   notifications, which the app's page does not have: here they only mean "plan again". */
+if (window.__phoneRemind) {
+  const AHEAD = 7, TABS = ["today", "workout", "calendar", "focus", "money", "progress"];
+  const at = (day, hm) => { const d = D(day), [h, m] = hm.split(":").map(Number); d.setHours(h, m, 0, 0); return d.getTime(); };
+  const planNow = () => {
+    const p = P(), city = p.city || "riyadh", salah = p.salah !== false, days = [];
+    for (let i = 0; i < AHEAD; i++) {
+      const day = addDays(TODAY, i), t = prayerTimes(day, city), today = i === 0;
+      const gym = p.days.includes(D(day).getDay()) && !(today && A.log.some(r => r.date === TODAY));
+      /* the gym's time on that day: after the prayer chosen (as gymTimeToday does for today), or the time set */
+      const gymHm = today ? gymTimeToday() : p.gymAfter && salah ? minToHm(Math.ceil((hmToMin(t[p.gymAfter]) + (p.gymAfter === "Isha" ? 40 : 30)) / 15) * 15) : p.gymTime || "19:30";
+      const study = !!p.studyAfter && salah && !(today && (F || studyMin(TODAY) >= (p.studyH || 10) * 60 / 7));
+      days.push({ day: D(day).getTime(), prayers: salah ? Object.fromEntries(PRAYERS.map(k => [k, at(day, t[k])])) : null,
+        gym: gym ? at(day, gymHm) : null, gymText: today && gym ? `تمرين ${nextSession()} ينتظرك` : null,
+        study: study ? at(day, t[p.studyAfter]) + 15 * 60000 : null, studyText: study ? `بعد ${PR_AR[p.studyAfter]}: ركّز ٢٥ دقيقة` : null });
+    }
+    const tasks = (A.tasks || []).filter(t => !t.done && t.due && t.due >= TODAY).map(t => ({ title: t.title, due: t.time ? at(t.due, t.time) : D(t.due).getTime(), hasTime: !!t.time }));
+    return phoneReminders({ days, tasks, focusEnd: F && F.phase === "focus" ? F.endAt : null }, Date.now());
+  };
+  let sent = "", timer = 0;
+  /* window.__remindState: "on", "off" (refused in the phone's Settings) or "ask" (not asked yet), as the phone last said */
+  const hand = async () => {
+    clearTimeout(timer); timer = 0;
+    if (!A || !A.onboarded) return;
+    let list; try { list = planNow(); } catch (e) { return; }
+    const text = JSON.stringify(list);
+    if (text === sent) return;
+    try { const r = await window.__phoneRemind.set(list); window.__remindState = (r && r.state) || "off"; if (window.__remindState === "on") sent = text; } catch (e) {}
+  };
+  const soon = () => { if (!timer) timer = setTimeout(hand, 1200); };
+  window.__remind = { plan: planNow, hand, ask: async () => { let r = "off"; try { r = await window.__phoneRemind.ask(); } catch (e) {} window.__remindState = r; sent = ""; await hand(); return r; } };
+  const _save = save;
+  save = function () { const r = _save.apply(this, arguments); soon(); return r; };
+  planPushes = soon;
+  pushFocusEnd = () => { hand(); }; /* at once: a focus session is often followed by putting the phone down */
+  pushCancel = () => { setTimeout(hand, 0); }; /* after the page has finished what it was doing (a session ended, a set logged) */
+  /* leaving: nothing waits. Back: plan again, and if the person changed the permission in Settings the row says so */
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { if (timer) hand(); return; }
+    soon(); window.__phoneRemind.state().then(r => { const was = window.__remindState; window.__remindState = r; if (r !== was) { sent = ""; if ($("#remindRow")) openIntegrations(); } }, () => {}); });
+  /* a reminder was touched: the app opens on its tab */
+  window.__go = to => { if (!A || !A.onboarded || !TABS.includes(to) || !$("#ob").hidden || F) return; if ($(".sheet.on")) sheet(false); location.hash = "#" + to; };
+  window.__phoneRemind.state().then(r => { window.__remindState = r; }, () => {});
+  if (A && A.onboarded) soon();
+}
+
+/* ---------- 9. a person who opens the app again ---------- */
 /* Their first screen was drawn by the page itself, before this file loaded: with no count of AI notes under the
    box, and with the money tab as the page draws it, open to a free plan. Draw it once more, now that the plans
    and the lock above are in place. */

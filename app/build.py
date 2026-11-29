@@ -322,6 +322,15 @@ rep('<b class="num" style="color:${x.c};font-size:18px">${Math.round(x.p*100)}%<
 # and what the helper is told about the week
 rep('const B2=balanceData().map(x=>`${x.t} ${Math.round(x.p*100)}%`).join("، "),', 'const B2=balanceData().filter(x=>x.on).map(x=>`${x.t} ${Math.round(x.p*100)}%`).join("، ")||"الأسبوع توّه بدأ",')
 
+# 21. reminders are real in the iPhone app (the phone rings, see proto.js section 8): their row moves up from
+# "soon" to "works now", says whether the phone lets them through, and one press asks for them or opens the
+# phone's Settings. In the artifact the sheet stays as it is.
+rep('<div class="group"><button type="button" class="conn" id="mailSetup" style="width:100%;border:0;',
+    '<div class="group">${window.__phoneRemind?(([k,n,d,c,ic])=>`<button type="button" class="conn" id="remindRow" style="width:100%;border:0;border-bottom:.5px solid var(--line);background:none;text-align:start;color:inherit">${ico(ic,c)}<span class="tx" style="flex:1"><b>${n}</b><span>${{on:"شغّالة: الصلاة والنادي والمهام",off:"مقفلة. افتحها من إعدادات الجوال",ask:"اضغط وفعّلها"}[window.__remindState]||"الصلاة والنادي والمهام"}</span></span><span style="color:var(--faint)">‹</span></button>`)(soon.find(x=>x[0]==="notif")):""}<button type="button" class="conn" id="mailSetup" style="width:100%;border:0;')
+rep('<div class="group">${soon.map(([k,n,d,c,ic])=>', '<div class="group">${soon.filter(x=>!(window.__phoneRemind&&x[0]==="notif")).map(([k,n,d,c,ic])=>')
+rep('if(b.id==="mailSetup") openMailSetup(); };', 'if(b.id==="mailSetup") openMailSetup(); if(b.id==="remindRow"){ if(window.__remindState==="ask") window.__remind.ask().then(()=>{ if($("#remindRow")) openIntegrations(); }); else window.__settings(); } };')
+rep('<b>الربط</b><span>${A.mailCode?"إيميل الجامعة مربوط":"إيميل الجامعة"} · والباقي قريباً</span>', '<b>الربط</b><span>${window.__phoneRemind?"التنبيهات · ":""}${A.mailCode?"إيميل الجامعة مربوط":"إيميل الجامعة"} · والباقي قريباً</span>')
+
 # 8. دبّر's own layer, after the app's script
 i = s.rindex('</body>')
 s = s[:i] + '<script src="proto.js"></script>\n<script src="polish.js"></script>\n' + s[i:]
