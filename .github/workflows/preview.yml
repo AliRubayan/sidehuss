@@ -105,7 +105,8 @@ jobs:
         timeout-minutes: 6
         run: |
           # the same build, opened as a person's own app (-dabbirReal YES) on a phone that has never had it:
-          # from the first screen to an empty first day, then closed and opened again (dev/ui/sim.cjs new, back)
+          # from the first screen to an empty first day, then closed and opened again, and once more with the
+          # web view's storage emptied (dev/ui/sim.cjs new, back, lost)
           xcrun simctl terminate "$UDID" com.dabbir.app > /dev/null 2>&1 || true
           xcrun simctl uninstall "$UDID" com.dabbir.app || true
           xcrun simctl install "$UDID" ios/build/Build/Products/Debug-iphonesimulator/Dabbir.app
@@ -129,6 +130,15 @@ jobs:
           walk new
           sleep 2
           walk back
+          # the web view's storage emptied while the app is closed (it is kept under WebKit's rules, not the app's):
+          # the phone's own copy of what the person logged (Kept.swift) must bring their day back
+          sleep 3
+          DATA="$(xcrun simctl get_app_container "$UDID" com.dabbir.app data)"
+          echo "the phone's own copy:"; ls -l "$DATA/Library/Application Support/Kept" 2>&1 | sed 's/^/  /' || true
+          echo "the web view's storage, removed:"; find "$DATA/Library" -iname '*localstorage*' 2>/dev/null | sed "s|$DATA/||; s/^/  /" || true
+          rm -rf "$DATA/Library/WebKit"
+          echo "left of it: $(find "$DATA/Library" -iname '*localstorage*' 2>/dev/null | wc -l | tr -d ' ') files"
+          walk lost
           python3 dev/ui/simcheck.py person "$OUT"
       - name: Keep the simulator screenshots
         if: env.TOKEN != '' && !cancelled()

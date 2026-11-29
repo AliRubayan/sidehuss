@@ -8,7 +8,8 @@
 // Two more walks, for the app a person downloads (their own data, not the example data: `-dabbirReal YES`):
 //   node dev/ui/sim.cjs new    a new person, from the first screen to their first empty day, tab by tab
 //   node dev/ui/sim.cjs back   the same person opening the app again: what they entered must still be there
-// They leave new-done.txt and back-done.txt.
+//   node dev/ui/sim.cjs lost   and once more after the web view's storage was emptied: the phone's own copy (Kept.swift) brings it back
+// They leave new-done.txt, back-done.txt and lost-done.txt.
 const all = require('./steps.cjs');
 const mode = process.argv[2] || 'demo';
 // Steps that wait for what they need instead of a fixed time.
@@ -31,6 +32,7 @@ const steps = mode === 'demo' ? all.map(([n]) => [n, say(n), true])
     ['n24a-week-plan', `C('#balBtn'); await W(800);`, true],
     // one thing entered, to be found again when the app is opened the second time
     ['n25-water', `sheet(false); await W(450); C('nav.tabs [data-v=today]'); await W(700); C('[data-water="0.5"]'); await W(1000);`, true]]
+  : mode === 'lost' ? [['n91-storage-emptied', `await W(1200);`, true]]
   : [['n90-opened-again', `await W(1200);`, true]];
 const body = `
 const MODE = ${JSON.stringify(mode)};
@@ -94,7 +96,8 @@ if (Q('#fov') && !Q('#fov').hidden) C('#fov [data-fov=close]');
 const person = () => { const has = k => { try { return localStorage.getItem(k) !== null; } catch (e) { return null; } };
   try { return { real: !IS_DEMO, key: KEY, ver: APP_VER, own: has('dabbir.v1'), example: has('dabbir.proto.v1'), onboarded: !!(A && A.onboarded), setupShown: !Q('#ob').hidden,
     joined: A ? A.createdAt || null : null, today: TODAY, name: A && A.profile ? A.profile.name : null, sets: A ? A.log.length : null, daysWithData: A ? Object.keys(A.days).length : null,
-    water: A && A.days[TODAY] ? A.days[TODAY].water || 0 : null, week: (Q('#t-bal') || {}).innerText || null, meter: (Q('#aiMeter') || {}).textContent || '' }; } catch (e) { return { error: String(e && e.message || e) }; } };
+    water: A && A.days[TODAY] ? A.days[TODAY].water || 0 : null, week: (Q('#t-bal') || {}).innerText || null, meter: (Q('#aiMeter') || {}).textContent || '',
+    kept: typeof window.__keepNow === 'function', restored: window.__restored || null, consent: has('dabbir.proto.consent') }; } catch (e) { return { error: String(e && e.message || e) }; } };
 await native({ op: 'write', name: MODE === 'demo' ? 'done' : MODE + '-done', text: JSON.stringify({ steps: steps.filter(s => s[2]).length, errs, seen, calls, said, safe: safeNow(), person: MODE === 'demo' ? null : person() }) });
 `;
 process.stdout.write(body);

@@ -5,7 +5,8 @@ import WebKit
 
 /// The app's screens are the approved prototype: the files in `Web/` (built by `app/build.py`, the same files the
 /// artifact shows), drawn full screen. The phone gives them what a page can't have by itself: the live server for
-/// AI calls, dictation on the device, haptics, the Settings page, and a screen that stays on during a focus session.
+/// AI calls, dictation on the device, haptics, the Settings page, a screen that stays on during a focus session,
+/// and a second copy of what the person logged (`Kept`).
 struct WebAppView: UIViewRepresentable {
     func makeCoordinator() -> WebBridge { WebBridge() }
 
@@ -16,6 +17,8 @@ struct WebAppView: UIViewRepresentable {
         config.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: "dabbir")
         // what the screens must know before their first line runs: whose data this is, and the app's version
         config.userContentController.addUserScript(WKUserScript(source: WebBridge.facts, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        // a person's own data: the page's storage is filled from the phone's copy if that is the later one (Kept.swift)
+        if AppMode.real { config.userContentController.addUserScript(WKUserScript(source: Kept.script, injectionTime: .atDocumentStart, forMainFrameOnly: true)) }
         config.websiteDataStore = .default() // what the person logged stays between launches
         config.allowsInlineMediaPlayback = true
 
@@ -109,6 +112,12 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
         super.init()
         speech.onText = { [weak self] text in self?.tell("voice", ["text": text]) }
         speech.onEnd = { [weak self] text in self?.tell("voiceEnd", ["text": text]) }
+        NotificationCenter.default.addObserver(self, selector: #selector(leaving), name: UIApplication.willResignActiveNotification, object: nil)
+    }
+
+    /// The app is leaving the screen: a save the page was about to hand over (`app/keep.js`) is handed over now.
+    @objc private func leaving() {
+        web?.evaluateJavaScript("window.__keepNow && window.__keepNow()", completionHandler: nil)
     }
 
     // MARK: the page asks
@@ -135,6 +144,13 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
             replyHandler(nil, nil)
         case "awake":
             UIApplication.shared.isIdleTimerDisabled = (m["on"] as? Bool) == true
+            replyHandler(nil, nil)
+        case "keep":
+            // a save the page made (or a key it removed: text is null), for the phone's own copy
+            if AppMode.real, let key = m["key"] as? String, let at = m["at"] as? Double {
+                if let text = m["text"] as? String { Kept.keep(key: key, at: at, text: text) }
+                else if m["text"] is NSNull { Kept.keep(key: key, at: at, text: nil) }
+            }
             replyHandler(nil, nil)
         default:
             #if DEBUG

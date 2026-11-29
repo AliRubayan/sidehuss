@@ -1,7 +1,8 @@
 // Runs the simulator's own walk script (sim.cjs) in local Chromium, so the two sets of screenshots are taken at
 // the same moments and can be compared screen by screen.
 // node dev/ui/walk.cjs [outDir]           the journey on the example data (the test link)
-// node dev/ui/walk.cjs [outDir] person    a new person's own app, then the same person opening it again
+// node dev/ui/walk.cjs [outDir] person    a new person's own app, then the same person opening it again, and
+//                                         once more after the page's storage was emptied
 //                                         (check what it left with: python3 dev/ui/simcheck.py person <outDir>)
 // env: PHONE (default 15), DPR. Needs dev/server.mjs and Playwright.
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), { open } = require('./lib.cjs');
@@ -23,8 +24,11 @@ const script = mode => execFileSync('node', [path.join(__dirname, 'sim.cjs'), mo
   } else {
     await run('new');
     // closing the app and opening it again: the page is loaded afresh, and all it has is what it kept
-    await t.page.reload(); await t.page.waitForTimeout(1500);
+    await t.again();
     await run('back');
+    // and again with the page's storage emptied: all it has is what the phone kept (Kept.swift)
+    await t.again({ lost: true });
+    await run('lost');
     console.log(JSON.stringify({ error: files.error || null, pageErrs: [...new Set(t.errs)].slice(0, 8) }));
   }
   await t.close();

@@ -72,8 +72,8 @@ def person(folder):
         p = os.path.join(folder, name + ".txt")
         try: return json.loads(open(p, encoding="utf8").read()) if os.path.exists(p) else None
         except Exception as e: return {"errs": ["could not read %s: %s" % (name, e)], "seen": {}, "person": {}}
-    new, back = read("new-done"), read("back-done")
-    for label, d in (("first launch", new), ("opened again", back)):
+    new, back, lost = read("new-done"), read("back-done"), read("lost-done")
+    for label, d in (("first launch", new), ("opened again", back), ("storage emptied", lost)):
         if not d: continue
         print(label + ":", json.dumps(d.get("person"), ensure_ascii=False))
         for name, what in d.get("seen", {}).items():
@@ -82,7 +82,8 @@ def person(folder):
     bad = []
     if not new: bad.append("the first walk did not finish")
     if not back: bad.append("the second walk did not finish")
-    a, b = (new or {}).get("person") or {}, (back or {}).get("person") or {}
+    if not lost: bad.append("the third walk (storage emptied) did not finish")
+    a, b, c = (new or {}).get("person") or {}, (back or {}).get("person") or {}, (lost or {}).get("person") or {}
     if new:
         if a.get("error"): bad.append("the page could not be read: " + a["error"])
         if a.get("real") is not True: bad.append("the page was not told this is a person's own app (it shows the example data)")
@@ -94,6 +95,7 @@ def person(folder):
         week = (a.get("week") or "") + " " + json.dumps(new.get("seen", {}).get("n24a-week-plan", {}), ensure_ascii=False)
         if "متأخر" in week or "%" in (a.get("week") or ""): bad.append("on the first day the week is already judged: " + (a.get("week") or "").replace("\n", " | "))
         if a.get("water") != 0.5: bad.append("the glass of water was not logged (%s)" % a.get("water"))
+        if a.get("kept") is not True: bad.append("the phone is not keeping its own copy of the data (app/keep.js did not run)")
         if new.get("errs"): bad.append("page errors on the first launch: " + " | ".join(new["errs"][:5]))
     if back:
         if b.get("real") is not True: bad.append("opened again, the page shows the example data")
@@ -102,9 +104,18 @@ def person(folder):
         # the first screen of a second launch is drawn before the plans' layer loads: it must be drawn again with it
         if "باقي لك" not in (b.get("meter") or ""): bad.append("opened again, the first screen has no count of AI notes under the box (%r)" % b.get("meter"))
         if back.get("errs"): bad.append("page errors when opened again: " + " | ".join(back["errs"][:5]))
-    for f in ("new-done-error.txt", "back-done-error.txt"):
+        if b.get("restored"): bad.append("opened again with nothing lost, yet the page was filled from the phone's copy (%s)" % ", ".join(b["restored"]))
+    if lost:
+        # the web view's storage was emptied while the app was closed: the page starts with nothing of its own
+        if "dabbir.v1" not in (c.get("restored") or []): bad.append("the storage was not emptied, or the phone's copy did not fill it (filled: %s)" % c.get("restored"))
+        if not c.get("onboarded") or c.get("setupShown"): bad.append("with the storage emptied, the app asks to set up from the start: the phone's copy did not bring the data back")
+        if c.get("water") != 0.5 or c.get("name") != a.get("name") or c.get("joined") != a.get("joined"): bad.append("with the storage emptied, what was entered is gone (water %s, name %s, joined %s)" % (c.get("water"), c.get("name"), c.get("joined")))
+        if not c.get("consent"): bad.append("with the storage emptied, the consent that was given is gone")
+        if "باقي لك" not in (c.get("meter") or ""): bad.append("with the storage emptied, the first screen has no count of AI notes (%r)" % c.get("meter"))
+        if lost.get("errs"): bad.append("page errors after the storage was emptied: " + " | ".join(lost["errs"][:5]))
+    for f in ("new-done-error.txt", "back-done-error.txt", "lost-done-error.txt"):
         if os.path.exists(os.path.join(folder, f)): bad.append("the walk script broke: " + open(os.path.join(folder, f), encoding="utf8").read()[:300])
-    line = "A new person's app: FAILED: " + "; ".join(bad) if bad else "A new person's app passed: it starts empty on their own data (version %s), the first day judges nothing, and what they entered is there when the app is opened again." % a.get("ver")
+    line = "A new person's app: FAILED: " + "; ".join(bad) if bad else "A new person's app passed: it starts empty on their own data (version %s), the first day judges nothing, what they entered is there when the app is opened again, and it is still there after the web view's storage is emptied (the phone's own copy)." % a.get("ver")
     print(line)
     if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n" + line + "\n")
     if bad: sys.exit(1)
