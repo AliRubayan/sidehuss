@@ -40,7 +40,7 @@ final class KeyboardShots: XCTestCase {
         app.typeText("\n"); pause(5); photo("k23-helper-answer") // the box is empty again, the answer shows above the keyboard
         // the helper's own send button: the same, and the keyboard stays
         app.typeText("سجل ماء"); pause(0.6)
-        let send = app.buttons["إرسال"]
+        let send = app.webViews.buttons["إرسال"].firstMatch // the page's button, not the keyboard's key of the same name
         if send.exists { send.tap(); pause(3); photo("k24-helper-send-button") } else { tree("helper-send") }
     }
 
