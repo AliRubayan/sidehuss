@@ -7,17 +7,21 @@
 const steps = require('./steps.cjs');
 // Steps that wait for what they need instead of a fixed time.
 const patient = {
-  // the "analysing" screen lasts about three seconds and a photo takes a second to arrive: ask for it at once
-  '06-analyzing': `C('#ob [data-ob=next]'); await W(250);`,
+  // the "analysing" screen moves on by itself after about three seconds, and a photo of the simulator takes
+  // longer than that to arrive: the page's own timers are held from this moment until the photo is taken
+  '06-analyzing': `C('#ob [data-ob=next]'); await W(1300); hold = true;`,
   '07-plan': `await until(() => (Q('#ob h2') || {}).textContent === 'خطتك جاهزة', 9000); await W(700);`,
   // the live server's AI answers in seconds, not at once
   '21-review': `smartSubmit('شريت قهوة بـ18 وتغديت شاورما'); await until(() => Q('.sheet.on') || (calls.some(c => c.path === 'note') && !document.body.classList.contains('sorting')), 45000); await W(900);`,
   '22-after-save': `if (Q('.sheet.on') && C('#sheetBody [data-save]')) { await W(900); await until(() => Q('.sheet.on') && !Q('#sheetBody .spin'), 45000); } await W(700);`,
 };
-const quick = ['06-analyzing']; // photographed straight away, before the screen moves on
 const body = `
 const native = m => window.webkit.messageHandlers.dabbir.postMessage(m);
-const W = ms => new Promise(r => setTimeout(r, ms)), Q = s => document.querySelector(s), C = s => { const e = Q(s); if (e) e.click(); return !!e; };
+// The page's timers can be held still (hold = true) while a photo is taken; the walk's own waits never are.
+const realTimeout = window.setTimeout.bind(window), held = []; let hold = false;
+window.setTimeout = (f, ms, ...a) => realTimeout(() => { if (typeof f !== 'function') return; if (hold) held.push(() => f(...a)); else f(...a); }, ms);
+const release = () => { hold = false; for (const f of held.splice(0)) { try { f(); } catch (e) { errs.push('held timer: ' + (e && e.message)); } } };
+const W = ms => new Promise(r => realTimeout(r, ms)), Q = s => document.querySelector(s), C = s => { const e = Q(s); if (e) e.click(); return !!e; };
 const until = async (f, ms) => { for (let t = 0; t < ms && !f(); t += 200) await W(200); return !!f(); };
 const errs = [];
 window.addEventListener('error', e => errs.push(String(e.message)));
@@ -47,16 +51,17 @@ await native({ op: 'write', name: 'info', text: JSON.stringify({
   fonts: document.fonts ? [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family + ' ' + f.weight).join(', ') : '',
   chart: typeof Chart, api: typeof DabbirAPI, share: 'share' in navigator, wakeLock: 'wakeLock' in navigator, ua: navigator.userAgent }) });
 await W(1200);
-const seen = {}, quick = ${JSON.stringify(quick)};
+const seen = {};
 const steps = [${steps.map(([name, js]) => `[${JSON.stringify(name)}, async () => { ${patient[name] || js} }]`).join(',\n')}];
 for (const [name, run] of steps) {
   step = name;
   try { await run(); } catch (e) { errs.push(name + ': ' + (e && e.message)); }
-  if (!quick.includes(name)) await W(350);
+  await W(350);
   seen[name] = { ob: Q('#ob') && !Q('#ob').hidden ? ((Q('#ob h2') || {}).textContent || '') : null, sheet: Q('.sheet.on') ? ((Q('#sheetBody h3 span') || {}).textContent || '') : null,
     view: location.hash, y: Math.round(scrollY), toast: Q('#toast.show') ? Q('#toastMsg').textContent : null };
   if (name === '21-review' || name === '22-after-save') seen[name].text = Q('.sheet.on') ? Q('#sheetBody').innerText.replace(/\\s+/g, ' ').slice(0, 260) : '';
   await native({ op: 'shot', name });
+  if (hold) release();
 }
 if (Q('#fov') && !Q('#fov').hidden) C('#fov [data-fov=close]');
 await native({ op: 'write', name: 'done', text: JSON.stringify({ steps: steps.length, errs, seen, calls, said, safe: safeNow() }) });

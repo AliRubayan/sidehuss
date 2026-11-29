@@ -182,6 +182,13 @@ rep('window.addEventListener("hashchange",()=>{ const sc=$("#scroller"); if(sc) 
     'window.addEventListener("hashchange",()=>{ const sc=$("#scroller"); if(sc) sc.scrollTop=0; window.scrollTo({top:0,behavior:"instant"}); route(); });')
 # chart numbers use the same digits as every other number in the app (80, not ٨٠), whatever the phone's region
 rep('const base={responsive:true,maintainAspectRatio:false,', 'const base={locale:"en-US",responsive:true,maintainAspectRatio:false,')
+# when the server's AI is switched off or its account is empty, people see a plain message, not the reason
+# (the server's own wording, "the AI credit has run out", is for the owner's logs)
+rep('const netMsg=e=>e&&(e.name==="AbortError"', 'const netMsg=e=>e&&(e.code==="ai_balance"||e.code==="ai_off")?"الترتيب الذكي واقف الحين. جرّب بعد شوي.":e&&(e.name==="AbortError"')
+# the weekly coach: one failed try no longer means no coach for the whole week. It tries again after half an hour.
+rep('function maybeCoach(){ const wk=weekStart(TODAY); if(coachBusy||!SRV.ai||(A.coach&&A.coach.week===wk)) return;',
+    'let coachWait=0; function maybeCoach(){ const wk=weekStart(TODAY); if(coachBusy||!SRV.ai||Date.now()<coachWait||(A.coach&&A.coach.week===wk)) return;')
+rep('.catch(()=>{ A.coach={week:wk,items:[],dec:{}}; save(); }).finally(()=>{ coachBusy=false; }); }', '.catch(()=>{ coachWait=Date.now()+30*60000; }).finally(()=>{ coachBusy=false; }); }')
 # codes are not words: no autocorrect, no spelling marks
 rep('<input id="jCode" placeholder="RTN-XXXX"', '<input id="jCode" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="RTN-XXXX"')
 rep('<input id="tgCode" placeholder="NKH-XXXX"', '<input id="tgCode" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="NKH-XXXX"')

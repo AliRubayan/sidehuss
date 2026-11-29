@@ -42,6 +42,13 @@ jobs:
           UDID=$(xcrun simctl list devices available -j | python3 dev/ui/simcheck.py device)
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b > /dev/null
+          # a Saudi phone: Arabic, Saudi region. The phone's own pickers, date and time fields and prompts follow these,
+          # and they only change after a restart of the simulator.
+          xcrun simctl spawn "$UDID" defaults write "Apple Global Domain" AppleLanguages -array ar-SA
+          xcrun simctl spawn "$UDID" defaults write "Apple Global Domain" AppleLocale -string ar_SA
+          xcrun simctl shutdown "$UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b > /dev/null
           xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
           xcrun simctl install "$UDID" ios/build/Build/Products/Debug-iphonesimulator/Dabbir.app
           # the app runs this script once its first screen is drawn, and waits at each step for its photo (WebAppView.swift, test builds only)
@@ -83,6 +90,6 @@ jobs:
           R=$(curl -sS -X POST "$URL" -H "X-API-KEY: $TOKEN" -F "file=@$RUNNER_TEMP/Dabbir.zip" -F "platform=ios" -F "note=${GITHUB_REF_NAME} ${GITHUB_SHA::7}")
           KEY=$(echo "$R" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("publicKey",""))')
           test -n "$KEY" || { echo "Appetize upload failed: $(echo "$R" | head -c 300)"; exit 1; }
-          # Saudi time and Arabic, on the same iPhone and system the walk above was photographed on
-          echo "Try it: https://appetize.io/app/$KEY?device=iphone17pro&osVersion=26&language=ar&locale=ar_SA&timezone=Asia%2FRiyadh" | tee -a $GITHUB_STEP_SUMMARY
+          # Saudi time and Arabic, on the same iOS the walk above was photographed on
+          echo "Try it: https://appetize.io/app/$KEY?device=iphone15pro&osVersion=26&language=ar&locale=ar_SA&timezone=Asia%2FRiyadh" | tee -a $GITHUB_STEP_SUMMARY
           [ -n "$APP_KEY" ] || echo "Set repo variable APPETIZE_APP_KEY=$KEY to keep this link for later builds." >> $GITHUB_STEP_SUMMARY

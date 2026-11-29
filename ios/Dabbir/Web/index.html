@@ -1182,6 +1182,12 @@ html:root:not(.ds-off),html:root:not(.ds-off)[data-theme]{
 :root select,:root .oex.ed select{-webkit-appearance:none;appearance:none;background-repeat:no-repeat;background-position:left 12px center;background-size:10px 6px;padding-inline-end:30px;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23F5A524' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E")}
 :root .sheet select,:root .pex select,:root .oex.ed select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E")}
+/* date and time fields: the same story. An iPhone shrinks them to its own small capsule and centres the
+   value; here they are the same box as every other field. A tap still opens the phone's wheel or calendar.
+   The value reads in its own direction ("8:00 PM" left to right, "8:00 م" right to left). */
+:root input[type=date],:root input[type=time]{-webkit-appearance:none;appearance:none}
+:root input[type=date]{min-width:8em} :root input[type=time]{min-width:6em}   /* an empty one keeps its shape */
+input::-webkit-date-and-time-value{text-align:start;unicode-bidi:plaintext;margin:0}
 
 /* ---------- 2. nothing is cut hard: lists fade under the bar and the main button ---------- */
 #ob.prem .ob-body{padding-bottom:28px;
@@ -1603,7 +1609,7 @@ function planPushes(){ if(!A||!A.onboarded||!SRV.ok||!("Notification" in window)
   if(p.days.includes(D(TODAY).getDay())&&!A.log.some(r=>r.date===TODAY)&&!A.pushIds["gym-"+TODAY]) pushAt("gym-"+TODAY,at(gymTimeToday()),{t:"وقت النادي",b:`تمرين ${nextSession()} ينتظرك`,url:"./?a=workout"});
   if(p.studyAfter&&p.salah!==false&&!A.pushIds["study-"+TODAY]&&studyMin(TODAY)<(p.studyH||10)*60/7) pushAt("study-"+TODAY,at(minToHm(hmToMin(prayerTimes(TODAY,p.city||"riyadh")[p.studyAfter])+15))+Math.floor(Math.random()*5)*60000,{t:"وقت المذاكرة",b:`بعد ${PR_AR[p.studyAfter]}: ركّز ٢٥ دقيقة`,url:"./?a=focus"}); }
 const aiOff=()=>!SRV.ai;
-const netMsg=e=>e&&(e.name==="AbortError"||e.message==="Failed to fetch"||/NetworkError|Load failed/.test(e.message))?"تحتاج نت لهالشي":(e&&e.message)||"صار خطأ";
+const netMsg=e=>e&&(e.code==="ai_balance"||e.code==="ai_off")?"الترتيب الذكي واقف الحين. جرّب بعد شوي.":e&&(e.name==="AbortError"||e.message==="Failed to fetch"||/NetworkError|Load failed/.test(e.message))?"تحتاج نت لهالشي":(e&&e.message)||"صار خطأ";
 const _scripts={};
 function loadScript(src){ return _scripts[src]||(_scripts[src]=new Promise((ok,no)=>{ const el=document.createElement("script"); el.src=src; el.onload=ok; el.onerror=()=>{ delete _scripts[src]; no(new Error("ما قدرنا نحمّل أداة القراءة")); }; document.head.appendChild(el); })); }
 function fileToJpeg(file,max=1600,q=.82){ return new Promise((ok,no)=>{ const url=URL.createObjectURL(file), im=new Image();
@@ -2259,9 +2265,9 @@ function coachData(){ const p=P(), since=addDays(TODAY,-21), lg=A.log.filter(r=>
     sessions:Object.fromEntries(sessNames().map(s=>[s,exList(s).map(x=>x.ex)])),
     lifts:Object.entries(ex).map(([k,v])=>({ex:k,muscle:muscleOf(k),sessions:Object.entries(v).sort().slice(-4).map(([d,t])=>`${d}: ${t.w}x${t.reps}@${t.rpe}`)})),
     library:EXDB.map(x=>x.n)}; }
-function maybeCoach(){ const wk=weekStart(TODAY); if(coachBusy||!SRV.ai||(A.coach&&A.coach.week===wk)) return;
+let coachWait=0; function maybeCoach(){ const wk=weekStart(TODAY); if(coachBusy||!SRV.ai||Date.now()<coachWait||(A.coach&&A.coach.week===wk)) return;
   if(new Set(A.log.filter(r=>r.date>=addDays(TODAY,-14)).map(r=>r.date)).size<3) return;
-  coachBusy=true; api("ai/coach",{data:coachData()},{timeout:40000}).then(r=>{ A.coach={week:wk,items:(r.items||[]).slice(0,3),dec:{}}; save(); if(view==="workout") renderWorkout(); }).catch(()=>{ A.coach={week:wk,items:[],dec:{}}; save(); }).finally(()=>{ coachBusy=false; }); }
+  coachBusy=true; api("ai/coach",{data:coachData()},{timeout:40000}).then(r=>{ A.coach={week:wk,items:(r.items||[]).slice(0,3),dec:{}}; save(); if(view==="workout") renderWorkout(); }).catch(()=>{ coachWait=Date.now()+30*60000; }).finally(()=>{ coachBusy=false; }); }
 function coachHTML(){ const c=A.coach; if(!c||c.week!==weekStart(TODAY)||!c.items||!c.items.length) return "";
   const left=c.items.map((x,i)=>[x,i]).filter(([,i])=>c.dec[i]==null); if(!left.length) return "";
   return `<div class="card coach"><div class="label"><span>مدربك هالأسبوع</span><span class="r">من تمارينك وإحساسك</span></div>${left.map(([x,i])=>`<div class="coi"><span>${esc(x.text)}</span>${x.type==="note"?`<button type="button" class="tap small" data-coach="${i}|0">تمام</button>`:`<span class="seg sm"><button type="button" data-coach="${i}|1">موافق</button><button type="button" data-coach="${i}|0">لا</button></span>`}</div>`).join("")}</div>`; }

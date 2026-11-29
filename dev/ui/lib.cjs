@@ -8,6 +8,9 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 // The phones the app runs on, in points: [width, height, top inset (clock, island), bottom inset (home bar)]
 const PHONES = { se: [375, 667, 20, 0], mini: [375, 812, 50, 34], 14: [390, 844, 47, 34], 15: [393, 852, 59, 34], '16pro': [402, 874, 62, 34], max: [430, 932, 59, 34] };
 
+// The only server calls the phone lets through: the same list as serverPaths in ios/Dabbir/Views/WebAppView.swift
+const SERVER_PATHS = ['note', 'merchants', 'ai/parse', 'ai/food', 'ai/chat', 'ai/coach'];
+
 // opt: root, width, height, dpr, reducedMotion, artifact (no bridge), api(m) -> {status, body} to answer API calls yourself, voice: 'listening' | 'denied' | 'unavailable',
 //      phone: a name from PHONES (sets the size and the safe areas), safe: [top, bottom] in px, op(m, page) -> answer a bridge call yourself.
 // Chromium has no notch, so the safe areas are written into the page as it is served: env(safe-area-inset-top) -> 59px.
@@ -29,6 +32,7 @@ async function open(opt = {}) {
     if (opt.op) { const r = await opt.op(m, page); if (r !== undefined) return r; } // answer any op yourself (walk.cjs: 'shot', 'write')
     if (m.op === 'api') {
       if (opt.api) { const r = await opt.api(m); if (r) return r; }
+      if (!SERVER_PATHS.includes(m.path)) return { status: 404, body: '{"error":"مو متوفر"}' };
       try { const r = await fetch('http://localhost:8788/api/' + m.path, { method: m.method || 'GET', headers: { 'content-type': 'application/json', 'x-dabbir-demo': opt.install || 'ui-check' }, body: m.body || undefined }); return { status: r.status, body: await r.text() }; }
       catch (e) { return { status: 503, body: '{"error":"ما فيه نت. جرّب بعد شوي"}' }; }
     }
