@@ -41,11 +41,89 @@ struct WebAppView: UIViewRepresentable {
         web.isInspectable = true
         #endif
         bridge.web = web
+        _ = UnderKeyboard(over: web)
         web.load(URLRequest(url: WebFiles.home))
         return web
     }
 
     func updateUIView(_ web: WKWebView, context: Context) {}
+}
+
+/// What the keyboard covers is plain. Since iOS 26 the keyboard and the bar above it are glass, and the page went
+/// on under them: a saffron button read as a lit row of keys, and lines of the page stood beside the "done"
+/// capsule. This is a piece of the app's own background laid over the page exactly where the keyboard is, rising
+/// and leaving with it. The page cannot do this itself: once the phone has slid the page up for a field, WebKit
+/// draws nothing pinned below the page's own frame, which is where the keyboard then is.
+///
+/// It follows any keyboard docked over the page, whoever it belongs to (under a sheet shown over the app the
+/// piece is simply not seen), and not one that floats or is undocked (an iPad), nor the strip a hardware
+/// keyboard leaves. It goes by the keyboard's own notices, which every system sends, not by
+/// `keyboardLayoutGuide`, which on iOS 17 can stay where a keyboard was after a sheet closes.
+final class UnderKeyboard: UIView {
+    private weak var web: WKWebView?
+
+    init(over web: WKWebView) {
+        self.web = web
+        super.init(frame: .zero)
+        backgroundColor = WebBridge.background
+        isUserInteractionEnabled = false
+        isHidden = true
+        accessibilityIdentifier = "underKeyboard" // for the touch tests, which measure it against the keyboard
+        web.addSubview(self) // the page's view keeps it
+        let notices = NotificationCenter.default
+        notices.addObserver(self, selector: #selector(keysMoving(_:)), name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
+        notices.addObserver(self, selector: #selector(keysSettled(_:)), name: UIResponder.keyboardDidChangeFrameNotification, object: nil)
+        notices.addObserver(self, selector: #selector(keysLeft), name: UIResponder.keyboardDidHideNotification, object: nil)
+    }
+
+    required init?(coder: NSCoder) { return nil }
+
+    /// The keyboard is about to move: to where, how fast and along which curve is in the notice.
+    @objc private func keysMoving(_ notice: Notification) { follow(notice, moving: true) }
+
+    /// The keyboard has stopped: the piece is put where the keyboard is, in case it was not carried there.
+    @objc private func keysSettled(_ notice: Notification) { follow(notice, moving: false) }
+
+    /// The keyboard has gone, whoever sent it away.
+    @objc private func keysLeft() {
+        isHidden = true
+        if let web { frame = CGRect(x: 0, y: web.bounds.maxY, width: web.bounds.width, height: 0) }
+    }
+
+    private func follow(_ notice: Notification, moving: Bool) {
+        guard let web, let window = web.window, let info = notice.userInfo,
+              let end = (info[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue else { return }
+        // the notice speaks in the screen's coordinates
+        let keys: CGRect
+        if let scene = window.windowScene { keys = web.convert(end, from: scene.screen.coordinateSpace) } else { keys = web.convert(end, from: nil) }
+        let page = web.bounds
+        let part = page.intersection(keys)
+        // docked: a keyboard with keys (the strip a hardware keyboard leaves is not one) that lies across the
+        // page and ends at its bottom edge. What is plain then is the page's whole width, down to its end.
+        let tall = !part.isNull && part.height > 100
+        let across = part.width >= page.width * 0.8
+        let docked = tall && across && part.maxY >= page.maxY - 40
+        let bottom = CGRect(x: 0, y: page.maxY, width: page.width, height: 0)
+        let to = docked ? CGRect(x: 0, y: part.minY, width: page.width, height: page.maxY - part.minY) : bottom
+        if docked && isHidden {
+            web.bringSubviewToFront(self) // over anything the page's view has added since
+            frame = bottom
+            isHidden = false
+        }
+        guard !isHidden else { return }
+        guard moving else {
+            frame = to
+            if !docked { isHidden = true }
+            return
+        }
+        let seconds = (info[UIResponder.keyboardAnimationDurationUserInfoKey] as? NSNumber)?.doubleValue ?? 0.25
+        let curve = (info[UIResponder.keyboardAnimationCurveUserInfoKey] as? NSNumber)?.uintValue ?? 7
+        let options: UIView.AnimationOptions = [UIView.AnimationOptions(rawValue: curve << 16), .beginFromCurrentState]
+        UIView.animate(withDuration: seconds, delay: 0, options: options, animations: { self.frame = to }, completion: { done in
+            // (a move that was cut short by the next one leaves the piece to that one)
+            if done && self.frame.height < 1 { self.isHidden = true }
+        })
+    }
 }
 
 /// Serves the bundled screens at `dabbir://app/…`. A real origin (not `file://`) keeps the page's storage in one

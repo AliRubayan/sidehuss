@@ -57,8 +57,8 @@ final class KeyboardShots: XCTestCase {
         // one wheel, then another: the picker has to stay open between them
         let wheels = app.pickerWheels
         if wheels.count > 0 {
-            wheels.element(boundBy: 0).swipeUp(); pause(1.2); photo("k35-event-time-hour")
-            if wheels.count > 1 { wheels.element(boundBy: 1).swipeUp(); pause(1.2); photo("k36-event-time-minute") }
+            turn(wheels.element(boundBy: 0)); pause(1.2); photo("k35-event-time-hour")
+            if wheels.count > 1 { turn(wheels.element(boundBy: 1)); pause(1.2); photo("k36-event-time-minute") }
         } else { tree("event-time-picker") }
         away(); pause(1.5); photo("k37-event-time-done")
     }
@@ -225,6 +225,10 @@ final class KeyboardShots: XCTestCase {
                 await W(900);
               }
               note('setup is at step ' + obStep); await told('before the question');
+              // what the page hears of the press, so a pass with no question says which side did not answer
+              // (a touch only: the page presses the button itself once more when the phone has answered)
+              document.addEventListener('click', e => { if (e.isTrusted && e.target.closest && e.target.closest('#ob [data-ob=next]')) note('the last step was pressed'); }, true);
+              const ask0 = window.__phoneRemind.ask; window.__phoneRemind.ask = async () => { note('the page asked the phone to ask'); const r = await ask0(); note('the phone answered: ' + r); return r; };
               mark('#ob [data-ob=next]');
               // once the phone's question is answered the first day opens, and the page hands its week over
               (async () => {
@@ -245,6 +249,13 @@ final class KeyboardShots: XCTestCase {
         // the phone's own question, over the app
         let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         var allow = board.buttons.matching(NSPredicate(format: "label IN %@", ["Allow", "السماح", "سماح"])).firstMatch
+        // The page turns the button off the moment it is pressed, until the phone has answered. A button that is
+        // still on with no question in sight was not pressed: the touch did not land (seen once, on iOS 26, in
+        // nineteen passes). It is said, and the button is touched once more.
+        if !allow.waitForExistence(timeout: 6) && go.exists && go.isEnabled {
+            print("KB: the touch on the last step did not land (the button is still on, and the phone asked nothing): touched once more")
+            go.tap()
+        }
         if !allow.waitForExistence(timeout: 10) {
             // not the words expected: how the phone describes the question is kept, and its last button ("allow") is taken
             try? board.debugDescription.write(to: Self.out.appendingPathComponent("tree-notify-question.txt"), atomically: true, encoding: .utf8)
@@ -378,8 +389,6 @@ final class KeyboardShots: XCTestCase {
         words: on && a.getAttribute ? a.getAttribute('data-show') : null, sheet: Q('.sheet.on') ? ((Q('#sheetBody h3 span') || {}).textContent || '') : null,
         // the tab bar while the keyboard is up: "keys" is the page knowing about the keyboard, "tabs" is what the bar then is
         keys: document.documentElement.classList.contains('keys'), tabs: Q('nav.tabs') ? getComputedStyle(Q('nav.tabs')).visibility : null,
-        // what the keyboard covers gets a plain piece of the page's background (polish.js, 6): is it there, and from where
-        under: document.documentElement.classList.contains('under'), underTop: Q('#under') && Q('#under').offsetHeight ? Math.round(Q('#under').getBoundingClientRect().top) : null, seen: Math.round(vv.offsetTop + vv.height),
         lang: navigator.language, cal: Intl.DateTimeFormat().resolvedOptions().calendar });
       try { sessionStorage.setItem('kbDiary', JSON.stringify(diary)); } catch (e) {}
       post({ op: 'write', name: 'kb-NAME', text: JSON.stringify(diary) }); };
@@ -441,6 +450,18 @@ final class KeyboardShots: XCTestCase {
     /// A touch on an empty part of the screen, near the top: what a person does to put a picker away.
     private func away() { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.09)).tap() }
 
+    /// Turns a picker's wheel by a swipe. On iOS 27 the phone says a wheel inside its glass picker has nothing
+    /// visible to swipe on ("visible frame is empty") although it is on screen, and a swipe asked of the wheel
+    /// fails the test: there the same drag is made on the screen, at the place the wheel says it is.
+    private func turn(_ wheel: XCUIElement) {
+        if wheel.isHittable { wheel.swipeUp(); return }
+        let f = wheel.frame
+        guard f.width > 1, f.height > 1 else { print("KB: a wheel has no place on the screen to drag at"); return }
+        print("KB: a wheel could not be swiped by name, so the screen is dragged at \(Int(f.midX)), \(Int(f.midY))")
+        let from = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX, dy: f.midY))
+        from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -64)))
+    }
+
     /// Waits for the phone's file browser. The app has no bars of its own (it is one page), so a navigation bar,
     /// a tab bar or a search field over it is the browser's.
     private func filesUp() -> Bool {
@@ -471,8 +492,40 @@ final class KeyboardShots: XCTestCase {
         do { try shot.pngRepresentation.write(to: Self.out.appendingPathComponent(name + ".png")) } catch { print("KB: could not write \(name): \(error)") }
         let kept = XCTAttachment(screenshot: shot); kept.name = name; kept.lifetime = .keepAlways; add(kept)
         // the keyboard is only looked for while the app is in front (a photo of the home screen has none of ours)
-        print("KB: photo \(name), keyboard \(app.state != .runningForeground ? "not looked for" : app.keyboards.count > 0 ? "up" : "down")")
+        guard app.state == .runningForeground else { print("KB: photo \(name), keyboard not looked for"); return }
+        let keys = app.keyboards.firstMatch
+        let screen = app.frame.height // the app fills the screen; in points, as the frames below are
+        guard keys.exists else { print("KB: photo \(name), keyboard down\(underNote(name, keys: nil, screen: screen))"); return }
+        print("KB: photo \(name), keyboard up\(underNote(name, keys: keys.frame, screen: screen))")
     }
+
+    /// What the keyboard covers is plain (`UnderKeyboard` in WebAppView.swift): where that piece of background is
+    /// in this photo, beside where the keys start. One line per photo goes to `under.txt` for the pass to judge:
+    /// the name, the top of the keys (or "-" with no keyboard), the plain piece's top and bottom, the screen's height.
+    private func underNote(_ name: String, keys: CGRect?, screen: CGFloat) -> String {
+        let plain = app.descendants(matching: .any).matching(identifier: "underKeyboard").firstMatch
+        let f: CGRect? = plain.exists ? plain.frame : nil
+        let n = { (v: CGFloat?) -> String in v.map { String(Int($0.rounded())) } ?? "-" }
+        let line = [name, n(keys?.minY), n(f?.minY), n(f?.maxY), n(screen)].joined(separator: "\t") + "\n"
+        let file = Self.out.appendingPathComponent("under.txt")
+        if let h = try? FileHandle(forWritingTo: file) { _ = try? h.seekToEnd(); try? h.write(contentsOf: Data(line.utf8)); try? h.close() } else { try? line.write(to: file, atomically: true, encoding: .utf8) }
+        guard let keys else {
+            guard let f, f.height > 1 else { return "" }
+            return ", A PLAIN PIECE IS LEFT from \(Int(f.minY)) to \(Int(f.maxY))"
+        }
+        guard let f else {
+            // said once: how the phone lists the page's view, to see why the piece is not in its description
+            if !Self.saidMissing {
+                Self.saidMissing = true
+                let seen = app.debugDescription.components(separatedBy: "\n").filter { $0.contains("WebView") || $0.contains("underKeyboard") }.prefix(4)
+                let lines = seen.map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: " | ")
+                print("KB: the plain piece is not in the phone's description of the screen. The page's view there: \(lines)")
+            }
+            return ", nothing plain found under it"
+        }
+        return ", plain under it from \(Int(f.minY)) (the keys from \(Int(keys.minY)), the screen ends at \(Int(screen)))"
+    }
+    private static var saidMissing = false
 
     /// How the phone describes the screen, for when a field or a picker is not where the test looked.
     private func tree(_ name: String) {

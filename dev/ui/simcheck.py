@@ -194,7 +194,12 @@ def reminders_seen(rows):
     if not before: bad.append("the page never reached the last step of setup")
     elif before.get("real") is not True: bad.append("the test ran on the stand-in, not the phone's own reminders")
     elif before.get("state") != "ask": bad.append("before the question the phone already said %s" % before.get("state"))
-    if not after: bad.append("the first day did not open after the phone's question")
+    if not after:
+        # which side did not answer: the touch, the page, or the phone (the test's page notes each step)
+        pressed, asked = "the last step was pressed" in said, "the page asked the phone to ask" in said
+        answered = next((w[len("the phone answered: "):] for w in said if w.startswith("the phone answered: ")), None)
+        bad.append("the first day did not open: " + ("the touch on the last step never reached the page" if not pressed else "the page was pressed and did not ask the phone" if not asked
+            else "the phone was asked and never answered" if answered is None else "the phone answered %s and the page stayed on the last step" % answered) if before else "the first day did not open after the phone's question")
     else:
         if after.get("state") != "on": bad.append("after the answer the phone says %s, not on" % after.get("state"))
         if (after.get("count") or 0) < 10: bad.append("the phone holds %s reminders after the page handed its week over" % after.get("count"))
@@ -302,8 +307,7 @@ def keyboard(folder):
             # "slid" is how far the phone moved the page up for the keyboard; the strip under the clock should have come down by the same
             # "tab bar" is said only while the page knows the keyboard is up: it should then be hidden
             line = "  %-13s page shows %s of %s px, slid %s (strip %s), scrolled %s%s | field %s at %s..%s %s | holds %s%s%s%s%s" % (
-                r.get("why"), r.get("vvH"), r.get("docH") or r.get("innerH"), r.get("vvTop"), r.get("strip"), r.get("y"),
-                (", tab bar " + str(r.get("tabs")) + (", backing from %s (seen to %s)" % (r.get("underTop"), r.get("seen")) if r.get("under") else ", no backing" if "under" in r else "")) if r.get("keys") else (", BACKING LEFT ON" if r.get("under") else ""),
+                r.get("why"), r.get("vvH"), r.get("docH") or r.get("innerH"), r.get("vvTop"), r.get("strip"), r.get("y"), ", tab bar " + str(r.get("tabs")) if r.get("keys") else "",
                 r.get("field") or "-", r.get("top"), r.get("bottom"),
                 {True: "IN VIEW", False: "HIDDEN", None: ""}[r.get("inView")], json.dumps(r.get("value") or "", ensure_ascii=False),
                 " | picked " + r["sel"] if r.get("sel") else "",
@@ -311,13 +315,6 @@ def keyboard(folder):
                 " | key " + r["key"] if r.get("key") else "", " | sheet " + r["sheet"] if r.get("sheet") else "")
             if line[15:] != last: print("  %6.1fs%s" % (r.get("t", 0) / 1000.0, line))
             last = line[15:]
-        # the plain backing under the keyboard (polish.js, 6): there while a field has the keyboard, from the edge of what can be seen
-        typed = [r for r in rows if r.get("keys") and "under" in r and r.get("field") and r.get("why") in ("typed", "focus +2.5s")]
-        if typed:
-            off = [r for r in typed if not r.get("under")]; gaps = [abs(r["underTop"] - r["seen"]) for r in typed if r.get("under") and r.get("underTop") is not None]
-            left = [r for r in rows if r.get("under") and not r.get("keys") and str(r.get("why")).startswith("blur +")]
-            print("  the keyboard's backing: there in %d of %d moments with the keyboard up%s%s" % (len(typed) - len(off), len(typed),
-                ", at most %d px from the edge of what can be seen" % max(gaps) if gaps else "", ", LEFT ON %d time(s) after the keyboard had gone" % len(left) if left else ", and gone with the keyboard"))
         if f == "kb-notify.txt": reminders_seen(rows)
         if f == "kb-signin.txt": signin_seen(rows)
         if f == "kb-plans.txt": plans_seen(rows)
@@ -325,12 +322,45 @@ def keyboard(folder):
             try: restore = json.loads(open(os.path.join(folder, "kb-restore.txt"), encoding="utf8").read())
             except Exception: restore = []
             files_picked(rows, restore)
+    under_seen(os.path.join(folder, "under.txt"))
     # a field the test could not find: how the phone described the screen's text fields
     for f in sorted(x for x in os.listdir(folder) if x.startswith("tree-") and x.endswith(".txt")) if os.path.isdir(folder) else []:
         if "files" in f: files_seen(os.path.join(folder, f)); continue
         lines = [l.strip() for l in open(os.path.join(folder, f), encoding="utf8", errors="replace") if any(k in l for k in ("TextField", "SearchField", "kbtarget", "kbnext", "Picker", "Key,", "Activity", "Sheet") + (("Alert", "Button", "Notification", "StaticText") if "notify" in f or "signin" in f or "plans" in f else ()))]
         print("%s: %d lines about fields, pickers, keys and sheets" % (f, len(lines)))
         for l in lines[:14]: print("    " + l[:220])
+
+def under_seen(path):
+    """What the keyboard covers is plain (UnderKeyboard in WebAppView.swift): a piece of the app's background from the
+    keyboard's top edge to the bottom of the screen, so the glass keyboard of iOS 26 shows nothing of the page.
+    The touch tests note, for every photo, where the keys start and where that piece is (under.txt: name, top of
+    the keys or "-", the piece's top and bottom, the screen's height). With the keyboard up the piece must start
+    at the keys or above them (the bar over the keys is part of the keyboard, at most 90 points) and reach the
+    bottom of the screen; with the keyboard down it must have no height (the phone may then not list it at all).
+    A piece left over the page after the keyboard has gone is the one thing here that stops the upload to the
+    test link (under-left.txt, read by preview.yml): it would cover the lower part of every screen."""
+    if not os.path.exists(path): return
+    rows = [l.rstrip("\n").split("\t") for l in open(path, encoding="utf8") if l.strip()]
+    num = lambda v: int(v) if v not in ("-", "") else None
+    up, bad, tops, left = 0, [], [], []
+    for r in rows:
+        if len(r) < 5: continue
+        name, keys, top, bottom, screen = r[0], num(r[1]), num(r[2]), num(r[3]), num(r[4])
+        if keys is None:   # (a piece with no height may not be listed by the phone at all)
+            if top is not None and bottom is not None and bottom - top > 1: left.append("%s: no keyboard, but the piece is still there (%d to %d)" % (name, top, bottom))
+            continue
+        if top is None: bad.append("%s: nothing plain was found under the keyboard" % name); continue
+        up += 1; tops.append(keys - top)
+        if top > keys + 1: bad.append("%s: the piece starts at %d, below the top of the keys (%d)" % (name, top, keys))
+        elif keys - top > 90: bad.append("%s: the piece starts at %d, %d points above the keys (%d)" % (name, top, keys - top, keys))
+        elif screen and bottom < screen - 1: bad.append("%s: the piece ends at %d, above the bottom of the screen (%d)" % (name, bottom, screen))
+    if left: open(os.path.join(os.path.dirname(path), "under-left.txt"), "w", encoding="utf8").write("\n".join(left) + "\n")
+    bad = left + bad
+    line = ("Under the keyboard: FAILED: " + "; ".join(bad[:8])) if bad else (
+        "Under the keyboard passed: in %d photos with the keyboard up the page is covered from the keyboard's top edge to the bottom of the screen (the plain piece starts %s), and in %d photos without a keyboard nothing is covered." % (
+            up, "at the top of the keys" if max(tops) <= 1 else "%s points above the keys, where the bar over them is" % ("%d to %d" % (min(tops), max(tops)) if min(tops) != max(tops) else str(tops[0])), len(rows) - up)) if up else "Under the keyboard: no photo had a keyboard up."
+    print(line)
+    if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n" + line + "\n")
 
 def files_seen(path):
     """The phone's file browser over the app, as the phone describes it: everything that is not the app's own page

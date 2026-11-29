@@ -191,6 +191,12 @@ jobs:
       - name: Upload to Appetize
         if: env.TOKEN != '' && matrix.upload
         run: |
+          # One thing the touch tests see does decide the upload: a plain piece of the app's background left over the
+          # page after the keyboard has gone (UnderKeyboard in WebAppView.swift) would cover the lower part of every screen.
+          if [ -s "$RUNNER_TEMP/shots/under-left.txt" ]; then
+            echo "Not uploaded, the test link keeps the build before this one: $(head -3 "$RUNNER_TEMP/shots/under-left.txt" | tr '\n' ' ')" | tee -a $GITHUB_STEP_SUMMARY
+            exit 1
+          fi
           URL=https://api.appetize.io/v1/apps${APP_KEY:+/$APP_KEY}
           R=$(curl -sS -X POST "$URL" -H "X-API-KEY: $TOKEN" -F "file=@$RUNNER_TEMP/Dabbir.zip" -F "platform=ios" -F "note=${GITHUB_REF_NAME} ${GITHUB_SHA::7}")
           KEY=$(echo "$R" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("publicKey",""))')
