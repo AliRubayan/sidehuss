@@ -296,20 +296,29 @@ final class KeyboardShots: XCTestCase {
         pause(0.8); photo("k88-health-switches-on")
         // "allow" as iOS 18 and 26 draw the sheet. iOS 27's says "continue" once a switch is on, then asks how much
         // to share (the last 30 days, or everything) and keeps its "allow" off until one is chosen. The last 30 days
-        // is the smaller share, and more than the app reads.
-        let goWords = allowWords + ["متابعة", "Continue"]
-        let lessWords = NSPredicate(format: "label CONTAINS %@ OR label CONTAINS[c] %@", "٣٠ يوم", "30 day")
-        var pressed = 0, chose = false
-        for _ in 0..<5 {
+        // is the smaller share, and more than the app reads. That choice is looked for only after a "continue" was
+        // pressed, by its number and the word beside it apart (the phone may keep the two together with a space
+        // that does not break), and for a while: the second step slides in after the press.
+        let goWords = allowWords + ["متابعة", "Continue"], onWords = ["متابعة", "Continue"]
+        let lessWords = NSPredicate(format: "(label CONTAINS %@ AND label CONTAINS %@) OR (label CONTAINS %@ AND label CONTAINS[c] %@)", "٣٠", "يوم", "30", "day")
+        var pressed = 0, continued = false, chose = false
+        let end = Date().addingTimeInterval(30)
+        while Date() < end && pressed < 4 {
             if element("kblinked").exists { break }
-            if !chose, let less = host.descendants(matching: .any).matching(lessWords).allElementsBoundByIndex.first(where: { $0.exists && $0.isHittable }) {
+            if continued, !chose, let less = host.descendants(matching: .any).matching(lessWords).allElementsBoundByIndex.first(where: { $0.exists && $0.isHittable }) {
                 print("KB: chose \"\(less.label.prefix(60))\" on the Health sheet")
                 less.tap(); chose = true; pause(0.8); photo("k88a-health-how-much")
             }
-            let next = host.buttons.matching(NSPredicate(format: "label IN %@", goWords)).allElementsBoundByIndex.first(where: { $0.exists && $0.isEnabled && $0.isHittable })
-            guard let go = next else { break }
-            print("KB: pressed \"\(go.label)\" on the Health sheet")
-            go.tap(); pressed += 1; pause(1.5)
+            if let go = host.buttons.matching(NSPredicate(format: "label IN %@", goWords)).allElementsBoundByIndex.first(where: { $0.exists && $0.isEnabled && $0.isHittable }) {
+                print("KB: pressed \"\(go.label)\" on the Health sheet")
+                if onWords.contains(go.label) { continued = true }
+                go.tap(); pressed += 1; pause(1.5)
+            } else { pause(0.7) }
+        }
+        if continued && !chose {
+            // how the phone describes that step is kept, for the words of its two choices
+            print("KB: the Health sheet asked how much to share, and no choice with 30 days in it was found in reach")
+            try? host.debugDescription.write(to: Self.out.appendingPathComponent("tree-health-how-much.txt"), atomically: true, encoding: .utf8)
         }
         if pressed == 0 { print("KB: the Health sheet's \"allow\" could not be pressed: no button with one of its names is there, on and in reach") }
         // the page says the link is on, and marks the steps tile
