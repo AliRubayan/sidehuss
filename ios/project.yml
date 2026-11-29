@@ -3,7 +3,7 @@ name: Dabbir
 options:
   bundleIdPrefix: com.dabbir
   deploymentTarget:
-    iOS: "17.0"
+    iOS: "18.0" # the oldest system every pass runs the app on (preview.yml); every iPhone that runs iOS 17 runs 18
   developmentLanguage: ar
 targets:
   Dabbir:

@@ -493,18 +493,23 @@ final class KeyboardShots: XCTestCase {
         let kept = XCTAttachment(screenshot: shot); kept.name = name; kept.lifetime = .keepAlways; add(kept)
         // the keyboard is only looked for while the app is in front (a photo of the home screen has none of ours)
         guard app.state == .runningForeground else { print("KB: photo \(name), keyboard not looked for"); return }
-        let keys = app.keyboards.firstMatch
-        let screen = app.frame.height // the app fills the screen; in points, as the frames below are
-        guard keys.exists else { print("KB: photo \(name), keyboard down\(underNote(name, keys: nil, screen: screen))"); return }
-        print("KB: photo \(name), keyboard up\(underNote(name, keys: keys.frame, screen: screen))")
+        // One look at the screen as the phone describes it serves for both the keys and the plain piece under them.
+        // (Asking for each by name looks five times, and a slow machine then spends minutes of a pass on it.)
+        guard let all = try? app.snapshot() else { print("KB: photo \(name), keyboard not looked for (the phone gave no description of the screen)"); return }
+        var keys: CGRect?, plain: CGRect?
+        var rest: [XCUIElementSnapshot] = [all]
+        while let one = rest.popLast() {
+            if one.elementType == .keyboard { if keys == nil { keys = one.frame }; continue }
+            if one.identifier == "underKeyboard" { plain = one.frame; continue }
+            rest.append(contentsOf: one.children.reversed())
+        }
+        print("KB: photo \(name), keyboard \(keys == nil ? "down" : "up")\(underNote(name, keys: keys, plain: plain, screen: all.frame.height))")
     }
 
     /// What the keyboard covers is plain (`UnderKeyboard` in WebAppView.swift): where that piece of background is
     /// in this photo, beside where the keys start. One line per photo goes to `under.txt` for the pass to judge:
     /// the name, the top of the keys (or "-" with no keyboard), the plain piece's top and bottom, the screen's height.
-    private func underNote(_ name: String, keys: CGRect?, screen: CGFloat) -> String {
-        let plain = app.descendants(matching: .any).matching(identifier: "underKeyboard").firstMatch
-        let f: CGRect? = plain.exists ? plain.frame : nil
+    private func underNote(_ name: String, keys: CGRect?, plain f: CGRect?, screen: CGFloat) -> String {
         let n = { (v: CGFloat?) -> String in v.map { String(Int($0.rounded())) } ?? "-" }
         let line = [name, n(keys?.minY), n(f?.minY), n(f?.maxY), n(screen)].joined(separator: "\t") + "\n"
         let file = Self.out.appendingPathComponent("under.txt")
@@ -513,19 +518,9 @@ final class KeyboardShots: XCTestCase {
             guard let f, f.height > 1 else { return "" }
             return ", A PLAIN PIECE IS LEFT from \(Int(f.minY)) to \(Int(f.maxY))"
         }
-        guard let f else {
-            // said once: how the phone lists the page's view, to see why the piece is not in its description
-            if !Self.saidMissing {
-                Self.saidMissing = true
-                let seen = app.debugDescription.components(separatedBy: "\n").filter { $0.contains("WebView") || $0.contains("underKeyboard") }.prefix(4)
-                let lines = seen.map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: " | ")
-                print("KB: the plain piece is not in the phone's description of the screen. The page's view there: \(lines)")
-            }
-            return ", nothing plain found under it"
-        }
+        guard let f else { return ", nothing plain found under it" }
         return ", plain under it from \(Int(f.minY)) (the keys from \(Int(keys.minY)), the screen ends at \(Int(screen)))"
     }
-    private static var saidMissing = false
 
     /// How the phone describes the screen, for when a field or a picker is not where the test looked.
     private func tree(_ name: String) {

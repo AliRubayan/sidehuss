@@ -67,7 +67,7 @@ jobs:
           must "the processor it is built for" "$(lipo -archs "$APP/Dabbir")" arm64
           must "test mode (DabbirDemo)" "$(P DabbirDemo)" NO
           must "the app's id" "$(P CFBundleIdentifier)" com.dabbir.app
-          must "the oldest iOS it opens on" "$(P MinimumOSVersion)" 17.0
+          must "the oldest iOS it opens on" "$(P MinimumOSVersion)" 18.0
           must "the answer to Apple's encryption question" "$(P ITSAppUsesNonExemptEncryption)" false
           # Apple has refused uploads made with an Xcode older than 26 since 28 April 2026 (dev/ui/xcode.sh picks it)
           [ "$(P DTXcode)" -ge 2600 ] || { echo "the iPhone archive was made with Xcode $(P DTXcode): Apple accepts 26 or later"; exit 1; }

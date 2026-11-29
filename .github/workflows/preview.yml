@@ -30,7 +30,9 @@ jobs:
           - { system: "26", xcode: "26", os: macos-15, upload: false, pad: true }
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ !matrix.upload }}
-    timeout-minutes: 36
+    # GitHub's machine for Xcode 27 is at times half as fast as the others (the twentieth pass: 16 minutes for the
+    # walk against 9 the pass before, and its touch tests then ran into the limit), so that phone gets longer
+    timeout-minutes: ${{ matrix.system == '27' && 55 || 36 }}
     env:
       TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
       APP_KEY: ${{ vars.APPETIZE_APP_KEY || 'pwl26ktyhkyp7lvssd5m4hcixe' }}  # public app key, keeps one link
@@ -99,11 +101,11 @@ jobs:
       - name: Keyboard and picker photos (a real touch on each kind of field)
         if: env.TOKEN != '' && !cancelled() && !matrix.pad
         continue-on-error: true   # these photos are for a person to look at; they do not decide the upload
-        timeout-minutes: ${{ matrix.system == '27' && 22 || 15 }}
+        timeout-minutes: ${{ matrix.system == '27' && 28 || 15 }}
         run: |
           # the walk above presses buttons from inside the page, which cannot open a keyboard. This touches the
           # fields as a finger does (ios/DabbirUITests), on the data the walk left, and photographs each screen.
-          # Each test is said as it starts and ends, so a pass that runs out of time still shows where it was
+          # Each test is said as it starts and ends, with its own notes and why it failed, so a pass that runs out of time still shows where it was
           # (on the first pass with Xcode 27 this step ran out of its 14 minutes and left no word), and a test
           # that hangs is stopped after two and a half minutes so the others still run.
           # The tests write their photos to /tmp/dabbir-kb, which is the screenshots' folder itself: what was
@@ -117,7 +119,7 @@ jobs:
           (cd ios && xcodebuild test -project Dabbir.xcodeproj -scheme Dabbir -configuration Debug -sdk iphonesimulator \
             -destination "id=$UDID" -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/kb.xcresult" \
             -test-timeouts-enabled YES -default-test-execution-time-allowance 150 -maximum-test-execution-time-allowance 150 \
-            ONLY_ACTIVE_ARCH=NO DABBIR_DEMO=YES 2>&1) | tee "$RUNNER_TEMP/kb-test.log" | grep --line-buffered -E "^Test (Case|Suite) .*(started|passed|failed)|Testing started|^\*\* |BUILD (SUCCEEDED|FAILED)|xcodebuild: error" | sed -l 's/^/  now: /'
+            ONLY_ACTIVE_ARCH=NO DABBIR_DEMO=YES 2>&1) | tee "$RUNNER_TEMP/kb-test.log" | grep --line-buffered -E "^Test (Case|Suite) .*(started|passed|failed)|Testing started|^\*\* |BUILD (SUCCEEDED|FAILED)|xcodebuild: error|: error: |KB: " | sed -l 's/^/  now: /'
           CODE=${PIPESTATUS[0]}
           echo "touch test finished with exit code $CODE"
           grep -E "error:|Test Case|TEST (SUCCEEDED|FAILED)|KB:|XCTFail|Testing failed|BUILD" "$RUNNER_TEMP/kb-test.log" | sort -u | tail -80

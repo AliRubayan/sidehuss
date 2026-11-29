@@ -1,6 +1,6 @@
 # دبّر (Dabbir), iPhone app
 
-iOS 17+, Arabic and right-to-left. The app's screens are the approved prototype, the same files the artifact shows.
+iOS 18+, Arabic and right-to-left. The app's screens are the approved prototype, the same files the artifact shows. (iOS 18 is the oldest system every pass runs the app on, so it is the oldest the app says it opens on; it was 17 before, which no pass had ever tried, and every iPhone that runs iOS 17 also runs 18.)
 
 - `Dabbir/Web/` the screens, built from the repo's sources. Do not edit by hand. Rebuild from the repo root:
   ```

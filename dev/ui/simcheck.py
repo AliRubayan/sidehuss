@@ -335,8 +335,10 @@ def under_seen(path):
     keyboard's top edge to the bottom of the screen, so the glass keyboard of iOS 26 shows nothing of the page.
     The touch tests note, for every photo, where the keys start and where that piece is (under.txt: name, top of
     the keys or "-", the piece's top and bottom, the screen's height). With the keyboard up the piece must start
-    at the keys or above them (the bar over the keys is part of the keyboard, at most 90 points) and reach the
-    bottom of the screen; with the keyboard down it must have no height (the phone may then not list it at all).
+    at the keys or above them and reach the bottom of the screen. Above them, because the bar over the keys and
+    the row of suggestions are part of the keyboard but not of what the test calls its keys: together 89 points
+    on iOS 18 and 112 on iOS 26, so up to 140 is taken as the keyboard's own. With the keyboard down the piece
+    must have no height (the phone may then not list it at all).
     A piece left over the page after the keyboard has gone is the one thing here that stops the upload to the
     test link (under-left.txt, read by preview.yml): it would cover the lower part of every screen."""
     if not os.path.exists(path): return
@@ -352,13 +354,13 @@ def under_seen(path):
         if top is None: bad.append("%s: nothing plain was found under the keyboard" % name); continue
         up += 1; tops.append(keys - top)
         if top > keys + 1: bad.append("%s: the piece starts at %d, below the top of the keys (%d)" % (name, top, keys))
-        elif keys - top > 90: bad.append("%s: the piece starts at %d, %d points above the keys (%d)" % (name, top, keys - top, keys))
+        elif keys - top > 140: bad.append("%s: the piece starts at %d, %d points above the keys (%d)" % (name, top, keys - top, keys))
         elif screen and bottom < screen - 1: bad.append("%s: the piece ends at %d, above the bottom of the screen (%d)" % (name, bottom, screen))
     if left: open(os.path.join(os.path.dirname(path), "under-left.txt"), "w", encoding="utf8").write("\n".join(left) + "\n")
     bad = left + bad
     line = ("Under the keyboard: FAILED: " + "; ".join(bad[:8])) if bad else (
         "Under the keyboard passed: in %d photos with the keyboard up the page is covered from the keyboard's top edge to the bottom of the screen (the plain piece starts %s), and in %d photos without a keyboard nothing is covered." % (
-            up, "at the top of the keys" if max(tops) <= 1 else "%s points above the keys, where the bar over them is" % ("%d to %d" % (min(tops), max(tops)) if min(tops) != max(tops) else str(tops[0])), len(rows) - up)) if up else "Under the keyboard: no photo had a keyboard up."
+            up, "at the top of the keys" if max(tops) <= 1 else "%s points above the keys, where the bar and the suggestions over them are" % ("%d to %d" % (min(tops), max(tops)) if min(tops) != max(tops) else str(tops[0])), len(rows) - up)) if up else "Under the keyboard: no photo had a keyboard up."
     print(line)
     if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n" + line + "\n")
 
