@@ -204,6 +204,11 @@ rep('const q=$("#sanadIn").value.trim(); if(q) ask(q); };', 'const i=$("#sanadIn
 # codes are not words: no autocorrect, no spelling marks
 rep('<input id="jCode" placeholder="RTN-XXXX"', '<input id="jCode" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="RTN-XXXX"')
 rep('<input id="tgCode" placeholder="NKH-XXXX"', '<input id="tgCode" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="NKH-XXXX"')
+# nor are names: an exercise that is looked up or added, and the person's own name. The phone put a red dotted
+# line under «سكوات» in the exercise search, and would have "corrected" a name as it was typed.
+rep('<input id="swQ" type="search" ', '<input id="swQ" type="search" autocorrect="off" spellcheck="false" ')
+rep('<input id="swNew" ', '<input id="swNew" autocorrect="off" spellcheck="false" ')
+rep('<input type="text" id="obName" class="oname" ', '<input type="text" id="obName" class="oname" autocorrect="off" spellcheck="false" ')
 
 # 8. دبّر's own layer, after the app's script
 i = s.rindex('</body>')

@@ -1781,12 +1781,12 @@ function openSwap(ex){
         <button type="button" class="opt" data-scope="day"><span class="oi">١</span><span><b>اليوم بس</b><span>المرة الجاية يرجع ${esc(it.orig)}</span></span></button>
         <button type="button" class="opt" data-scope="always"><span class="oi">∞</span><span><b>كل مرة</b><span>يصير جزء من «${esc(session)}» لين تغيّره</span></span></button>`; return; }
     $("#sheetBody").innerHTML=`<h3><span>غيّر التمرين</span><button type="button" data-close>إلغاء</button></h3>
-      <div class="swsearch"><input id="swQ" type="search" placeholder="دوّر تمرين أو جهاز…" value="${esc(q)}" autocomplete="off" aria-label="بحث"></div>
+      <div class="swsearch"><input id="swQ" type="search" autocorrect="off" spellcheck="false" placeholder="دوّر تمرين أو جهاز…" value="${esc(q)}" autocomplete="off" aria-label="بحث"></div>
       <div class="chiprow sc">${["الكل",...new Set(allEx().map(x=>x.m))].map(m=>`<button type="button" class="chip ${mus===m?"on":""}" data-mus="${m}">${m}</button>`).join("")}</div>
       <div class="chiprow sc">${["الكل",...EQUIP].map(e2=>`<button type="button" class="chip ${eq===e2?"on":""}" data-eq="${e2}">${e2==="الكل"?"كل الأدوات":e2}</button>`).join("")}</div>
       <div class="group" id="swList">${rows()}</div>
       <div class="cgh">ما لقيته؟ أضفه بنفسك</div>
-      <form class="food" id="swAdd" style="margin:0 0 6px"><input id="swNew" placeholder="اسم التمرين أو الجهاز" autocomplete="off" aria-label="تمرين جديد"><button class="tap primary" type="submit">أضف</button></form>
+      <form class="food" id="swAdd" style="margin:0 0 6px"><input id="swNew" autocorrect="off" spellcheck="false" placeholder="اسم التمرين أو الجهاز" autocomplete="off" aria-label="تمرين جديد"><button class="tap primary" type="submit">أضف</button></form>
       <p class="hint">ينحفظ تحت «${mus==="الكل"?(muscleOf(it.orig)||"أخرى"):mus}».</p>`;
     const inp=$("#swQ"); inp.oninput=()=>{ q=inp.value.trim(); drawList(); };
   };
@@ -3282,7 +3282,7 @@ function drawOb(){
       ${any?`<div class="ologin">${loginButtons()}<p class="ohint" style="text-align:center">بياناتك تنحفظ في حسابك وترجع لك لو غيّرت جوالك.</p></div>`:""}${ME?`<p class="ohint" style="text-align:center">دخلت بحساب Apple ✓</p>`:""}</div>`;
     cta="ابدأ"; ok=!!ME; }
   if(obStep===1){ body=`<h2>عرّفنا عليك</h2>
-      <input type="text" id="obName" class="oname" placeholder="اسمك" value="${esc(p.name)}" aria-label="الاسم" autocomplete="given-name">
+      <input type="text" id="obName" class="oname" autocorrect="off" spellcheck="false" placeholder="اسمك" value="${esc(p.name)}" aria-label="الاسم" autocomplete="given-name">
       <div class="orow2">${pickTile("data-sex","m",(p.sex||"m")==="m","ذكر")}${pickTile("data-sex","f",p.sex==="f","أنثى")}</div>
       <div class="otiles3">${tile("age","العمر")}${tile("height","الطول")}${tile("weight","الوزن")}</div>
       <div class="olab">مستواك في النادي</div>
