@@ -4,6 +4,7 @@
 #   npx esbuild@0.24.0 app/entry.js --bundle --format=iife --global-name=DabbirAPI --outfile=ios/Dabbir/Web/api.js   (the server's code, for the page)
 #   python3 app/build.py public/index.html ios/Dabbir/Web
 # The second argument is the folder to write to. Fonts, icons and lib/ (pdf.js, Chart.js) already live there.
+# For the artifact: copy ios/Dabbir/Web to another folder and run the same line on it with CHART_CDN=1.
 import re, os, sys, shutil
 src = open(sys.argv[1], encoding="utf8").read()
 s = src
@@ -20,8 +21,11 @@ def rep(old, new, count=1):
 s = re.sub(r'(?<![؀-ۿ])روتين(?![؀-ۿ])', 'دبّر', s)
 
 # 2. the server runs inside the page (shim.js + api.js)
-rep('<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>',
-    '<script src="lib/chart.umd.min.js"></script>\n<script src="api.js"></script>\n<script src="shim.js"></script><script src="motion.js"></script><script src="reminders.js"></script>')
+# Chart.js: the iPhone app carries its own copy (it has to draw with no network). The artifact keeps loading it
+# from the CDN, as the web app does (CHART_CDN=1), so the artifact holds only files that are written here.
+CHART = '<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>'
+CHART_CDN = bool(os.environ.get("CHART_CDN"))
+rep(CHART, (CHART if CHART_CDN else '<script src="lib/chart.umd.min.js"></script>') + '\n<script src="api.js"></script>\n<script src="shim.js"></script><script src="motion.js"></script><script src="reminders.js"></script>')
 rep('const KEY=new URLSearchParams(location.search).has("demo")?"routine.demo.v3":"routine.v1"; const IS_DEMO=KEY==="routine.demo.v3";',
     'const KEY="dabbir.proto.v1"; const IS_DEMO=true;')
 rep('await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");', 'await loadScript("lib/pdf.min.js");')
@@ -204,6 +208,6 @@ os.makedirs(OUT, exist_ok=True)
 open(os.path.join(OUT, 'index.html'), 'w', encoding="utf8").write(s)
 for f in ['shim.js', 'proto.js', 'motion.js', 'reminders.js', 'polish.js']:
     shutil.copyfile(os.path.join(D, f), os.path.join(OUT, f))
-missing = [f for f in ['api.js', 'lib/chart.umd.min.js', 'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'fonts/readex-pro-arabic-400-normal.woff2', 'icons/icon-192.png'] if not os.path.exists(os.path.join(OUT, f))]
+missing = [f for f in ['api.js', 'lib/chart.umd.min.js', 'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'fonts/readex-pro-arabic-400-normal.woff2', 'icons/icon-192.png'] if not os.path.exists(os.path.join(OUT, f)) and not (CHART_CDN and 'chart' in f)]
 if missing: raise SystemExit("missing in " + OUT + ": " + ", ".join(missing))
 print("ok", len(src), "->", len(s), "in", OUT)
