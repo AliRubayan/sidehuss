@@ -414,10 +414,14 @@ rep('return fail(window.__APP?"قراءة صورة الكشف جاية في تح
 # this line makes the web view refuse them, so no line of the page (the barcode's lookup, a script from a CDN)
 # can call out. The artifact is a page in a browser that loads Chart.js from its CDN, so it gets no such line.
 # The PDF reader would try `new Function` to see if it may (for drawing fonts, which reading a statement's text
-# never does); told not to, it asks for nothing the rule refuses.
+# never does); told not to (here and in proto.js, section 6), it asks for nothing the rule refuses.
+# It reads in a worker of its own. Where the page's address is not one it knows as an origin (a web view's own
+# scheme can be such a one), it starts that worker from a few lines it writes itself (a blob) that load
+# lib/pdf.worker.min.js, so the rule lets a worker start from the app's files or from a blob. Such a worker is
+# under this same rule: it can load the app's files and nothing else.
 rep('pdfjsLib.getDocument({data:await file.arrayBuffer()})', 'pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false})')
 if not CHART_CDN:
-    rep('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src \'self\' dabbir: data: blob:; script-src \'self\' dabbir: \'unsafe-inline\'; style-src \'self\' dabbir: \'unsafe-inline\'; object-src \'none\'; frame-src \'none\'">')
+    rep('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src \'self\' dabbir: data: blob:; script-src \'self\' dabbir: \'unsafe-inline\'; style-src \'self\' dabbir: \'unsafe-inline\'; worker-src \'self\' dabbir: blob:; object-src \'none\'; frame-src \'none\'">')
 
 # 8. دبّر's own layer, after the app's script
 i = s.rindex('</body>')

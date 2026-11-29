@@ -131,6 +131,72 @@ final class KeyboardShots: XCTestCase {
         copy.tap(); pause(1.2); photo("k75-copy-said") // "نسخنا الرابط" when the phone's clipboard took it
     }
 
+    /// The phone's own file browser, which the page asks for in two places: a bank statement to read, and a backup
+    /// to bring back. A person's own app takes a statement as a PDF or a CSV only (build.py, section 23), so the
+    /// phone should open its files at once, with no question about the camera or the photo library first. Then a
+    /// statement is picked the way a person picks one (dev/ui/statement.pdf, which preview.yml puts in the
+    /// simulator's Files), and the page has to show what it read. Changes the example data's money; the tests
+    /// after this one start from nothing.
+    func test7PickFile() {
+        let statement = open("files", Self.toToday + """
+            const f = Q('#stFile'); f.accept = '.csv,text/csv,application/pdf'; // what a person's own app asks the phone for
+            f.addEventListener('click', () => note('the phone was asked for a file of: ' + f.accept));
+            f.addEventListener('cancel', () => note('the phone gave no file'));
+            f.addEventListener('change', () => { note('the phone gave a file: ' + (f.files[0] ? f.files[0].name + ', ' + f.files[0].size + ' bytes' : 'none'));
+              setTimeout(() => note('then: ' + (A.finance ? A.finance.accounts.map(a => a.bank + ' ' + a.txs.map(x => x.amount).join(' ')).join(' | ') : 'no account') + ' | ' + ((Q('#mBody') || {}).innerText || '').replace(/\\s+/g, ' ').slice(0, 90)), 6000); });
+            A.finance = null; location.hash = '#money'; await W(1000);
+            note('the money tab ' + (Q('#mBody #upSt') ? 'asks for a statement' : 'has no button for a statement: ' + ((Q('#mBody') || {}).innerText || '').replace(/\\s+/g, ' ').slice(0, 80)));
+            mark('#mBody #upSt');
+            """)
+        guard found(statement, "files") else { return }
+        photo("k76-statement-before")
+        statement.tap()
+        let up = filesUp()
+        pause(1.5); photo("k77-statement-files")
+        tree("files-statement") // how the phone describes its browser, kept every time: its words differ from system to system
+        // the statement, wherever the browser shows it: among the recent files, or under "On My iPhone"
+        let wanted = NSPredicate(format: "label CONTAINS[c] %@", "statement")
+        var file = app.descendants(matching: .any).matching(wanted).firstMatch
+        if up && !file.waitForExistence(timeout: 4) {
+            let browse = app.buttons.matching(NSPredicate(format: "label IN %@", ["Browse", "تصفح", "استعراض", "تصفّح"])).firstMatch
+            if browse.exists { browse.tap(); pause(1.5) } else if app.tabBars.buttons.count > 1 { app.tabBars.buttons.element(boundBy: app.tabBars.buttons.count - 1).tap(); pause(1.5) }
+            photo("k77a-statement-browse")
+            file = app.descendants(matching: .any).matching(wanted).firstMatch
+            if !file.waitForExistence(timeout: 3) {
+                // "On My iPhone", in whatever words the phone's language has for it
+                let onPhone = NSPredicate(format: "label CONTAINS %@", "iPhone")
+                if let phone = [app.cells.matching(onPhone).firstMatch, app.buttons.matching(onPhone).firstMatch, app.staticTexts.matching(onPhone).firstMatch].first(where: { $0.exists }) {
+                    phone.tap(); pause(1.5); photo("k77b-statement-on-the-phone")
+                }
+                file = app.descendants(matching: .any).matching(wanted).firstMatch
+            }
+        }
+        if up && file.waitForExistence(timeout: 3) {
+            file.tap(); pause(1.0)
+            // some browsers pick on the touch; others want "Open"
+            let openIt = app.buttons.matching(NSPredicate(format: "label IN %@", ["Open", "فتح"])).firstMatch
+            if openIt.exists { openIt.tap() }
+            pause(7); photo("k78-statement-read") // the money tab, with the three lines the page read
+        } else {
+            print("KB: the statement was not found in the phone's files")
+            tree("files-browse")
+            closeFiles(); pause(2); photo("k78-statement-closed") // nothing picked: the page is as it was
+        }
+
+        let restore = open("restore", Self.toToday + """
+            const f = Q('#restoreFile');
+            f.addEventListener('click', () => note('the phone was asked for a file of: ' + f.accept));
+            f.addEventListener('cancel', () => note('the phone gave no file'));
+            openProfile(); await W(1000); Q('#restore').scrollIntoView({ block: 'center' }); await W(500); mark('#restore');
+            """)
+        guard found(restore, "restore") else { return }
+        restore.tap()
+        let again = filesUp()
+        pause(1.5); photo("k79-restore-files")
+        if !again { tree("files-restore") }
+        closeFiles(); pause(2); photo("k79a-restore-closed")
+    }
+
     /// Reminders, with the phone's real question and its real list (`-dabbirNotify real`; a scripted walk only has a
     /// stand-in for them). The last step of setup is pressed by touch: the phone asks, the answer is "allow", and
     /// the page hands over its week. Then the page asks for one more reminder a few seconds ahead, the app is left,
@@ -368,6 +434,24 @@ final class KeyboardShots: XCTestCase {
 
     /// A touch on an empty part of the screen, near the top: what a person does to put a picker away.
     private func away() { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.09)).tap() }
+
+    /// Waits for the phone's file browser. The app has no bars of its own (it is one page), so a navigation bar,
+    /// a tab bar or a search field over it is the browser's.
+    private func filesUp() -> Bool {
+        for _ in 0..<24 {
+            if app.navigationBars.count > 0 || app.tabBars.count > 0 || app.searchFields.count > 0 { return true }
+            pause(0.5)
+        }
+        print("KB: the phone's file browser did not come up")
+        return false
+    }
+
+    /// Puts the file browser away without picking: its own "cancel", or the sheet pulled down.
+    private func closeFiles() {
+        let cancel = app.buttons.matching(NSPredicate(format: "label IN %@ OR identifier IN %@", ["Cancel", "إلغاء", "Close", "إغلاق", "Done", "تم"], ["Cancel", "Close", "close"])).firstMatch
+        if cancel.exists { cancel.tap(); return }
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.96)))
+    }
 
     private func pause(_ seconds: TimeInterval) { Thread.sleep(forTimeInterval: seconds) }
 

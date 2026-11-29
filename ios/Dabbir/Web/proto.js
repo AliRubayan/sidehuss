@@ -203,9 +203,10 @@ smartSubmit = async function (raw) {
 };
 
 /* ---------- 6. PDF text by lines, for the code-only statement reader ---------- */
+/* isEvalSupported: the reader is told not to try building code from text, which the app's page refuses (build.py, section 24) */
 window.pdfText = async function (file) {
   await loadScript("lib/pdf.min.js"); pdfjsLib.GlobalWorkerOptions.workerSrc = "lib/pdf.worker.min.js";
-  const doc = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise; let out = "";
+  const doc = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise; let out = "";
   for (let i = 1; i <= Math.min(doc.numPages, 15); i++) { const tc = await (await doc.getPage(i)).getTextContent(), rows = {};
     for (const x of tc.items) { if (!x.str.trim()) continue; const y = Math.round(x.transform[5] / 3); (rows[y] = rows[y] || []).push(x); }
     out += Object.keys(rows).sort((a, b) => b - a).map(y => rows[y].sort((a, b) => a.transform[4] - b.transform[4]).map(x => x.str).join(" ")).join("\n") + "\n"; }

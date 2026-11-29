@@ -104,6 +104,22 @@ const ALL = o => o.scan && o.mail && o.together && o.challenges && o.links && !o
   await t.page.waitForTimeout(600);
   s = await t.page.evaluate(() => ({ lines: A.finance ? A.finance.accounts.map(a => a.txs.map(x => x.amount).join(' ')) : null, screen: document.querySelector('#mBody').innerText.replace(/\s+/g, ' ').slice(0, 120) }));
   ok('a PDF statement is read on the phone: its three lines, with their amounts', !!s.lines && s.lines.length === 1 && s.lines[0] === '-18 -35.5 9000', s);
+  // The reader has a second way to start its worker: from a few lines it writes itself (a blob) that load its
+  // file. It takes that way where the page's address is no origin to it, which a web view's own scheme can be,
+  // and a browser's http address never is. So here the page is told its address is no origin, and the worker
+  // must still start (the rule's worker-src), from a blob, with nothing refused and nothing run on the page.
+  const pdfB64 = require('fs').readFileSync(require('path').join(__dirname, 'statement.pdf')).toString('base64');
+  const blob = await t.page.evaluate(async b64 => {
+    const refused = []; document.addEventListener('securitypolicyviolation', e => refused.push(e.effectiveDirective + ' ' + e.blockedURI));
+    const was = Object.getOwnPropertyDescriptor(URL.prototype, 'origin'), Worker0 = window.Worker, made = [];
+    Object.defineProperty(URL.prototype, 'origin', { get() { return 'null'; }, configurable: true });
+    window.Worker = function (u, o) { made.push(String(u).slice(0, 5)); return new Worker0(u, o); };
+    let text = ''; try { text = await pdfText(new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], 'statement.pdf', { type: 'application/pdf' })); } catch (e) { text = 'could not: ' + (e && e.message); }
+    Object.defineProperty(URL.prototype, 'origin', was); window.Worker = Worker0;
+    await new Promise(r => setTimeout(r, 300));
+    return { amounts: DabbirAPI.parseStatement(text).txs.map(x => x.amount).join(' '), text: text.slice(0, 60), made, refused, onPage: !!document.querySelector('script[src*="pdf.worker"]') };
+  }, pdfB64);
+  ok('and where the page\'s address is no origin, the reader\'s worker still starts, from a blob, under the rule', blob.amounts === '-18 -35.5 9000' && blob.made.length === 1 && blob.made[0] === 'blob:' && !blob.refused.length && !blob.onPage, blob);
   ok('a person\'s own app: no page errors', t.errs.length === 0, t.errs.slice(0, 4));
 
   // 5. the page can reach nothing but its own files: the two outside addresses the old page knew are refused

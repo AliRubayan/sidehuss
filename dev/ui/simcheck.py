@@ -38,6 +38,18 @@ def outside(done, when):
         bad.append("%s the page's own rule did not refuse an address outside the app (%s)" % (when, json.dumps(out, ensure_ascii=False)))
     return bad
 
+def statement(done):
+    """A bank statement in a PDF must be read by the page itself, with its rule in place: the walk hands the
+    app's reader dev/ui/statement.pdf at its end (dev/ui/sim.cjs). Returns what is wrong, and what to say."""
+    p = done.get("pdf")
+    if p is None: return ["the walk did not try to read a PDF statement"], ""
+    bad = []
+    if p.get("error"): bad.append("the page could not read a PDF statement: %s" % p["error"])
+    elif p.get("amounts") != "-18 -35.5 9000": bad.append("the page read the PDF statement's amounts as %r, not -18, -35.5 and 9000" % p.get("amounts"))
+    if p.get("refused"): bad.append("reading a PDF statement, the page's own rule refused: %s" % " | ".join(p["refused"][:4]))
+    where = "on the page itself (the web view gave its reader no worker)" if p.get("onPage") else "in a worker of its own"
+    return bad, "A bank statement in a PDF was read by the app's own page, %s, in %s ms: its three lines with their amounts, and nothing asked of the page's rule. (The web view calls the page's address %s.)" % (where, p.get("ms"), p.get("origin"))
+
 def check(folder):
     def read(name):
         p = os.path.join(folder, name + ".txt")
@@ -69,6 +81,7 @@ def check(folder):
     gone = [name for key, name in SIX if not offer.get(key)]
     if gone: bad.append("the test link no longer offers " + ", ".join(gone))
     bad += outside(done, "on the test link")
+    wrong, read_pdf = statement(done); bad += wrong
     shots = len([f for f in os.listdir(folder) if f.endswith(".png")])
     if shots < done["steps"]: bad.append("only %d of %d screenshots" % (shots, done["steps"]))
     if bad: sys.exit("Simulator check failed: " + "; ".join(bad))
@@ -81,6 +94,7 @@ def check(folder):
              "Live AI note: " + ("answered. " + note.get("text", "")[:160] if note.get("sheet") == "تأكد منها" else "NO ANSWER (%s)" % server("note")),
              "Live AI food: " + ("answered. " + food.get("text", "")[:160] if food.get("sheet") == "راجع الحسبة" else "NO ANSWER (%s)" % server("ai/food"))]
     lines.append("The test link offers all the approved screens do (%s), and its page reached nothing outside the app: an outside address was refused by the page's own rule." % ", ".join(name for key, name in SIX))
+    lines.append(read_pdf)
     rem = done.get("reminders") or {}
     if rem: lines.append("Reminders: the phone was asked %s time(s) at the end of setup, says %s, and was handed %s for the week (in a walk the phone's question is a stand-in)." % (rem.get("asked"), rem.get("state"), rem.get("count")))
     phone = info.get("phone") or {}
@@ -264,9 +278,23 @@ def keyboard(folder):
         if f == "kb-plans.txt": plans_seen(rows)
     # a field the test could not find: how the phone described the screen's text fields
     for f in sorted(x for x in os.listdir(folder) if x.startswith("tree-") and x.endswith(".txt")) if os.path.isdir(folder) else []:
+        if "files" in f: files_seen(os.path.join(folder, f)); continue
         lines = [l.strip() for l in open(os.path.join(folder, f), encoding="utf8", errors="replace") if any(k in l for k in ("TextField", "SearchField", "kbtarget", "kbnext", "Picker", "Key,", "Activity", "Sheet") + (("Alert", "Button", "Notification", "StaticText") if "notify" in f or "signin" in f or "plans" in f else ()))]
         print("%s: %d lines about fields, pickers, keys and sheets" % (f, len(lines)))
         for l in lines[:14]: print("    " + l[:220])
+
+def files_seen(path):
+    """The phone's file browser over the app, as the phone describes it: everything that is not the app's own page
+    (the page is one web view, and what is inside it is left out)."""
+    out, inside = [], None
+    for l in open(path, encoding="utf8", errors="replace"):
+        depth = len(l) - len(l.lstrip(" "))
+        if inside is not None and depth > inside: continue
+        inside = depth if "WebView," in l else None
+        if any(k in l for k in ("NavigationBar", "TabBar", "Button", "Cell", "StaticText", "SearchField", "CollectionView", "Table", "Sheet", "Alert", "Other,")) and ("label:" in l or "identifier:" in l or "Bar" in l):
+            out.append(l.strip())
+    print("%s: %d things on screen that are not the app's page" % (os.path.basename(path), len(out)))
+    for l in out[:60]: print("    " + l[:200])
 
 if __name__ == "__main__":
     device() if sys.argv[1] == "device" else keyboard(sys.argv[2]) if sys.argv[1] == "keyboard" else person(sys.argv[2]) if sys.argv[1] == "person" else check(sys.argv[2])

@@ -3,8 +3,9 @@
 // It walks the same journey as ref.cjs. After each step the app waits while CI photographs the simulator
 // (WebAppView.swift, DEBUG only). It leaves three files for CI: info.txt (where the page runs), done.txt
 // (what each screen showed, what the server answered, every message the app showed, any page error, which of
-// the unfinished features the screens offered, and whether the page was refused an address outside the app)
-// and, if the script itself broke, error.txt. walk.cjs runs the same script in local Chromium.
+// the unfinished features the screens offered, whether the page was refused an address outside the app, and
+// what the app's own reader made of a bank statement in a PDF) and, if the script itself broke, error.txt.
+// walk.cjs runs the same script in local Chromium.
 //
 // Two more walks, for the app a person downloads (their own data, not the example data: `-dabbirReal YES`):
 //   node dev/ui/sim.cjs new    a new person, from the first screen to their first empty day, tab by tab
@@ -13,6 +14,8 @@
 // They leave new-done.txt, back-done.txt and lost-done.txt.
 const all = require('./steps.cjs');
 const mode = process.argv[2] || 'demo';
+// a bank statement of four lines (dev/ui/statement.py), handed to the app's reader at the end of the walk
+const PDF = require('fs').readFileSync(require('path').join(__dirname, 'statement.pdf')).toString('base64');
 // Steps that wait for what they need instead of a fixed time.
 const patient = {
   // the "analysing" screen moves on by itself after about three seconds, and a photo of the simulator takes
@@ -114,7 +117,23 @@ try { await until(() => window.__remindState, 3000); for (let i = 0; i < 12; i++
 const during = refused.splice(0); let probe = 'answered';
 try { await pageFetch('https://outside.invalid/probe'); } catch (e) { probe = 'failed'; }
 await W(300);
-const outside = { during, probe, refused: refused.slice() };
-await native({ op: 'write', name: MODE === 'demo' ? 'done' : MODE + '-done', text: JSON.stringify({ steps: steps.filter(s => s[2]).length, errs, seen, calls, said, safe: safeNow(), person: MODE === 'demo' ? null : person(), reminders, offer, outside }) });
+const outside = { during, probe, refused: refused.splice(0) };
+// A bank statement in a PDF is read on the phone itself (proto.js, section 6): the reader, the worker it starts
+// and the page's rule have to agree with one another in a web view, not only in a browser. The same function a
+// picked file goes to, and then the code that finds the lines with a date and an amount.
+let pdf = null;
+if (MODE === 'demo') {
+  const t1 = Date.now();
+  try { const file = new File([Uint8Array.from(atob(${JSON.stringify(PDF)}), c => c.charCodeAt(0))], 'statement.pdf', { type: 'application/pdf' });
+    const text = await Promise.race([pdfText(file), W(25000).then(() => { throw new Error('not read after 25 seconds'); })]), st = DabbirAPI.parseStatement(text);
+    pdf = { amounts: st.txs.map(x => x.amount).join(' '), bank: st.bank || '' }; }
+  catch (e) { pdf = { error: String(e && e.message || e) }; }
+  pdf.ms = Date.now() - t1; await W(300);
+  // where the reader ran: in a worker of its own, or, when the web view gives it none, on the page itself
+  // (it then loads its second file as a script of the page). And how the web view names the page's address.
+  pdf.onPage = !!Q('script[src*="pdf.worker"]'); pdf.refused = refused.splice(0);
+  try { pdf.origin = new URL(location.href).origin; } catch (e) { pdf.origin = 'unknown'; }
+}
+await native({ op: 'write', name: MODE === 'demo' ? 'done' : MODE + '-done', text: JSON.stringify({ steps: steps.filter(s => s[2]).length, errs, seen, calls, said, safe: safeNow(), person: MODE === 'demo' ? null : person(), reminders, offer, outside, pdf }) });
 `;
 process.stdout.write(body);
