@@ -94,6 +94,9 @@ p,.hint,.lead,.ohint,.ocons small,.osplit span{text-wrap:pretty}
 .ck,.hbtn,.avatar,.ob-back,.sbtn,.arrows button,.focusbtn,.wd .wd-d{transition:transform var(--t-release) var(--ease-out),background-color var(--t-ui) ease,border-color var(--t-ui) ease}
 .ck:active,.hbtn:active,.avatar:active,.ob-back:active,.sbtn:active,.arrows button:active,.focusbtn:active{transform:scale(.94);transition-duration:var(--t-press)}
 nav.tabs a svg{transition:transform var(--t-release) var(--ease-out)} nav.tabs a:active svg{transition-duration:var(--t-press)}
+/* the row on the summary that opens "تقدمك" */
+.plink{transition:transform var(--t-release) var(--ease-out)}
+.plink:active{transform:scale(var(--press-scale));transition-duration:var(--t-press)}
 /* the toast comes in quickly and leaves quicker */
 .toast{transition:transform 260ms var(--ease-out),opacity var(--t-ui) ease!important}
 .toast:not(.show){transition-duration:180ms,120ms!important}

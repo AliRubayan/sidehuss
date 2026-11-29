@@ -519,6 +519,14 @@ rep('sum=c=>-out.filter(t=>t.cat===c).reduce((a,t)=>a+t.amount,0), subs=out.filt
     '    sum("shop")>0?`التسوق <b class="num">${fmt(sum("shop"))}</b> ريال، جرّب قاعدة الـ ٤٨ ساعة قبل الشراء`:""].filter(Boolean);\n'
     '  return li.length?`أكبر فرص التوفير:<ul>${li.map(x=>`<li>${x}</li>`).join("")}</ul>`:"كشفك ما فيه صرف على مطاعم أو اشتراكات أو تسوق، فما عندي اقتراح توفير للحين.";')
 
+# 27. the door to the progress screen
+# The week's balance, the day's numbers (steps, sleep, weight) and the strength, body and log charts are on
+# "تقدمك" (#progress). Routine 0.9 opened it from a row on the summary; the 0.10 redesign of the summary dropped
+# the row and put nothing in its place, so the screen could only be reached by typing its address. The row is
+# back, under the three rings, in the style it had (.plink is still among the page's styles).
+rep('</button>`:""}`;\n  const C=nowCands()',
+    '</button>`:""}<a class="plink" href="#progress"><span><b>تقدمك</b><small>الخطوات · النوم · الوزن · القوة</small></span><span class="go">‹</span></a>`;\n  const C=nowCands()')
+
 # 8. دبّر's own layer, after the app's script
 i = s.rindex('</body>')
 s = s[:i] + '<script src="proto.js"></script>\n<script src="polish.js"></script>\n' + s[i:]

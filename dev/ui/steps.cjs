@@ -34,7 +34,8 @@ module.exports = [
   ["21-review", `smartSubmit('شريت قهوة بـ18 وتغديت شاورما'); await W(2500);`],
   ["22-after-save", `C('#sheetBody [data-save]'); await W(1800);`],
   ["23-profile", `if (Q('.sheet.on')) sheet(false); await W(400); openProfile(); await W(700);`],
-  ["24-progress", `sheet(false); await W(300); location.hash = '#progress'; await W(800);`],
+  // through the row under the summary's rings, the screen's only door
+  ["24-progress", `sheet(false); await W(300); C('nav.tabs [data-v=today]'); await W(500); C('#t-rings a.plink'); await W(800);`],
   // the other sheets and the full-screen timer: this is where a phone draws fields its own way (time, date, search, pickers)
   ["25-add-event", `C('nav.tabs [data-v=calendar]'); await W(700); C('#addEv'); await W(700);`],
   ["26-exam", `sheet(false); await W(450); C('#examBtn'); await W(700);`],

@@ -143,6 +143,13 @@ const ALL = o => o.scan && o.mail && o.together && o.challenges && o.links && !o
   ok('the test link: all six are offered', ALL(o) && o.chip === 'صوّر جدول الجامعة', o);
   s = await t.page.evaluate(async () => { openIntegrations(); await W(500); return [...document.querySelectorAll('#sheetBody .cgh')].map(h => [h.textContent, [...h.nextElementSibling.querySelectorAll('b')].map(b => b.textContent)]); });
   ok('the test link: "الربط" holds the reminders, the email and the list of "soon"', s.length === 2 && s[0][1].join('+') === 'التنبيهات+إيميل الجامعة' && s[1][1].join('+') === 'صحة أبل+التقويم+Screen Time+Claude', s);
+  // "تقدمك" holds the week's balance, the day's steps, sleep and weight, and the charts. The summary's redesign once
+  // left it with no door at all: the row under the rings is the only one.
+  s = await t.page.evaluate(async () => { if (Q('.sheet.on')) { sheet(false); await W(450); } C('nav.tabs [data-v=today]'); await W(500);
+    const row = Q('#t-rings a.plink'); if (!row) return { row: false }; row.click(); await W(700);
+    const there = { view, title: Q('#title').textContent, steps: !!Q('#fitBtn'), sleep: !!Q('#sleepBtn') };
+    C('header .hbtn[href="#today"]'); await W(600); return Object.assign({ row: true, back: view }, there); });
+  ok('the summary opens "تقدمك", where steps and sleep are, and its arrow comes back', s.row && s.view === 'progress' && s.title === 'تقدمك' && s.steps && s.sleep && s.back === 'today', s);
   ok('the test link: no page errors', t.errs.length === 0, t.errs.slice(0, 4));
   s = await outside(t.page);
   ok('the test link: the page reaches nothing outside either', s.food === 'refused' && s.script === 'refused' && s.seen.length >= 2, s);

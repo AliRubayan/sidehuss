@@ -1226,6 +1226,9 @@ p,.hint,.lead,.ohint,.ocons small,.osplit span{text-wrap:pretty}
 .ck,.hbtn,.avatar,.ob-back,.sbtn,.arrows button,.focusbtn,.wd .wd-d{transition:transform var(--t-release) var(--ease-out),background-color var(--t-ui) ease,border-color var(--t-ui) ease}
 .ck:active,.hbtn:active,.avatar:active,.ob-back:active,.sbtn:active,.arrows button:active,.focusbtn:active{transform:scale(.94);transition-duration:var(--t-press)}
 nav.tabs a svg{transition:transform var(--t-release) var(--ease-out)} nav.tabs a:active svg{transition-duration:var(--t-press)}
+/* the row on the summary that opens "تقدمك" */
+.plink{transition:transform var(--t-release) var(--ease-out)}
+.plink:active{transform:scale(var(--press-scale));transition-duration:var(--t-press)}
 /* the toast comes in quickly and leaves quicker */
 .toast{transition:transform 260ms var(--ease-out),opacity var(--t-ui) ease!important}
 .toast:not(.show){transition-duration:180ms,120ms!important}
@@ -2223,7 +2226,7 @@ function renderToday(){
   const ring=(k,c,pc,label,val)=>`<button type="button" class="tr" data-ring="${k}"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="${R}" stroke="${c}" opacity=".16" stroke-width="7" fill="none"/><circle cx="30" cy="30" r="${R}" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-Math.max(0,Math.min(1,pc)))}" transform="rotate(-90 30 30)"/></svg><b>${label}</b><span>${val}</span></button>`;
   const ex=(A.exams||[]).filter(x=>x.date>=TODAY).sort((a,b)=>a.date<b.date?-1:1).slice(0,2);
   $("#t-rings").innerHTML=`<div class="trow">${ring("gym","var(--gym)",!gymDay&&!done?1:total?done/total:0,"النادي",!gymDay&&!done?"راحة":done>=total&&total?"✓ خلّصت":`<span class="num">${done}/${total}</span>`)}${ring("study","var(--study)",sm/share,"المذاكرة",`<span class="num">${sm}/${Math.round(share)}</span> د`)}${ring("food","var(--flame)",(t.protein||0)/g.protein,"الأكل",`<span class="num">${fmt(t.protein||0)}/${g.protein}</span> غ`)}</div>
-    ${ex.length?`<button type="button" class="exrow" id="examBtn">${ex.map(x=>`<span>${esc(x.course)} <b class="num">${daysTo(x.date)===0?"اليوم":daysTo(x.date)===1?"بكرة":"بعد "+daysTo(x.date)+" أيام"}</b></span>`).join("")}</button>`:""}`;
+    ${ex.length?`<button type="button" class="exrow" id="examBtn">${ex.map(x=>`<span>${esc(x.course)} <b class="num">${daysTo(x.date)===0?"اليوم":daysTo(x.date)===1?"بكرة":"بعد "+daysTo(x.date)+" أيام"}</b></span>`).join("")}</button>`:""}<a class="plink" href="#progress"><span><b>تقدمك</b><small>الخطوات · النوم · الوزن · القوة</small></span><span class="go">‹</span></a>`;
   const C=nowCands(), n=Math.max(1,Math.min(3,C.length)), c=C[nowI%n];
   $("#t-now").innerHTML=c?`<div class="label"><span>الحين</span>${C.length>1?`<span class="r"><button type="button" class="lnk" data-nnext>غيّرها</button></span>`:""}</div>
     <div class="nt">${c.t}</div>${c.sub?`<div class="ns">${c.sub}</div>`:""}
