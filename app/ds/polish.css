@@ -67,8 +67,9 @@ nav.tabs a svg{transition:transform var(--t-release) var(--ease-out)} nav.tabs a
 .toast:not(.show){transition-duration:180ms,120ms!important}
 
 /* a toast that says how to fix something is never cut: it takes a second line */
-.toast{padding:9px var(--s4);text-align:start}
+.toast{padding:9px var(--s4);text-align:start;width:max-content}   /* as wide as its words, up to the screen (it is centred from left:50%, which would otherwise cap it at half) */
 .toast:has(#toastUndo:not([hidden])){padding-inline-end:var(--s2)}
+.toast:not(:has(#toastUndo:not([hidden]))) span{text-align:center}   /* two lines with no button sit in the middle */
 .toast span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.45;text-wrap:balance}
 /* a note is with the AI: the box holds still and the mic turns into a spinner until the answer comes */
 body.sorting .smart{pointer-events:none}
@@ -88,11 +89,12 @@ body:has(.sheet.on) .scroller,body.obon .scroller{overflow:hidden}
 .grab,.sheet h3{touch-action:none}                             /* a pull on the handle or the title moves the sheet */
 html{touch-action:manipulation}                               /* a quick double tap never zooms; pinch still does */
 /* inside the iPhone app: labels are not selectable text (what you typed still is), and what scrolls under
-   the clock and battery gets the same material as the tab bar */
+   the clock and battery gets the same material as the tab bar. That strip also takes the tap, so a tap on the
+   clock (the phone's "back to the top") never presses a button hidden under it. */
 html.in-app body{-webkit-user-select:none;user-select:none}
 html.in-app input,html.in-app textarea,html.in-app .doc{-webkit-user-select:text;user-select:text}
 html.in-app body::before{content:"";position:fixed;z-index:30;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);
-  background:var(--bar);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);pointer-events:none}
+  background:var(--bar);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 
 /* ---------- 6. reduced motion: no movement, but fades, colour and the spinner stay ---------- */
 @media (prefers-reduced-motion:reduce){

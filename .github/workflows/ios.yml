@@ -1,8 +1,9 @@
-# Builds the Dabbir iPhone app and runs its tests on every PR that touches ios/. No signing, no upload.
+# Builds the Dabbir iPhone app and runs its tests on every PR that touches ios/ or the screens' sources.
+# No signing, no upload. Also checks that the screens in the app (ios/Dabbir/Web) are built from the current sources.
 name: ios
 on:
   pull_request:
-    paths: ["ios/**", ".github/workflows/ios.yml"]
+    paths: ["ios/**", "app/**", "public/index.html", "lib/**", "functions/**", ".github/workflows/ios.yml"]
   workflow_dispatch:
 concurrency: { group: "ios-${{ github.ref }}", cancel-in-progress: true }
 jobs:
@@ -11,6 +12,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: The app's screens are built from the current sources
+        run: |
+          npx --yes esbuild@0.24.0 app/entry.js --bundle --format=iife --global-name=DabbirAPI --outfile=ios/Dabbir/Web/api.js --log-level=warning
+          python3 app/build.py public/index.html ios/Dabbir/Web
+          git diff --exit-code --stat -- ios/Dabbir/Web || { echo "ios/Dabbir/Web is out of date. Run the two commands at the top of app/build.py and commit the result."; exit 1; }
       - name: Core tests (routing, prayer times)
         working-directory: ios/DabbirCore
         run: swift test
@@ -22,4 +28,4 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project Dabbir.xcodeproj -scheme Dabbir -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E "error:|warning:|BUILD" | sort -u | tail -80
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO DABBIR_DEMO=YES build 2>&1 | grep -E "error:|warning:|BUILD" | sort -u | tail -80

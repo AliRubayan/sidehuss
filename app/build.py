@@ -1,7 +1,7 @@
 # Builds دبّر's screens from the web app (public/index.html of روتين) with the smallest set of changes.
 # The same output runs in two places: the artifact (in a browser) and the iPhone app (ios/Dabbir/Web, shown by
 # WebAppView.swift). Run from the repo root:
-#   npx esbuild app/entry.js --bundle --format=iife --global-name=DabbirAPI --outfile=ios/Dabbir/Web/api.js   (the server's code, for the page)
+#   npx esbuild@0.24.0 app/entry.js --bundle --format=iife --global-name=DabbirAPI --outfile=ios/Dabbir/Web/api.js   (the server's code, for the page)
 #   python3 app/build.py public/index.html ios/Dabbir/Web
 # The second argument is the folder to write to. Fonts, icons and lib/ (pdf.js, Chart.js) already live there.
 import re, os, sys, shutil
@@ -162,6 +162,20 @@ rep('function toast(msg,undo){ $("#toastMsg").textContent=msg; tUndo=undo||null;
     'function toast(msg,undo,label){ $("#toastMsg").textContent=msg; tUndo=undo||null; $("#toastUndo").hidden=!undo; $("#toastUndo").textContent=label||"تراجع";')
 rep('tTimer=setTimeout(()=>$("#toast").classList.remove("show"),undo?5000:3000); }',
     'tTimer=setTimeout(()=>$("#toast").classList.remove("show"),Math.max(undo?5000:3000,1400+String(msg).length*55)); }')
+# the Terms and the Privacy text are the app's own (proto.js), not web pages the bundle doesn't have
+rep('<a href="/privacy.html" target="_blank" rel="noopener">الخصوصية</a> · <a href="/terms.html" target="_blank" rel="noopener">الشروط</a>',
+    '<button type="button" class="lnk" data-docp="privacy" style="font-size:inherit">الخصوصية</button> · <button type="button" class="lnk" data-docp="terms" style="font-size:inherit">الشروط</button>')
+# this is the iPhone app: nothing is "coming with the iPhone app"
+rep('<div class="cgh">قريباً مع تطبيق الآيفون</div>', '<div class="cgh">قريباً</div>')
+rep('\n    <p class="hint" style="text-align:center">هذي تحتاج تطبيق آيفون من الآب ستور، لأن أبل ما تسمح فيها لتطبيقات الويب.</p>`;', '`;')
+rep('القراءة التلقائية تجي مع تطبيق الآيفون.', 'القراءة التلقائية جاية في تحديث قريب.')
+rep('القراءة التلقائية من الآيفون تجي مع تطبيق الآيفون.', 'القراءة التلقائية جاية في تحديث قريب.')
+# what the helper (سند) sends to the AI matches the privacy text: no name, and nothing about money.
+# Money questions are answered on the phone, from the statement that never leaves it.
+rep('). الاسم: ${p.name||"-"}. الهدف:', '). الهدف:')
+rep('\nمهام مفتوحة: ${open}.\nالمصاريف حسب التصنيف: ${fin}.`;', '\nمهام مفتوحة: ${open}.`;')
+rep('if(/(سجل|سجّل).*(ماء|موية|مويه)|^ماء$/.test(q)||aiOff()){', 'if(/(سجل|سجّل).*(ماء|موية|مويه)|^ماء$/.test(q)||aiOff()||ASKS[2][3].test(q)){')
+rep('"سند يرسل ملخص أرقامك لـ DeepSeek عشان يرد، بدون اسمك الكامل أو تفاصيل حساباتك."', '"سند يرسل سؤالك وملخص أرقامك للذكاء الاصطناعي عشان يرد، بدون اسمك وبدون مصاريفك."')
 # codes are not words: no autocorrect, no spelling marks
 rep('<input id="jCode" placeholder="RTN-XXXX"', '<input id="jCode" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="RTN-XXXX"')
 rep('<input id="tgCode" placeholder="NKH-XXXX"', '<input id="tgCode" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="NKH-XXXX"')

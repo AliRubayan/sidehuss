@@ -14,7 +14,11 @@ targets:
     platform: iOS
     sources:
       - path: Dabbir
-        excludes: ["Fonts/OFL.txt"]
+        excludes: ["Fonts/OFL.txt", "Web", "Web/**"]
+      # the app's screens (built by app/build.py), copied into the app as they are, folders kept
+      - path: Dabbir/Web
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: DabbirCore
     entitlements:
@@ -28,12 +32,15 @@ targets:
         CFBundleDevelopmentRegion: ar
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        UILaunchScreen: {}
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIAppFonts: [ReadexPro-Regular.ttf, ReadexPro-SemiBold.ttf, ReadexPro-Bold.ttf]
         NSMicrophoneUsageDescription: دبّر يسمعك لما تضغط الزر عشان يسجّل كلامك. الصوت ما يطلع من جوالك.
         NSSpeechRecognitionUsageDescription: نحوّل كلامك لنص على جوالك نفسه، بدون ما نرسل الصوت لأي مكان.
         NSLocationWhenInUseUsageDescription: نحسب أوقات الصلاة لمدينتك. موقعك ما يطلع من جوالك.
+        NSCameraUsageDescription: عشان تصوّر جدولك أو وجبتك وتضيفها في دبّر.
         ITSAppUsesNonExemptEncryption: false
         DabbirAPIBase: https://routine-87v.pages.dev/api
         DabbirDemo: $(DABBIR_DEMO)

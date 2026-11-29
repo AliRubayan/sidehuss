@@ -1,0 +1,273 @@
+import SafariServices
+import SwiftUI
+import UIKit
+import WebKit
+
+/// The app's screens are the approved prototype: the files in `Web/` (built by `app/build.py`, the same files the
+/// artifact shows), drawn full screen. The phone gives them what a page can't have by itself: the live server for
+/// AI calls, dictation on the device, haptics, the Settings page, and a screen that stays on during a focus session.
+struct WebAppView: UIViewRepresentable {
+    func makeCoordinator() -> WebBridge { WebBridge() }
+
+    func makeUIView(context: Context) -> WKWebView {
+        let bridge = context.coordinator
+        let config = WKWebViewConfiguration()
+        config.setURLSchemeHandler(WebFiles(), forURLScheme: WebFiles.scheme)
+        config.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: "dabbir")
+        config.websiteDataStore = .default() // what the person logged stays between launches
+        config.allowsInlineMediaPlayback = true
+
+        let web = WKWebView(frame: .zero, configuration: config)
+        web.isOpaque = false
+        web.backgroundColor = WebBridge.background
+        web.scrollView.backgroundColor = WebBridge.background
+        web.underPageBackgroundColor = WebBridge.background
+        web.scrollView.contentInsetAdjustmentBehavior = .never // the page keeps clear of the clock and the home bar itself
+        web.scrollView.showsHorizontalScrollIndicator = false
+        web.scrollView.alwaysBounceHorizontal = false
+        web.allowsBackForwardNavigationGestures = false
+        web.allowsLinkPreview = false
+        web.navigationDelegate = bridge
+        web.uiDelegate = bridge
+        web.alpha = 0 // shown once the first screen is drawn, so there is no flash while it loads
+        #if DEBUG
+        web.isInspectable = true
+        #endif
+        bridge.web = web
+        web.load(URLRequest(url: WebFiles.home))
+        return web
+    }
+
+    func updateUIView(_ web: WKWebView, context: Context) {}
+}
+
+/// Serves the bundled screens at `dabbir://app/…`. A real origin (not `file://`) keeps the page's storage in one
+/// place and lets it load its own scripts, fonts and the PDF reader's worker.
+final class WebFiles: NSObject, WKURLSchemeHandler {
+    static let scheme = "dabbir"
+    static let home = URL(string: "dabbir://app/index.html")!
+
+    private let root = (Bundle.main.resourceURL ?? Bundle.main.bundleURL).appendingPathComponent("Web", isDirectory: true).standardizedFileURL
+    private static let types = [
+        "html": "text/html; charset=utf-8", "js": "text/javascript; charset=utf-8", "css": "text/css; charset=utf-8",
+        "json": "application/json", "png": "image/png", "svg": "image/svg+xml", "woff2": "font/woff2",
+    ]
+
+    func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
+        guard let url = task.request.url else { task.didFailWithError(URLError(.badURL)); return }
+        let path = url.path.isEmpty || url.path == "/" ? "/index.html" : url.path
+        let file = root.appendingPathComponent(String(path.dropFirst())).standardizedFileURL
+        // nothing outside the Web folder
+        guard file.path.hasPrefix(root.path + "/"), let data = try? Data(contentsOf: file) else {
+            answer(task, url: url, status: 404, type: "text/plain", data: Data())
+            return
+        }
+        answer(task, url: url, status: 200, type: Self.types[file.pathExtension.lowercased()] ?? "application/octet-stream", data: data)
+    }
+
+    func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
+
+    private func answer(_ task: WKURLSchemeTask, url: URL, status: Int, type: String, data: Data) {
+        let headers = ["Content-Type": type, "Content-Length": String(data.count), "Cache-Control": "no-cache"]
+        guard let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: headers) else {
+            task.didFailWithError(URLError(.badServerResponse)); return
+        }
+        task.didReceive(response)
+        task.didReceive(data)
+        task.didFinish()
+    }
+}
+
+/// What the page asks the phone for. In the page: `window.webkit.messageHandlers.dabbir.postMessage({ op, … })`
+/// returns a promise with the answer (see `app/shim.js`). The phone speaks to the page with `window.__native(event, data)`.
+@MainActor
+final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelegate, WKUIDelegate {
+    static let background = UIColor(red: 10 / 255, green: 10 / 255, blue: 10 / 255, alpha: 1)
+
+    weak var web: WKWebView?
+    private let speech: SpeechListener
+    private let select = UISelectionFeedbackGenerator()
+    private let notify = UINotificationFeedbackGenerator()
+    #if DEBUG
+    private var ranTestScript = false
+    #endif
+
+    override init() {
+        speech = SpeechListener()
+        super.init()
+        speech.onText = { [weak self] text in self?.tell("voice", ["text": text]) }
+        speech.onEnd = { [weak self] text in self?.tell("voiceEnd", ["text": text]) }
+    }
+
+    // MARK: the page asks
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        // our own page only: never a frame inside it, never another site
+        guard message.frameInfo.isMainFrame, message.frameInfo.securityOrigin.protocol == WebFiles.scheme,
+              let m = message.body as? [String: Any], let op = m["op"] as? String else {
+            replyHandler(nil, "refused"); return
+        }
+        switch op {
+        case "api":
+            Task { replyHandler(await self.api(m), nil) }
+        case "voiceStart":
+            Task { replyHandler(await self.voiceStart(), nil) }
+        case "voiceStop":
+            Task { replyHandler(await self.speech.stop(), nil) }
+        case "haptic":
+            haptic(m["kind"] as? String)
+            replyHandler(nil, nil)
+        case "settings":
+            if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+            replyHandler(nil, nil)
+        case "awake":
+            UIApplication.shared.isIdleTimerDisabled = (m["on"] as? Bool) == true
+            replyHandler(nil, nil)
+        default:
+            #if DEBUG
+            if testOp(op, m, replyHandler) { return }
+            #endif
+            replyHandler(nil, "unknown")
+        }
+    }
+
+    /// The only calls that leave the phone: a note's text to be sorted (note, ai/parse, ai/food), shop names for
+    /// the money tab (merchants), a question to the helper and the weekly coach. Photos and statements never do.
+    private static let serverPaths: Set<String> = ["note", "merchants", "ai/parse", "ai/food", "ai/chat", "ai/coach"]
+
+    private func api(_ m: [String: Any]) async -> [String: Any] {
+        guard let path = m["path"] as? String, Self.serverPaths.contains(path) else {
+            return ["status": 404, "body": #"{"error":"مو متوفر"}"#]
+        }
+        var request = URLRequest(url: API.base.appending(path: path))
+        let post = (m["method"] as? String)?.uppercased() == "POST"
+        request.httpMethod = post ? "POST" : "GET"
+        request.timeoutInterval = 45
+        request.setValue("application/json", forHTTPHeaderField: "content-type")
+        if AppMode.demo { request.setValue(DemoInstall.id, forHTTPHeaderField: "x-dabbir-demo") }
+        if post, let body = m["body"] as? String { request.httpBody = Data(body.utf8) }
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            return ["status": (response as? HTTPURLResponse)?.statusCode ?? 502, "body": String(decoding: data, as: UTF8.self)]
+        } catch {
+            return ["status": 503, "body": #"{"error":"ما فيه نت. جرّب بعد شوي"}"#]
+        }
+    }
+
+    private func voiceStart() async -> String {
+        await speech.start()
+        switch speech.state {
+        case .listening: return "listening"
+        case .denied: return "denied"
+        default: return "unavailable"
+        }
+    }
+
+    private func haptic(_ kind: String?) {
+        switch kind {
+        case "ok": notify.notificationOccurred(.success)
+        case "warn": notify.notificationOccurred(.warning)
+        default: select.selectionChanged()
+        }
+    }
+
+    /// `window.__native(event, data)` in the page
+    private func tell(_ event: String, _ data: [String: Any]) {
+        guard let json = try? JSONSerialization.data(withJSONObject: data), let text = String(data: json, encoding: .utf8) else { return }
+        web?.evaluateJavaScript("window.__native && window.__native('\(event)', \(text))", completionHandler: nil)
+    }
+
+    // MARK: where the page may go
+
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        guard let url = navigationAction.request.url else { decisionHandler(.cancel); return }
+        if url.scheme == WebFiles.scheme || url.scheme == "about" { decisionHandler(.allow); return }
+        // anything else is another site or another app: it opens outside, and the app's screens stay where they are
+        decisionHandler(.cancel)
+        openOutside(url)
+    }
+
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+                 for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if let url = navigationAction.request.url { openOutside(url) }
+        return nil
+    }
+
+    private func openOutside(_ url: URL) {
+        switch url.scheme {
+        case "http", "https":
+            var top = web?.window?.rootViewController
+            while let presented = top?.presentedViewController { top = presented }
+            top?.present(SFSafariViewController(url: url), animated: true)
+        case "mailto", "tel", "sms":
+            UIApplication.shared.open(url)
+        default:
+            break
+        }
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        UIView.animate(withDuration: 0.2) { webView.alpha = 1 }
+        #if DEBUG
+        runTestScript(in: webView)
+        #endif
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { webView.alpha = 1 }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { webView.alpha = 1 }
+
+    /// iOS can stop the page's process when memory is short: bring the screens back instead of leaving a blank view.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        if webView.url == nil { webView.load(URLRequest(url: WebFiles.home)) } else { webView.reload() }
+    }
+
+    /// Focus mode watches whether the phone is face down. Our own page may read motion without a second prompt.
+    func webView(_ webView: WKWebView, requestDeviceOrientationAndMotionPermissionFor origin: WKSecurityOrigin,
+                 initiatedByFrame frame: WKFrameInfo, decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+        decisionHandler(origin.protocol == WebFiles.scheme && frame.isMainFrame ? .grant : .deny)
+    }
+}
+
+#if DEBUG
+/// Test builds only (compiled out of Release). CI drives the screens with a script and photographs them:
+/// `xcrun simctl launch booted com.dabbir.app -dabbirEval <base64 of JavaScript>`. The script runs once the first
+/// screen is drawn. From it, `postMessage({ op: "shot", name })` writes `Documents/shots/<name>.want` and answers
+/// when CI has taken the screenshot and removed that file; `{ op: "write", name, text }` leaves a text file there.
+extension WebBridge {
+    private static var shots: URL {
+        let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("shots", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
+    }
+
+    fileprivate func runTestScript(in webView: WKWebView) {
+        guard !ranTestScript, let encoded = UserDefaults.standard.string(forKey: "dabbirEval"),
+              let data = Data(base64Encoded: encoded), let script = String(data: data, encoding: .utf8) else { return }
+        ranTestScript = true
+        webView.evaluateJavaScript("(async () => {\n\(script)\n})().catch(e => window.webkit.messageHandlers.dabbir.postMessage({ op: 'write', name: 'error', text: String(e && e.stack || e) }))", completionHandler: nil)
+    }
+
+    fileprivate func testOp(_ op: String, _ m: [String: Any], _ reply: @escaping (Any?, String?) -> Void) -> Bool {
+        let name = ((m["name"] as? String) ?? "x").replacingOccurrences(of: "/", with: "-")
+        switch op {
+        case "shot":
+            let mark = Self.shots.appendingPathComponent(name + ".want")
+            try? Data().write(to: mark)
+            Task {
+                for _ in 0..<150 where FileManager.default.fileExists(atPath: mark.path) { try? await Task.sleep(for: .milliseconds(100)) }
+                reply(!FileManager.default.fileExists(atPath: mark.path), nil)
+            }
+            return true
+        case "write":
+            try? Data(((m["text"] as? String) ?? "").utf8).write(to: Self.shots.appendingPathComponent(name + ".txt"))
+            reply(nil, nil)
+            return true
+        default:
+            return false
+        }
+    }
+}
+#endif

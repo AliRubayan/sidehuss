@@ -36,7 +36,8 @@ if (window.__APP) document.documentElement.classList.add("in-app");
   const usedUp = () => new Response(JSON.stringify({ error: plan().paid ? "خلصت ملاحظاتك لهالشهر" : "خلصت ملاحظاتك المجانية", code: "limit" }), { status: 429, headers: { "content-type": "application/json" } });
   window.__dabbir = { PLANS, quota: plan,
     setTier(t) { const q = Q(); q.tier = PLANS[t] ? t : "free"; q.n = 0; q.m = month(); q.srv = null; setQ(q); },
-    resetNotes() { const q = Q(); q.free = 0; q.n = 0; q.srv = null; setQ(q); } };
+    resetNotes() { const q = Q(); q.free = 0; q.n = 0; q.srv = null; setQ(q); },
+    setPro(on) { this.setTier(on ? "pro" : "free"); } /* the older name, still used by the calculation gate (loops/calc) */ };
 
   let SAMPLE = null, SAMPLE_IMG = false, sampleReady = Promise.resolve();
   window.__dict = null;
@@ -52,6 +53,8 @@ if (window.__APP) document.documentElement.classList.add("in-app");
   window.__haptic = kind => { if (window.__APP) { try { native("haptic", { kind }); } catch (e) {} } };
   /* the app's own page in the phone's Settings (where the mic is switched back on) */
   if (window.__APP) window.__settings = () => { try { native("settings"); } catch (e) {} };
+  /* the screen stays on during a focus session (a page can't promise that; the phone can) */
+  if (window.__APP) window.__awake = on => { try { native("awake", { on: !!on }); } catch (e) {} };
   if (window.__APP) {
     // the phone listens and writes the words itself (on the device); it tells us what it has heard so far
     const on = {}; let live = false;

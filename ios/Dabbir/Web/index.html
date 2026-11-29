@@ -1198,8 +1198,9 @@ nav.tabs a svg{transition:transform var(--t-release) var(--ease-out)} nav.tabs a
 .toast:not(.show){transition-duration:180ms,120ms!important}
 
 /* a toast that says how to fix something is never cut: it takes a second line */
-.toast{padding:9px var(--s4);text-align:start}
+.toast{padding:9px var(--s4);text-align:start;width:max-content}   /* as wide as its words, up to the screen (it is centred from left:50%, which would otherwise cap it at half) */
 .toast:has(#toastUndo:not([hidden])){padding-inline-end:var(--s2)}
+.toast:not(:has(#toastUndo:not([hidden]))) span{text-align:center}   /* two lines with no button sit in the middle */
 .toast span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.45;text-wrap:balance}
 /* a note is with the AI: the box holds still and the mic turns into a spinner until the answer comes */
 body.sorting .smart{pointer-events:none}
@@ -1219,11 +1220,12 @@ body:has(.sheet.on) .scroller,body.obon .scroller{overflow:hidden}
 .grab,.sheet h3{touch-action:none}                             /* a pull on the handle or the title moves the sheet */
 html{touch-action:manipulation}                               /* a quick double tap never zooms; pinch still does */
 /* inside the iPhone app: labels are not selectable text (what you typed still is), and what scrolls under
-   the clock and battery gets the same material as the tab bar */
+   the clock and battery gets the same material as the tab bar. That strip also takes the tap, so a tap on the
+   clock (the phone's "back to the top") never presses a button hidden under it. */
 html.in-app body{-webkit-user-select:none;user-select:none}
 html.in-app input,html.in-app textarea,html.in-app .doc{-webkit-user-select:text;user-select:text}
 html.in-app body::before{content:"";position:fixed;z-index:30;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);
-  background:var(--bar);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);pointer-events:none}
+  background:var(--bar);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 
 /* ---------- 6. reduced motion: no movement, but fades, colour and the spinner stay ---------- */
 @media (prefers-reduced-motion:reduce){
@@ -2093,7 +2095,7 @@ function openBalance(){
 function openSteps(){
   const t=td(); let v=t.steps??0;
   const draw=()=>{ $("#sheetBody").innerHTML=`<h3><span>كم خطوة مشيت اليوم؟</span><button type="button" data-close>إلغاء</button></h3>
-    <p class="hint" style="margin-top:-6px">تلقاها في تطبيق «الصحة» بالآيفون. القراءة التلقائية تجي مع تطبيق الآيفون.</p>
+    <p class="hint" style="margin-top:-6px">تلقاها في تطبيق «الصحة» بالآيفون. القراءة التلقائية جاية في تحديث قريب.</p>
     <div class="slv"><button type="button" data-std="-500" aria-label="أقل">−</button><input id="stIn" class="num" inputmode="numeric" value="${v}" aria-label="الخطوات" style="width:140px;border:0;background:none;text-align:center;font-family:var(--round);font-size:40px;font-weight:700;color:inherit"><button type="button" data-std="500" aria-label="أكثر">+</button></div>
     <div class="chiprow" style="justify-content:center;margin:10px 0 14px">${[3000,5000,8000,10000,12000].map(h=>`<button type="button" class="chip" data-sth="${h}"><span class="num">${fmt(h)}</span></button>`).join("")}</div>
     <button type="button" class="tap primary block" id="stSave">احفظ</button>`; };
@@ -2109,7 +2111,7 @@ function openSleep(){
     <div class="slv"><button type="button" data-sd="-0.5" aria-label="أقل">−</button><b class="num">${fmt(v,1)}</b><span>ساعة</span><button type="button" data-sd="0.5" aria-label="أكثر">+</button></div>
     <div class="chiprow" style="justify-content:center;margin:10px 0 14px">${[5,6,7,8,9].map(h=>`<button type="button" class="chip ${v===h?"on":""}" data-sh="${h}"><span class="num">${h}</span> س</button>`).join("")}</div>
     <button type="button" class="tap primary block" id="sleepSave">احفظ</button>
-    <p class="hint" style="text-align:center">سجّله كل صباح بلمسة. القراءة التلقائية من الآيفون تجي مع تطبيق الآيفون.</p>`; };
+    <p class="hint" style="text-align:center">سجّله كل صباح بلمسة. القراءة التلقائية جاية في تحديث قريب.</p>`; };
   draw(); sheet(true); $("#sheetBody").onchange=null;
   $("#sheetBody").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.close!==undefined) sheet(false);
     if(b.dataset.sd){ v=Math.max(0,Math.min(14,v+ +b.dataset.sd)); draw(); } if(b.dataset.sh){ v=+b.dataset.sh; draw(); }
@@ -2849,15 +2851,14 @@ function sanadContext(){
   const open=A.tasks.filter(x=>!x.done).slice(0,10).map(x=>`${x.title} (${x.due})`).join("، ")||"لا شي";
   let fin="ما رفع كشف"; if(A.finance){ const out=finAccounts().flatMap(a=>a.txs).filter(x=>x.amount<0&&!x.internal), by={}; out.forEach(x=>by[x.cat]=(by[x.cat]||0)-x.amount);
     fin=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>`${(FCATS[k]||["أخرى"])[0]} ${Math.round(v)}`).join("، ")+" ريال"; }
-  return `اليوم ${TODAY} (${DAYS[D(TODAY).getDay()]}). الاسم: ${p.name||"-"}. الهدف: ${GOALS[p.goal].t}. الوزن ${p.weight} كغ.
+  return `اليوم ${TODAY} (${DAYS[D(TODAY).getDay()]}). الهدف: ${GOALS[p.goal].t}. الوزن ${p.weight} كغ.
 التقسيمة: ${SPLITS[p.split].name}، أيام النادي: ${p.days.map(d=>DAYS[d]).join("، ")}. تمرين اليوم المقترح: ${nextSession()}.
 أهداف يومية: بروتين ${g.protein} غ، ماء ${g.water} لتر، خطوات ${g.steps}.
 اليوم: أكل ${t.kcal||0} سعرة، بروتين ${t.protein||0} غ، ماء ${t.water||0} لتر، كافيين ${t.caf||0} ملغ، خطوات ${t.steps??"ما سجل"}، نوم ${t.sleep??"ما سجل"} ساعة.
 آخر ٧ أيام: متوسط بروتين ${avg("protein")} غ، نوم ${avg("sleep")} س، خطوات ${avg("steps")}. أيام نادي ${gd}، مجموعات صعبة ${hard}. تركيز ${fh} ساعة.
 توازن الأسبوع: ${B2}.
 مواعيد اليوم: ${evs}. الصلاة الجاية: ${PR_AR[np.name]} ${np.time}.
-مهام مفتوحة: ${open}.
-المصاريف حسب التصنيف: ${fin}.`;
+مهام مفتوحة: ${open}.`;
 }
 function sanadReply(q){
   if(/ماء|موية|مويه|اشرب/.test(q)){ addWater(.25); return `سجّلت لك <b class="num">250</b> مل ✓ صار مجموعك <b class="num">${fmt(td().water,2)}</b> لتر.`; }
@@ -2868,10 +2869,10 @@ function openSanad(){
     <div class="chat">${chat.length?chat.map(m=>`<div class="bub ${m.me?"me":"ai"}">${m.html}</div>`).join(""):`<div class="bub ai">هلا${P().name?" "+esc(P().name):""}! أنا سند، مساعدك في دبّر. أشوف تمارينك وأكلك ونومك وجدولك ومصاريفك. وش تبي؟</div>`}</div>
     <div class="chiprow" style="margin-bottom:10px">${ASKS.map(([k,q])=>`<button type="button" class="chip" data-ask="${k}">${q}</button>`).join("")}</div>
     <form class="food" id="sanadForm" style="margin:0"><label class="sr" for="sanadIn">اكتب لسند</label><input id="sanadIn" placeholder="اكتب لسند… مثلاً: سجّل ماء" autocomplete="off" enterkeyhint="send"><button class="tap primary" type="submit">إرسال</button></form>
-    <p class="hint" style="text-align:center">${aiOff()?"الردود من بياناتك على الجهاز.":"سند يرسل ملخص أرقامك لـ DeepSeek عشان يرد، بدون اسمك الكامل أو تفاصيل حساباتك."}</p>`; };
+    <p class="hint" style="text-align:center">${aiOff()?"الردود من بياناتك على الجهاز.":"سند يرسل سؤالك وملخص أرقامك للذكاء الاصطناعي عشان يرد، بدون اسمك وبدون مصاريفك."}</p>`; };
   const show=()=>{ if($("#sheet").classList.contains("on")){ draw(); const sc=$("#sheet"); sc.scrollTop=sc.scrollHeight; } };
   const ask=async q=>{ chat.push({me:true,html:esc(q),text:q}); chat.push({me:false,html:'<span class="spin"></span>'}); draw();
-    if(/(سجل|سجّل).*(ماء|موية|مويه)|^ماء$/.test(q)||aiOff()){ setTimeout(()=>{ chat[chat.length-1].html=sanadReply(q); show(); },500); return; }
+    if(/(سجل|سجّل).*(ماء|موية|مويه)|^ماء$/.test(q)||aiOff()||ASKS[2][3].test(q)){ setTimeout(()=>{ chat[chat.length-1].html=sanadReply(q); show(); },500); return; }
     try{ const msgs=chat.slice(0,-1).slice(-8).map(m=>({role:m.me?"user":"assistant",content:m.text||m.html.replace(/<[^>]+>/g," ")}));
       const r=await api("ai/chat",{messages:msgs,context:sanadContext()},{timeout:40000}); chat[chat.length-1]={me:false,html:esc(r.reply).replace(/\n/g,"<br>"),text:r.reply}; }
     catch(e){ chat[chat.length-1].html=sanadReply(q); } show(); };
@@ -3071,9 +3072,8 @@ function openIntegrations(){
   $("#sheetBody").innerHTML=`<h3><span>الربط</span><button type="button" data-back>رجوع</button></h3>
     <div class="cgh">يشتغل الحين</div>
     <div class="group"><button type="button" class="conn" id="mailSetup" style="width:100%;border:0;background:none;text-align:start;color:inherit">${ico("uni","#8FB3FF")}<span class="tx" style="flex:1"><b>إيميل الجامعة</b><span>${A.mailCode?"مربوط · الواجبات توصل تلقائياً":SRV.mail?"حوّل إيميلات بلاك بورد وتطلع مهام":"قريباً"}</span></span><span style="color:var(--faint)">‹</span></button></div>
-    <div class="cgh">قريباً مع تطبيق الآيفون</div>
-    <div class="group">${soon.map(([k,n,d,c,ic])=>`<div class="conn">${ico(ic,c)}<span class="tx" style="flex:1"><b>${n}</b><span>${d}</span></span><span class="badge">قريباً</span></div>`).join("")}</div>
-    <p class="hint" style="text-align:center">هذي تحتاج تطبيق آيفون من الآب ستور، لأن أبل ما تسمح فيها لتطبيقات الويب.</p>`;
+    <div class="cgh">قريباً</div>
+    <div class="group">${soon.map(([k,n,d,c,ic])=>`<div class="conn">${ico(ic,c)}<span class="tx" style="flex:1"><b>${n}</b><span>${d}</span></span><span class="badge">قريباً</span></div>`).join("")}</div>`;
   sheet(true); $("#sheetBody").onchange=null; $("#sheetBody").oninput=null;
   $("#sheetBody").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.back!==undefined) openProfile(); if(b.id==="mailSetup") openMailSetup(); };
 }
@@ -3157,7 +3157,7 @@ function openProfile(){
       <button type="button" class="conn" id="feedback" style="width:100%;border:0;background:none;text-align:start;color:inherit">${ico("spark","var(--flame)")}<span class="tx" style="flex:1"><b>أرسل ملاحظاتك</b><span>وش عجبك، وش ضايقك، وش ناقص</span></span><span style="color:var(--faint)">‹</span></button></div>
     <button type="button" class="tap block tinted" id="replay">عدّل إعداداتك من البداية</button>
     ${TOKEN?`<button type="button" class="tap block" id="logout" style="margin-top:8px;background:transparent">تسجيل خروج</button><button type="button" class="tap block" id="delAcc" style="margin-top:4px;background:transparent;color:var(--bad)">احذف حسابي وكل بياناتي</button>`:`<button type="button" class="tap block" id="wipe" style="margin-top:8px;background:transparent;color:var(--bad)">احذف كل بياناتي</button>`}
-    <p class="hint" style="text-align:center">دبّر ${APP_VER} · <a href="/privacy.html" target="_blank" rel="noopener">الخصوصية</a> · <a href="/terms.html" target="_blank" rel="noopener">الشروط</a></p>`;
+    <p class="hint" style="text-align:center">دبّر ${APP_VER} · <button type="button" class="lnk" data-docp="privacy" style="font-size:inherit">الخصوصية</button> · <button type="button" class="lnk" data-docp="terms" style="font-size:inherit">الشروط</button></p>`;
   sheet(true);
   $("#sheetBody").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.close!==undefined) sheet(false);
     if(b.dataset.pwg){ const k=b.dataset.pwg; setWeekGoal(p,k,+b.dataset.d); if(k==="gymDays"){ A.events=A.events.filter(e=>!e.main); p.days.forEach(dow=>A.events.push({id:nid(),title:"النادي",cat:"gym",dow,start:p.gymTime||"19:30",dur:75,main:true})); } save(); render(); openProfile(); return; }

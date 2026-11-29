@@ -1,7 +1,7 @@
 // The states a happy-path walk never shows: waiting, no network, notes used up, the mic, a long name,
 // a small phone, reduced motion, and pulling a sheet down. One screenshot each, plus checks that must hold.
 // node dev/ui/states.cjs [outDir]    (needs dev/server.mjs; Playwright via NODE_PATH=$(npm root -g))
-const fs = require('fs'), path = require('path'), { open } = require('./lib.cjs');
+const fs = require('fs'), path = require('path'), { open, PHONES } = require('./lib.cjs');
 const out = process.argv[2] || path.join(__dirname, '../out/states');
 const only = process.argv[3];
 const results = [];
@@ -14,6 +14,14 @@ const cases = {
     const t = await open({ api: async m => { if (m.path === 'note') { await new Promise(r => setTimeout(r, 4000)); return { status: 200, body: '{"items":[]}' }; } } });
     await t.goto('11-today'); await t.run(say + ' await W(900);'); await shot(t, 'waiting');
     check('waiting: says it is working', await t.page.evaluate(() => document.querySelector('#toast').classList.contains('show') && /نرتبها/.test(document.querySelector('#toastMsg').textContent)));
+    const busy = () => t.page.evaluate(() => document.body.classList.contains('sorting') && getComputedStyle(document.querySelector('#micBtn'), '::before').animationName === 'ds-spin');
+    check('waiting: the box itself shows it (spinner in place of the mic)', await busy());
+    // the toast leaves after three seconds; the box must still show that the note is with the AI, and a second send is ignored
+    await t.run(say + ' await W(2400);'); await shot(t, 'waiting-late');
+    check('waiting: still shown after the toast is gone', await busy() && await t.page.evaluate(() => !document.querySelector('#toast').classList.contains('show')));
+    check('waiting: a second send is ignored', t.calls.filter(c => c === 'api note').length === 1, t.calls.join(','));
+    await t.page.waitForTimeout(1500);
+    check('waiting: it ends when the answer comes', await t.page.evaluate(() => !document.body.classList.contains('sorting')));
     await t.close(); return t;
   },
   async offline() {
@@ -41,7 +49,9 @@ const cases = {
   async micDenied() {
     const t = await open({ voice: 'denied' });
     await t.goto('11-today'); await t.run(`C('#micBtn'); await W(700);`); await shot(t, 'mic-denied');
-    check('mic denied: says how to fix it, focuses the box', await t.page.evaluate(() => /المايك مقفل/.test(document.querySelector('#toastMsg').textContent) && !document.querySelector('#micBtn').classList.contains('rec')));
+    check('mic denied: says how to fix it', await t.page.evaluate(() => /المايك مقفل/.test(document.querySelector('#toastMsg').textContent) && !document.querySelector('#micBtn').classList.contains('rec')));
+    check('mic denied: the message is not cut', await t.page.evaluate(() => { const m = document.querySelector('#toastMsg'); return m.scrollHeight <= m.clientHeight + 1 && m.scrollWidth <= m.clientWidth + 1; }));
+    check('mic denied: a button opens the phone Settings', await t.page.evaluate(() => { const b = document.querySelector('#toastUndo'); if (b.hidden || b.textContent !== 'الإعدادات') return false; b.click(); return true; }) && await t.page.waitForTimeout(200).then(() => t.calls.includes('settings')), t.calls.join(','));
     await t.close(); return t;
   },
   async longName() {
@@ -51,6 +61,18 @@ const cases = {
     await t.page.waitForTimeout(3200); await shot(t, 'long-name-today');
     check('long name: nothing leaves the screen', await t.page.evaluate(() => [...document.querySelectorAll('header.top *, #t-head *')].every(e => { const r = e.getBoundingClientRect(); return r.right <= innerWidth + 1 && r.left >= -1; })));
     await t.close(); return t;
+  },
+  // the first page: both ticks, the two links and the button are on screen on every iPhone, with nothing to scroll
+  async firstPage() {
+    for (const phone of Object.keys(PHONES)) {
+      const t = await open({ phone });
+      const r = await t.page.evaluate(() => { const b = document.querySelector('#ob .ob-body'), l = document.querySelector('#ob .olinks').getBoundingClientRect(), f = document.querySelector('#ob .foot').getBoundingClientRect(), n = document.querySelector('[data-consok]').getBoundingClientRect(), g = document.querySelector('#ob .opalm').getBoundingClientRect();
+        return { over: b.scrollHeight - b.clientHeight, links: l.bottom <= f.top, button: n.bottom <= innerHeight && n.top > 0, logo: Math.round(g.height) }; });
+      check('first page fits: ' + phone, r.over <= 0 && r.links && r.button && r.logo >= 72, 'logo ' + r.logo + 'px');
+      if (t.errs.length) check('first page ' + phone + ': no page errors', false, t.errs[0]);
+      await t.close();
+    }
+    return { errs: [] };
   },
   async small() {
     const t = await open({ phone: 'se' });

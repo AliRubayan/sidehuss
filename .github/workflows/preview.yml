@@ -1,6 +1,8 @@
 # Builds Dabbir in test mode for the iPhone simulator and puts it on Appetize, so it can be tried in any browser
 # (Windows too). Needs the repo secret APPETIZE_API_TOKEN (appetize.io > Account > API token). The first upload
 # creates the app; set the repo variable APPETIZE_APP_KEY to its key so later builds update the same link. Free plan: limited minutes a month.
+# Before the upload, the build is opened in a simulator and walked screen by screen (dev/ui/sim.cjs): a build
+# whose screens do not come up is not uploaded, and the screenshots are kept with the run.
 name: preview
 on:
   push:
@@ -28,8 +30,49 @@ jobs:
           brew install xcodegen && xcodegen
           xcodebuild -project Dabbir.xcodeproj -scheme Dabbir -configuration Debug -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build ONLY_ACTIVE_ARCH=NO \
-            CODE_SIGNING_ALLOWED=NO DABBIR_DEMO=YES build 2>&1 | grep -E "error:|BUILD" | tail -40
+            CODE_SIGNING_ALLOWED=NO DABBIR_DEMO=YES build 2>&1 | grep -E "error:|BUILD|nearly matches" | sort -u | tail -40
           cd build/Build/Products/Debug-iphonesimulator && zip -qr $RUNNER_TEMP/Dabbir.zip Dabbir.app
+      - name: Walk every screen in the simulator
+        if: env.TOKEN != ''
+        run: |
+          set -eo pipefail
+          UDID=$(xcrun simctl list devices available -j | python3 dev/ui/simcheck.py device)
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b > /dev/null
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+          xcrun simctl install "$UDID" ios/build/Build/Products/Debug-iphonesimulator/Dabbir.app
+          # the app runs this script once its first screen is drawn, and waits at each step for its photo (WebAppView.swift, test builds only)
+          xcrun simctl launch "$UDID" com.dabbir.app -AppleLanguages "(ar)" -AppleLocale ar_SA -dabbirEval "$(node dev/ui/sim.cjs | base64 | tr -d '\n')" > /dev/null
+          SHOTS="$(xcrun simctl get_app_container "$UDID" com.dabbir.app data)/Documents/shots"
+          OUT="$RUNNER_TEMP/shots"; mkdir -p "$OUT"
+          for i in $(seq 1 1800); do   # six minutes at most
+            for want in "$SHOTS"/*.want; do
+              [ -e "$want" ] || continue
+              xcrun simctl io "$UDID" screenshot --type=png "$OUT/$(basename "$want" .want).png" > /dev/null 2>&1 || true
+              rm -f "$want"
+            done
+            if [ -e "$SHOTS/done.txt" ] || [ -e "$SHOTS/error.txt" ]; then break; fi
+            sleep 0.2
+          done
+          cp "$SHOTS"/*.txt "$OUT"/ 2>/dev/null || true
+          python3 dev/ui/simcheck.py check "$OUT"
+      - name: Keep the simulator screenshots
+        if: env.TOKEN != '' && !cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulator-screens
+          path: ${{ runner.temp }}/shots
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Small copies of the screenshots in the log
+        if: env.TOKEN != '' && !cancelled()
+        run: |
+          cd "$RUNNER_TEMP/shots" 2>/dev/null || exit 0
+          for f in *.png; do
+            [ -e "$f" ] || continue
+            sips -s format jpeg -s formatOptions 55 -Z 852 "$f" --out "$RUNNER_TEMP/small.jpg" > /dev/null 2>&1 || continue
+            echo "::group::${f%.png}"; echo "B64-BEGIN ${f%.png}"; base64 -b 76 < "$RUNNER_TEMP/small.jpg"; echo "B64-END"; echo "::endgroup::"
+          done
       - name: Upload to Appetize
         if: env.TOKEN != ''
         run: |
