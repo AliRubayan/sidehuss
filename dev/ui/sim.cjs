@@ -72,7 +72,11 @@ const steps = mode === 'demo' ? all.map(([n]) => [n, say(n), true])
     ['s8-helper', `C('nav.tabs [data-v=today]'); await W(600); openSanad(); await W(700); C('#sheetBody [data-ask="week"]'); await W(1500); await quiet();`, true],
     // the money tab comes with a plan: the plan is taken as on the test link (no App Store on a simulator), then a
     // statement of one month is handed to the same reader a picked file goes to
-    ['x13-plan', `sheet(false); await W(450); C('nav.tabs [data-v=money]'); await W(800); C('[data-pro]'); await W(700); C('#sheetBody [data-buy]'); await W(600); C('#sheetBody [data-paid]'); await W(1000); await quiet();`, false],
+    ['x13-plans', `sheet(false); await W(450); C('nav.tabs [data-v=money]'); await W(800); C('[data-pro]'); await W(700); await quiet();`, false],
+    // App Store Connect asks for one photo of where each subscription is sold, for its reviewer: the plans page with each picked
+    ['p1-plus', `C('#sheetBody [data-plan=plus]'); await W(500); await quiet();`, true],
+    ['p2-pro', `C('#sheetBody [data-plan=pro]'); await W(500); await quiet();`, true],
+    ['x14-plan', `C('#sheetBody [data-buy]'); await W(600); C('#sheetBody [data-paid]'); await W(1000); await quiet();`, false],
     ['s7-money', `A.catRules = Object.assign({}, A.catRules, { 'سوبرماركت الحي': 'grocery' }); // a place the person has sorted themselves
       loadStatement(new File(['date,description,amount\\n' + STATEMENT.map(([n, what, amount]) => addDays(TODAY, -n) + ',' + what + ',' + amount).join('\\n') + '\\n'], 'statement.csv', { type: 'text/csv' }));
       await W(2600); const acc = finAccounts()[0]; if (acc) { acc.open = 1850; save(); renderMoney(); } await W(700); await quiet(); window.scrollTo({ top: 0, behavior: 'instant' }); await W(500);

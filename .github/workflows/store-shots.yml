@@ -90,7 +90,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           cd "$RUNNER_TEMP/shots" 2>/dev/null || exit 0
-          for f in s*.png; do
+          for f in s*.png p*.png; do
             [ -e "$f" ] || continue
             sips -g pixelWidth -g pixelHeight -g hasAlpha "$f" | tr '\n' ' '; echo
             sips -s format jpeg -s formatOptions 95 "$f" --out "$RUNNER_TEMP/full.jpg" > /dev/null 2>&1 || continue

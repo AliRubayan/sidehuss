@@ -300,6 +300,8 @@ def files_picked(rows, restore):
 
 # The App Store's screenshots, in the order they are shown there. The second is taken only when the AI answers.
 STORE_SHOTS = ("s1-today", "s2-note", "s3-workout", "s4-calendar", "s5-focus", "s6-progress", "s7-money", "s8-helper")
+# the plans page with each plan picked: the photo App Store Connect asks for with each subscription, for its reviewer
+PLAN_SHOTS = ("p1-plus", "p2-pro")
 
 def store(folder, size):
     """What the walk for the store's screenshots left: fails if a photo is missing, of another size than Apple
@@ -313,7 +315,7 @@ def store(folder, size):
     offered = [what for key, what in SIX if (done.get("offer") or {}).get(key)]
     if offered: bad.append("the screens offered " + ", ".join(offered))
     taken = []
-    for name in STORE_SHOTS:
+    for name in STORE_SHOTS + PLAN_SHOTS:
         path = os.path.join(folder, name + ".png")
         if not os.path.exists(path):
             if name != "s2-note": bad.append(name + ": no photo")
@@ -323,9 +325,10 @@ def store(folder, size):
         if got != want: bad.append("%s is %s, not %d x %d" % (name, "%d x %d" % got if got else "not a PNG", want[0], want[1]))
         if (seen.get(name) or {}).get("toast"): bad.append("%s has a passing message on it: %s" % (name, seen[name]["toast"]))
         taken.append(name)
+    plans = [n for n in taken if n in PLAN_SHOTS]; taken = [n for n in taken if n not in PLAN_SHOTS]
     note = "The note sorted by the AI is among them." if "s2-note" in taken else "The note sorted by the AI was not taken (%s)." % (found.get("note") or "no word")
     if bad: sys.exit("Store screenshots failed: " + "; ".join(bad))
-    print("Store screenshots passed: %d photos of %d x %d from a person's own app with sample data, none of the six left-out things on any screen, and no passing message in any photo. %s The money tab read: %s" % (len(taken), want[0], want[1], note, (found.get("money") or "")[:160]))
+    print("Store screenshots passed: %d photos of %d x %d from a person's own app with sample data, none of the six left-out things on any screen, and no passing message in any photo. With them, %d photos of the plans page for the subscriptions' reviewer. %s The money tab read: %s" % (len(taken), want[0], want[1], len(plans), note, (found.get("money") or "")[:160]))
 
 def keyboard(folder):
     names = sorted(f for f in os.listdir(folder) if f.startswith("kb-") and f.endswith(".txt")) if os.path.isdir(folder) else []
