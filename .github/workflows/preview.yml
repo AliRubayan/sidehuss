@@ -99,19 +99,26 @@ jobs:
       - name: Keyboard and picker photos (a real touch on each kind of field)
         if: env.TOKEN != '' && !cancelled() && !matrix.pad
         continue-on-error: true   # these photos are for a person to look at; they do not decide the upload
-        timeout-minutes: 14
+        timeout-minutes: ${{ matrix.system == '27' && 22 || 15 }}
         run: |
           # the walk above presses buttons from inside the page, which cannot open a keyboard. This touches the
           # fields as a finger does (ios/DabbirUITests), on the data the walk left, and photographs each screen.
-          rm -rf /tmp/dabbir-kb && mkdir -p /tmp/dabbir-kb
+          # Each test is said as it starts and ends, so a pass that runs out of time still shows where it was
+          # (on the first pass with Xcode 27 this step ran out of its 14 minutes and left no word), and a test
+          # that hangs is stopped after two and a half minutes so the others still run.
+          # The tests write their photos to /tmp/dabbir-kb, which is the screenshots' folder itself: what was
+          # photographed before a pass ran out of time is kept with the rest.
+          OUT="$RUNNER_TEMP/shots"; mkdir -p "$OUT"
+          rm -rf /tmp/dabbir-kb && ln -s "$OUT" /tmp/dabbir-kb
           set +e
           # a bank statement in the simulator's own Files ("On My iPhone"), for the test that picks one as a person does
           LOCAL=$(xcrun simctl get_app_container "$UDID" com.apple.DocumentsApp groups 2>/dev/null | awk '/FileProvider.LocalStorage/ {print $2}')
           if [ -n "$LOCAL" ] && mkdir -p "$LOCAL/File Provider Storage" && cp dev/ui/statement.pdf "$LOCAL/File Provider Storage/statement.pdf"; then echo "a statement is in the simulator's Files"; else echo "the simulator's Files were not found, so no statement can be picked: $(xcrun simctl get_app_container "$UDID" com.apple.DocumentsApp groups 2>&1 | head -3)"; fi
           (cd ios && xcodebuild test -project Dabbir.xcodeproj -scheme Dabbir -configuration Debug -sdk iphonesimulator \
             -destination "id=$UDID" -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/kb.xcresult" \
-            ONLY_ACTIVE_ARCH=NO DABBIR_DEMO=YES > "$RUNNER_TEMP/kb-test.log" 2>&1)
-          CODE=$?
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 150 -maximum-test-execution-time-allowance 150 \
+            ONLY_ACTIVE_ARCH=NO DABBIR_DEMO=YES 2>&1) | tee "$RUNNER_TEMP/kb-test.log" | grep --line-buffered -E "^Test (Case|Suite) .*(started|passed|failed)|Testing started|^\*\* |BUILD (SUCCEEDED|FAILED)|xcodebuild: error" | sed -l 's/^/  now: /'
+          CODE=${PIPESTATUS[0]}
           echo "touch test finished with exit code $CODE"
           grep -E "error:|Test Case|TEST (SUCCEEDED|FAILED)|KB:|XCTFail|Testing failed|BUILD" "$RUNNER_TEMP/kb-test.log" | sort -u | tail -80
           [ "$CODE" = 0 ] || tail -30 "$RUNNER_TEMP/kb-test.log"

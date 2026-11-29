@@ -4,7 +4,8 @@
    3. A tap on the tab you are already on goes back to its top, as tab bars do on an iPhone.
    4. The keyboard leaves when the person is done with it, and a number field reads what an Arabic number pad types.
    5. In the iPhone app, date and time fields read like the rest of the screens.
-   6. In the iPhone app, the strip under the clock stays there while the keyboard is up, and the tab bar is put away. */
+   6. In the iPhone app, the strip under the clock stays there while the keyboard is up, the tab bar is put away,
+      and what the keyboard covers is plain page behind its glass. */
 (function () {
   "use strict";
 
@@ -119,9 +120,16 @@
      the page's edges moves with it. The strip behind the clock and battery (ds/polish.css) and any message leave
      through the top: the page is told how far it has slid (--slid), and those two come back down by that much.
      The tab bar is pinned to the bottom, so it rides up and sits on top of the keyboard: while the keyboard is
-     up (html.keys) it is put away, as the keyboard covers the tab bar in any iPhone app. */
+     up (html.keys) it is put away, as the keyboard covers the tab bar in any iPhone app.
+     Since iOS 26 the keyboard and the bar above it are glass, and the page shows through: a saffron button under
+     the keys reads as a lit row of the keyboard, and lines of the page stand beside the "done" capsule. So what
+     the keyboard covers is given a plain piece of the page's own background (#under, from the bottom edge of
+     what can be seen down: html.under, ds/polish.css). It is there once the keyboard has settled and gone the
+     moment the field is left, before the keyboard has slid away, so the page under it is never seen missing. */
   if (window.__APP && window.visualViewport) {
-    const vv = window.visualViewport, root = document.documentElement; let last = 0, keys = false;
+    const vv = window.visualViewport, root = document.documentElement; let last = 0, keys = false, edge = -1;
+    const under = document.createElement("div"); under.id = "under"; under.setAttribute("aria-hidden", "true"); document.body.appendChild(under);
+    const field = () => { const a = document.activeElement; return !!(a && a.matches && a.matches("input,textarea,[contenteditable]")); };
     const follow = () => {
       const top = Math.max(0, Math.round(vv.offsetTop));
       if (top !== last) { last = top; root.style.setProperty("--slid", top + "px"); root.classList.toggle("slid", top > 0); }
@@ -129,7 +137,11 @@
          own window. (A pinch to zoom shows less too, but at a bigger scale: times the scale it is the same height.) */
       const up = root.clientHeight - vv.height * vv.scale > 120;
       if (up !== keys) { keys = up; root.classList.toggle("keys", up); }
+      const end = Math.round(vv.offsetTop + vv.height);
+      if (end !== edge) { edge = end; root.style.setProperty("--seen", end + "px"); }
+      root.classList.toggle("under", up && field() && vv.scale <= 1.01);
     };
     vv.addEventListener("scroll", follow); vv.addEventListener("resize", follow);
+    document.addEventListener("focusout", () => setTimeout(() => { if (!field()) root.classList.remove("under"); }, 0));
   }
 })();

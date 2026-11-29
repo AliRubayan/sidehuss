@@ -93,6 +93,9 @@ for (const [name, run, photo] of steps) {
   seen[name] = { ob: Q('#ob') && !Q('#ob').hidden ? ((Q('#ob h2') || {}).textContent || '') : null, sheet: Q('.sheet.on') ? ((Q('#sheetBody h3 span') || {}).textContent || '') : null,
     view: location.hash, y: Math.round(scrollY), toast: Q('#toast.show') ? Q('#toastMsg').textContent : null };
   if (name === '21-review' || name === '22-after-save') seen[name].text = Q('.sheet.on') ? Q('#sheetBody').innerText.replace(/\\s+/g, ' ').slice(0, 260) : '';
+  // the money tab's number boxes, as this web view lays them out: where each starts and how wide it is
+  if (name === '19a-money-accounts' || name === '19c-money-bank') { seen[name].boxes = [...document.querySelectorAll('#mBody .mrow .stat')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width)]; });
+    seen[name].text = ((Q('#mBody') || {}).innerText || '').replace(/\\s+/g, ' ').slice(0, 200); }
   // how far the first tab scrolls: the page's height, where its last card ends, and what reaches lowest on the page
   if (name === '12-today-scrolled') { const de = document.documentElement, pinned = e => { for (; e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).position === 'fixed') return true; return false; };
     const low = [...document.querySelectorAll('body *')].filter(e => !pinned(e)).map(e => [e, e.getBoundingClientRect()]).filter(x => x[1].height > 0).sort((a, b) => b[1].bottom - a[1].bottom).slice(0, 4)

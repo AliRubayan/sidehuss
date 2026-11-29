@@ -423,6 +423,61 @@ rep('pdfjsLib.getDocument({data:await file.arrayBuffer()})', 'pdfjsLib.getDocume
 if not CHART_CDN:
     rep('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src \'self\' dabbir: data: blob:; script-src \'self\' dabbir: \'unsafe-inline\'; style-src \'self\' dabbir: \'unsafe-inline\'; worker-src \'self\' dabbir: blob:; object-src \'none\'; frame-src \'none\'">')
 
+# 25. the money tab with a person's own statement
+# The approved screens were only ever seen with the three example accounts. A person's own first statement
+# (one account, a few lines, often no balance in the file) showed what the examples never did:
+#   - a statement with no spending in it (a salary account's deposits, a wallet's top-ups) stopped the tab:
+#     "جاري التحليل…" stayed for good, on every later visit too, because the page asked for the biggest
+#     category of none. Now the cards that need spending give way to one line that says there is none;
+#   - the three numbers under "صرفت" were drawn 64 px wide with the third on a line of its own: a second,
+#     older `.mrow` rule (two columns, for rows that no longer exist) overrode the money one. They are three
+#     equal boxes again, as the money rule always said, and four (with a refund) are two by two;
+#   - counts read as Arabic counts: حساب واحد، حسابين، 3 حسابات، 11 حساب (it said "1 حسابات", "2 طلب",
+#     "حلّلنا 3 عملية");
+#   - "you spent 0 on restaurants in 0 orders, halve it and save 0" is not said, nor "the day you spend most"
+#     from a single day of spending, and "a month" is promised only by a statement that covers about one;
+#   - with no balance known for any account the total is not a number (it showed the lines' sum as "~-36");
+#   - "صرفت من 25 نوفمبر لـ 25 نوفمبر" is "صرفت يوم 25 نوفمبر", and within one month "من 20 لـ 25 نوفمبر",
+#     which also fits on its line; the account's name beside it stays on one line;
+#   - the ring's middle word fits the ring ("سوبرماركت" ran over it), a few days' bars are not slabs, and the
+#     kind picker says "بطاقة" (as the first screen's own sentence does) so its four choices sit on one line.
+rep('.mrow{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:6px} .mrow>span{font-weight:700;font-size:14px}\n',
+    '.mrow:has(>.stat:nth-child(4)){grid-template-columns:repeat(2,1fr)}\n')
+# a number box's number sits under its label, on the side the page reads from, as in the day's boxes on the
+# progress page. (`.num` turns the digits left to right, and on a block that also pushed them to the left edge:
+# in a wide box the label and its number stood at opposite corners.)
+rep('.stat .v{font-family:var(--round);font-size:18px;font-weight:600}', '.stat .v{font-family:var(--round);font-size:18px;font-weight:600;text-align:right}')
+rep('function renderMoney(){\n  const B=$("#mBody");',
+    'const cnt=(n,one,two,few,many)=>n===1?one:n===2?two:`${n} ${n>=3&&n<=10?few:many}`, cntB=(n,one,two,few,many)=>n===1?`<b>${one}</b>`:n===2?`<b>${two}</b>`:`<b class="num">${n}</b> ${n>=3&&n<=10?few:many}`;\nfunction renderMoney(){\n  const B=$("#mBody");')
+rep('const dates=[...new Set(tx.map(t=>t.date))].sort();',
+    'const dates=[...new Set(tx.map(t=>t.date))].sort(), dowN=byDow.filter(v=>v>0).length, span=dates.length?Math.round((D(dates[dates.length-1])-D(dates[0]))/864e5)+1:0, monthly=span>=25&&span<=35;')
+rep('<span class="ab num">${unk?"~":""}${fmt(cash-owe)}</span><span class="ak">${accs.length} حسابات${owe?',
+    '<span class="ab num">${accs.every(a=>a.open==null)?"–":(unk?"~":"")+fmt(cash-owe)}</span><span class="ak">${cnt(accs.length,"حساب واحد","حسابين","حسابات","حساب")}${owe?')
+rep('<span>طابقنا <b class="num">${pend.length}</b> تحويلات بين حساباتك وما حسبناها صرف. <b style="color:var(--tint)">تأكد منها ‹</b></span>',
+    '<span>طابقنا ${cntB(pend.length,"تحويل واحد","تحويلين","تحويلات","تحويل")} بين حساباتك وما ${pend.length===1?"حسبناه":"حسبناها"} صرف. <b style="color:var(--tint)">${pend.length===1?"تأكد منه":"تأكد منها"} ‹</b></span>')
+rep('<span>${moves.length} تحويلات بين حساباتك متأكد منها، وما انحسبت صرف.</span>',
+    '<span>${cnt(moves.length,"تحويل واحد","تحويلين","تحويلات","تحويل")} بين حساباتك ${moves.length===1?"متأكد منه، وما انحسب":"متأكد منها، وما انحسبت"} صرف.</span>')
+rep('<span><b class="num">${oth.length}</b> أماكن ما عرفنا تصنيفها. <b style="color:var(--tint)">صنّفها ‹</b></span>',
+    '<span>${cntB(oth.length,"مكان واحد","مكانين","أماكن","مكان")} ما عرفنا ${oth.length===1?"تصنيفه":"تصنيفها"}. <b style="color:var(--tint)">${oth.length===1?"صنّفه":"صنّفها"} ‹</b></span>')
+rep('<span>صرفت ${(()=>{ const ds=all.map(t=>t.date).sort(); return ds.length?`من ${nice(ds[0])} لـ ${nice(ds[ds.length-1])}`:""; })()}</span><span class="r">',
+    '<span>صرفت ${(()=>{ const ds=all.map(t=>t.date).sort(), a=ds[0], b=ds[ds.length-1]; return !ds.length?"":a===b?`يوم ${nice(a)}`:a.slice(0,7)===b.slice(0,7)?`من ${D(a).getDate()} لـ ${nice(b)}`:`من ${nice(a)} لـ ${nice(b)}`; })()}</span><span class="r" style="white-space:nowrap">')
+rep('    <div class="card"><div class="label"><span>وين راحت فلوسك</span></div><div class="donut-wrap" style="margin-top:8px"><div class="donut"><canvas id="cDonut" width="132" height="132"></canvas><div class="c">الأكبر<b>${FCATS[cats[0][0]][0].split(" ")[0]}</b></div></div>',
+    '    ${out.length?`<div class="card"><div class="label"><span>وين راحت فلوسك</span></div><div class="donut-wrap" style="margin-top:8px"><div class="donut"><canvas id="cDonut" width="132" height="132"></canvas><div class="c">الأكبر${(w=>`<b${w.length>6?` style="font-size:${w.length>8?13:15}px"`:""}>${w}</b>`)(FCATS[cats[0][0]][0].split(" ")[0])}</div></div>')
+rep('    <div class="card"><div class="label"><span>ملاحظات ذكية</span></div>\n      <div class="insight">${ico("flame","var(--flame)")}<span>صرفت <b class="num">${fmt(food)}</b> ريال على المطاعم والتوصيل في <b class="num">${foodN}</b> طلب. لو تقلّلها للنص توفّر <b class="num">${fmt(food/2)}</b> ريال بالشهر.</span></div>',
+    '    ${foodN||subs.length||dowN>1?`<div class="card"><div class="label"><span>ملاحظات ذكية</span></div>\n      ${foodN?`<div class="insight">${ico("flame","var(--flame)")}<span>صرفت <b class="num">${fmt(food)}</b> ريال على المطاعم والتوصيل في ${cntB(foodN,"طلب واحد","طلبين","طلبات","طلب")}. لو تقلّلها للنص توفّر <b class="num">${fmt(food/2)}</b> ريال${monthly?" بالشهر":""}.</span></div>`:""}')
+rep('<span>عندك <b class="num">${subs.length}</b> اشتراكات بـ <b class="num">${fmt(subsT)}</b> ريال شهرياً. راجعها: ',
+    '<span>عندك ${cntB(subs.length,"اشتراك واحد","اشتراكين","اشتراكات","اشتراك")} بـ <b class="num">${fmt(subsT)}</b> ريال شهرياً. ${subs.length===1?"راجعه":"راجعها"}: ')
+# a statement's names are mostly in Latin letters: each is kept to itself, so the Arabic comma between two of
+# them stays between them ("شاهد VIP، Spotify" drew its comma on the wrong side of "VIP")
+rep(': ${subs.map(s=>esc(s.desc)).slice(0,4).join("، ")}.</span></div>`:""}', ': ${subs.map(s=>`<bdi>${esc(s.desc)}</bdi>`).slice(0,4).join("، ")}.</span></div>`:""}')
+rep('      <div class="insight">${ico("check","var(--good)")}<span>أكثر يوم تصرف فيه: <b>${DAYS[maxDow]}</b>. حط حد صرف لهذا اليوم.</span></div></div>',
+    '      ${dowN>1?`<div class="insight">${ico("check","var(--good)")}<span>أكثر يوم تصرف فيه: <b>${DAYS[maxDow]}</b>. حط حد صرف لهذا اليوم.</span></div>`:""}</div>`:""}')
+rep('<p class="hint" style="margin:6px 0 0">اضغط أي مكان تغيّر تصنيفه، ونتذكره.</p></div>`\n  : `<div class="card">${[...tx].reverse()',
+    '<p class="hint" style="margin:6px 0 0">اضغط أي مكان تغيّر تصنيفه، ونتذكره.</p></div>`:`<div class="card"><div class="label"><span>وين راحت فلوسك</span></div><p class="hint" style="margin:6px 0 0">ما فيه صرف ${mAcc==="all"?"في كشوفك":"في هالحساب"} للحين.</p></div>`}`\n  : `<div class="card">${[...tx].reverse()')
+rep('backgroundColor:css("--r2"),borderRadius:4}]},options:{plugins:{legend:{display:false}}}});', 'backgroundColor:css("--r2"),borderRadius:4,maxBarThickness:28}]},options:{plugins:{legend:{display:false}}}});')
+rep('},file?`حلّلنا ${tx.length} عملية`:"حلّلنا ٣ حسابات"); };', '},file?`حلّلنا ${cnt(tx.length,"عملية وحدة","عمليتين","عمليات","عملية")}`:"حلّلنا ٣ حسابات"); };')
+rep('data-nk="${k}">${v[0].replace("حساب ","")}</button>', 'data-nk="${k}">${v[0].replace("حساب ","").replace(" ائتمانية","")}</button>')
+
 # 8. دبّر's own layer, after the app's script
 i = s.rindex('</body>')
 s = s[:i] + '<script src="proto.js"></script>\n<script src="polish.js"></script>\n' + s[i:]

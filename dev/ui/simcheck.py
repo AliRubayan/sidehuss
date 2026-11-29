@@ -85,6 +85,14 @@ def check(folder):
     if gone: bad.append("the test link no longer offers " + ", ".join(gone))
     bad += outside(done, "on the test link")
     wrong, read_pdf = statement(done); bad += wrong
+    # the money tab's number boxes as this web view lays them out (build.py, section 25): four are two by two,
+    # three are one line, and all are one width
+    def boxes(name, want):
+        b = seen.get(name, {}).get("boxes")
+        tops = sorted(set(x[0] for x in b or []))
+        if not b or [len([x for x in b if x[0] == y]) for y in tops] != want or max(x[1] for x in b) - min(x[1] for x in b) > 1:
+            bad.append("the money tab's numbers are not %s (%s: %s)" % (" and ".join("%d on a line" % n for n in want), name, b))
+    boxes("19a-money-accounts", [2, 2]); boxes("19c-money-bank", [3])
     shots = len([f for f in os.listdir(folder) if f.endswith(".png")])
     if shots < done["steps"]: bad.append("only %d of %d screenshots" % (shots, done["steps"]))
     if bad: sys.exit("Simulator check failed: " + "; ".join(bad))
@@ -253,6 +261,32 @@ def plans_seen(rows):
     print(line)
     if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n" + line + "\n")
 
+def files_picked(rows, restore):
+    """The touch test of the phone's own file browser (KeyboardShots.test7PickFile): a press on "ارفع كشف الحساب"
+    brings it up, the statement put in the simulator's Files is picked there by touch, and the money tab shows its
+    three lines. Then "استرجع نسخة" brings it up again, and closing it changes nothing."""
+    said = [str(r.get("why") or "") for r in rows]
+    after = lambda start, rows=said: next((w[len(start):] for w in rows if w.startswith(start)), None)
+    bad = []
+    asked, gave, then = after("the phone was asked for a file of: "), after("the phone gave a file: "), after("then: ")
+    if "the money tab asks for a statement" not in said: bad.append("the money tab had no button for a statement (%s)" % (after("the money tab ") or "nothing noted"))
+    elif asked is None: bad.append("the press on the statement button did not ask the phone for a file")
+    elif "pdf" not in asked or "image" in asked: bad.append("the phone was asked for the wrong kinds of file (%s)" % asked)
+    elif gave is None: bad.append("no file came back from the phone's browser" + (" (the phone gave no file)" if "the phone gave no file" in said else ""))
+    elif not gave.startswith("statement.pdf"): bad.append("another file came back (%s)" % gave)
+    elif then is None or "-18 -35.5 9000" not in then: bad.append("the money tab did not show the statement's three lines (%s)" % then)
+    said2 = [str(r.get("why") or "") for r in restore]
+    asked2 = after("the phone was asked for a file of: ", said2)
+    if asked2 is None: bad.append("the press on the restore row did not ask the phone for a file")
+    elif "json" not in asked2: bad.append("restore asked the phone for the wrong kind of file (%s)" % asked2)
+    if after("the phone gave a file: ", said2): bad.append("closing the browser gave restore a file")
+    then2 = after("then: ", said2)
+    line = ("The phone's file browser: FAILED: " + "; ".join(bad)) if bad else (
+        "The phone's file browser passed: a touch on the statement button asked the phone for %s, %s was picked there by touch, and the money tab showed its three lines. A touch on restore asked for %s%s." % (
+            asked, gave, asked2, ", and closing the browser left the page as it was (%s)" % then2 if then2 else ""))
+    print(line)
+    if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n" + line + "\n")
+
 def keyboard(folder):
     names = sorted(f for f in os.listdir(folder) if f.startswith("kb-") and f.endswith(".txt")) if os.path.isdir(folder) else []
     photos = sorted(f for f in os.listdir(folder) if f.startswith("k") and f.endswith(".png")) if os.path.isdir(folder) else []
@@ -268,7 +302,8 @@ def keyboard(folder):
             # "slid" is how far the phone moved the page up for the keyboard; the strip under the clock should have come down by the same
             # "tab bar" is said only while the page knows the keyboard is up: it should then be hidden
             line = "  %-13s page shows %s of %s px, slid %s (strip %s), scrolled %s%s | field %s at %s..%s %s | holds %s%s%s%s%s" % (
-                r.get("why"), r.get("vvH"), r.get("docH") or r.get("innerH"), r.get("vvTop"), r.get("strip"), r.get("y"), ", tab bar " + str(r.get("tabs")) if r.get("keys") else "",
+                r.get("why"), r.get("vvH"), r.get("docH") or r.get("innerH"), r.get("vvTop"), r.get("strip"), r.get("y"),
+                (", tab bar " + str(r.get("tabs")) + (", backing from %s (seen to %s)" % (r.get("underTop"), r.get("seen")) if r.get("under") else ", no backing" if "under" in r else "")) if r.get("keys") else (", BACKING LEFT ON" if r.get("under") else ""),
                 r.get("field") or "-", r.get("top"), r.get("bottom"),
                 {True: "IN VIEW", False: "HIDDEN", None: ""}[r.get("inView")], json.dumps(r.get("value") or "", ensure_ascii=False),
                 " | picked " + r["sel"] if r.get("sel") else "",
@@ -276,9 +311,20 @@ def keyboard(folder):
                 " | key " + r["key"] if r.get("key") else "", " | sheet " + r["sheet"] if r.get("sheet") else "")
             if line[15:] != last: print("  %6.1fs%s" % (r.get("t", 0) / 1000.0, line))
             last = line[15:]
+        # the plain backing under the keyboard (polish.js, 6): there while a field has the keyboard, from the edge of what can be seen
+        typed = [r for r in rows if r.get("keys") and "under" in r and r.get("field") and r.get("why") in ("typed", "focus +2.5s")]
+        if typed:
+            off = [r for r in typed if not r.get("under")]; gaps = [abs(r["underTop"] - r["seen"]) for r in typed if r.get("under") and r.get("underTop") is not None]
+            left = [r for r in rows if r.get("under") and not r.get("keys") and str(r.get("why")).startswith("blur +")]
+            print("  the keyboard's backing: there in %d of %d moments with the keyboard up%s%s" % (len(typed) - len(off), len(typed),
+                ", at most %d px from the edge of what can be seen" % max(gaps) if gaps else "", ", LEFT ON %d time(s) after the keyboard had gone" % len(left) if left else ", and gone with the keyboard"))
         if f == "kb-notify.txt": reminders_seen(rows)
         if f == "kb-signin.txt": signin_seen(rows)
         if f == "kb-plans.txt": plans_seen(rows)
+        if f == "kb-files.txt":
+            try: restore = json.loads(open(os.path.join(folder, "kb-restore.txt"), encoding="utf8").read())
+            except Exception: restore = []
+            files_picked(rows, restore)
     # a field the test could not find: how the phone described the screen's text fields
     for f in sorted(x for x in os.listdir(folder) if x.startswith("tree-") and x.endswith(".txt")) if os.path.isdir(folder) else []:
         if "files" in f: files_seen(os.path.join(folder, f)); continue

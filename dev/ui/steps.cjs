@@ -25,6 +25,11 @@ module.exports = [
   ["17b-terms", `C('#sheetBody [data-doc="terms"]'); await W(500);`],
   ["18-paywall-confirm", `C('#sheetBody [data-close]'); await W(300); C('#sheetBody [data-buy]'); await W(500);`],
   ["19-money-pro", `C('#sheetBody [data-paid]'); await W(900);`],
+  // the money tab with the three example accounts: all of them together, further down the page, and one account
+  // (the message "حلّلنا ٣ حسابات" is put away so the photo shows the page's own top)
+  ["19a-money-accounts", `C('#demoSt'); await W(1900); Q('#toast').classList.remove('show'); await W(450);`],
+  ["19b-money-scrolled", `window.scrollTo({ top: 640, behavior: 'instant' }); await W(500);`],
+  ["19c-money-bank", `window.scrollTo({ top: 0, behavior: 'instant' }); C('#mBody .acc[data-macc="1"]'); await W(900);`],
   ["20-today-note", `C('nav.tabs [data-v=today]'); await W(600); const i = Q('#smartIn'); if (i) i.value = 'تغديت كبسة دجاج بـ35 ولعبت سكوات ثلاث جولات'; await W(200);`],
   ["21-review", `smartSubmit('شريت قهوة بـ18 وتغديت شاورما'); await W(2500);`],
   ["22-after-save", `C('#sheetBody [data-save]'); await W(1800);`],

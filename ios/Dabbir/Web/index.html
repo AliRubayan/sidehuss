@@ -173,7 +173,7 @@ section.view{display:none} section.view.on{display:block;animation:in .3s cubic-
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .stat{background:var(--raise);border-radius:12px;padding:8px 10px}
 .stat .k{font-size:12px;color:var(--muted)}
-.stat .v{font-family:var(--round);font-size:18px;font-weight:600}
+.stat .v{font-family:var(--round);font-size:18px;font-weight:600;text-align:right}
 select{border:0;background:var(--fill);border-radius:10px;min-height:36px;padding:0 10px;color:var(--tint);font-weight:600;max-width:100%}
 /* calendar */
 .cal-head{display:flex;align-items:center;justify-content:space-between}
@@ -625,7 +625,7 @@ small.sug{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
 .hpick button small{font-family:var(--font);font-size:10px;font-weight:500;margin-top:2px}
 .hpick button.z{color:var(--ink);box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--good) 55%,transparent)}
 .hpick button.on{background:var(--tint);color:var(--on-tint);box-shadow:none;transform:scale(1.06)}
-.mrow{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:6px} .mrow>span{font-weight:700;font-size:14px}
+.mrow:has(>.stat:nth-child(4)){grid-template-columns:repeat(2,1fr)}
 .ancard{background:var(--surface);border-radius:16px;padding:14px;margin-top:14px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tint) 30%,transparent)}
 .anh{display:flex;align-items:center;gap:8px} .anh b{font-size:15px}
 .ancard ul{margin:8px 0;padding-inline-start:18px;font-size:13.5px;line-height:22px;color:var(--muted)}
@@ -1268,6 +1268,10 @@ html.in-app .toast{top:calc(env(safe-area-inset-top,0px) + 10px + var(--slid,0px
    away, as the keyboard covers the tab bar in any iPhone app. It leaves at once and comes back softly. */
 html.in-app nav.tabs{transition:opacity var(--t-ui) ease,visibility 0s}
 html.in-app.keys nav.tabs{opacity:0;visibility:hidden;pointer-events:none;transition:opacity 80ms ease,visibility 0s linear 80ms}
+/* What the keyboard covers: a plain piece of the page's background, so its glass (iOS 26 on) shows no button or
+   line of the page through the keys. From the bottom edge of what can be seen (--seen, kept by polish.js) down. */
+#under{display:none}
+html.in-app.under #under{display:block;position:fixed;z-index:2147483000;left:0;right:0;top:var(--seen,100%);height:100vh;background:var(--bg);pointer-events:none}
 /* the cursor in a field is the app's saffron, not the phone's blue. (In the iPhone app the handles of a selection
    get the same colour from WebAppView.swift, and "تم" above the keyboard from the app's accent colour.) */
 input,textarea{caret-color:var(--primary)}
@@ -2753,7 +2757,7 @@ function openAccPick(){
     ${accs.length?`<div class="group">${accs.map(a=>`<button type="button" class="gr accpick" data-acc="${a.id}"><span class="adot" style="background:${ACC_KINDS[a.kind][1]}"></span><span style="flex:1;text-align:start"><b>${esc(a.bank)}</b><small>${ACC_KINDS[a.kind][0]}${a.last4?" · "+a.last4:""} · آخر كشف ${nice(a.at)}</small></span><span class="go">‹</span></button>`).join("")}</div>`:""}
     <div class="label" style="margin:14px 2px 6px"><span>حساب جديد</span></div>
     <div class="chiprow">${BANKS.map(b=>`<button type="button" class="chip ${nb===b?"on":""}" data-nb="${b}">${b}</button>`).join("")}</div>
-    <div class="seg" style="margin:10px 0">${Object.entries(ACC_KINDS).map(([k,v])=>`<button type="button" class="${nk===k?"on":""}" data-nk="${k}">${v[0].replace("حساب ","")}</button>`).join("")}</div>
+    <div class="seg" style="margin:10px 0">${Object.entries(ACC_KINDS).map(([k,v])=>`<button type="button" class="${nk===k?"on":""}" data-nk="${k}">${v[0].replace("حساب ","").replace(" ائتمانية","")}</button>`).join("")}</div>
     <button type="button" class="tap primary block" id="newAcc" ${nb?"":"disabled"}>أضف ${nb?esc(nb):"الحساب"} وارفع كشفه</button>
     <p class="hint" style="text-align:center">نطابق التحويلات بين حساباتك عشان ما تنحسب مرتين.</p>`; };
   draw(); sheet(true); $("#sheetBody").onchange=null;
@@ -2784,7 +2788,7 @@ function loadStatement(file){
     acc.txs=tx.map(t=>({...t})); acc.src=src; acc.at=TODAY; const sum=tx.reduce((s,t)=>s+t.amount,0);
     if(meta.opening!=null) acc.open=meta.opening; else if(meta.closing!=null) acc.open=meta.closing-sum;
     linkInternal(accs); upAcc=null; mAcc="all";
-  },file?`حلّلنا ${tx.length} عملية`:"حلّلنا ٣ حسابات"); };
+  },file?`حلّلنا ${cnt(tx.length,"عملية وحدة","عمليتين","عمليات","عملية")}`:"حلّلنا ٣ حسابات"); };
   if(!file){ if(IS_DEMO){ wait("نقرأ العمليات ونصنّفها"); setTimeout(()=>done(null,""),1100); } return; }
   const byCode=(text,label)=>{ wait(label); const st=DabbirAPI.parseStatement(text||""); if(!st.txs.length) return fail(window.__APP?"ما لقينا عمليات بتاريخ ومبلغ. جرّب كشف PDF من تطبيق البنك أو CSV.":"ما لقينا عمليات بتاريخ ومبلغ. لو الكشف صورة، التطبيق على الآيفون يقرأه بالجوال نفسه. هنا جرّب PDF من تطبيق البنك أو CSV."); setTimeout(()=>done(st.txs,file.name,{bank:st.bank}),400); };
   const viaAI=async(payload,label)=>{ if(true) return fail(LATER.stPhoto?"الكشف يكون ملف PDF من تطبيق البنك أو CSV، مو صورة.":window.__APP?"قراءة صورة الكشف جاية في تحديث قريب. جرّب كشف PDF من تطبيق البنك أو CSV.":"الصور تنقرأ في تطبيق الآيفون بالجوال نفسه، بدون ما تطلع. هنا جرّب PDF من تطبيق البنك أو CSV.");
@@ -2797,6 +2801,7 @@ function loadStatement(file){
   if(/^image\//.test(file.type)){ wait("نجهّز الصورة"); fileToJpeg(file,1800,.85).then(img=>viaAI({images:[img]},"نقرأ الصورة")).catch(x=>fail(netMsg(x))); return; }
   fail("نقبل CSV أو PDF.");
 }
+const cnt=(n,one,two,few,many)=>n===1?one:n===2?two:`${n} ${n>=3&&n<=10?few:many}`, cntB=(n,one,two,few,many)=>n===1?`<b>${one}</b>`:n===2?`<b>${two}</b>`:`<b class="num">${n}</b> ${n>=3&&n<=10?few:many}`;
 function renderMoney(){
   const B=$("#mBody");
   if(!A.finance){ B.innerHTML=`<div class="card upload"><div class="ill"><svg viewBox="0 0 24 24">${IC.wallet}</svg></div><h2>كل حساباتك في مكان واحد</h2><p>ارفع كشف كل حساب (جاري، بطاقة، محفظة) ونجمعها لك، ونطابق التحويلات بينها. ارفع كشف حسابك من البنك (CSV أو PDF)، ونطلع لك وين تروح فلوسك، اشتراكاتك، ونصايح توفير.</p>
@@ -2810,36 +2815,36 @@ function renderMoney(){
   const byM={}; out.forEach(t=>byM[t.desc]=(byM[t.desc]||0)-t.amount); const top=Object.entries(byM).sort((a,b)=>b[1]-a[1]).slice(0,6);
   const subs=out.filter(t=>t.cat==="subs"), subsT=-subs.reduce((a,t)=>a+t.amount,0), food=byCat.food||0, foodN=out.filter(t=>t.cat==="food").length;
   const byDow=[0,0,0,0,0,0,0]; out.forEach(t=>byDow[D(t.date).getDay()]-=t.amount); const maxDow=byDow.indexOf(Math.max(...byDow));
-  const dates=[...new Set(tx.map(t=>t.date))].sort();
+  const dates=[...new Set(tx.map(t=>t.date))].sort(), dowN=byDow.filter(v=>v>0).length, span=dates.length?Math.round((D(dates[dates.length-1])-D(dates[0]))/864e5)+1:0, monthly=span>=25&&span<=35;
   $("#hright").innerHTML=`<button type="button" class="hbtn" id="upSt" aria-label="كشف جديد" style="font-size:16px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></button>`;
   mTab="overview";
   const strip=`<div class="accs">
-      <button type="button" class="acc ${mAcc==="all"?"on":""}" data-macc="all"><span class="an">كل حساباتك</span><span class="ab num">${unk?"~":""}${fmt(cash-owe)}</span><span class="ak">${accs.length} حسابات${owe?` · عليك ${fmt(owe)}`:""}</span></button>
+      <button type="button" class="acc ${mAcc==="all"?"on":""}" data-macc="all"><span class="an">كل حساباتك</span><span class="ab num">${accs.every(a=>a.open==null)?"–":(unk?"~":"")+fmt(cash-owe)}</span><span class="ak">${cnt(accs.length,"حساب واحد","حسابين","حسابات","حساب")}${owe?` · عليك ${fmt(owe)}`:""}</span></button>
       ${accs.map(a=>{ const b=bal(a); return `<button type="button" class="acc ${mAcc===a.id?"on":""}" data-macc="${a.id}" style="--ac:${ACC_KINDS[a.kind][1]}"><span class="an"><i class="adot" style="background:${ACC_KINDS[a.kind][1]}"></i>${esc(a.bank)}</span>${a.open==null?`<span class="ab" style="font-size:14px;color:var(--tint);padding:4px 0">حدد الرصيد</span>`:`<span class="ab num" style="${b<0?"color:var(--bad)":""}">${fmt(b)}</span>`}<span class="ak">${ACC_KINDS[a.kind][0]}${a.last4?" ·"+a.last4:""}</span></button>`; }).join("")}
       <button type="button" class="acc add" id="addAcc"><span style="font-size:22px;line-height:1">+</span><span class="ak">أضف حساب</span></button></div>
     ${(()=>{ const pend=moves.filter(t=>!t.pairOk), oth=[...new Set(out.filter(t=>t.cat==="other").map(t=>t.desc))], nb=mAcc!=="all"&&sel[0].open==null; let h="";
-      if(pend.length&&mAcc==="all") h+=`<button type="button" class="notice mv act" id="pairsBtn">${ico("ring","var(--tint)")}<span>طابقنا <b class="num">${pend.length}</b> تحويلات بين حساباتك وما حسبناها صرف. <b style="color:var(--tint)">تأكد منها ‹</b></span></button>`;
-      else if(moves.length&&mAcc==="all") h+=`<div class="notice mv">${ico("check","var(--good)")}<span>${moves.length} تحويلات بين حساباتك متأكد منها، وما انحسبت صرف.</span></div>`;
+      if(pend.length&&mAcc==="all") h+=`<button type="button" class="notice mv act" id="pairsBtn">${ico("ring","var(--tint)")}<span>طابقنا ${cntB(pend.length,"تحويل واحد","تحويلين","تحويلات","تحويل")} بين حساباتك وما ${pend.length===1?"حسبناه":"حسبناها"} صرف. <b style="color:var(--tint)">${pend.length===1?"تأكد منه":"تأكد منها"} ‹</b></span></button>`;
+      else if(moves.length&&mAcc==="all") h+=`<div class="notice mv">${ico("check","var(--good)")}<span>${cnt(moves.length,"تحويل واحد","تحويلين","تحويلات","تحويل")} بين حساباتك ${moves.length===1?"متأكد منه، وما انحسب":"متأكد منها، وما انحسبت"} صرف.</span></div>`;
       if(nb) h+=`<button type="button" class="notice mv act" data-setbal="${sel[0].id}">${ico("wallet","var(--tint)")}<span>الكشف ما فيه الرصيد. <b style="color:var(--tint)">كم رصيدك الحين؟ ‹</b></span></button>`;
-      if(oth.length) h+=`<button type="button" class="notice mv act" id="otherBtn">${ico("spark","var(--tint)")}<span><b class="num">${oth.length}</b> أماكن ما عرفنا تصنيفها. <b style="color:var(--tint)">صنّفها ‹</b></span></button>`;
+      if(oth.length) h+=`<button type="button" class="notice mv act" id="otherBtn">${ico("spark","var(--tint)")}<span>${cntB(oth.length,"مكان واحد","مكانين","أماكن","مكان")} ما عرفنا ${oth.length===1?"تصنيفه":"تصنيفها"}. <b style="color:var(--tint)">${oth.length===1?"صنّفه":"صنّفها"} ‹</b></span></button>`;
       return h; })()}`;
-  B.innerHTML=strip+(true?`<div class="card"><div class="label"><span>صرفت ${(()=>{ const ds=all.map(t=>t.date).sort(); return ds.length?`من ${nice(ds[0])} لـ ${nice(ds[ds.length-1])}`:""; })()}</span><span class="r">${mAcc==="all"?"كل الحسابات":esc(sel[0].bank)}</span></div><div class="big"><span class="num">${fmt(spent)}</span><small>ريال</small></div>
+  B.innerHTML=strip+(true?`<div class="card"><div class="label"><span>صرفت ${(()=>{ const ds=all.map(t=>t.date).sort(), a=ds[0], b=ds[ds.length-1]; return !ds.length?"":a===b?`يوم ${nice(a)}`:a.slice(0,7)===b.slice(0,7)?`من ${D(a).getDate()} لـ ${nice(b)}`:`من ${nice(a)} لـ ${nice(b)}`; })()}</span><span class="r" style="white-space:nowrap">${mAcc==="all"?"كل الحسابات":esc(sel[0].bank)}</span></div><div class="big"><span class="num">${fmt(spent)}</span><small>ريال</small></div>
       ${(()=>{ const one=mAcc!=="all"?sel[0]:null, st=(k,v,c)=>`<div class="stat"><div class="k">${k}</div><div class="v num"${c?` style="color:${c}"`:""}>${v}</div></div>`, tin=one?one.txs.filter(t=>t.internal&&t.amount>0).reduce((s,t)=>s+t.amount,0):0;
     if(one&&one.kind==="card") return `<div class="mrow">${st("المستحق عليك",fmt(-Math.min(0,bal(one))),"var(--bad)")}${st("سددت",fmt(tin),"var(--good)")}${st("العمليات",out.length)}</div>`;
     if(one&&one.kind==="wallet") return `<div class="mrow">${st("الرصيد",fmt(bal(one)))}${st("شحنت",fmt(tin))}${st("العمليات",out.length)}</div>`;
     return `<div class="mrow"><div class="stat"><div class="k">الدخل</div><div class="v num" style="color:var(--good)">${fmt(inc)}</div></div><div class="stat"><div class="k">الصافي</div><div class="v num" style="color:${net>=0?"var(--good)":"var(--bad)"}">${net>=0?"+":""}${fmt(net)}</div></div>${refunds?`<div class="stat"><div class="k">استرجاع</div><div class="v num">${fmt(refunds)}</div></div>`:""}<div class="stat"><div class="k">نسبة الادخار</div><div class="v num">${inc?Math.round(Math.max(0,net)/inc*100):0}%</div></div>`; })()}</div></div>
-    <div class="card"><div class="label"><span>وين راحت فلوسك</span></div><div class="donut-wrap" style="margin-top:8px"><div class="donut"><canvas id="cDonut" width="132" height="132"></canvas><div class="c">الأكبر<b>${FCATS[cats[0][0]][0].split(" ")[0]}</b></div></div>
+    ${out.length?`<div class="card"><div class="label"><span>وين راحت فلوسك</span></div><div class="donut-wrap" style="margin-top:8px"><div class="donut"><canvas id="cDonut" width="132" height="132"></canvas><div class="c">الأكبر${(w=>`<b${w.length>6?` style="font-size:${w.length>8?13:15}px"`:""}>${w}</b>`)(FCATS[cats[0][0]][0].split(" ")[0])}</div></div>
       <div class="cats">${cats.map(([k,v])=>`<div class="cat"><i style="background:${FCATS[k][1]}"></i><span class="cn">${FCATS[k][0]}</span><span class="ca num">${fmt(v)}</span></div>`).join("")}</div></div></div>
-    <div class="card"><div class="label"><span>ملاحظات ذكية</span></div>
-      <div class="insight">${ico("flame","var(--flame)")}<span>صرفت <b class="num">${fmt(food)}</b> ريال على المطاعم والتوصيل في <b class="num">${foodN}</b> طلب. لو تقلّلها للنص توفّر <b class="num">${fmt(food/2)}</b> ريال بالشهر.</span></div>
-      ${subs.length?`<div class="insight">${ico("ring","#8FB3FF")}<span>عندك <b class="num">${subs.length}</b> اشتراكات بـ <b class="num">${fmt(subsT)}</b> ريال شهرياً. راجعها: ${subs.map(s=>esc(s.desc)).slice(0,4).join("، ")}.</span></div>`:""}
-      <div class="insight">${ico("check","var(--good)")}<span>أكثر يوم تصرف فيه: <b>${DAYS[maxDow]}</b>. حط حد صرف لهذا اليوم.</span></div></div>
+    ${foodN||subs.length||dowN>1?`<div class="card"><div class="label"><span>ملاحظات ذكية</span></div>
+      ${foodN?`<div class="insight">${ico("flame","var(--flame)")}<span>صرفت <b class="num">${fmt(food)}</b> ريال على المطاعم والتوصيل في ${cntB(foodN,"طلب واحد","طلبين","طلبات","طلب")}. لو تقلّلها للنص توفّر <b class="num">${fmt(food/2)}</b> ريال${monthly?" بالشهر":""}.</span></div>`:""}
+      ${subs.length?`<div class="insight">${ico("ring","#8FB3FF")}<span>عندك ${cntB(subs.length,"اشتراك واحد","اشتراكين","اشتراكات","اشتراك")} بـ <b class="num">${fmt(subsT)}</b> ريال شهرياً. ${subs.length===1?"راجعه":"راجعها"}: ${subs.map(s=>`<bdi>${esc(s.desc)}</bdi>`).slice(0,4).join("، ")}.</span></div>`:""}
+      ${dowN>1?`<div class="insight">${ico("check","var(--good)")}<span>أكثر يوم تصرف فيه: <b>${DAYS[maxDow]}</b>. حط حد صرف لهذا اليوم.</span></div>`:""}</div>`:""}
     <div class="card"><div class="label"><span>الصرف اليومي</span><span class="r">ريال</span></div><div class="chart" style="height:140px"><canvas id="cDaily"></canvas></div></div>
-    <div class="card"><div class="label"><span>أكثر الأماكن</span></div>${top.map(([n,v])=>`<button type="button" class="tx-row txb" data-recat="${esc(n)}">${ico("wallet",FCATS[catOf(n)][1])}<span class="ds"><b>${esc(n)}</b><span>${FCATS[catOf(n)][0]} · غيّر</span></span><span class="am">${fmt(v)}</span></button>`).join("")}<p class="hint" style="margin:6px 0 0">اضغط أي مكان تغيّر تصنيفه، ونتذكره.</p></div>`
+    <div class="card"><div class="label"><span>أكثر الأماكن</span></div>${top.map(([n,v])=>`<button type="button" class="tx-row txb" data-recat="${esc(n)}">${ico("wallet",FCATS[catOf(n)][1])}<span class="ds"><b>${esc(n)}</b><span>${FCATS[catOf(n)][0]} · غيّر</span></span><span class="am">${fmt(v)}</span></button>`).join("")}<p class="hint" style="margin:6px 0 0">اضغط أي مكان تغيّر تصنيفه، ونتذكره.</p></div>`:`<div class="card"><div class="label"><span>وين راحت فلوسك</span></div><p class="hint" style="margin:6px 0 0">ما فيه صرف ${mAcc==="all"?"في كشوفك":"في هالحساب"} للحين.</p></div>`}`
   : `<div class="card">${[...tx].reverse().map(t=>`<div class="tx-row">${ico(t.amount>0?"drop":"wallet",t.amount>0?"var(--good)":FCATS[t.cat][1])}<span class="ds"><b>${esc(t.desc)}</b><span>${nice(t.date)} · ${t.amount>0?"دخل":FCATS[t.cat][0]}</span></span><span class="am ${t.amount>0?"in":""}">${t.amount>0?"+":""}${fmt(t.amount)}</span></div>`).join("")}</div>`);
   if(mTab==="overview"&&typeof Chart!=="undefined"){
     mk("cDonut",{type:"doughnut",data:{labels:cats.map(c=>FCATS[c[0]][0]),datasets:[{data:cats.map(c=>Math.round(c[1])),backgroundColor:cats.map(c=>FCATS[c[0]][1]),borderWidth:0}]},options:{cutout:"70%",responsive:false,plugins:{legend:{display:false}},scales:{}}});
-    mk("cDaily",{type:"bar",data:{labels:dates.map(d=>D(d).getDate()),datasets:[{data:dates.map(d=>-out.filter(t=>t.date===d).reduce((a,t)=>a+t.amount,0)),backgroundColor:css("--r2"),borderRadius:4}]},options:{plugins:{legend:{display:false}}}});
+    mk("cDaily",{type:"bar",data:{labels:dates.map(d=>D(d).getDate()),datasets:[{data:dates.map(d=>-out.filter(t=>t.date===d).reduce((a,t)=>a+t.amount,0)),backgroundColor:css("--r2"),borderRadius:4,maxBarThickness:28}]},options:{plugins:{legend:{display:false}}}});
   }
 }
 

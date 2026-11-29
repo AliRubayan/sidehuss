@@ -1,5 +1,5 @@
 // The states a happy-path walk never shows: waiting, no network, notes used up, the mic, a long name,
-// a small phone, reduced motion, and pulling a sheet down. One screenshot each, plus checks that must hold.
+// a small phone, reduced motion, pulling a sheet down, and a person's own first bank statement. One screenshot each, plus checks that must hold.
 // node dev/ui/states.cjs [outDir]    (needs dev/server.mjs; Playwright via NODE_PATH=$(npm root -g))
 const fs = require('fs'), path = require('path'), { open, PHONES } = require('./lib.cjs');
 const out = process.argv[2] || path.join(__dirname, '../out/states');
@@ -104,6 +104,51 @@ const cases = {
     // a tap on the close button still works after a drag
     await t.run(`C('[data-pro]'); await W(600); C('#sheetBody [data-close]'); await W(500);`);
     check('pull: the close button still works', await t.page.evaluate(() => !document.querySelector('.sheet').classList.contains('on')));
+    await t.close(); return t;
+  },
+  // A person's own first statement. The approved screens were only ever seen with the three example accounts;
+  // these are the statements that showed what the examples never did (build.py, section 25).
+  async money() {
+    const t = await open({ phone: '16pro' });
+    await t.goto('19-money-pro');
+    const file = (name, text) => { const f = path.join(out, name); fs.writeFileSync(f, text); return f; };
+    const said = []; await t.page.exposeFunction('__said', m => { said.push(m); });
+    await t.page.evaluate(() => new MutationObserver(() => { const e = document.querySelector('#toast'); if (e.classList.contains('show')) window.__said(document.querySelector('#toastMsg').textContent); }).observe(document.querySelector('#toast'), { attributes: true, childList: true, subtree: true, characterData: true }));
+    const load = async f => { await t.run(`sheet(false); A.finance = null; mAcc = 'all'; save(); renderMoney(); await W(300);`); await t.page.setInputFiles('#stFile', f); await t.page.waitForTimeout(1700);
+      return t.page.evaluate(() => document.querySelector('#mBody').innerText.replace(/\s+/g, ' ')); };
+    // 1. nothing but a salary: the tab used to stay on "جاري التحليل…" for good
+    let text = await load(file('income-only.csv', 'date,description,amount\n2026-11-25,Salary ABC Co,9000\n')); await shot(t, 'money-income-only');
+    check('money: a statement with no spending shows its income and says there is none', /9,000/.test(text) && /ما فيه صرف/.test(text) && !/جاري التحليل/.test(text) && !t.errs.length, text.slice(0, 200) + ' ' + t.errs.slice(0, 2).join(' | '));
+    check('money: with no balance known, the total is not a number', /كل حساباتك – حساب واحد/.test(text), text.slice(0, 60));
+    await t.run(`renderMoney(); await W(300);`);
+    check('money: and the tab opens again on it', !t.errs.length && await t.page.evaluate(() => /ما فيه صرف/.test(document.querySelector('#mBody').innerText)), t.errs.slice(0, 2).join(' | '));
+    // 2. one purchase: one day, one order, and no advice drawn from a single day
+    text = await load(file('one-purchase.csv', 'date,description,amount\n2026-11-25,KUDU,-35.5\n')); await shot(t, 'money-one-purchase');
+    check('money: one day is said as a day, and one order as one', /صرفت يوم 25 نوفمبر/.test(text) && /في طلب واحد\./.test(text) && /حساب واحد/.test(text), text.slice(0, 260));
+    check('money: one day of spending gives no "day you spend most", and promises no month', !/أكثر يوم تصرف فيه/.test(text) && !/بالشهر/.test(text), text.slice(0, 400));
+    check('money: the message counts the lines as Arabic does', said.includes('حلّلنا عملية وحدة'), said.join(' | '));
+    // 3. bills and a salary, nothing eaten out: no "0 riyals in 0 orders"
+    text = await load(file('no-food.csv', 'date,description,amount\n2026-11-03,SADAD Bill STC,-230\n2026-11-25,Salary ABC Co,9000\n')); await shot(t, 'money-no-food');
+    check('money: nothing is said about restaurants when nothing was spent there', !/على المطاعم/.test(text) && /فواتير/.test(text) && /صرفت من 3 لـ 25 نوفمبر/.test(text), text.slice(0, 400));
+    // 4. the three lines of dev/ui/statement.pdf
+    text = await load(path.join(__dirname, 'statement.pdf')); await shot(t, 'money-three-lines');
+    check('money: two orders are «طلبين», and the dates of one month are said once', /في طلبين\./.test(text) && /صرفت من 20 لـ 25 نوفمبر/.test(text) && said.includes('حلّلنا 3 عمليات'), text.slice(0, 300) + ' ' + said.join(' | '));
+    const boxes = () => t.page.evaluate(() => [...document.querySelectorAll('#mBody .mrow .stat')].map(b => { const r = b.getBoundingClientRect(), edge = e => { const g = document.createRange(); g.selectNodeContents(e); return Math.round(g.getBoundingClientRect().right); };
+      return { top: Math.round(r.top), w: Math.round(r.width), label: edge(b.querySelector('.k')), number: edge(b.querySelector('.v')) }; }));
+    let b = await boxes();
+    check('money: the three numbers are three equal boxes on one line', b.length === 3 && new Set(b.map(x => x.top)).size === 1 && Math.max(...b.map(x => x.w)) - Math.min(...b.map(x => x.w)) <= 1 && b[0].w > 90, JSON.stringify(b));
+    check('money: each number sits under its label', b.every(x => Math.abs(x.label - x.number) <= 1), JSON.stringify(b));
+    check('money: the title and the account beside it are one line each', await t.page.evaluate(() => { const l = document.querySelector('#mBody .card .label'); return [...l.children].every(c => c.getClientRects().length === 1); }));
+    // 5. the three example accounts: four numbers two by two, and the ring's longest word inside the ring
+    await t.run(`A.finance = null; mAcc = 'all'; save(); renderMoney(); await W(300); C('#demoSt'); await W(1700);`); await shot(t, 'money-example-accounts');
+    b = await boxes(); const tops = [...new Set(b.map(x => x.top))];
+    check('money: four numbers are two by two', b.length === 4 && tops.length === 2 && tops.every(y => b.filter(x => x.top === y).length === 2) && b.every(x => Math.abs(x.label - x.number) <= 1), JSON.stringify(b));
+    check('money: two places are «مكانين»', await t.page.evaluate(() => /مكانين ما عرفنا تصنيفها/.test(document.querySelector('#mBody').innerText)));
+    await t.run(`C('#mBody .acc[data-macc="1"]'); await W(900);`); await shot(t, 'money-example-bank');
+    const ring = await t.page.evaluate(() => { const w = document.querySelector('#mBody .donut .c b'), d = document.querySelector('#mBody .donut').getBoundingClientRect(), r = w.getBoundingClientRect(), hole = d.width * .7 / 2, dy = Math.max(Math.abs(r.top - (d.top + d.height / 2)), Math.abs(r.bottom - (d.top + d.height / 2)));
+      return { word: w.textContent, width: Math.round(r.width), room: Math.round(2 * Math.sqrt(Math.max(0, hole * hole - dy * dy))) }; });
+    check('money: the ring\'s word fits inside the ring', ring.word === 'سوبرماركت' && ring.width + 8 <= ring.room, JSON.stringify(ring));
+    check('money: one subscription is «اشتراك واحد»', await t.page.evaluate(() => /عندك اشتراك واحد بـ/.test(document.querySelector('#mBody').innerText)));
     await t.close(); return t;
   },
 };

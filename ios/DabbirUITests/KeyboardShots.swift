@@ -160,9 +160,10 @@ final class KeyboardShots: XCTestCase {
         if up && !file.waitForExistence(timeout: 4) {
             let browse = app.buttons.matching(NSPredicate(format: "label IN %@", ["Browse", "تصفح", "استعراض", "تصفّح"])).firstMatch
             if browse.exists { browse.tap(); pause(1.5) } else if app.tabBars.buttons.count > 1 { app.tabBars.buttons.element(boundBy: app.tabBars.buttons.count - 1).tap(); pause(1.5) }
-            photo("k77a-statement-browse")
             file = app.descendants(matching: .any).matching(wanted).firstMatch
-            if !file.waitForExistence(timeout: 3) {
+            let there = file.waitForExistence(timeout: 3)
+            photo("k77a-statement-browse")
+            if !there {
                 // "On My iPhone", in whatever words the phone's language has for it
                 let onPhone = NSPredicate(format: "label CONTAINS %@", "iPhone")
                 if let phone = [app.cells.matching(onPhone).firstMatch, app.buttons.matching(onPhone).firstMatch, app.staticTexts.matching(onPhone).firstMatch].first(where: { $0.exists }) {
@@ -186,7 +187,8 @@ final class KeyboardShots: XCTestCase {
         let restore = open("restore", Self.toToday + """
             const f = Q('#restoreFile');
             f.addEventListener('click', () => note('the phone was asked for a file of: ' + f.accept));
-            f.addEventListener('cancel', () => note('the phone gave no file'));
+            f.addEventListener('cancel', () => { note('the phone gave no file'); setTimeout(() => note('then: ' + (Q('.sheet.on') ? 'the profile is still open' : 'no sheet is open') + ', ' + Object.keys(A.days || {}).length + ' days of data'), 1200); });
+            f.addEventListener('change', () => note('the phone gave a file: ' + (f.files[0] ? f.files[0].name : 'none')));
             openProfile(); await W(1000); Q('#restore').scrollIntoView({ block: 'center' }); await W(500); mark('#restore');
             """)
         guard found(restore, "restore") else { return }
@@ -195,6 +197,8 @@ final class KeyboardShots: XCTestCase {
         pause(1.5); photo("k79-restore-files")
         if !again { tree("files-restore") }
         closeFiles(); pause(2); photo("k79a-restore-closed")
+        print("KB: after the file browser was closed, the restore row can be pressed again: \(restore.exists && restore.isHittable)")
+        pause(2) // the page's own note of what it heard (below) is written a moment after
     }
 
     /// Reminders, with the phone's real question and its real list (`-dabbirNotify real`; a scripted walk only has a
@@ -374,6 +378,8 @@ final class KeyboardShots: XCTestCase {
         words: on && a.getAttribute ? a.getAttribute('data-show') : null, sheet: Q('.sheet.on') ? ((Q('#sheetBody h3 span') || {}).textContent || '') : null,
         // the tab bar while the keyboard is up: "keys" is the page knowing about the keyboard, "tabs" is what the bar then is
         keys: document.documentElement.classList.contains('keys'), tabs: Q('nav.tabs') ? getComputedStyle(Q('nav.tabs')).visibility : null,
+        // what the keyboard covers gets a plain piece of the page's background (polish.js, 6): is it there, and from where
+        under: document.documentElement.classList.contains('under'), underTop: Q('#under') && Q('#under').offsetHeight ? Math.round(Q('#under').getBoundingClientRect().top) : null, seen: Math.round(vv.offsetTop + vv.height),
         lang: navigator.language, cal: Intl.DateTimeFormat().resolvedOptions().calendar });
       try { sessionStorage.setItem('kbDiary', JSON.stringify(diary)); } catch (e) {}
       post({ op: 'write', name: 'kb-NAME', text: JSON.stringify(diary) }); };
@@ -448,8 +454,13 @@ final class KeyboardShots: XCTestCase {
 
     /// Puts the file browser away without picking: its own "cancel", or the sheet pulled down.
     private func closeFiles() {
-        let cancel = app.buttons.matching(NSPredicate(format: "label IN %@ OR identifier IN %@", ["Cancel", "إلغاء", "Close", "إغلاق", "Done", "تم"], ["Cancel", "Close", "close"])).firstMatch
-        if cancel.exists { cancel.tap(); return }
+        // the browser's own "cancel", in its own bar: the page under it has buttons with words like these
+        // ("تم" on a sheet), which the phone still lists and which cannot be pressed through the browser
+        let words = NSPredicate(format: "label IN %@", ["Cancel", "إلغاء", "Close", "إغلاق"])
+        let inBar = app.navigationBars.buttons.matching(words).firstMatch
+        if inBar.exists && inBar.isHittable { inBar.tap(); return }
+        if let other = app.buttons.matching(words).allElementsBoundByIndex.first(where: { $0.isHittable }) { other.tap(); return }
+        print("KB: the file browser has no cancel button to press, it is pulled down instead")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.96)))
     }
 
