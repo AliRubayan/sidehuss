@@ -208,7 +208,9 @@ jobs:
           cd "$RUNNER_TEMP/shots" 2>/dev/null || exit 0
           for f in *.png; do
             [ -e "$f" ] || continue
-            sips -s format jpeg -s formatOptions 55 -Z 852 "$f" --out "$RUNNER_TEMP/small.jpg" > /dev/null 2>&1 || continue
+            # the widgets' photos are for a person to look at: those two are kept twice as large
+            case "$f" in w[0-9]-*) Z=1704; Q=82 ;; *) Z=852; Q=55 ;; esac
+            sips -s format jpeg -s formatOptions "$Q" -Z "$Z" "$f" --out "$RUNNER_TEMP/small.jpg" > /dev/null 2>&1 || continue
             echo "::group::${f%.png}"; echo "B64-BEGIN ${f%.png}"; base64 -b 76 < "$RUNNER_TEMP/small.jpg"; echo "B64-END"; echo "::endgroup::"
           done
       - name: Upload to Appetize

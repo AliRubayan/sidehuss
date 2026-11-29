@@ -99,7 +99,7 @@
   }
 
   /* state = { days: [{ day, prayers: { Fajr: time, ... } | null, gym: time | null, gymText, study: time | null, studyText }],
-               tasks: [{ title, due, hasTime }], focusEnd: time | null }
+               tasks: [{ title, due, hasTime }], focusEnd: time | null, month: time | null }
      days: today first, one entry a day. A time that is null is not rung for (no prayer times wanted, not a gym
      day, already trained today). go: the tab the app opens on when the reminder is touched.
      The phone holds 64 at most: the soonest 60 are kept. */
@@ -126,6 +126,9 @@
       seen.add(r.id); out.push({ id: r.id, at: +r.time, title: r.text, body: r.body, go: "calendar" });
     }
     if (state.focusEnd != null) out.push({ id: "focus", at: ms(state.focusEnd), title: "خلصت جلسة التركيز", body: "نخلتك كبرت. قم خذ استراحة بدون جوال.", go: "focus" });
+    // the start of a month: once, in the evening, never on a prayer's own minutes. Its words carry no figure.
+    if (state.month != null) { const r = place({ rule: "month", at: ms(state.month) }, prayers);
+      if (r) out.push({ id: "month-" + key(state.month), at: r.at, title: "رتّب فلوس الشهر", body: "ارفع كشف الشهر اللي راح وحط ميزانيتك", go: "money" }); }
     return out.filter(r => r.at > now + 30e3).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1)).slice(0, PHONE_MAX);
   }
 

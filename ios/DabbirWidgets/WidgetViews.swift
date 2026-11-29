@@ -166,7 +166,10 @@ struct PrayerRectView: View {
 struct PrayerInlineView: View {
     let look: PrayerLook?
     var body: some View {
-        if let look { Text("\(look.name) \(WidgetDay.clock(look.at))") } else { Text("دبّر") }
+        // Said as it stands (`verbatim`), name first: «الفجر 4:57 ص». Put together as a phrase to be translated, the
+        // phone fences off each of the two pieces, finds no Arabic letter outside the fences, lays the line out left
+        // to right, and the time comes before the name.
+        if let look { Text(verbatim: "\(look.name) \(WidgetDay.clock(look.at))") } else { Text(verbatim: "دبّر") }
     }
 }
 
@@ -203,7 +206,8 @@ struct DayMediumView: View {
                     Text("الحين").font(WidgetLook.font(11, .semibold)).foregroundStyle(WidgetLook.muted)
                     Text(look.title).font(WidgetLook.font(23, .semibold)).foregroundStyle(WidgetLook.fg).lineLimit(2).minimumScaleFactor(0.65)
                     if !look.sub.isEmpty {
-                        Text(look.sub).font(WidgetLook.font(12)).foregroundStyle(WidgetLook.muted).lineLimit(1).minimumScaleFactor(0.8)
+                        // two lines: «شيك على مهامك، وفرّغ راسك لبكرة» does not fit on one beside the rings
+                        Text(look.sub).font(WidgetLook.font(12)).foregroundStyle(WidgetLook.muted).lineLimit(2).minimumScaleFactor(0.85)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -196,7 +196,39 @@ html.in-app input:focus,html.in-app textarea:focus{will-change:transform}
 .tr>span{align-self:stretch;text-align:center;white-space:nowrap}
 /* صحة أبل (the Health app): the offer inside the steps and sleep sheets (hkOffer, build.py section 28). An outline pill, as the one
    other quiet action of this size is drawn (.oadv in setup), so it reads as something to press and not as a line of text. */
-.hkoffer{display:flex;align-items:center;justify-content:center;width:auto;margin:var(--s1) auto var(--s3);min-height:38px;padding:0 var(--s4);border:1px solid var(--input);border-radius:var(--radius-full);background:transparent;color:var(--foreground);font:inherit;font-size:var(--text-sm);font-weight:500;position:relative;transition:transform var(--t-release) var(--ease-out),opacity var(--t-ui) ease}
-.hkoffer::after{content:"";position:absolute;inset:-4px 0}
-.hkoffer:active{transform:scale(var(--press-scale));transition-duration:var(--t-press)}
+.hkoffer,.quietbtn{display:flex;align-items:center;justify-content:center;width:auto;margin:var(--s1) auto var(--s3);min-height:38px;padding:0 var(--s4);border:1px solid var(--input);border-radius:var(--radius-full);background:transparent;color:var(--foreground);font:inherit;font-size:var(--text-sm);font-weight:500;position:relative;transition:transform var(--t-release) var(--ease-out),opacity var(--t-ui) ease}
+.hkoffer::after,.quietbtn::after{content:"";position:absolute;inset:-4px 0}
+.hkoffer:active,.quietbtn:active{transform:scale(var(--press-scale));transition-duration:var(--t-press)}
 .hkoffer:disabled{opacity:.55}
+/* The month's money (app/month.js): the step that sets a budget at the start of a month, the guide to getting a
+   statement out of a bank's app, and the budget's card on the money tab. Built from what the money tab already
+   has (.card, .group > .gr, .stepper, .bar, .notice): only what those do not give is here. */
+.mstep>b{display:block;font-size:var(--text-base);font-weight:600;color:var(--foreground)}
+.mstep>p{margin:var(--s1) 0 var(--s4);font-size:var(--text-sm);line-height:1.6;color:var(--muted-foreground)}
+.mstep .quietbtn{margin:var(--s3) auto var(--s1)}
+/* a row of the budget: the kind of spending and what went on it last month, and its limit at the row's far end.
+   (A stepper is as wide as its sheet everywhere else: here it sits beside a name.) */
+.mbud .gr>span:first-child,.mbud .gr>b:first-child{flex:1;min-width:0}
+.mbud .stepper{flex:none;width:auto}
+.mbud .stepper button{width:40px}
+.mbud .stepper input{flex:none;width:58px;font-size:var(--text-base)}
+.mbud .stepper input[readonly]{width:40px}
+/* the save button rides the sheet's bottom edge: with six or eight kinds of spending the list is taller than the
+   sheet, and what is suggested should be one touch to accept. A sheet that has it gives its own bottom padding to
+   the bar (the phone's home bar and 18px, or 34px inside the desktop's phone frame, as the page's own .sheet rule
+   says), so the bar sits on the sheet's edge wherever the list is scrolled to. */
+.sheet:has(.msave){padding-bottom:0}
+.msave{position:sticky;bottom:0;z-index:1;margin:var(--s3) calc(-1*var(--s4)) 0;padding:var(--s3) var(--s4) calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(to top,var(--background) 74%,transparent)}
+@media (min-width:700px) and (min-height:640px){.msave{padding-bottom:34px}}
+.bsub{display:block;margin-top:2px;font-size:var(--text-xs);font-weight:400;color:var(--muted-foreground)}
+/* the guide's steps: a number in a disc, and the step's words beside it */
+.how .gr{align-items:flex-start}
+.how .gr>span{flex:1;min-width:0;line-height:1.6}
+.hown{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:var(--radius-full);background:var(--secondary);color:var(--foreground);font-size:var(--text-xs);font-weight:600}
+/* the budget's card: one line and one bar for each kind of spending */
+.buds{display:flex;flex-direction:column;gap:var(--s3);margin:var(--s4) 0 var(--s3)}
+.budh{display:flex;justify-content:space-between;gap:var(--s2);margin-bottom:6px;font-size:var(--text-sm)}
+.budh>.num{flex:none;color:var(--muted-foreground)}
+.bud .bar{flex:none}
+.bud .bar>span{transition:none}
+#mBudget .quietbtn{margin:0 auto}

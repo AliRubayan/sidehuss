@@ -294,11 +294,18 @@ final class KeyboardShots: XCTestCase {
             try? host.debugDescription.write(to: Self.out.appendingPathComponent("tree-health-sheet.txt"), atomically: true, encoding: .utf8)
         }
         pause(0.8); photo("k88-health-switches-on")
-        // "allow" as iOS 18 and 26 draw the sheet. iOS 27's says "continue" once a switch is on, and may ask once more.
+        // "allow" as iOS 18 and 26 draw the sheet. iOS 27's says "continue" once a switch is on, then asks how much
+        // to share (the last 30 days, or everything) and keeps its "allow" off until one is chosen. The last 30 days
+        // is the smaller share, and more than the app reads.
         let goWords = allowWords + ["متابعة", "Continue"]
-        var pressed = 0
-        for _ in 0..<3 {
+        let lessWords = NSPredicate(format: "label CONTAINS %@ OR label CONTAINS[c] %@", "٣٠ يوم", "30 day")
+        var pressed = 0, chose = false
+        for _ in 0..<5 {
             if element("kblinked").exists { break }
+            if !chose, let less = host.descendants(matching: .any).matching(lessWords).allElementsBoundByIndex.first(where: { $0.exists && $0.isHittable }) {
+                print("KB: chose \"\(less.label.prefix(60))\" on the Health sheet")
+                less.tap(); chose = true; pause(0.8); photo("k88a-health-how-much")
+            }
             let next = host.buttons.matching(NSPredicate(format: "label IN %@", goWords)).allElementsBoundByIndex.first(where: { $0.exists && $0.isEnabled && $0.isHittable })
             guard let go = next else { break }
             print("KB: pressed \"\(go.label)\" on the Health sheet")

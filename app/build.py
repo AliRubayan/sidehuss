@@ -528,7 +528,7 @@ rep('</button>`:""}`;\n  const C=nowCands()',
     '</button>`:""}<a class="plink" href="#progress"><span><b>تقدمك</b><small>الخطوات · النوم · الوزن · القوة</small></span><span class="go">‹</span></a>`;\n  const C=nowCands()')
 
 # 28. صحة أبل (the Health app): steps, sleep and weight, read by the phone, shown and never written down
-# On the screens it is «صحة أبل», the name the approved prototype gives it. The phone itself calls the app «صحة أبل» in
+# On the screens it is «صحة أبل», the name the approved prototype gives it. The phone itself calls the app «صحتي» in
 # Arabic, and so does the Ministry of Health's own app, which is the one a person here thinks of first.
 # A person's own iPhone app only (window.__phoneHealth, shim.js): app/health.js does the linking and puts each day's
 # numbers behind that day's record. Here are the page's own lines that have to know about it.
@@ -565,13 +565,40 @@ rep('const remindPress=()=>{ if(window.__remindState==="ask") window.__remind.as
 rep('${LATER.soon?remindRow(false):`<button type="button" class="conn" id="openInt"', '${LATER.soon?remindRow(hkCan())+healthRow():`<button type="button" class="conn" id="openInt"')
 rep('if(b.id==="openInt") openIntegrations(); if(b.id==="remindRow") remindPress();', 'if(b.id==="openInt") openIntegrations(); if(b.id==="remindRow") remindPress(); if(b.id==="healthRow") healthPress();')
 
+# 29. the month's money: a budget for each kind of spending, set at the start of each month (app/month.js)
+# month.js adds the step, the guide to getting a statement and the budget's card from outside the page. Here are
+# the page's own lines that have to know about it, and about the account that holds a person's spending notes.
+rep('const LOCAL_ONLY=["pushIds","mailPulled","snooze","finance","catRules"];', 'const LOCAL_ONLY=["pushIds","mailPulled","snooze","finance","catRules","budget"];')
+# «مصاريفي»: the account a Plus or Pro person's spending notes go to (proto.js, section 5; `manual` on the account).
+# The money tab was written for accounts that come from statements, and with this one in the list it could not be
+# drawn at all. It is an account of notes, not a bank's:
+#   - a note is never one half of a move between the person's own accounts (a lunch of 45 and 45 coming in from a
+#     friend two days later are not a transfer);
+#   - it has no balance: it is left out of "كل حساباتك", and its own tile says what was noted, not a debt in red;
+#   - seen on its own it says how much and how many, not income, net and a savings rate of nothing;
+#   - a statement is never read into it, so the sheet that asks which account a statement is for leaves it out;
+#   - where every account is summed (the tab, and the helper's own answer about saving), a note on a day a
+#     statement covers is left out: the statement holds that spending already (month.js, __noteDup).
+rep('all.filter(t=>t.amount<0).forEach(o=>{ const m=all.find(i=>!i.internal&&i.amount===-o.amount&&i.acc!==o.acc&&',
+    'const man=new Set(accs.filter(a=>a.manual).map(a=>a.id));\n  all.filter(t=>t.amount<0&&!man.has(t.acc)).forEach(o=>{ const m=all.find(i=>!i.internal&&!man.has(i.acc)&&i.amount===-o.amount&&i.acc!==o.acc&&')
+rep('const sel=accs.filter(a=>mAcc==="all"||a.id===mAcc), all=sel.flatMap(a=>a.txs), tx=all.filter(t=>!t.internal),',
+    'const dup=mAcc==="all"&&window.__noteDup?window.__noteDup():()=>false;\n  const sel=accs.filter(a=>mAcc==="all"||a.id===mAcc), all=sel.flatMap(a=>a.txs).filter(t=>!dup(t)), tx=all.filter(t=>!t.internal),')
+rep('cash=accs.filter(a=>a.kind!=="card").reduce((s,a)=>s+bal(a),0)', 'cash=accs.filter(a=>a.kind!=="card"&&!a.manual).reduce((s,a)=>s+bal(a),0)')
+rep('${accs.every(a=>a.open==null)?"–":(unk?"~":"")+fmt(cash-owe)}', '${accs.every(a=>a.open==null||a.manual)?"–":(unk?"~":"")+fmt(cash-owe)}')
+rep('`<span class="ab num" style="${b<0?"color:var(--bad)":""}">${fmt(b)}</span>`}<span class="ak">', '`<span class="ab num" style="${b<0&&!a.manual?"color:var(--bad)":""}">${fmt(a.manual?-b:b)}</span>`}<span class="ak">')
+rep('    if(one&&one.kind==="card") return', '    if(one&&one.manual) return `<div class="mrow">${st("العمليات",out.length)}</div>`;\n    if(one&&one.kind==="card") return')
+rep('function openAccPick(){\n  const accs=finAccounts(); let nb=null, nk="current";', 'function openAccPick(){\n  const accs=finAccounts().filter(a=>!a.manual); let nb=null, nk="current";')
+rep('const out=finAccounts().flatMap(a=>a.txs).filter(t=>t.amount<0&&!t.internal), sum=c=>',
+    'const dup=window.__noteDup?window.__noteDup():()=>false, out=finAccounts().flatMap(a=>a.txs).filter(t=>t.amount<0&&!t.internal&&!dup(t)), sum=c=>')
+
 # 8. دبّر's own layer, after the app's script
 i = s.rindex('</body>')
-s = s[:i] + '<script src="proto.js"></script>\n<script src="health.js"></script>\n<script src="widget.js"></script>\n<script src="polish.js"></script>\n' + s[i:]
+# month.js comes before proto.js: proto.js closes the money tab to a free plan, and that has to be the outermost word
+s = s[:i] + '<script src="month.js"></script>\n<script src="proto.js"></script>\n<script src="health.js"></script>\n<script src="widget.js"></script>\n<script src="polish.js"></script>\n' + s[i:]
 os.makedirs(OUT, exist_ok=True)
 open(os.path.join(OUT, 'index.html'), 'w', encoding="utf8").write(s)
 # keep.js is for the iPhone app alone: the phone runs it before the page (Kept.swift), no page asks for it
-for f in ['shim.js', 'proto.js', 'health.js', 'widget.js', 'motion.js', 'reminders.js', 'polish.js'] + ([] if CHART_CDN else ['keep.js']):
+for f in ['shim.js', 'month.js', 'proto.js', 'health.js', 'widget.js', 'motion.js', 'reminders.js', 'polish.js'] + ([] if CHART_CDN else ['keep.js']):
     shutil.copyfile(os.path.join(D, f), os.path.join(OUT, f))
 missing = [f for f in ['api.js', 'lib/chart.umd.min.js', 'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'fonts/readex-pro-arabic-400-normal.woff2', 'icons/icon-192.png'] if not os.path.exists(os.path.join(OUT, f)) and not (CHART_CDN and 'chart' in f)]
 if missing: raise SystemExit("missing in " + OUT + ": " + ", ".join(missing))

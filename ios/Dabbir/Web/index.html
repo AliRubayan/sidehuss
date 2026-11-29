@@ -1328,10 +1328,42 @@ html.in-app input:focus,html.in-app textarea:focus{will-change:transform}
 .tr>span{align-self:stretch;text-align:center;white-space:nowrap}
 /* صحة أبل (the Health app): the offer inside the steps and sleep sheets (hkOffer, build.py section 28). An outline pill, as the one
    other quiet action of this size is drawn (.oadv in setup), so it reads as something to press and not as a line of text. */
-.hkoffer{display:flex;align-items:center;justify-content:center;width:auto;margin:var(--s1) auto var(--s3);min-height:38px;padding:0 var(--s4);border:1px solid var(--input);border-radius:var(--radius-full);background:transparent;color:var(--foreground);font:inherit;font-size:var(--text-sm);font-weight:500;position:relative;transition:transform var(--t-release) var(--ease-out),opacity var(--t-ui) ease}
-.hkoffer::after{content:"";position:absolute;inset:-4px 0}
-.hkoffer:active{transform:scale(var(--press-scale));transition-duration:var(--t-press)}
+.hkoffer,.quietbtn{display:flex;align-items:center;justify-content:center;width:auto;margin:var(--s1) auto var(--s3);min-height:38px;padding:0 var(--s4);border:1px solid var(--input);border-radius:var(--radius-full);background:transparent;color:var(--foreground);font:inherit;font-size:var(--text-sm);font-weight:500;position:relative;transition:transform var(--t-release) var(--ease-out),opacity var(--t-ui) ease}
+.hkoffer::after,.quietbtn::after{content:"";position:absolute;inset:-4px 0}
+.hkoffer:active,.quietbtn:active{transform:scale(var(--press-scale));transition-duration:var(--t-press)}
 .hkoffer:disabled{opacity:.55}
+/* The month's money (app/month.js): the step that sets a budget at the start of a month, the guide to getting a
+   statement out of a bank's app, and the budget's card on the money tab. Built from what the money tab already
+   has (.card, .group > .gr, .stepper, .bar, .notice): only what those do not give is here. */
+.mstep>b{display:block;font-size:var(--text-base);font-weight:600;color:var(--foreground)}
+.mstep>p{margin:var(--s1) 0 var(--s4);font-size:var(--text-sm);line-height:1.6;color:var(--muted-foreground)}
+.mstep .quietbtn{margin:var(--s3) auto var(--s1)}
+/* a row of the budget: the kind of spending and what went on it last month, and its limit at the row's far end.
+   (A stepper is as wide as its sheet everywhere else: here it sits beside a name.) */
+.mbud .gr>span:first-child,.mbud .gr>b:first-child{flex:1;min-width:0}
+.mbud .stepper{flex:none;width:auto}
+.mbud .stepper button{width:40px}
+.mbud .stepper input{flex:none;width:58px;font-size:var(--text-base)}
+.mbud .stepper input[readonly]{width:40px}
+/* the save button rides the sheet's bottom edge: with six or eight kinds of spending the list is taller than the
+   sheet, and what is suggested should be one touch to accept. A sheet that has it gives its own bottom padding to
+   the bar (the phone's home bar and 18px, or 34px inside the desktop's phone frame, as the page's own .sheet rule
+   says), so the bar sits on the sheet's edge wherever the list is scrolled to. */
+.sheet:has(.msave){padding-bottom:0}
+.msave{position:sticky;bottom:0;z-index:1;margin:var(--s3) calc(-1*var(--s4)) 0;padding:var(--s3) var(--s4) calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(to top,var(--background) 74%,transparent)}
+@media (min-width:700px) and (min-height:640px){.msave{padding-bottom:34px}}
+.bsub{display:block;margin-top:2px;font-size:var(--text-xs);font-weight:400;color:var(--muted-foreground)}
+/* the guide's steps: a number in a disc, and the step's words beside it */
+.how .gr{align-items:flex-start}
+.how .gr>span{flex:1;min-width:0;line-height:1.6}
+.hown{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:var(--radius-full);background:var(--secondary);color:var(--foreground);font-size:var(--text-xs);font-weight:600}
+/* the budget's card: one line and one bar for each kind of spending */
+.buds{display:flex;flex-direction:column;gap:var(--s3);margin:var(--s4) 0 var(--s3)}
+.budh{display:flex;justify-content:space-between;gap:var(--s2);margin-bottom:6px;font-size:var(--text-sm)}
+.budh>.num{flex:none;color:var(--muted-foreground)}
+.bud .bar{flex:none}
+.bud .bar>span{transition:none}
+#mBudget .quietbtn{margin:0 auto}
 </style>
 </head>
 <body>
@@ -1613,7 +1645,7 @@ function srvCheck(){ if(location.protocol==="file:") return; api("health",null,{
    The phone keeps working offline from its own copy. Every change is sent to your account a few seconds later.
    If two phones changed things at the same time, both sets of changes are kept (merged by item). */
 /* money (bank statements, accounts, your own category fixes) never leaves the phone */
-const LOCAL_ONLY=["pushIds","mailPulled","snooze","finance","catRules"];
+const LOCAL_ONLY=["pushIds","mailPulled","snooze","finance","catRules","budget"];
 function docOf(a){ const o={}; for(const k in a) if(!LOCAL_ONLY.includes(k)&&!k.startsWith("_")) o[k]=a[k]; return o; }
 function setToken(t){ TOKEN=t; try{ t?localStorage.setItem(TOKEN_KEY,t):localStorage.removeItem(TOKEN_KEY); }catch(e){} }
 function adopt(doc,rev){ const keep={}; if(A) LOCAL_ONLY.forEach(k=>{ if(A[k]!==undefined) keep[k]=A[k]; }); A={...doc,...keep,_rev:rev,_dirty:false,_owner:ME?ME.id:(A&&A._owner)}; rawSave(); }
@@ -2723,7 +2755,8 @@ const pairKey=(o,m)=>[o.acc,o.date,o.amount,m.acc,m.date].join("|");
 function linkInternal(accs){ // same amount, opposite sign, different account, within 2 days → a move between your own accounts
   const all=accs.flatMap(a=>a.txs.map(t=>(t.acc=a.id,t.internal=false,t)));
   const F2=A&&A.finance||{}, no=F2.notPairs||[], yes=F2.okPairs||[];
-  all.filter(t=>t.amount<0).forEach(o=>{ const m=all.find(i=>!i.internal&&i.amount===-o.amount&&i.acc!==o.acc&&Math.abs(D(i.date)-D(o.date))<=2*864e5&&!no.includes(pairKey(o,i))); if(m){ o.internal=m.internal=true; o.pair=m.pair=pairKey(o,m); o.pairOk=m.pairOk=yes.includes(o.pair); } });
+  const man=new Set(accs.filter(a=>a.manual).map(a=>a.id));
+  all.filter(t=>t.amount<0&&!man.has(t.acc)).forEach(o=>{ const m=all.find(i=>!i.internal&&!man.has(i.acc)&&i.amount===-o.amount&&i.acc!==o.acc&&Math.abs(D(i.date)-D(o.date))<=2*864e5&&!no.includes(pairKey(o,i))); if(m){ o.internal=m.internal=true; o.pair=m.pair=pairKey(o,m); o.pairOk=m.pairOk=yes.includes(o.pair); } });
   accs.forEach(a=>a.txs.forEach(t=>{ if(!t.internal) t.cat=t.amount>0?(REFUND.test(t.desc)?"refund":"income"):catOf(t.desc); else t.cat="internal"; }));
 }
 function finAccounts(){ const F=A.finance; if(!F) return []; if(F.accounts&&!F.v2){ F.v2=true; linkInternal(F.accounts); } if(F.txs&&!F.accounts){ F.accounts=[{id:1,bank:"حسابي",kind:"current",last4:"",open:0,src:F.src,at:F.at,txs:F.txs}]; delete F.txs; } return F.accounts; }
@@ -2762,7 +2795,7 @@ function openSetBal(id){
       a.open=v-a.txs.reduce((s,t)=>s+t.amount,0); sheet(false); refin("حفظنا الرصيد"); } };
 }
 function openAccPick(){
-  const accs=finAccounts(); let nb=null, nk="current";
+  const accs=finAccounts().filter(a=>!a.manual); let nb=null, nk="current";
   const draw=()=>{ $("#sheetBody").innerHTML=`<h3><span>لأي حساب هالكشف؟</span><button type="button" data-close>إلغاء</button></h3>
     ${accs.length?`<div class="group">${accs.map(a=>`<button type="button" class="gr accpick" data-acc="${a.id}"><span class="adot" style="background:${ACC_KINDS[a.kind][1]}"></span><span style="flex:1;text-align:start"><b>${esc(a.bank)}</b><small>${ACC_KINDS[a.kind][0]}${a.last4?" · "+a.last4:""} · آخر كشف ${nice(a.at)}</small></span><span class="go">‹</span></button>`).join("")}</div>`:""}
     <div class="label" style="margin:14px 2px 6px"><span>حساب جديد</span></div>
@@ -2819,8 +2852,9 @@ function renderMoney(){
     <button type="button" class="tap primary block" id="upSt">ارفع كشف الحساب</button>${IS_DEMO?`<button type="button" class="tap block" id="demoSt" style="margin-top:8px;background:transparent;color:var(--tint)">جرّب بثلاث حسابات تجريبية</button>`:""}
     <div class="hint" style="text-align:center">الكشف يُقرأ على جوالك، والملف ما يطلع منه.</div></div>`; return; }
   const accs=finAccounts(); if(mAcc!=="all"&&!accs.some(a=>a.id===mAcc)) mAcc="all";
-  const sel=accs.filter(a=>mAcc==="all"||a.id===mAcc), all=sel.flatMap(a=>a.txs), tx=all.filter(t=>!t.internal), moves=accs.flatMap(a=>a.txs).filter(t=>t.internal&&t.amount<0);
-  const bal=a=>(a.open||0)+a.txs.reduce((s,t)=>s+t.amount,0), unk=accs.some(a=>a.open==null), cash=accs.filter(a=>a.kind!=="card").reduce((s,a)=>s+bal(a),0), owe=-accs.filter(a=>a.kind==="card").reduce((s,a)=>s+Math.min(0,bal(a)),0);
+  const dup=mAcc==="all"&&window.__noteDup?window.__noteDup():()=>false;
+  const sel=accs.filter(a=>mAcc==="all"||a.id===mAcc), all=sel.flatMap(a=>a.txs).filter(t=>!dup(t)), tx=all.filter(t=>!t.internal), moves=accs.flatMap(a=>a.txs).filter(t=>t.internal&&t.amount<0);
+  const bal=a=>(a.open||0)+a.txs.reduce((s,t)=>s+t.amount,0), unk=accs.some(a=>a.open==null), cash=accs.filter(a=>a.kind!=="card"&&!a.manual).reduce((s,a)=>s+bal(a),0), owe=-accs.filter(a=>a.kind==="card").reduce((s,a)=>s+Math.min(0,bal(a)),0);
   const out=tx.filter(t=>t.amount<0), refunds=tx.filter(t=>t.cat==="refund").reduce((a,t)=>a+t.amount,0), inc=tx.filter(t=>t.cat==="income").reduce((a,t)=>a+t.amount,0), spent=-out.reduce((a,t)=>a+t.amount,0)-refunds, net=inc-spent;
   const byCat={}; out.forEach(t=>byCat[t.cat]=(byCat[t.cat]||0)-t.amount); const cats=Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
   const byM={}; out.forEach(t=>byM[t.desc]=(byM[t.desc]||0)-t.amount); const top=Object.entries(byM).sort((a,b)=>b[1]-a[1]).slice(0,6);
@@ -2830,8 +2864,8 @@ function renderMoney(){
   $("#hright").innerHTML=`<button type="button" class="hbtn" id="upSt" aria-label="كشف جديد" style="font-size:16px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></button>`;
   mTab="overview";
   const strip=`<div class="accs">
-      <button type="button" class="acc ${mAcc==="all"?"on":""}" data-macc="all"><span class="an">كل حساباتك</span><span class="ab num">${accs.every(a=>a.open==null)?"–":(unk?"~":"")+fmt(cash-owe)}</span><span class="ak">${cnt(accs.length,"حساب واحد","حسابين","حسابات","حساب")}${owe?` · عليك ${fmt(owe)}`:""}</span></button>
-      ${accs.map(a=>{ const b=bal(a); return `<button type="button" class="acc ${mAcc===a.id?"on":""}" data-macc="${a.id}" style="--ac:${ACC_KINDS[a.kind][1]}"><span class="an"><i class="adot" style="background:${ACC_KINDS[a.kind][1]}"></i>${esc(a.bank)}</span>${a.open==null?`<span class="ab" style="font-size:14px;color:var(--tint);padding:4px 0">حدد الرصيد</span>`:`<span class="ab num" style="${b<0?"color:var(--bad)":""}">${fmt(b)}</span>`}<span class="ak">${ACC_KINDS[a.kind][0]}${a.last4?" ·"+a.last4:""}</span></button>`; }).join("")}
+      <button type="button" class="acc ${mAcc==="all"?"on":""}" data-macc="all"><span class="an">كل حساباتك</span><span class="ab num">${accs.every(a=>a.open==null||a.manual)?"–":(unk?"~":"")+fmt(cash-owe)}</span><span class="ak">${cnt(accs.length,"حساب واحد","حسابين","حسابات","حساب")}${owe?` · عليك ${fmt(owe)}`:""}</span></button>
+      ${accs.map(a=>{ const b=bal(a); return `<button type="button" class="acc ${mAcc===a.id?"on":""}" data-macc="${a.id}" style="--ac:${ACC_KINDS[a.kind][1]}"><span class="an"><i class="adot" style="background:${ACC_KINDS[a.kind][1]}"></i>${esc(a.bank)}</span>${a.open==null?`<span class="ab" style="font-size:14px;color:var(--tint);padding:4px 0">حدد الرصيد</span>`:`<span class="ab num" style="${b<0&&!a.manual?"color:var(--bad)":""}">${fmt(a.manual?-b:b)}</span>`}<span class="ak">${ACC_KINDS[a.kind][0]}${a.last4?" ·"+a.last4:""}</span></button>`; }).join("")}
       <button type="button" class="acc add" id="addAcc"><span style="font-size:22px;line-height:1">+</span><span class="ak">أضف حساب</span></button></div>
     ${(()=>{ const pend=moves.filter(t=>!t.pairOk), oth=[...new Set(out.filter(t=>t.cat==="other").map(t=>t.desc))], nb=mAcc!=="all"&&sel[0].open==null; let h="";
       if(pend.length&&mAcc==="all") h+=`<button type="button" class="notice mv act" id="pairsBtn">${ico("ring","var(--tint)")}<span>طابقنا ${cntB(pend.length,"تحويل واحد","تحويلين","تحويلات","تحويل")} بين حساباتك وما ${pend.length===1?"حسبناه":"حسبناها"} صرف. <b style="color:var(--tint)">${pend.length===1?"تأكد منه":"تأكد منها"} ‹</b></span></button>`;
@@ -2841,6 +2875,7 @@ function renderMoney(){
       return h; })()}`;
   B.innerHTML=strip+(true?`<div class="card"><div class="label"><span>صرفت ${(()=>{ const ds=all.map(t=>t.date).sort(), a=ds[0], b=ds[ds.length-1]; return !ds.length?"":a===b?`يوم ${nice(a)}`:a.slice(0,7)===b.slice(0,7)?`من ${D(a).getDate()} لـ ${nice(b)}`:`من ${nice(a)} لـ ${nice(b)}`; })()}</span><span class="r" style="white-space:nowrap">${mAcc==="all"?"كل الحسابات":esc(sel[0].bank)}</span></div><div class="big"><span class="num">${fmt(spent)}</span><small>ريال</small></div>
       ${(()=>{ const one=mAcc!=="all"?sel[0]:null, st=(k,v,c)=>`<div class="stat"><div class="k">${k}</div><div class="v num"${c?` style="color:${c}"`:""}>${v}</div></div>`, tin=one?one.txs.filter(t=>t.internal&&t.amount>0).reduce((s,t)=>s+t.amount,0):0;
+    if(one&&one.manual) return `<div class="mrow">${st("العمليات",out.length)}</div>`;
     if(one&&one.kind==="card") return `<div class="mrow">${st("المستحق عليك",fmt(-Math.min(0,bal(one))),"var(--bad)")}${st("سددت",fmt(tin),"var(--good)")}${st("العمليات",out.length)}</div>`;
     if(one&&one.kind==="wallet") return `<div class="mrow">${st("الرصيد",fmt(bal(one)))}${st("شحنت",fmt(tin))}${st("العمليات",out.length)}</div>`;
     return `<div class="mrow"><div class="stat"><div class="k">الدخل</div><div class="v num" style="color:var(--good)">${fmt(inc)}</div></div><div class="stat"><div class="k">الصافي</div><div class="v num" style="color:${net>=0?"var(--good)":"var(--bad)"}">${net>=0?"+":""}${fmt(net)}</div></div>${refunds?`<div class="stat"><div class="k">استرجاع</div><div class="v num">${fmt(refunds)}</div></div>`:""}<div class="stat"><div class="k">نسبة الادخار</div><div class="v num">${inc?Math.round(Math.max(0,net)/inc*100):0}%</div></div>`; })()}</div></div>
@@ -2918,7 +2953,7 @@ function examAnswer(){
 }
 function moneyAnswer(){
   if(!A.finance) return `ما عندي كشف حسابك للحين. ارفعه من تبويب المال وأحلله لك.<br><button type="button" class="tap small primary" data-ai="money" style="margin-top:6px">روح للمال</button>`;
-  const out=finAccounts().flatMap(a=>a.txs).filter(t=>t.amount<0&&!t.internal), sum=c=>-out.filter(t=>t.cat===c).reduce((a,t)=>a+t.amount,0), subs=subsOf(out), subsT=-subs.reduce((a,t)=>a+t.amount,0), foodN=out.filter(t=>t.cat==="food").length, ds=out.map(t=>t.date).sort(), weeks=ds.length?Math.max(1,(Math.round((D(ds[ds.length-1])-D(ds[0]))/864e5)+1)/7):1;
+  const dup=window.__noteDup?window.__noteDup():()=>false, out=finAccounts().flatMap(a=>a.txs).filter(t=>t.amount<0&&!t.internal&&!dup(t)), sum=c=>-out.filter(t=>t.cat===c).reduce((a,t)=>a+t.amount,0), subs=subsOf(out), subsT=-subs.reduce((a,t)=>a+t.amount,0), foodN=out.filter(t=>t.cat==="food").length, ds=out.map(t=>t.date).sort(), weeks=ds.length?Math.max(1,(Math.round((D(ds[ds.length-1])-D(ds[0]))/864e5)+1)/7):1;
   const li=[sum("food")>0?`المطاعم والتوصيل <b class="num">${fmt(sum("food"))}</b> ريال${foodN/weeks>=2?`، طلبين أقل بالأسبوع يوفّر تقريباً <b class="num">${fmt(sum("food")*.3)}</b>`:""}`:"",
     subs.length?`${subs.length===1?"اشتراك واحد":subs.length===2?"اشتراكين":`<span class="num">${subs.length}</span> ${subs.length<=10?"اشتراكات":"اشتراك"}`} بـ <b class="num">${fmt(subsT)}</b> ريال، شيك إذا ${subs.length===1?"تستخدمه":"تستخدمها كلها"}`:"",
     sum("shop")>0?`التسوق <b class="num">${fmt(sum("shop"))}</b> ريال، جرّب قاعدة الـ ٤٨ ساعة قبل الشراء`:""].filter(Boolean);
@@ -3558,6 +3593,7 @@ setInterval(()=>{ if(!document.hidden){ if(!TOKEN) claimLogin(); } },4000);
 { const j=new URLSearchParams(location.search).get("join"); if(j&&A&&A.onboarded){ history.replaceState(null,"",location.pathname+location.hash); setTimeout(()=>openJoin(j),400); } else if(j) sessionStorage.setItem("routine.join",j); }
 if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
+<script src="month.js"></script>
 <script src="proto.js"></script>
 <script src="health.js"></script>
 <script src="widget.js"></script>
