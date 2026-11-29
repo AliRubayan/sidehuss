@@ -318,7 +318,7 @@ final class KeyboardShots: XCTestCase {
     }
 
     /// Reminders, with the phone's real question and its real list (`-dabbirNotify real`; a scripted walk only has a
-    /// stand-in for them). The last step of setup is pressed by touch: the phone asks, the answer is "allow", and
+    /// stand-in for them). Then a question with buttons, answered on the notification itself (the end of this test). The last step of setup is pressed by touch: the phone asks, the answer is "allow", and
     /// the page hands over its week. Then the page asks for one more reminder a few seconds ahead, the app is left,
     /// and the banner is touched: the app must come back on that reminder's tab. Clears the data, like the test after it.
     func test8Notify() {
@@ -353,7 +353,17 @@ final class KeyboardShots: XCTestCase {
                 // one more, a few seconds ahead, to see it arrive and to touch it
                 const r = await window.__phoneRemind.set([{ id: 'test', at: Date.now() + 9000, title: 'وقت النادي', body: 'تمرين علوي ينتظرك', go: 'workout' }]);
                 note('asked for one in 9 seconds: ' + JSON.stringify(r)); mark('#smartIn', 'kbasked');
-                window.__go0 = window.__go; window.__go = to => { note('told to go to ' + to); window.__go0(to); setTimeout(() => note('now on ' + location.hash), 900); };
+                window.__go0 = window.__go; window.__go = (to, q) => { note('told to go to ' + to); window.__go0(to, q); setTimeout(() => note('now on ' + location.hash), 900);
+                  if (to !== 'workout' || window.__asked2) return; window.__asked2 = true;
+                  // then a question with its two buttons, a few seconds ahead: its answer is pressed on the notification
+                  // itself, and the day has it when the app is next looked at
+                  setTimeout(async () => { location.hash = '#today'; await W(700);
+                    const r = await window.__phoneRemind.set([{ id: 'ask-gymq-test', at: Date.now() + 9000, title: 'تمرّنت اليوم؟', body: 'تمرين علوي', go: 'today', cat: 'dabbir.gym', ask: { q: 'gymq', d: TODAY, ks: 'gymq,gym' } }], ['ask-gymq-test']);
+                    note('asked for a question in 9 seconds: ' + JSON.stringify(r)); mark('[data-ring=study]', 'kbasked2');
+                    const took = await until(() => gymSaid(TODAY) === 'done', 90000);
+                    note('the answer reached the day: ' + took + ', and the gym ring says ' + ((Q('[data-ring=gym] span') || {}).textContent || 'nothing')); await told('after the button');
+                    mark('[data-ring=gym]', 'kbanswered');
+                  }, 2500); };
               })();
             }
             """, extra: ["-dabbirNotify", "real"])
@@ -395,6 +405,30 @@ final class KeyboardShots: XCTestCase {
             try? board.debugDescription.write(to: Self.out.appendingPathComponent("tree-notify-banner.txt"), atomically: true, encoding: .utf8)
             app.activate(); pause(3); photo("k85-notify-back")
         }
+        // A question with its two buttons («تمرّنت اليوم؟»): the page has asked for one by now. The app is left, the
+        // notification is held down until its buttons show, «تمرّنت» is pressed, and the app is not opened for it.
+        // Back in the app, the day has the answer.
+        guard element("kbasked2").waitForExistence(timeout: 30) else { print("KB: the page did not ask for the question with buttons"); return }
+        XCUIDevice.shared.press(.home)
+        let question = board.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", "تمرّنت اليوم", "نت اليوم؟")).firstMatch
+        if question.waitForExistence(timeout: 25) {
+            pause(0.6); photo("k86-question-banner")
+            question.press(forDuration: 1.3); pause(1.2); photo("k87-question-buttons")
+            let yes = board.buttons["تمرّنت"]
+            if yes.waitForExistence(timeout: 6) {
+                yes.tap(); print("KB: pressed «تمرّنت» on the notification")
+            } else {
+                print("KB: the question's buttons did not show when it was held down")
+                try? board.debugDescription.write(to: Self.out.appendingPathComponent("tree-notify-buttons.txt"), atomically: true, encoding: .utf8)
+            }
+            pause(2.5); photo("k87b-question-answered") // the home screen still: the app was not opened
+        } else {
+            photo("k86-question-no-banner")
+            try? board.debugDescription.write(to: Self.out.appendingPathComponent("tree-notify-question-banner.txt"), atomically: true, encoding: .utf8)
+        }
+        app.activate()
+        _ = element("kbanswered").waitForExistence(timeout: 30)
+        pause(1.0); photo("k87c-question-in-app")
     }
 
     /// Plus and Pro from the App Store, on a build that is told to use the real one (`-dabbirStore real`). The

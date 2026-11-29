@@ -337,7 +337,7 @@ rep('const B2=balanceData().map(x=>`${x.t} ${Math.round(x.p*100)}%`).join("، ")
 # "soon" to "works now", says whether the phone lets them through, and one press asks for them or opens the
 # phone's Settings. In the artifact the sheet stays as it is.
 rep('function openIntegrations(){',
-    '''const remindLine=()=>({on:"شغّالة: الصلاة والنادي والمهام",off:"مقفلة. افتحها من إعدادات الجوال",ask:"اضغط وفعّلها"})[window.__remindState]||"الصلاة والنادي والمهام";
+    '''const remindLine=()=>({on:"شغّالة: الصلاة والنادي والمهام وأسئلة يومك",off:"مقفلة. افتحها من إعدادات الجوال",ask:"اضغط وفعّلها"})[window.__remindState]||"الصلاة والنادي والمهام وأسئلة يومك";
 const remindRow=line=>`<button type="button" class="conn" id="remindRow" style="width:100%;border:0;${line?"border-bottom:.5px solid var(--line);":""}background:none;text-align:start;color:inherit">${ico("bell","#FF8A7A")}<span class="tx" style="flex:1"><b>التنبيهات</b><span>${remindLine()}</span></span><span style="color:var(--faint)">‹</span></button>`;
 window.__remindShow=()=>{ const el=$("#remindRow .tx span"); if(el) el.textContent=remindLine(); };
 const remindPress=()=>{ if(window.__remindState==="ask") window.__remind.ask().then(window.__remindShow); else window.__settings(); };
@@ -591,14 +591,50 @@ rep('function openAccPick(){\n  const accs=finAccounts(); let nb=null, nk="curre
 rep('const out=finAccounts().flatMap(a=>a.txs).filter(t=>t.amount<0&&!t.internal), sum=c=>',
     'const dup=window.__noteDup?window.__noteDup():()=>false, out=finAccounts().flatMap(a=>a.txs).filter(t=>t.amount<0&&!t.internal&&!dup(t)), sum=c=>')
 
+# 30. what the app asks, and the answers it takes (app/ask.js, app/reminders.js)
+# ask.js is the one place that decides what is asked: the summary's «الحين» card, the phone's notifications and the
+# widget follow it. Here are the page's own lines that have to know about two of its answers.
+rep('"catRules","budget"];', '"catRules","budget","ask"];')
+# «تمرّنت» and «اليوم راحة»: a person can say they trained without logging a set (on the card, or on a notification
+# without opening the app), or that a training day is a rest day. day(d).gym keeps it: "done" (with gymSess, the
+# session it was, so the next one follows it) or "rest". A day that was said "done" counts as a day at the gym
+# wherever days are counted; the sets, loads and records are still only what was logged.
+rep('function lastLogged(){ const p=A.log.filter(r=>r.date<TODAY); return p.length?p[p.length-1]:null; }',
+    'const gymSaid=d=>(A.days[d]||{}).gym||null, wentOn=d=>A.log.some(r=>r.date===d)||gymSaid(d)==="done";\n'
+    'function lastLogged(){ const p=A.log.filter(r=>r.date<TODAY), l=p.length?p[p.length-1]:null, s=Object.keys(A.days).filter(d=>d<TODAY&&A.days[d].gym==="done"&&A.days[d].gymSess&&(!l||d>l.date)).sort().pop(); return s?{date:s,session:A.days[s].gymSess}:l; }')
+rep('function nextSession(){ const t=A.log.find(r=>r.date===TODAY); if(t) return t.session;',
+    'function nextSession(){ const t=A.log.find(r=>r.date===TODAY); if(t) return t.session; if(gymSaid(TODAY)==="done"&&A.days[TODAY].gymSess) return A.days[TODAY].gymSess;')
+rep('const wentToday=A.log.some(r=>r.date===TODAY), gymBefore=', 'const wentToday=wentOn(TODAY), gymBefore=')
+rep('gymDone=Math.min(gymPlan,new Set(A.log.filter(r=>r.date>=wkS&&r.date<=TODAY).map(r=>r.date)).size);', 'gymDone=Math.min(gymPlan,days.filter(wentOn).length);')
+rep('if(d<=TODAY){ const r=A.log.find(x=>x.date===d); if(r) return r.session; if(d===TODAY) return nextSession(); return "راحة"; }\n  let idx=n.indexOf(nextSession()); if(A.log.some(r=>r.date===TODAY)) idx++;',
+    'if(d<=TODAY){ const r=A.log.find(x=>x.date===d); if(r) return r.session; if(gymSaid(d)==="done"&&A.days[d].gymSess) return A.days[d].gymSess; if(d===TODAY) return nextSession(); return "راحة"; }\n  let idx=n.indexOf(nextSession()); if(A.log.some(r=>r.date===TODAY)||(gymSaid(TODAY)==="done"&&A.days[TODAY].gymSess)) idx++;')
+rep('if(type==="gym") return A.log.some(r=>r.date===d)?1:0;', 'if(type==="gym") return wentOn(d)?1:0;')
+rep('const x=A.days[d], s=A.log.find(r=>r.date===d); return `<tr style="border-top:.5px solid var(--line)">',
+    'const x=A.days[d], s=A.log.find(r=>r.date===d)||(gymSaid(d)==="done"?{session:x.gymSess||"تمرين"}:null); return `<tr style="border-top:.5px solid var(--line)">')
+rep('gd=new Set(A.log.filter(r=>r.date>=s7).map(r=>r.date)).size',
+    'gd=new Set([...A.log.filter(r=>r.date>=s7).map(r=>r.date),...Object.keys(A.days).filter(d=>d>=s7&&d<=TODAY&&gymSaid(d)==="done")]).size', 2)
+# the summary: the gym's ring and its line in the day's plan
+rep('gymDay=p.days.includes(D(TODAY).getDay());\n  const share=(p.studyH||10)*60/7, sm=studyMin(TODAY), R=24',
+    'gymDay=p.days.includes(D(TODAY).getDay()), said=gymSaid(TODAY);\n  const share=(p.studyH||10)*60/7, sm=studyMin(TODAY), R=24')
+rep('${ring("gym","var(--gym)",!gymDay&&!done?1:total?done/total:0,"النادي",!gymDay&&!done?"راحة":done>=total&&total?"✓ خلّصت":',
+    '${ring("gym","var(--gym)",said==="done"&&done<total?1:said==="rest"&&!done?0:!gymDay&&!done?1:total?done/total:0,"النادي",said==="done"&&done<total?"✓ تمرّنت":(!gymDay||said==="rest")&&!done?"راحة":done>=total&&total?"✓ خلّصت":')
+rep('items.push({tm:e.start,k:"gym",past:done>=total&&total,e});', 'items.push({tm:e.start,k:"gym",past:(done>=total&&total)||said==="done",e});')
+# the last step of setup says what the phone will be allowed to show: the questions are named there too
+rep('<div><b>٣</b><span>بمهامك، قبل موعدها</span></div></div>',
+    '<div><b>٣</b><span>بمهامك، قبل موعدها</span></div><div><b>٤</b><span>ونسألك سؤال خفيف مثل «تغدّيت؟»، وتجاوبه من التنبيه نفسه</span></div></div>')
+# the «الحين» card: a question with two answers shows both, the first one filled (c.two, from ask.js)
+rep(':`<button type="button" class="tap block primary nbtn" data-now>${c.btn}</button>`}',
+    ':c.two?`<div class="nans">${c.two.map(([a,n],i)=>`<button type="button" class="tap ${i?"":"primary"}" data-nans="${a}" data-nk="${c.k}">${n}</button>`).join("")}</div>`:`<button type="button" class="tap block primary nbtn" data-now>${c.btn}</button>`}')
+
 # 8. دبّر's own layer, after the app's script
 i = s.rindex('</body>')
 # month.js comes before proto.js: proto.js closes the money tab to a free plan, and that has to be the outermost word
-s = s[:i] + '<script src="month.js"></script>\n<script src="proto.js"></script>\n<script src="health.js"></script>\n<script src="widget.js"></script>\n<script src="polish.js"></script>\n' + s[i:]
+# ask.js comes after proto.js: it stands in front of the note box as proto.js leaves it
+s = s[:i] + '<script src="month.js"></script>\n<script src="proto.js"></script>\n<script src="ask.js"></script>\n<script src="health.js"></script>\n<script src="widget.js"></script>\n<script src="polish.js"></script>\n' + s[i:]
 os.makedirs(OUT, exist_ok=True)
 open(os.path.join(OUT, 'index.html'), 'w', encoding="utf8").write(s)
 # keep.js is for the iPhone app alone: the phone runs it before the page (Kept.swift), no page asks for it
-for f in ['shim.js', 'month.js', 'proto.js', 'health.js', 'widget.js', 'motion.js', 'reminders.js', 'polish.js'] + ([] if CHART_CDN else ['keep.js']):
+for f in ['shim.js', 'month.js', 'proto.js', 'ask.js', 'health.js', 'widget.js', 'motion.js', 'reminders.js', 'polish.js'] + ([] if CHART_CDN else ['keep.js']):
     shutil.copyfile(os.path.join(D, f), os.path.join(OUT, f))
 missing = [f for f in ['api.js', 'lib/chart.umd.min.js', 'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'fonts/readex-pro-arabic-400-normal.woff2', 'icons/icon-192.png'] if not os.path.exists(os.path.join(OUT, f)) and not (CHART_CDN and 'chart' in f)]
 if missing: raise SystemExit("missing in " + OUT + ": " + ", ".join(missing))

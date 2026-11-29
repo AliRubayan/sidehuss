@@ -348,16 +348,21 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
         case "awake":
             UIApplication.shared.isIdleTimerDisabled = (m["on"] as? Bool) == true
             replyHandler(nil, nil)
-        case "remindState", "remindAsk", "remind":
-            // reminders: the page plans them, the phone rings (PageReminders)
+        case "remindState", "remindAsk", "remind", "remindAnswers", "remindAnswered":
+            // reminders: the page plans them, the phone rings, and keeps what is answered on a notification
+            // until the page has it (PageReminders, Answers)
             #if DEBUG
             if Self.scriptedReminders { replyHandler(scripted(op, m), nil); return }
             #endif
             let list = (m["list"] as? [[String: Any]]) ?? []
+            let open = (m["open"] as? [String]) ?? []
+            let keys = (m["keys"] as? [String]) ?? []
             Task {
                 switch op {
                 case "remindAsk": replyHandler(await PageReminders.shared.ask(), nil)
-                case "remind": replyHandler(await PageReminders.shared.set(list), nil)
+                case "remind": replyHandler(await PageReminders.shared.set(list, open: open), nil)
+                case "remindAnswers": replyHandler(Answers.all(), nil)
+                case "remindAnswered": Answers.forget(keys); replyHandler(nil, nil)
                 default: replyHandler(await PageReminders.shared.state(), nil)
                 }
             }
@@ -527,7 +532,10 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         UIView.animate(withDuration: 0.2) { webView.alpha = 1 }
         // a reminder that was touched opens the app on its tab, once the page is there to be told
-        PageReminders.shared.listen { [weak self] tab in self?.tell("go", ["to": tab]) }
+        // (a question's reminder also says which question, and the summary shows that one first), and it is told
+        // when a notification's button was pressed while it was open
+        PageReminders.shared.listen({ [weak self] tab, ask in self?.tell("go", ask.map { ["to": tab, "ask": $0] as [String: Any] } ?? ["to": tab]) },
+                                    answers: { [weak self] in self?.tell("answers", [:]) })
         // and when Apple says the plan changed (a renewal, an upgrade, the end of a subscription), so is the page
         if AppMode.store { PhoneStore.shared.listen { [weak self] plan in self?.tell("plan", plan) } }
         #if DEBUG
@@ -599,6 +607,10 @@ extension WebBridge {
             guard state == "on" else { return ["state": state, "count": 0] as [String: Any] }
             givenReminders = (m["list"] as? [[String: Any]]) ?? []
             return ["state": state, "count": givenReminders.count] as [String: Any]
+        case "remindAnswers":
+            return [[String: Any]]() // a walk presses no notification
+        case "remindAnswered":
+            return NSNull()
         default:
             return state
         }
@@ -641,7 +653,8 @@ extension WebBridge {
             Task {
                 let pending = await UNUserNotificationCenter.current().pendingNotificationRequests()
                 let state = await PageReminders.shared.state()
-                reply(["real": true, "state": state, "count": pending.count, "ids": pending.map(\.identifier).sorted()] as [String: Any], nil)
+                reply(["real": true, "state": state, "count": pending.count, "ids": pending.map(\.identifier).sorted(),
+                       "buttons": pending.filter { !$0.content.categoryIdentifier.isEmpty }.count, "answers": Answers.all().count] as [String: Any], nil)
             }
             return true
         case "shot":

@@ -39,7 +39,11 @@ final class HealthLink {
     func ask() async -> [String: Any] {
         guard let store else { return ["available": false, "on": false] }
         do { try await store.requestAuthorization(toShare: [], read: HealthReads.types) }
-        catch { return ["available": true, "on": false] }
+        catch {
+            // "why" is for a test's report only: the page says one sentence whatever the reason was
+            let e = error as NSError
+            return ["available": true, "on": false, "why": "\(e.domain) \(e.code)"]
+        }
         on = true
         return ["available": true, "on": true]
     }

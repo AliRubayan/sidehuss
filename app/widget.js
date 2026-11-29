@@ -6,8 +6,11 @@
      set      the person has finished setup
      day      "2026-11-29", the day the rings and the lines are for
      rings    { gym, study, food }, each 0..1: the three rings the summary draws, by the same sums
-     now      [{ at, t, s }]: the summary's «الحين» card for the rest of today, as it would read at each quarter of
-              an hour if nothing more were logged (when something is, this is handed over again). at: milliseconds
+     now      [{ at, t, s, k, a, b, ak }]: the summary's «الحين» card for the rest of today, as it would read at each
+              quarter of an hour if nothing more were logged (when something is, this is handed over again). at:
+              milliseconds. k: which card it is. When that card is a question a notification can answer, a and b
+              are the title and line of the card that comes after it (ak: which one): what the widget shows from
+              the moment the question is answered on the notification, until the app is opened again
      gymDays  the weekdays the person trains (0 = Sunday), so a day the app was not opened on still knows a rest day
      salah    prayer times are switched on
      prayers  [{ at, n }]: every prayer from yesterday to a fortnight ahead, by the page's own times, so the widget
@@ -17,7 +20,11 @@
    Health app's numbers is in here at all: the lines are the summary's own, and those say none of them. */
 if (window.__phoneWidget) {
   const QUARTER = 15 * 60000, AHEAD = 14;
+  /* the cards a notification's button can answer (reminders.js: a question's keys, and a task's) */
+  const ASKED = /^(lunch|dinner|gymq|gym|money)$|^(t|late)\d/;
   const plain = h => { const d = document.createElement("div"); d.innerHTML = h == null ? "" : String(h); return d.textContent.replace(/\s+/g, " ").trim(); };
+  /* a card's title as a widget says it: without its greeting, which the small widget's one line has no room for */
+  const title = h => { const t = plain(h); return t.replace(/^(?:صباح|مساء) الخير[!،.]?\s*/, "") || t; };
   /* The page's own functions read the clock themselves. `asAt` runs one of them as it would run at another moment:
      the clock is put forward for the length of that one call, which cannot be interrupted. */
   const asAt = (ms, fn) => {
@@ -34,14 +41,16 @@ if (window.__phoneWidget) {
     /* the three rings, as renderToday draws them */
     const total = exList(nextSession()).reduce((a, x) => a + x.sets, 0), done = A.log.filter(r => r.date === TODAY).length, gymDay = p.days.includes(D(TODAY).getDay());
     const share = (p.studyH || 10) * 60 / 7;
-    const rings = { gym: clamp(!gymDay && !done ? 1 : total ? done / total : 0), study: clamp(studyMin(TODAY) / share), food: clamp((t.protein || 0) / g.protein) };
+    const said = gymSaid(TODAY); /* «تمرّنت» or «اليوم راحة», said without logging a set (build.py, section 30) */
+    const rings = { gym: clamp(said === "done" && done < total ? 1 : said === "rest" && !done ? 0 : !gymDay && !done ? 1 : total ? done / total : 0), study: clamp(studyMin(TODAY) / share), food: clamp((t.protein || 0) / g.protein) };
     /* «الحين», now and at each quarter of an hour left in the day; quarters that read the same are one line */
     const first = Math.floor(Date.now() / QUARTER) * QUARTER, end = stamp(addDays(TODAY, 1), "00:00"), now = [];
     for (let at = first; at < end; at += QUARTER) {
-      const c = asAt(at, () => nowCands()[0]);
-      const one = c ? { t: plain(c.t), s: plain(c.sub) } : { t: "يومك تمام", s: "ما فيه شي مستعجل الحين" };
+      const C = asAt(at, () => nowCands()), c = C[0], next = C[1];
+      const one = c ? { t: title(c.t), s: plain(c.sub), k: String(c.k) } : { t: "يومك تمام", s: "ما فيه شي مستعجل الحين" };
+      if (c && ASKED.test(one.k)) Object.assign(one, next ? { a: title(next.t), b: plain(next.sub), ak: String(next.k) } : { a: "يومك تمام", b: "ما فيه شي مستعجل الحين" });
       const last = now[now.length - 1];
-      if (!last || last.t !== one.t || last.s !== one.s) now.push({ at, t: one.t, s: one.s });
+      if (!last || last.t !== one.t || last.s !== one.s || last.a !== one.a || last.b !== one.b) now.push({ at, ...one });
     }
     const salah = p.salah !== false, city = p.city || "riyadh", prayers = [];
     if (salah) for (let i = -1; i <= AHEAD; i++) { const day = addDays(TODAY, i), times = prayerTimes(day, city); PRAYERS.forEach(k => prayers.push({ at: stamp(day, times[k]), n: PR_AR[k] })); }

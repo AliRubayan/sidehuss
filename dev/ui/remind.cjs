@@ -90,7 +90,7 @@ const settle = (t, ms = 1700) => t.page.waitForTimeout(ms); // the page hands it
   const row = async () => t.page.evaluate(async () => { openProfile(); await W(500); const el = document.querySelector('#sheetBody #remindRow'); if (el) el.scrollIntoView({ block: 'center' }); await W(200);
     return { links: !!document.querySelector('#openInt'), name: el ? el.querySelector('.tx b').textContent : null, line: el ? el.querySelector('.tx span').textContent : null, top: el ? Math.round(el.getBoundingClientRect().top) : null }; });
   let r = await row();
-  ok('the profile has the reminders row, and it says what they cover', !r.links && r.name === 'التنبيهات' && r.line === 'شغّالة: الصلاة والنادي والمهام', r);
+  ok('the profile has the reminders row, and it says what they cover', !r.links && r.name === 'التنبيهات' && r.line === 'شغّالة: الصلاة والنادي والمهام وأسئلة يومك', r);
   n = t.calls.length;
   await t.page.evaluate(() => { document.querySelector('#remindRow').click(); }); await t.page.waitForTimeout(300);
   ok('pressing the row opens the phone\'s Settings for the app', calls(t, n, 'settings').length === 1, t.calls.slice(n));
@@ -101,7 +101,7 @@ const settle = (t, ms = 1700) => t.page.waitForTimeout(ms); // the page hands it
   ok('switched off in Settings: the row says where to switch it back on, and the profile has not moved', s.line === 'مقفلة. افتحها من إعدادات الجوال' && s.top === r.top, { ...s, was: r.top });
   t.remind.state = 'on';
   await t.page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); }); await settle(t, 2000);
-  ok('switched back on: the row says so, and the phone is given the list again', (await line()) === 'شغّالة: الصلاة والنادي والمهام' && t.remind.list.length > 20, t.remind.list.length);
+  ok('switched back on: the row says so, and the phone is given the list again', (await line()) === 'شغّالة: الصلاة والنادي والمهام وأسئلة يومك' && t.remind.list.length > 20, t.remind.list.length);
 
   // 8. opened again: not asked again, and the list is handed over as the app opens
   n = t.remind.sets;
@@ -129,7 +129,7 @@ const settle = (t, ms = 1700) => t.page.waitForTimeout(ms); // the page hands it
   ok('never asked: opening the app does not ask', t.remind.asked === 0 && s === 'اضغط وفعّلها', { asked: t.remind.asked, line: s });
   await t.page.evaluate(() => { document.querySelector('#remindRow').click(); }); await settle(t, 1200);
   s = await t.page.evaluate(() => (document.querySelector('#remindRow .tx span') || {}).textContent);
-  ok('pressing the row asks, and the week is handed over', t.remind.asked === 1 && t.remind.list.length > 20 && s === 'شغّالة: الصلاة والنادي والمهام', { asked: t.remind.asked, n: t.remind.list.length, line: s });
+  ok('pressing the row asks, and the week is handed over', t.remind.asked === 1 && t.remind.list.length > 20 && s === 'شغّالة: الصلاة والنادي والمهام وأسئلة يومك', { asked: t.remind.asked, n: t.remind.list.length, line: s });
   await t.close();
 
   // 11. the test link (example data) asks and plans the same way
@@ -140,7 +140,7 @@ const settle = (t, ms = 1700) => t.page.waitForTimeout(ms); // the page hands it
   s = await t.page.evaluate(async () => { openProfile(); await W(500); const pr = (document.querySelector('#openInt .tx span') || {}).textContent; openIntegrations(); await W(500);
     const groups = [...document.querySelectorAll('#sheetBody .cgh')].map(h => [h.textContent, [...h.nextElementSibling.querySelectorAll('.tx b')].map(b => b.textContent)]);
     return { profile: pr, groups, line: (document.querySelector('#remindRow .tx span') || {}).textContent || null }; });
-  ok('the test link: "الربط" says reminders work now, and what they cover', s.groups[0][0] === 'يشتغل الحين' && s.groups[0][1][0] === 'التنبيهات' && s.groups[0][1].includes('إيميل الجامعة') && !s.groups[1][1].includes('التنبيهات') && s.line === 'شغّالة: الصلاة والنادي والمهام', s);
+  ok('the test link: "الربط" says reminders work now, and what they cover', s.groups[0][0] === 'يشتغل الحين' && s.groups[0][1][0] === 'التنبيهات' && s.groups[0][1].includes('إيميل الجامعة') && !s.groups[1][1].includes('التنبيهات') && s.line === 'شغّالة: الصلاة والنادي والمهام وأسئلة يومك', s);
   ok('the test link: the profile row names them', s.profile === 'التنبيهات · إيميل الجامعة · والباقي قريباً', s.profile);
   n = t.calls.length;
   await t.page.evaluate(() => { document.querySelector('#remindRow').click(); }); await t.page.waitForTimeout(300);

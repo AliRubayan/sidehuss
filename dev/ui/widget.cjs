@@ -45,7 +45,8 @@ const person = now => open({ real: true, now, health: { on: true, days: HELD() }
 
   // «الحين» for the rest of today
   ok('the first line is the card on the screen now', s.now.length > 0 && s.now[0].t === p.card[0] && s.now[0].s === p.card[1], { handed: s.now[0], card: p.card });
-  ok('the lines are all today\'s, in order, and no two neighbours say the same', s.now.every((l, i) => riyadh(l.at).startsWith(TODAY) && (!i || (l.at > s.now[i - 1].at && (l.t !== s.now[i - 1].t || l.s !== s.now[i - 1].s)))), s.now.map(l => [riyadh(l.at), l.t]));
+  // (two neighbours may read the same while the card that stands in for them, once answered on a notification, differs)
+  ok('the lines are all today\'s, in order, and no two neighbours say the same', s.now.every((l, i) => riyadh(l.at).startsWith(TODAY) && (!i || (l.at > s.now[i - 1].at && ['t', 's', 'a', 'b'].some(f => l[f] !== s.now[i - 1][f])))), s.now.map(l => [riyadh(l.at), l.t, l.a || '']));
   ok('they are plain words: nothing of the page\'s markup', s.now.every(l => !/[<>]|&[a-z#0-9]+;/.test(l.t + l.s) && l.t.length > 0), s.now.map(l => l.t + ' | ' + l.s));
   for (const l of s.now) console.log('       ' + riyadh(l.at).slice(11) + '  ' + l.t + (l.s ? '  ·  ' + l.s : ''));
 
@@ -96,6 +97,14 @@ const person = now => open({ real: true, now, health: { on: true, days: HELD() }
     ok(`${hm}: no page errors`, t.errs.length === 0, t.errs.slice(0, 4));
     await t.close();
   }
+
+  // 3b. the small widget has one line for the card's title: a card that greets is handed over without its greeting
+  t = await open({ real: true, now: at('08:10') });
+  await t.goto('11-today'); await t.page.waitForTimeout(2300);
+  s = t.widget.last; p = await summary(t);
+  ok('in the morning the card greets, and the widget\'s line is the question alone', p.card[0] === 'صباح الخير! كم نمت البارحة؟' && s.now[0].t === 'كم نمت البارحة؟' && s.now[0].s === p.card[1], { card: p.card, line: s.now[0] });
+  ok('08:10: no page errors', t.errs.length === 0, t.errs.slice(0, 4));
+  await t.close();
 
   // 4. the test link's example data has widgets too
   t = await open({ now: at('14:23') });

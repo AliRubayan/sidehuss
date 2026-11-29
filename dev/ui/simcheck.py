@@ -275,6 +275,17 @@ def reminders_seen(rows):
             after.get("count"), ", ".join("%s %s" % (v, k) for k, v in sorted(kinds.items()))))
     print(line)
     if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n" + line + "\n")
+    # the end of the same test: a question with two buttons, answered on the notification without opening the app
+    asked, reached = told("asked for a question in 9 seconds"), next((w for w in said if w.startswith("the answer reached the day: ")), None)
+    held = told("after the button") or {}
+    if asked is None: line = "A question's buttons on the simulator: not reached (the first reminder was not touched, so the page never asked for the question)."
+    elif asked.get("count") != 1: line = "A question's buttons on the simulator: FAILED: the phone did not take the question (%s)" % asked
+    elif not reached: line = "A question's buttons on the simulator: FAILED: the page never said whether the answer reached the day"
+    elif not reached.startswith("the answer reached the day: true"): line = "A question's buttons on the simulator: FAILED: «تمرّنت» was not pressed on the notification, or the answer did not reach the day (%s)" % reached
+    else: line = "A question's buttons on the simulator passed: «تمرّنت» was pressed on the notification with the app closed, and back in the app the day has it (%s; the phone holds %s answers still to hand over)." % (
+        reached.split(", and ", 1)[-1], held.get("answers"))
+    print(line)
+    if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n" + line + "\n")
 
 def signin_seen(rows):
     """The touch test of the phone's own sign-in (KeyboardShots.test8SignIn). A simulator has no Apple account, so

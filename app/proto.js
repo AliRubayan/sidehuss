@@ -47,7 +47,7 @@ if (!$("#ob").hidden) drawOb();
 const AI_VENDOR = "DeepSeek";
 const DOCS = {
   privacy: ["سياسة الخصوصية", [
-    ["وش نجمع", ["حسابك: معرّف تسجيل الدخول من Apple، واسمك إذا شاركته. ما نستلم كلمة سرّك.", "اللي تدخله: الأكل، التمارين، الوزن، المهام، جدولك، جلسات التركيز وأهدافك. ينحفظ على جوالك.", "صوتك: الجوال يحوّله لنص على جهازك، والصوت نفسه ما يطلع من الجوال.", "المال: كشف حسابك يُقرأ على جوالك، والملف وعملياته ما تطلع منه. وميزانيتك اللي تحطها تبقى على جوالك.", "الصلاة والتنبيهات: المواقيت والتنبيهات تنحسب على جوالك، وما تمر على سيرفرنا.", "صحة أبل: إذا ربطتها، دبّر يقرأ خطواتك ونومك ووزنك من جوالك ويعرضها لك، وما يكتب فيها شي. ما نحفظها عندنا، وما نرسلها لأحد ولا للذكاء الاصطناعي. واللي يحسبه التطبيق منها (مثل هدف سعراتك) يبقى على جوالك. وتفصلها من ملفك متى ما بغيت.", "الويدجت: يعرض الصلاة الجاية وتقدّم يومك على شاشة جوالك، بدون فلوسك ولا وزنك ولا أرقام صحتك.", "اشتراكك: حالته من Apple. ما نشوف بطاقتك.", "ملاحظاتك لنا: لو أرسلت لنا ملاحظة من ملفك، توصلنا هي ونسخة التطبيق ونوع جوالك، بدون اسمك."]],
+    ["وش نجمع", ["حسابك: معرّف تسجيل الدخول من Apple، واسمك إذا شاركته. ما نستلم كلمة سرّك.", "اللي تدخله: الأكل، التمارين، الوزن، المهام، جدولك، جلسات التركيز وأهدافك. ينحفظ على جوالك.", "صوتك: الجوال يحوّله لنص على جهازك، والصوت نفسه ما يطلع من الجوال.", "المال: كشف حسابك يُقرأ على جوالك، والملف وعملياته ما تطلع منه. وميزانيتك اللي تحطها تبقى على جوالك.", "الصلاة والتنبيهات: المواقيت والتنبيهات تنحسب على جوالك، وما تمر على سيرفرنا. وجوابك على سؤال من التنبيه نفسه ينحفظ على جوالك، وإذا كتبت فيه أكلة أو مبلغ يترتب مثل أي ملاحظة لما تفتح التطبيق.", "صحة أبل: إذا ربطتها، دبّر يقرأ خطواتك ونومك ووزنك من جوالك ويعرضها لك، وما يكتب فيها شي. ما نحفظها عندنا، وما نرسلها لأحد ولا للذكاء الاصطناعي. واللي يحسبه التطبيق منها (مثل هدف سعراتك) يبقى على جوالك. وتفصلها من ملفك متى ما بغيت.", "الويدجت: يعرض الصلاة الجاية وتقدّم يومك على شاشة جوالك، بدون فلوسك ولا وزنك ولا أرقام صحة أبل.", "اشتراكك: حالته من Apple. ما نشوف بطاقتك.", "ملاحظاتك لنا: لو أرسلت لنا ملاحظة من ملفك، توصلنا هي ونسخة التطبيق ونوع جوالك، بدون اسمك."]],
     ["الذكاء الاصطناعي", [`لما تكتب أو تقول ملاحظة، نرسل نصها بس لمزوّد ذكاء اصطناعي (${AI_VENDOR}) عشان يرتبها: أكل، نادي، مهمة أو فلوس. ما نرسل معها اسمك ولا حسابك، والمعالجة ممكن تكون خارج المملكة.`, "الملاحظة ممكن يكون فيها معلومات صحية أو مالية، وعشان كذا نطلب موافقتك قبل.", "ولما تسأل سند، نرسل سؤالك مع ملخص أرقامك (أكلك، تمرينك، مهامك)، بدون اسمك وبدون مصاريفك. ومدربك الأسبوعي يرسل ملخص تمارينك عشان يقترح عليك.", "سيرفرنا ما يحفظ ملاحظاتك. نحفظ جواب الأكلة (مثل «كبسة دجاج») 30 يوم بدون أي شي يدل عليك، عشان يطلع أسرع."]],
     ["وش ما نسوي", ["ما نبيع بياناتك، وما نستخدمها للإعلانات."]],
     ["حقوقك", ["تقدر تشوف بياناتك وتصححها وتصدّرها وتحذفها، وتسحب موافقتك، من ملفك في التطبيق في أي وقت.", "ولك حق تشتكي للهيئة السعودية للبيانات والذكاء الاصطناعي (سدايا)."]],
@@ -170,12 +170,16 @@ function review(items, raw) {
     if (b.dataset.save !== undefined) {
       if (isPro() && items.some(i => i.kind === "expense" && !i.amount)) { toast("اكتب المبلغ أول"); return; }
       const foods = items.filter(i => i.kind === "food"), money = items.filter(i => i.kind === "expense");
+      /* an amount typed on yesterday's «صرفت شي اليوم؟» is yesterday's spending (ask.js) */
+      const about = window.__askCtx && window.__askCtx(), on = (about && about.d) || TODAY;
       change(() => {
         items.filter(i => i.kind === "task").forEach(t => addTaskDraft({ title: t.title, due: t.due || TODAY, est: 15, cat: "other" }, "voice"));
-        items.filter(i => i.kind === "gym").forEach(g => { A.quickSets = A.quickSets || []; A.quickSets.push({ date: TODAY, ex: g.exercise, sets: g.sets, reps: g.reps, kg: g.kg }); });
+        /* sets, reps or a load that were said are a workout: the day counts as a day at the gym and nothing asks about
+           it again (build.py, section 30). A walk or a run is kept as it was said, and the gym's question still comes. */
+        items.filter(i => i.kind === "gym").forEach(g => { A.quickSets = A.quickSets || []; A.quickSets.push({ date: TODAY, ex: g.exercise, sets: g.sets, reps: g.reps, kg: g.kg }); if ((g.sets || g.reps || g.kg) && !day(TODAY).gym) day(TODAY).gym = "done"; });
         if (isPro()) money.forEach(x => { if (!A.finance) A.finance = { accounts: [], at: TODAY, v2: true }; const accs = finAccounts(); let acc = accs.find(a => a.manual);
           if (!acc) { acc = { id: Math.max(0, ...accs.map(a => a.id)) + 1, bank: "مصاريفي", kind: "cash", last4: "", open: 0, txs: [], manual: true, src: "صوت", at: TODAY }; accs.push(acc); }
-          acc.txs.push({ date: TODAY, desc: x.what, amount: -x.amount }); });
+          acc.txs.push({ date: on, desc: x.what, amount: -x.amount }); });
         /* each note is told which account it is in and what kind of spending it is, as a statement's lines are */
         if (isPro() && money.length) linkInternal(finAccounts());
         planAll(true);
@@ -185,6 +189,7 @@ function review(items, raw) {
       else if (money.length && !isPro()) setTimeout(() => paywall("money", "سجلنا الباقي. الفلوس مع Plus و Pro."), 350);
     } };
 }
+window.__review = review;
 /* While a note is with the AI the box itself shows it (body.sorting, styled in ds/polish.css): the toast is gone
    in three seconds and an answer can take longer. It starts after 150 ms so a quick answer doesn't flash. */
 let busy = 0;
@@ -242,8 +247,8 @@ pill.addEventListener("click", () => {
 }
 
 /* ---------- 8. reminders on the phone (the iPhone app only) ---------- */
-/* The page knows what to remind of: the prayer times, the gym days, the tasks, a focus session. The phone only
-   rings. So the page hands the phone the whole list for the week ahead (phoneReminders in reminders.js) every time
+/* The page knows what to remind of: the prayer times, the gym days, the tasks, a focus session, and what it asks
+   about by itself (ask.js). The phone only rings, and keeps the answer when a question's button is pressed. So the page hands the phone the whole list for the week ahead (phoneReminders in reminders.js) every time
    something that changes it is saved, when the app opens and when it comes back to the screen; the phone replaces
    what it had. Nothing goes to a server. The web app's own pushes (planPushes, pushAt) need a browser's
    notifications, which the app's page does not have: here they only mean "plan again". */
@@ -251,33 +256,41 @@ if (window.__phoneRemind) {
   const AHEAD = 7, TABS = ["today", "workout", "calendar", "focus", "money", "progress"];
   const at = (day, hm) => { const d = D(day), [h, m] = hm.split(":").map(Number); d.setHours(h, m, 0, 0); return d.getTime(); };
   const planNow = () => {
-    const p = P(), city = p.city || "riyadh", salah = p.salah !== false, days = [];
+    const p = P(), city = p.city || "riyadh", salah = p.salah !== false, days = [], ask = window.__ask;
+    if (ask) ask.roll();
     for (let i = 0; i < AHEAD; i++) {
       const day = addDays(TODAY, i), t = prayerTimes(day, city), today = i === 0;
-      const gym = p.days.includes(D(day).getDay()) && !(today && A.log.some(r => r.date === TODAY));
+      const gym = p.days.includes(D(day).getDay()) && !(today && (A.log.some(r => r.date === TODAY) || gymSaid(TODAY)));
       /* the gym's time on that day: after the prayer chosen (as gymTimeToday does for today), or the time set */
       const gymHm = today ? gymTimeToday() : p.gymAfter && salah ? minToHm(Math.ceil((hmToMin(t[p.gymAfter]) + (p.gymAfter === "Isha" ? 40 : 30)) / 15) * 15) : p.gymTime || "19:30";
       const study = !!p.studyAfter && salah && !(today && (F || studyMin(TODAY) >= (p.studyH || 10) * 60 / 7));
       days.push({ day: D(day).getTime(), prayers: salah ? Object.fromEntries(PRAYERS.map(k => [k, at(day, t[k])])) : null,
         gym: gym ? at(day, gymHm) : null, gymText: today && gym ? `تمرين ${nextSession()} ينتظرك` : null,
-        study: study ? at(day, t[p.studyAfter]) + 15 * 60000 : null, studyText: study ? `بعد ${PR_AR[p.studyAfter]}: ركّز ٢٥ دقيقة` : null });
+        study: study ? at(day, t[p.studyAfter]) + 15 * 60000 : null, studyText: study ? `بعد ${PR_AR[p.studyAfter]}: ركّز ٢٥ دقيقة` : null,
+        /* the questions still unanswered that day, and how many of today's were asked already (ask.js) */
+        ...(ask ? ask.day(day, gymHm) : {}) });
     }
-    const tasks = (A.tasks || []).filter(t => !t.done && t.due && t.due >= TODAY).map(t => ({ title: t.title, due: t.time ? at(t.due, t.time) : D(t.due).getTime(), hasTime: !!t.time }));
+    const tasks = (A.tasks || []).filter(t => !t.done && t.due && t.due >= TODAY).map(t => ({ id: t.id, title: t.title, due: t.time ? at(t.due, t.time) : D(t.due).getTime(), hasTime: !!t.time }));
+    const focus = F && F.phase === "focus";
     /* month: the evening the month's money is put in order (month.js), for a paid plan, when it falls in these days */
-    return phoneReminders({ days, tasks, focusEnd: F && F.phase === "focus" ? F.endAt : null, month: window.__monthRemind ? window.__monthRemind(AHEAD) : null }, Date.now());
+    return phonePlan({ days, tasks, focusEnd: focus ? F.endAt : null, focusFrom: focus ? F.startAt : null, month: window.__monthRemind ? window.__monthRemind(AHEAD) : null,
+      muted: ask ? ask.muted() : [], snooze: A.snooze || {}, later: ask ? ask.later() : {}, againText: "ذكّرناك مثل ما طلبت" }, Date.now());
   };
   let sent = "", timer = 0;
   /* window.__remindState: "on", "off" (refused in the phone's Settings) or "ask" (not asked yet), as the phone last said */
   const hand = async () => {
     clearTimeout(timer); timer = 0;
     if (!A || !A.onboarded) return;
-    let list; try { list = planNow(); } catch (e) { return; }
-    const text = JSON.stringify(list);
+    let plan; try { plan = planNow(); } catch (e) { return; }
+    const text = JSON.stringify(plan);
     if (text === sent) return;
-    try { const r = await window.__phoneRemind.set(list); window.__remindState = (r && r.state) || "off"; if (window.__remindState === "on") sent = text; } catch (e) {}
+    /* open: the reminders with buttons that are still unanswered. The phone takes any other one off its list of
+       delivered notifications, so a question answered in the app does not sit there with its buttons. */
+    try { const r = await window.__phoneRemind.set(plan.list, plan.open); window.__remindState = (r && r.state) || "off";
+      if (window.__remindState === "on") { sent = text; if (window.__ask) window.__ask.planned(plan.list); } } catch (e) {}
   };
   const soon = () => { if (!timer) timer = setTimeout(hand, 1200); };
-  window.__remind = { plan: planNow, hand, ask: async () => { let r = "off"; try { r = await window.__phoneRemind.ask(); } catch (e) {} window.__remindState = r; sent = ""; await hand(); return r; } };
+  window.__remind = { plan: () => planNow().list, full: planNow, hand, ask: async () => { let r = "off"; try { r = await window.__phoneRemind.ask(); } catch (e) {} window.__remindState = r; sent = ""; await hand(); return r; } };
   const _save = save;
   save = function () { const r = _save.apply(this, arguments); soon(); return r; };
   planPushes = soon;
@@ -287,8 +300,12 @@ if (window.__phoneRemind) {
   document.addEventListener("visibilitychange", () => { if (document.hidden) { if (timer) hand(); return; }
     soon(); window.__phoneRemind.state().then(r => { const was = window.__remindState; window.__remindState = r; if (r !== was) { sent = ""; window.__remindShow(); } }, () => {}); });
   /* a reminder was touched: the app opens on its tab */
-  window.__go = to => { if (!A || !A.onboarded || !TABS.includes(to) || !$("#ob").hidden || F) return; if ($(".sheet.on")) sheet(false); location.hash = "#" + to; };
-  window.__phoneRemind.state().then(r => { window.__remindState = r; window.__remindShow(); }, () => {});
+  /* q: the question that reminder asked, which the summary's card then shows first (ask.js) */
+  window.__go = (to, q) => { if (!A || !A.onboarded || !TABS.includes(to) || !$("#ob").hidden || F) return; if ($(".sheet.on")) sheet(false); location.hash = "#" + to; if (q && window.__ask) window.__ask.front(q); };
+  window.__phoneRemind.state().then(r => { window.__remindState = r; window.__remindShow();
+    /* nobody is set up on this phone (a first launch, or their data was just deleted): whatever the phone still held
+       for the person before is taken off it, the questions with their buttons too */
+    if (r === "on" && !(A && A.onboarded)) window.__phoneRemind.set([], []).catch(() => {}); }, () => {});
   if (A && A.onboarded) soon();
 }
 

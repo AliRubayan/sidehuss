@@ -23,7 +23,11 @@ const KEPT_KEYS = JSON.parse((fs.readFileSync(path.join(__dirname, '../../ios/Da
 //      real: true -> a new person's own data instead of the example data (window.__REAL, which the app sets outside test mode).
 //      kept: { key: { at, text } | null } -> the phone's own copy of what the page saved, to start from (a person's own app only).
 //      remind: 'ask' (default: the phone has not asked about notifications yet) | 'on' | 'off', and remindAnswer: what the person
-//      answers when asked ('on' by default). t.remind = { state, asked, sets, list }: what the phone was asked to ring for.
+//      answers when asked ('on' by default). t.remind = { state, asked, sets, list, open, answers }: what the phone was asked to
+//      ring for, which of those with buttons are still unanswered, and the answers it holds for the page. t.press(id, a, text,
+//      { quiet }) presses a button of the reminder `id` as the person would on the notification ('same', 'write' with text,
+//      'trained', 'rest', 'done', 'later', 'none', 'amount' with text): the phone keeps the answer and tells a page that is
+//      open (quiet: it does not, as when the app is closed).
 //      signIn: true -> the phone asks Apple itself (window.__SIGNIN, a build for people; without it the screens' own button stands
 //      in, as on the test link). The stand-in phone then signs in at the local server as a made-up Apple person and keeps the
 //      session, as PhoneAccount.swift does, and sends no test-build header. signInAnswer(n) -> answer the n-th question yourself
@@ -57,7 +61,7 @@ async function open(opt = {}) {
   let ctx = await b.newContext(look), page;
   const errs = [], calls = [];
   const kept = Object.assign(Object.fromEntries(KEPT_KEYS.map(k => [k, null])), opt.kept);
-  const remind = { state: opt.remind || 'ask', asked: 0, sets: 0, list: [] };
+  const remind = { state: opt.remind || 'ask', asked: 0, sets: 0, list: [], open: [], answers: [], pressed: 0 };
   let askedNow = 0;
   // the Health app (HealthLink.swift): the phone remembers whether the link is on, reads when asked, and keeps nothing
   const health = Object.assign({ available: true, on: false, days: {}, asked: 0, reads: 0 }, opt.health);
@@ -143,7 +147,10 @@ async function open(opt = {}) {
     // reminders (PageReminders.swift): the phone asks once, and holds the list only while it is allowed to ring
     if (m.op === 'remindState') return remind.state;
     if (m.op === 'remindAsk') { if (remind.state === 'ask') { remind.asked++; askedNow++; remind.state = opt.remindAnswer || 'on'; } return remind.state; }
-    if (m.op === 'remind') { if (remind.state !== 'on') return { state: remind.state, count: 0 }; remind.sets++; remind.list = Array.isArray(m.list) ? m.list : []; return { state: 'on', count: remind.list.length }; }
+    if (m.op === 'remind') { if (remind.state !== 'on') return { state: remind.state, count: 0 }; remind.sets++; remind.list = Array.isArray(m.list) ? m.list : []; remind.open = Array.isArray(m.open) ? m.open : []; return { state: 'on', count: remind.list.length }; }
+    // the answers pressed or typed on a notification (PageReminders.swift): held until the page says it has them
+    if (m.op === 'remindAnswers') return JSON.parse(JSON.stringify(remind.answers));
+    if (m.op === 'remindAnswered') { const keys = new Set(m.keys || []); remind.answers = keys.has('*') ? [] : remind.answers.filter(a => !keys.has(a.key)); return null; }
     if (m.op === 'reminders') return { real: false, state: remind.state, asked: askedNow, count: remind.list.length, ids: remind.list.map(r => r.id) }; // test builds: what the phone holds, and how often it asked since this launch
     if (m.op === 'voiceStart') return opt.voice || 'unavailable';
     if (m.op === 'voiceStop') return opt.heard || '';
@@ -164,7 +171,10 @@ async function open(opt = {}) {
   const run = async js => { try { await page.evaluate('(async()=>{' + js + '})()'); } catch (e) { errs.push(e.message.split('\n')[0]); } };
   // the journey up to a named step of steps.cjs (inclusive), without screenshots
   const goto = async name => { for (const [n, js] of require('./steps.cjs')) { await run(js); await page.waitForTimeout(250); if (n === name) return; } };
-  const t = { page, errs, calls, kept, remind, account, store, health, widget, run, goto, close: async () => { await b.close(); srv.close(); },
+  const press = async (id, a, text, o = {}) => { const r = typeof id === 'string' ? remind.list.find(x => x.id === id) : id; if (!r) throw new Error('the phone holds no reminder ' + id);
+    remind.answers.push({ key: 'k' + (++remind.pressed), id: r.id, a, at: await page.evaluate(() => Date.now()), ask: r.ask || {}, ...(text ? { text } : {}) });
+    if (!o.quiet) await page.evaluate(() => { window.__native && window.__native('answers'); }); };
+  const t = { page, errs, calls, kept, remind, account, store, health, widget, run, goto, press, close: async () => { await b.close(); srv.close(); },
     again: async (o = {}) => { await page.close(); if (o.lost) { await ctx.close(); ctx = await b.newContext(look); } t.page = await start(); return t.page; } };
   return t;
 }

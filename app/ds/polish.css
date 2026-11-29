@@ -232,3 +232,6 @@ html.in-app input:focus,html.in-app textarea:focus{will-change:transform}
 .bud .bar{flex:none}
 .bud .bar>span{transition:none}
 #mBudget .quietbtn{margin:0 auto}
+/* ---- a question on the summary's card (ask.js): its two answers side by side, the first one filled ---- */
+.now .nans{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:12px}
+.now .nans .tap{width:100%;min-height:52px;padding:0 var(--s2);font-size:var(--text-base);font-weight:600;border-radius:var(--radius-full)}

@@ -1364,6 +1364,9 @@ html.in-app input:focus,html.in-app textarea:focus{will-change:transform}
 .bud .bar{flex:none}
 .bud .bar>span{transition:none}
 #mBudget .quietbtn{margin:0 auto}
+/* ---- a question on the summary's card (ask.js): its two answers side by side, the first one filled ---- */
+.now .nans{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:12px}
+.now .nans .tap{width:100%;min-height:52px;padding:0 var(--s2);font-size:var(--text-base);font-weight:600;border-radius:var(--radius-full)}
 </style>
 </head>
 <body>
@@ -1645,7 +1648,7 @@ function srvCheck(){ if(location.protocol==="file:") return; api("health",null,{
    The phone keeps working offline from its own copy. Every change is sent to your account a few seconds later.
    If two phones changed things at the same time, both sets of changes are kept (merged by item). */
 /* money (bank statements, accounts, your own category fixes) never leaves the phone */
-const LOCAL_ONLY=["pushIds","mailPulled","snooze","finance","catRules","budget"];
+const LOCAL_ONLY=["pushIds","mailPulled","snooze","finance","catRules","budget","ask"];
 function docOf(a){ const o={}; for(const k in a) if(!LOCAL_ONLY.includes(k)&&!k.startsWith("_")) o[k]=a[k]; return o; }
 function setToken(t){ TOKEN=t; try{ t?localStorage.setItem(TOKEN_KEY,t):localStorage.removeItem(TOKEN_KEY); }catch(e){} }
 function adopt(doc,rev){ const keep={}; if(A) LOCAL_ONLY.forEach(k=>{ if(A[k]!==undefined) keep[k]=A[k]; }); A={...doc,...keep,_rev:rev,_dirty:false,_owner:ME?ME.id:(A&&A._owner)}; rawSave(); }
@@ -1719,8 +1722,9 @@ const day=d=>(A.days[d] ||= {foods:[]}), td=()=>day(TODAY);
 const mine=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k)?o[k]:undefined, hkCan=()=>!!(window.__health&&window.__health.available), hkOn=()=>!!(window.__health&&window.__health.on), hkFrom=(o,k)=>hkOn()&&o[k]!=null&&mine(o,k)===undefined;
 const hkOffer=t=>hkCan()&&!hkOn()?`<button type="button" class="hkoffer" data-hk>${t}</button>`:"";
 const sessNames=()=>Object.keys(SPLITS[P().split].sessions);
-function lastLogged(){ const p=A.log.filter(r=>r.date<TODAY); return p.length?p[p.length-1]:null; }
-function nextSession(){ const t=A.log.find(r=>r.date===TODAY); if(t) return t.session; const n=sessNames(), l=lastLogged(); if(!l) return n[0]; return n[(n.indexOf(l.session)+1)%n.length]||n[0]; }
+const gymSaid=d=>(A.days[d]||{}).gym||null, wentOn=d=>A.log.some(r=>r.date===d)||gymSaid(d)==="done";
+function lastLogged(){ const p=A.log.filter(r=>r.date<TODAY), l=p.length?p[p.length-1]:null, s=Object.keys(A.days).filter(d=>d<TODAY&&A.days[d].gym==="done"&&A.days[d].gymSess&&(!l||d>l.date)).sort().pop(); return s?{date:s,session:A.days[s].gymSess}:l; }
+function nextSession(){ const t=A.log.find(r=>r.date===TODAY); if(t) return t.session; if(gymSaid(TODAY)==="done"&&A.days[TODAY].gymSess) return A.days[TODAY].gymSess; const n=sessNames(), l=lastLogged(); if(!l) return n[0]; return n[(n.indexOf(l.session)+1)%n.length]||n[0]; }
 /* exercise library: name, muscle, equipment */
 const EXDB=(()=>{ const L={
   "الصدر":[["بنش بريس","بار"],["ضغط صدر بالدمبل","دمبل"],["ضغط مائل","بار"],["ضغط مائل دمبل","دمبل"],["ضغط صدر جهاز","جهاز"],["ضغط مائل جهاز","جهاز"],["تفتيح كيبل","كيبل"],["بيك دك","جهاز"],["ضغط","وزن الجسم"],["ديبس صدر","وزن الجسم"]],
@@ -2172,7 +2176,7 @@ function balanceData(){
   const hrs=h=>h===1?"ساعة":h===2?"ساعتين":h>=3&&h<=10?h+" ساعات":h+" ساعة", dys=k=>k===1?"يوم":k===2?"يومين":k+" أيام";
   const nowM=new Date().getHours()*60+new Date().getMinutes(), hm=x=>{ const [a,b]=x.split(":").map(Number); return a*60+b; };
   const studyT=(p.studyH||10)*60, studyM=studyRange(wkS,TODAY), studyHand=(A.studyLog||[]).filter(x=>x.date>=wkS).reduce((a,x)=>a+x.min,0);
-  const wentToday=A.log.some(r=>r.date===TODAY), gymBefore=days.slice(0,-1).filter(d=>p.days.includes(D(d).getDay())).length, gymPlan=gymBefore+(wentToday&&(p.days.includes(dow)||!gymBefore)?1:0), gymDone=Math.min(gymPlan,new Set(A.log.filter(r=>r.date>=wkS&&r.date<=TODAY).map(r=>r.date)).size);
+  const wentToday=wentOn(TODAY), gymBefore=days.slice(0,-1).filter(d=>p.days.includes(D(d).getDay())).length, gymPlan=gymBefore+(wentToday&&(p.days.includes(dow)||!gymBefore)?1:0), gymDone=Math.min(gymPlan,days.filter(wentOn).length);
   const hd=days.map(d=>A.days[d]).filter(x=>x&&x.sleep!=null), avg=k=>hd.length?hd.reduce((a,x)=>a+(x[k]||0),0)/hd.length:0;
   const sl=avg("sleep"), stp=avg("steps"), healthP=hd.length?(Math.min(1,sl/7.5)+Math.min(1,stp/g.steps))/2:0;
   const fd=days.filter(d=>d!==TODAY||((A.days[d]||{}).protein||0)>=g.protein*.9), foodOk=fd.filter(d=>((A.days[d]||{}).protein||0)>=g.protein*.9).length, foodNone=fd.filter(d=>!A.days[d]||!A.days[d].kcal).length, foodToday=((A.days[TODAY]||{}).protein||0)>=g.protein*.9, foodTgt=Math.max(foodToday?1:0,Math.round((p.foodDays||5)*(foodToday?n:n-1)/7));
@@ -2264,22 +2268,22 @@ function nowGo(c){ if(!c) return;
 function renderToday(){
   planAll(); const p=P(), t=td(), g=G(), h=new Date().getHours();
   $("#t-head").innerHTML=`<div class="thead"><span class="hello">${h<12?"صباح الخير":"مساء الخير"}${p.name?"، "+esc(p.name):""}</span><span class="hij">${hijri()}</span></div>`;
-  const sess=nextSession(), total=exList(sess).reduce((a,x)=>a+x.sets,0), done=A.log.filter(r=>r.date===TODAY).length, gymDay=p.days.includes(D(TODAY).getDay());
+  const sess=nextSession(), total=exList(sess).reduce((a,x)=>a+x.sets,0), done=A.log.filter(r=>r.date===TODAY).length, gymDay=p.days.includes(D(TODAY).getDay()), said=gymSaid(TODAY);
   const share=(p.studyH||10)*60/7, sm=studyMin(TODAY), R=24, L=2*Math.PI*R;
   const ring=(k,c,pc,label,val)=>`<button type="button" class="tr" data-ring="${k}"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="${R}" stroke="${c}" opacity=".16" stroke-width="7" fill="none"/><circle cx="30" cy="30" r="${R}" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-Math.max(0,Math.min(1,pc)))}" transform="rotate(-90 30 30)"/></svg><b>${label}</b><span>${val}</span></button>`;
   const ex=(A.exams||[]).filter(x=>x.date>=TODAY).sort((a,b)=>a.date<b.date?-1:1).slice(0,2);
-  $("#t-rings").innerHTML=`<div class="trow">${ring("gym","var(--gym)",!gymDay&&!done?1:total?done/total:0,"النادي",!gymDay&&!done?"راحة":done>=total&&total?"✓ خلّصت":`<span class="num">${done}/${total}</span>`)}${ring("study","var(--study)",sm/share,"المذاكرة",`<span class="num">${sm}/${Math.round(share)}</span> د`)}${ring("food","var(--flame)",(t.protein||0)/g.protein,"الأكل",`<span class="num">${fmt(t.protein||0)}/${g.protein}</span> غ`)}</div>
+  $("#t-rings").innerHTML=`<div class="trow">${ring("gym","var(--gym)",said==="done"&&done<total?1:said==="rest"&&!done?0:!gymDay&&!done?1:total?done/total:0,"النادي",said==="done"&&done<total?"✓ تمرّنت":(!gymDay||said==="rest")&&!done?"راحة":done>=total&&total?"✓ خلّصت":`<span class="num">${done}/${total}</span>`)}${ring("study","var(--study)",sm/share,"المذاكرة",`<span class="num">${sm}/${Math.round(share)}</span> د`)}${ring("food","var(--flame)",(t.protein||0)/g.protein,"الأكل",`<span class="num">${fmt(t.protein||0)}/${g.protein}</span> غ`)}</div>
     ${ex.length?`<button type="button" class="exrow" id="examBtn">${ex.map(x=>`<span>${esc(x.course)} <b class="num">${daysTo(x.date)===0?"اليوم":daysTo(x.date)===1?"بكرة":"بعد "+daysTo(x.date)+" أيام"}</b></span>`).join("")}</button>`:""}<a class="plink" href="#progress"><span><b>تقدمك</b><small>الخطوات · النوم · الوزن · القوة</small></span><span class="go">‹</span></a>`;
   const C=nowCands(), n=Math.max(1,Math.min(3,C.length)), c=C[nowI%n];
   $("#t-now").innerHTML=c?`<div class="label"><span>الحين</span>${C.length>1?`<span class="r"><button type="button" class="lnk" data-nnext>غيّرها</button></span>`:""}</div>
     <div class="nt">${c.t}</div>${c.sub?`<div class="ns">${c.sub}</div>`:""}
-    ${c.chips?`<div class="chiprow nchips">${c.chips.map(x=>`<button type="button" class="chip" data-nsl="${x}"><span class="num">${x}</span> س</button>`).join("")}</div>`:`<button type="button" class="tap block primary nbtn" data-now>${c.btn}</button>`}
+    ${c.chips?`<div class="chiprow nchips">${c.chips.map(x=>`<button type="button" class="chip" data-nsl="${x}"><span class="num">${x}</span> س</button>`).join("")}</div>`:c.two?`<div class="nans">${c.two.map(([a,n],i)=>`<button type="button" class="tap ${i?"":"primary"}" data-nans="${a}" data-nk="${c.k}">${n}</button>`).join("")}</div>`:`<button type="button" class="tap block primary nbtn" data-now>${c.btn}</button>`}
     <div class="nlinks"><button type="button" class="lnk" data-nsnz="${c.k}">مو الحين</button><button type="button" class="lnk" data-nwhy>ليش؟</button></div>
     ${whyOn?`<div class="nwhy">${c.why||""} <button type="button" class="lnk" id="askBtn">اسأل سند ‹</button></div>`:""}`:`<div class="nt">يومك تمام</div><div class="ns">ما فيه شي مستعجل الحين.</div>`;
   renderInput();
   /* today's plan */
   const now=nowMin(), mt=mealTimes(), items=[], tdone=(t.items||[]);
-  eventsOn(TODAY).forEach(e=>{ const end=hmToMin(e.start)+e.dur; if(e.main) items.push({tm:e.start,k:"gym",past:done>=total&&total,e});
+  eventsOn(TODAY).forEach(e=>{ const end=hmToMin(e.start)+e.dur; if(e.main) items.push({tm:e.start,k:"gym",past:(done>=total&&total)||said==="done",e});
     else if(e.auto) items.push({tm:e.start,k:"blk",past:end<=now,e}); else items.push({tm:e.start,k:"ev",past:end<=now,e}); });
   if(p.salah!==false){ const pt=prayerTimes(TODAY,p.city||"riyadh"); PRAYERS.forEach(k=>items.push({tm:pt[k],k:"pr",n:k,past:pt[k]<nowHM()})); }
   [["l",mt.l,"الغدا"],["d",mt.d,"العشا"]].forEach(([k,tm,n])=>{ const L2=tdone.filter(x=>x.meal===k); items.push({tm,k:"meal",meal:k,n,kc:L2.reduce((a,x)=>a+x.kcal,0),has:L2.length}); });
@@ -2441,8 +2445,8 @@ function renderCalendar(){
       :`<p class="hint" style="text-align:center;padding:16px 0">ما عندك شي هاليوم. اضغط + تضيف موعد.</p>`}</div>
     <div class="ctools"><button type="button" class="chip" id="ttBtn">${LATER.ttPhoto?(A.events.some(uniWeekly)?"عدّل جدول الجامعة":"أضف جدول الجامعة"):A.ttImported?"عدّل جدول الجامعة":"صوّر جدول الجامعة"}</button>${A.examMode?"":`<button type="button" class="chip" id="examBtn">عندي اختبار</button>`}</div>`;
 }
-function gymSessionFor(d){ const n=sessNames(); if(d<=TODAY){ const r=A.log.find(x=>x.date===d); if(r) return r.session; if(d===TODAY) return nextSession(); return "راحة"; }
-  let idx=n.indexOf(nextSession()); if(A.log.some(r=>r.date===TODAY)) idx++; for(let x=addDays(TODAY,1);x<d;x=addDays(x,1)) if(eventsOn(x).some(e=>e.main)) idx++; return n[idx%n.length]; }
+function gymSessionFor(d){ const n=sessNames(); if(d<=TODAY){ const r=A.log.find(x=>x.date===d); if(r) return r.session; if(gymSaid(d)==="done"&&A.days[d].gymSess) return A.days[d].gymSess; if(d===TODAY) return nextSession(); return "راحة"; }
+  let idx=n.indexOf(nextSession()); if(A.log.some(r=>r.date===TODAY)||(gymSaid(TODAY)==="done"&&A.days[TODAY].gymSess)) idx++; for(let x=addDays(TODAY,1);x<d;x=addDays(x,1)) if(eventsOn(x).some(e=>e.main)) idx++; return n[idx%n.length]; }
 function openEvent(e){
   const isNew=!e; e=e||{title:"",cat:"study",start:"16:00",dur:60,date:calSel};
   const st={...e,weekly:e.dow!=null}, durs=[30,60,90,120,180];
@@ -2550,7 +2554,7 @@ function tasksHTML(){
     ${LATER.mail?"":`<button type="button" class="lnk" id="bbSync" style="margin-top:8px">${A.mailCode?"اسحب واجبات الإيميل":"اربط إيميل الجامعة"} ‹</button>`}`; }
 function dayValue(type,d){
   if(type==="focus") return r1(studyMin(d)/60);
-  if(type==="gym") return A.log.some(r=>r.date===d)?1:0;
+  if(type==="gym") return wentOn(d)?1:0;
   if(type==="steps") return r1(((A.days[d]||{}).steps||0)/1000);
   return r1((A.days[d]||{}).water||0);
 }
@@ -2923,7 +2927,7 @@ function renderTrends(){
     mk("c3",{type:line?"line":"bar",data:{labels:ds.map(nice),datasets:[{label:nm,data:vals,borderColor:col,backgroundColor:line?col+"22":col,fill:line,pointRadius:line?2:0,tension:.35,borderRadius:5}]}}); }
   if(trTab==="history"){ const ds=Object.keys(A.days).sort().reverse();
     B.innerHTML=top+`<div class="card" style="padding:4px 0"><div style="overflow:auto;max-height:430px"><table style="border-collapse:collapse;width:100%;font-size:14px">${`<thead><tr>${["اليوم","النادي","الوزن","سعرات","بروتين","ماء","خطوات","نوم"].map((h,i)=>`<th style="padding:9px 8px;font-size:12px;color:var(--muted);position:sticky;top:0;background:var(--surface);text-align:${i<2?"right":"left"}">${h}</th>`).join("")}</tr></thead>`}
-      <tbody>${ds.map(d=>{ const x=A.days[d], s=A.log.find(r=>r.date===d); return `<tr style="border-top:.5px solid var(--line)"><td style="padding:9px 8px;white-space:nowrap"><b>${DAYS[D(d).getDay()].replace("ال","")} ${D(d).getDate()}</b></td><td style="padding:9px 8px">${s?`<span class="chip" style="padding:2px 8px;font-size:12px;background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)">${esc(s.session)}</span>`:`<span style="color:var(--muted);font-size:12px">راحة</span>`}</td>${[[x.weight,1],[x.kcal,0],[x.protein,0],[x.water,1],[x.steps,0],[x.sleep,1]].map(([v,dp])=>`<td class="num" style="padding:9px 8px;text-align:left">${fmt(v,dp)}</td>`).join("")}</tr>`; }).join("")}</tbody></table></div></div>`; }
+      <tbody>${ds.map(d=>{ const x=A.days[d], s=A.log.find(r=>r.date===d)||(gymSaid(d)==="done"?{session:x.gymSess||"تمرين"}:null); return `<tr style="border-top:.5px solid var(--line)"><td style="padding:9px 8px;white-space:nowrap"><b>${DAYS[D(d).getDay()].replace("ال","")} ${D(d).getDate()}</b></td><td style="padding:9px 8px">${s?`<span class="chip" style="padding:2px 8px;font-size:12px;background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)">${esc(s.session)}</span>`:`<span style="color:var(--muted);font-size:12px">راحة</span>`}</td>${[[x.weight,1],[x.kcal,0],[x.protein,0],[x.water,1],[x.steps,0],[x.sleep,1]].map(([v,dp])=>`<td class="num" style="padding:9px 8px;text-align:left">${fmt(v,dp)}</td>`).join("")}</tr>`; }).join("")}</tbody></table></div></div>`; }
 }
 
 /* ================= profile ================= */
@@ -2939,7 +2943,7 @@ const connRows=(c,keys)=>(keys||Object.keys(CONN)).map(k=>{ const [n,s,col,ic,ta
 let chat=[];
 function weekAnswer(){
   const s7=addDays(TODAY,-6), days=Object.keys(A.days).filter(d=>d>=s7&&d<=TODAY).map(d=>A.days[d]), avg=k=>{ const v=days.map(x=>x[k]).filter(x=>x!=null); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null; };
-  const sets=A.log.filter(r=>r.date>=s7&&r.rpe>=7).length, prev=A.log.filter(r=>r.date>=addDays(s7,-7)&&r.date<s7&&r.rpe>=7).length, gd=new Set(A.log.filter(r=>r.date>=s7).map(r=>r.date)).size;
+  const sets=A.log.filter(r=>r.date>=s7&&r.rpe>=7).length, prev=A.log.filter(r=>r.date>=addDays(s7,-7)&&r.date<s7&&r.rpe>=7).length, gd=new Set([...A.log.filter(r=>r.date>=s7).map(r=>r.date),...Object.keys(A.days).filter(d=>d>=s7&&d<=TODAY&&gymSaid(d)==="done")]).size;
   const fh=r1(studyRange(s7,TODAY)/60), pr=avg("protein"), g=G(), sl=avg("sleep"), st=avg("steps"), sn=streakInfo().n;
   const li=[gd?`تمرّنت ${cntB(gd,"يوم واحد","يومين","أيام","يوم")}${sets?` و${cntB(sets,"مجموعة صعبة وحدة","مجموعتين صعبة","مجموعات صعبة","مجموعة صعبة")}`:""}${prev?` (${sets===prev?"مثل اللي قبله":`${sets>prev?"أكثر":"أقل"} من اللي قبله بـ <span class="num">${Math.abs(sets-prev)}</span>`})`:""}`:prev?"ما تمرّنت هالأسبوع":"",
     pr!=null?`متوسط البروتين <b class="num">${fmt(pr)}</b> غ من <span class="num">${g.protein}</span>`:"",
@@ -2973,7 +2977,7 @@ const ASKS=[["week","كيف كان أسبوعي؟",weekAnswer,/أسبوع|اسب
 function sanadContext(){
   const p=P(), g=G(), t=td(), s7=addDays(TODAY,-6), days=Object.keys(A.days).filter(d=>d>=s7&&d<=TODAY).map(d=>A.days[d]);
   const avg=k=>{ const v=days.map(x=>x[k]).filter(x=>x!=null); return v.length?r1(v.reduce((a,b)=>a+b,0)/v.length):"–"; };
-  const hard=A.log.filter(r=>r.date>=s7&&r.rpe>=7).length, gd=new Set(A.log.filter(r=>r.date>=s7).map(r=>r.date)).size, fh=r1(studyRange(s7,TODAY)/60);
+  const hard=A.log.filter(r=>r.date>=s7&&r.rpe>=7).length, gd=new Set([...A.log.filter(r=>r.date>=s7).map(r=>r.date),...Object.keys(A.days).filter(d=>d>=s7&&d<=TODAY&&gymSaid(d)==="done")]).size, fh=r1(studyRange(s7,TODAY)/60);
   const B2=balanceData().filter(x=>x.on).map(x=>`${x.t} ${Math.round(x.p*100)}%`).join("، ")||"الأسبوع توّه بدأ", np=nextPrayer(), evs=eventsOn(TODAY).map(e=>`${e.title} ${e.start}`).join("، ")||"لا شي";
   const open=A.tasks.filter(x=>!x.done).slice(0,10).map(x=>`${x.title} (${x.due})`).join("، ")||"لا شي";
   let fin="ما رفع كشف"; if(A.finance){ const out=finAccounts().flatMap(a=>a.txs).filter(x=>x.amount<0&&!x.internal), by={}; out.forEach(x=>by[x.cat]=(by[x.cat]||0)-x.amount);
@@ -3194,7 +3198,7 @@ async function pullInbox(force){
     if(ids.length) api("inbox/ack",{code:A.mailCode,ids}).catch(()=>{});
     save(); if(n&&A.onboarded) render(); return n; }
   catch(e){ if(e.code==="no_code"){ delete A.mailCode; delete A.mailAddr; save(); } return 0; } }
-const remindLine=()=>({on:"شغّالة: الصلاة والنادي والمهام",off:"مقفلة. افتحها من إعدادات الجوال",ask:"اضغط وفعّلها"})[window.__remindState]||"الصلاة والنادي والمهام";
+const remindLine=()=>({on:"شغّالة: الصلاة والنادي والمهام وأسئلة يومك",off:"مقفلة. افتحها من إعدادات الجوال",ask:"اضغط وفعّلها"})[window.__remindState]||"الصلاة والنادي والمهام وأسئلة يومك";
 const remindRow=line=>`<button type="button" class="conn" id="remindRow" style="width:100%;border:0;${line?"border-bottom:.5px solid var(--line);":""}background:none;text-align:start;color:inherit">${ico("bell","#FF8A7A")}<span class="tx" style="flex:1"><b>التنبيهات</b><span>${remindLine()}</span></span><span style="color:var(--faint)">‹</span></button>`;
 window.__remindShow=()=>{ const el=$("#remindRow .tx span"); if(el) el.textContent=remindLine(); };
 const remindPress=()=>{ if(window.__remindState==="ask") window.__remind.ask().then(window.__remindShow); else window.__settings(); };
@@ -3455,7 +3459,7 @@ function drawOb(){
       ${sec(IC.cal,"#9FE0B8","جدولك",5,`<p class="osl">${uniN?uniN+" مواد جامعة":"بدون جامعة"} · ${p.salah!==false?"الصلاة في "+CITIES[p.city||"riyadh"][0]:"بدون مواقيت الصلاة"}</p>`)}
       <p class="ohint" style="text-align:center">نبدأ بحسبة من جسمك ونشاطك، وبعد أسبوعين من تسجيل وزنك وأكلك نتعلّم حرقك الحقيقي ونعدّلها كل أسبوع.</p>`; cta="ابدأ"; }
   if(obStep===7){ body=`<h2>خلّنا نذكّرك</h2>
-      <div class="oinst"><div><b>١</b><span>بالصلاة، قبل الأذان بعشر دقايق</span></div><div><b>٢</b><span>بالنادي، يوم تمرينك بعد الصلاة</span></div><div><b>٣</b><span>بمهامك، قبل موعدها</span></div></div>
+      <div class="oinst"><div><b>١</b><span>بالصلاة، قبل الأذان بعشر دقايق</span></div><div><b>٢</b><span>بالنادي، يوم تمرينك بعد الصلاة</span></div><div><b>٣</b><span>بمهامك، قبل موعدها</span></div><div><b>٤</b><span>ونسألك سؤال خفيف مثل «تغدّيت؟»، وتجاوبه من التنبيه نفسه</span></div></div>
       <p class="ohint" style="text-align:center">بيطلب منك الجوال الإذن، وتقدر تغيّره من الإعدادات.</p>`; cta="يلا نبدأ"; }
   const _sc=$("#ob .ob-body"), _keep=drawOb._last===obStep&&_sc?_sc.scrollTop:0; drawOb._last=obStep;
   $("#ob").innerHTML=`${top}<div class="ob-body">${body}</div><div class="foot"><button type="button" class="obnext" data-ob="next" ${ok?"":"disabled"}>${cta}</button></div>`;
@@ -3595,6 +3599,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:") navigator.service
 </script>
 <script src="month.js"></script>
 <script src="proto.js"></script>
+<script src="ask.js"></script>
 <script src="health.js"></script>
 <script src="widget.js"></script>
 <script src="polish.js"></script>

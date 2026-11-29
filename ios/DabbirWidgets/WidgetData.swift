@@ -16,10 +16,15 @@ struct WidgetSnapshot: Codable, Equatable {
         let at: Double
         let t: String    // the summary's «الحين» card: its title
         let s: String    // and the line under it, which may be empty
+        var k: String? = nil    // which card it is
+        // when that card is a question a notification's button can answer: the card that comes after it
+        var a: String? = nil    // its title
+        var b: String? = nil    // its line
+        var ak: String? = nil   // and which card that one is
         var date: Date { Date(timeIntervalSince1970: at / 1000) }
     }
     struct Rings: Codable, Equatable {
-        let gym: Double, study: Double, food: Double   // each 0...1
+        var gym: Double, study: Double, food: Double   // each 0...1
     }
 
     var v: Int
@@ -30,9 +35,12 @@ struct WidgetSnapshot: Codable, Equatable {
     var gymDays: [Int]?              // the weekdays the person trains, 0 = Sunday
     var salah: Bool?                 // prayer times are switched on in the app
     var prayers: [Prayer]?
+    /// The cards answered on a notification since the page last worked the day out (`WidgetStore.close`). The page
+    /// never writes this: what it hands over next already knows the answers.
+    var closed: [String]?
 
     // the names the page gives them (app/widget.js)
-    enum CodingKeys: String, CodingKey { case v, ready = "set", day, rings, lines = "now", gymDays, salah, prayers }
+    enum CodingKeys: String, CodingKey { case v, ready = "set", day, rings, lines = "now", gymDays, salah, prayers, closed }
 }
 
 /// The next prayer, and the one before it (where the bar under it starts).
@@ -94,8 +102,13 @@ extension WidgetSnapshot {
         if let day, day == WidgetDay.key(now), let rings {
             let all = (lines ?? []).sorted { $0.at < $1.at }
             let line = all.last(where: { $0.date <= now }) ?? all.first
-            return DayLook(gym: rings.gym, study: rings.study, food: rings.food,
-                           title: line?.t ?? "يومك تمام", sub: line?.s ?? "")
+            var title = line?.t ?? "يومك تمام", sub = line?.s ?? ""
+            // a question answered on its notification is not asked again here: the card that comes after it shows
+            if let line, let k = line.k, let closed, closed.contains(k) {
+                if let next = line.a, !(line.ak.map { closed.contains($0) } ?? false) { title = next; sub = line.b ?? "" }
+                else { title = "يومك تمام"; sub = "ما فيه شي مستعجل الحين" }
+            }
+            return DayLook(gym: rings.gym, study: rings.study, food: rings.food, title: title, sub: sub)
         }
         let weekday = WidgetDay.calendar.component(.weekday, from: now) - 1   // 0 = Sunday, as the page counts
         let rest = !(gymDays ?? []).contains(weekday)
@@ -144,6 +157,16 @@ enum WidgetStore {
     static func read() -> WidgetSnapshot? {
         guard let url, let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(WidgetSnapshot.self, from: data)
+    }
+
+    /// A question was answered on its notification (`PageReminders`): until the page hands the day over again,
+    /// the widgets stop asking it, and a day said to be trained has its ring whole. False when nothing was kept.
+    static func close(_ keys: [String], trained: Bool) -> Bool {
+        guard let url, var snap = read(), !keys.isEmpty else { return false }
+        snap.closed = Array(Set((snap.closed ?? []) + keys)).sorted()
+        if trained { snap.rings?.gym = 1 }
+        guard let json = try? JSONEncoder().encode(snap) else { return false }
+        return (try? json.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])) != nil
     }
 
     /// Keeps what the page handed over. False when there is nothing to redraw: the file already says the same, the
