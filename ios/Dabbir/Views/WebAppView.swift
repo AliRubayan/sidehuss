@@ -22,6 +22,7 @@ struct WebAppView: UIViewRepresentable {
         web.backgroundColor = WebBridge.background
         web.scrollView.backgroundColor = WebBridge.background
         web.underPageBackgroundColor = WebBridge.background
+        web.tintColor = WebBridge.tint // the handles and the wash of a selection (the cursor's colour is in ds/polish.css)
         web.scrollView.contentInsetAdjustmentBehavior = .never // the page keeps clear of the clock and the home bar itself
         web.scrollView.showsHorizontalScrollIndicator = false
         web.scrollView.alwaysBounceHorizontal = false
@@ -83,6 +84,8 @@ final class WebFiles: NSObject, WKURLSchemeHandler {
 @MainActor
 final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelegate, WKUIDelegate {
     static let background = UIColor(red: 10 / 255, green: 10 / 255, blue: 10 / 255, alpha: 1)
+    /// The app's saffron (`--primary` in the screens, `AccentColor` in the assets).
+    static let tint = UIColor(red: 245 / 255, green: 165 / 255, blue: 36 / 255, alpha: 1)
 
     weak var web: WKWebView?
     private let speech: SpeechListener

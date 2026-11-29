@@ -26,7 +26,8 @@ enum PhoneFormat {
 
     /// Called before anything is drawn. The app's own copy of the setting is read ahead of the phone-wide one, so
     /// last launch's copy is taken away first: what is read next is what the phone says today, and a change in
-    /// Settings is followed.
+    /// Settings is followed. (The phone-wide setting cannot be asked for by its own name: that gives an app nothing,
+    /// `byName` in the report below. It is only seen through the app's own defaults, once the app's copy is gone.)
     static func pin() {
         let defaults = UserDefaults.standard
         defaults.removeObject(forKey: key)

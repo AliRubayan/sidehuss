@@ -37,7 +37,11 @@ final class KeyboardShots: XCTestCase {
         guard found(box, "helper") else { return }
         box.tap(); keyboardUp(); photo("k21-helper-keyboard")
         app.typeText("كم باقي لي اليوم"); pause(0.8); photo("k22-helper-typed")
-        app.typeText("\n"); pause(5); photo("k23-helper-answer")
+        app.typeText("\n"); pause(5); photo("k23-helper-answer") // the box is empty again, the answer shows above the keyboard
+        // the helper's own send button: the same, and the keyboard stays
+        app.typeText("سجل ماء"); pause(0.6)
+        let send = app.buttons["إرسال"]
+        if send.exists { send.tap(); pause(3); photo("k24-helper-send-button") } else { tree("helper-send") }
     }
 
     /// A sheet with a title to type and the phone's own time wheels.
@@ -75,8 +79,8 @@ final class KeyboardShots: XCTestCase {
         guard found(box, "weight") else { return }
         photo("k50-weight-before")
         box.tap(); keyboardUp(); photo("k51-weight-keyboard") // the whole number is picked: typing replaces it
-        // the pad's own keys, as a finger presses them: on an Arabic keyboard they type ٦٢٫٥
-        if !press(["٦", "٢"]) || !press(point: ["٫", ",", "."]) || !press(["٥"]) {
+        // the pad's own keys, as a finger presses them. The app's pad shows 1 2 3 (PhoneFormat); an Arabic pad's ٦٢٫٥ is read too.
+        if !press(oneOf: ["6", "٦"]) || !press(oneOf: ["2", "٢"]) || !press(oneOf: [".", "٫", ","]) || !press(oneOf: ["5", "٥"]) {
             print("KB: number pad keys are \(app.keyboards.keys.allElementsBoundByIndex.map(\.label))")
             app.typeText("62.5")
         }
@@ -127,12 +131,14 @@ final class KeyboardShots: XCTestCase {
     const note = why => { const a = document.activeElement, on = a && a !== document.body, r = on ? a.getBoundingClientRect() : null;
       let sel = null; try { if (on && a.selectionStart != null) sel = a.selectionStart + '-' + a.selectionEnd; } catch (e) {}
       let strip = null; try { strip = Math.round(new DOMMatrix(getComputedStyle(document.body, '::before').transform).m42); } catch (e) {}
-      diary.push({ t: tb + Date.now() - t0, why, innerH: innerHeight, vvH: Math.round(vv.height), vvTop: Math.round(vv.offsetTop), y: Math.round(scrollY),
+      diary.push({ t: tb + Date.now() - t0, why, innerH: innerHeight, docH: document.documentElement.clientHeight, vvH: Math.round(vv.height), vvTop: Math.round(vv.offsetTop), y: Math.round(scrollY),
         field: on ? (a.id || a.type || a.tagName) : '', top: r && Math.round(r.top), bottom: r && Math.round(r.bottom),
         // on an iPhone a field's place is counted from the top of what the keyboard leaves showing
         inView: r ? r.top >= -1 && r.bottom <= vv.height + 1 : null,
         value: on && 'value' in a ? String(a.value).slice(0, 40) : '', key: on && a.getAttribute ? a.getAttribute('enterkeyhint') : null, sel, strip,
         words: on && a.getAttribute ? a.getAttribute('data-show') : null, sheet: Q('.sheet.on') ? ((Q('#sheetBody h3 span') || {}).textContent || '') : null,
+        // the tab bar while the keyboard is up: "keys" is the page knowing about the keyboard, "tabs" is what the bar then is
+        keys: document.documentElement.classList.contains('keys'), tabs: Q('nav.tabs') ? getComputedStyle(Q('nav.tabs')).visibility : null,
         lang: navigator.language, cal: Intl.DateTimeFormat().resolvedOptions().calendar });
       try { sessionStorage.setItem('kbDiary', JSON.stringify(diary)); } catch (e) {}
       post({ op: 'write', name: 'kb-NAME', text: JSON.stringify(diary) }); };
@@ -141,6 +147,7 @@ final class KeyboardShots: XCTestCase {
     document.addEventListener('focusin', () => { note('focus'); setTimeout(() => note('focus +1s'), 1000); setTimeout(() => note('focus +2.5s'), 2500); });
     document.addEventListener('focusout', () => { note('blur'); setTimeout(() => note('blur +1.5s'), 1500); });
     document.addEventListener('change', () => note('change'), true);
+    new MutationObserver(() => { const k = document.documentElement.classList.contains('keys'); if (k !== window.__keysWas) { window.__keysWas = k; note(k ? 'keyboard up' : 'keyboard down'); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     let quiet = 0; document.addEventListener('input', () => { clearTimeout(quiet); quiet = setTimeout(() => note('typed'), 500); }, true);
     // the field to touch gets a name the test can find; a redraw may take it off, so it is put back
     const mark = (sel, name = 'kbtarget') => { const put = () => { const e = typeof sel === 'string' ? Q(sel) : sel(); if (e && e.getAttribute('aria-label') !== name) e.setAttribute('aria-label', name); }; put(); setInterval(put, 300); };
@@ -178,20 +185,11 @@ final class KeyboardShots: XCTestCase {
         pause(1.2)
     }
 
-    /// Presses keys of the keyboard on screen by what is written on them. False if one is not there.
-    private func press(_ keys: [String]) -> Bool {
-        for k in keys {
-            let key = app.keyboards.keys[k]
-            guard key.exists else { print("KB: no key \(k)"); return false }
-            key.tap(); pause(0.25)
-        }
-        return true
-    }
-
-    /// The decimal point is written differently from keyboard to keyboard: the first of these that is there.
-    private func press(point candidates: [String]) -> Bool {
+    /// Presses a key of the keyboard on screen by what is written on it. A digit or the point is written
+    /// differently from keyboard to keyboard: the first of these that is there. False if none is.
+    private func press(oneOf candidates: [String]) -> Bool {
         for k in candidates where app.keyboards.keys[k].exists { app.keyboards.keys[k].tap(); pause(0.25); return true }
-        print("KB: no key for the point among \(candidates)")
+        print("KB: no key among \(candidates)")
         return false
     }
 

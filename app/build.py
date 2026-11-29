@@ -197,6 +197,10 @@ rep('.catch(()=>{ A.coach={week:wk,items:[],dec:{}}; save(); }).finally(()=>{ co
 # go of it (or the keyboard would sit on top of the sheet), and so does a field inside a sheet that closes.
 rep('function sheet(on){ if(!on&&typeof stopScan==="function") stopScan();',
     'function sheet(on){ const fa=document.activeElement; if(fa&&fa!==document.body&&fa.blur&&($("#sheet").contains(fa)?!on:on)) fa.blur(); if(!on&&typeof stopScan==="function") stopScan();')
+# the helper empties its box when a question is sent. The old page counted on the redraw to do that; here a
+# redraw leaves a field that is being typed in alone (motion.js), so the question stayed in the box and the
+# next one was typed after it.
+rep('const q=$("#sanadIn").value.trim(); if(q) ask(q); };', 'const i=$("#sanadIn"), q=i.value.trim(); if(q){ i.value=""; ask(q); } };')
 # codes are not words: no autocorrect, no spelling marks
 rep('<input id="jCode" placeholder="RTN-XXXX"', '<input id="jCode" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="RTN-XXXX"')
 rep('<input id="tgCode" placeholder="NKH-XXXX"', '<input id="tgCode" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="NKH-XXXX"')

@@ -83,6 +83,11 @@ p,.hint,.lead,.ohint,.ocons small,.osplit span{text-wrap:pretty}
 .oinst b{color:var(--primary-foreground);font-weight:600}   /* the 1 2 3 badges: dark on saffron, like every other badge */
 .oweek i{font-size:11px!important} .omac span,.bp>span,.mv small{font-size:11px}   /* nothing under 11px */
 
+/* the name on "about you" is a line, not a box, so no ring goes round it: a square ring round a field with no
+   corners looked broken. Its line takes the ring's colour and doubles, which is how it says "typing here". */
+#ob .oname{transition:border-color var(--t-ui) ease,box-shadow var(--t-ui) ease}
+#ob .oname:focus,#ob .oname:focus-visible{box-shadow:0 1px 0 0 var(--ring)!important}
+
 /* ---------- 4. every press answers ---------- */
 .lnk,.switch,.ftask,.sheet h3 button,.label .r a{transition:opacity var(--t-ui) ease}
 .lnk:active,.switch:active,.ftask:active,.sheet h3 button:active,.label .r a:active{opacity:.55;transition-duration:var(--t-press)}
@@ -126,6 +131,14 @@ html.in-app body::before{content:"";position:fixed;z-index:30;top:0;left:0;right
    come back down by the same. A tall sheet can slide under the clock too, so there the strip goes over it. */
 html.in-app.slid body::before{z-index:58}
 html.in-app .toast{top:calc(env(safe-area-inset-top,0px) + 10px + var(--slid,0px))}
+/* The tab bar is pinned to the bottom of the page, so when the page slides up it sits on top of the keyboard and
+   takes a fifth of what little room is left. While the keyboard is up (html.keys, kept by polish.js) it is put
+   away, as the keyboard covers the tab bar in any iPhone app. It leaves at once and comes back softly. */
+html.in-app nav.tabs{transition:opacity var(--t-ui) ease,visibility 0s}
+html.in-app.keys nav.tabs{opacity:0;visibility:hidden;pointer-events:none;transition:opacity 80ms ease,visibility 0s linear 80ms}
+/* the cursor in a field is the app's saffron, not the phone's blue. (In the iPhone app the handles of a selection
+   get the same colour from WebAppView.swift, and "تم" above the keyboard from the app's accent colour.) */
+input,textarea{caret-color:var(--primary)}
 
 /* ---------- 6. reduced motion: no movement, but fades, colour and the spinner stay ---------- */
 @media (prefers-reduced-motion:reduce){

@@ -53,6 +53,8 @@ targets:
         TARGETED_DEVICE_FAMILY: 1
         SWIFT_VERSION: 5.0
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # the phone's own parts (the cursor, "تم" above the keyboard, the day picked in a calendar) take the app's saffron, not blue
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         ENABLE_PREVIEWS: YES
         DABBIR_DEMO: "NO"
   # Touches the app the way a finger does, to photograph the keyboard and the phone's pickers (CI only, see preview.yml).

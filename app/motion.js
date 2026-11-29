@@ -20,6 +20,30 @@
       if (window.__showField && (a.type === "date" || a.type === "time")) window.__showField(a);
     }
   }
+  // A sheet that is closed is drawn from nothing. Nobody sees it change, and a field in it must not keep what
+  // was typed the last time the sheet was open: a balance typed for one account would be waiting under the next.
+  const shut = el => { const s = el.closest("#sheet"); return !!s && !s.classList.contains("on"); };
+  // The iPhone draws the cursor itself, at the place the page last told it, and the page only tells it when the
+  // cursor moves within the text. The phone pins that place to the box that carries the field (a sheet, a list
+  // that scrolls), counted from the box's top. A redraw can move the field inside its box: each answer from the
+  // helper makes the sheet taller above its field, and the cursor, still as far from the sheet's top as before,
+  // ended up blinking over the buttons above the field. So when a redraw has moved the field that is being typed
+  // in, the cursor is taken away and put back in one go, and the phone asks again where it is. (Not after every
+  // redraw: a cursor that moves makes the keyboard drop the word it was about to suggest, and a search field
+  // redraws its list at every letter without moving in its sheet.)
+  const typingIn = () => { const a = document.activeElement; return window.__APP && a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA") ? a : null; };
+  const carrier = a => { for (let p = a.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) { const c = getComputedStyle(p); if (c.position === "fixed" || /auto|scroll/.test(c.overflowY)) return p; } return null; };
+  const place = a => { const r = a.getBoundingClientRect(), p = carrier(a); if (!p) return [r.top + window.scrollY, r.left + window.scrollX];
+    const b = p.getBoundingClientRect(); return [r.top - b.top + p.scrollTop, r.left - b.left + p.scrollLeft]; };
+  function cursorAgain(a, was) {
+    if (document.activeElement !== a) return;
+    const now = place(a); if (Math.abs(now[0] - was[0]) < 1 && Math.abs(now[1] - was[1]) < 1) return;
+    try {
+      const s = a.selectionStart, e = a.selectionEnd; if (s == null) return; // a field with no cursor of its own
+      if (a.value) { a.setSelectionRange(s ? 0 : 1, s ? 0 : 1); a.setSelectionRange(s, e); }
+      else { a.value = "\u200b"; a.value = ""; } // nothing to move over: a letter that cannot be seen goes in and out
+    } catch (x) {}
+  }
   function fresh(n) { if (n.nodeType === 1 && !reduce.matches) n.classList.add("m-in"); return n; }
   function same(a, b) { return a.nodeType === b.nodeType && a.nodeName === b.nodeName; }
   function morphChildren(old, neu) {
@@ -47,9 +71,10 @@
     configurable: true, get() { return desc.get.call(this); },
     set(html) {
       html = String(html);
-      if (!window.__noMorph && this.isConnected && this.firstChild && !/<canvas|<script/i.test(html) && this.matches && (this.matches(SCOPE) || this.closest(SCOPE))) {
+      if (!window.__noMorph && this.isConnected && this.firstChild && !/<canvas|<script/i.test(html) && this.matches && (this.matches(SCOPE) || this.closest(SCOPE)) && !shut(this)) {
         const t = document.createElement("template"); desc.set.call(t, html);
-        try { morphChildren(this, t.content); return; } catch (e) { /* fall back to a normal redraw */ }
+        const a = typingIn(), was = a && place(a);
+        try { morphChildren(this, t.content); if (a) cursorAgain(a, was); return; } catch (e) { /* fall back to a normal redraw */ }
       }
       desc.set.call(this, html);
     }

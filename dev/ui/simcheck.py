@@ -77,8 +77,10 @@ def keyboard(folder):
         last = None
         for r in rows:
             # "slid" is how far the phone moved the page up for the keyboard; the strip under the clock should have come down by the same
-            line = "  %-13s page shows %s px, slid %s (strip %s), scrolled %s | field %s at %s..%s %s | holds %s%s%s%s%s" % (
-                r.get("why"), r.get("vvH"), r.get("vvTop"), r.get("strip"), r.get("y"), r.get("field") or "-", r.get("top"), r.get("bottom"),
+            # "tab bar" is said only while the page knows the keyboard is up: it should then be hidden
+            line = "  %-13s page shows %s of %s px, slid %s (strip %s), scrolled %s%s | field %s at %s..%s %s | holds %s%s%s%s%s" % (
+                r.get("why"), r.get("vvH"), r.get("docH") or r.get("innerH"), r.get("vvTop"), r.get("strip"), r.get("y"), ", tab bar " + str(r.get("tabs")) if r.get("keys") else "",
+                r.get("field") or "-", r.get("top"), r.get("bottom"),
                 {True: "IN VIEW", False: "HIDDEN", None: ""}[r.get("inView")], json.dumps(r.get("value") or "", ensure_ascii=False),
                 " | picked " + r["sel"] if r.get("sel") else "",
                 " | words " + json.dumps(r["words"], ensure_ascii=False) if r.get("words") is not None else "",

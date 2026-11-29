@@ -4,7 +4,7 @@
    3. A tap on the tab you are already on goes back to its top, as tab bars do on an iPhone.
    4. The keyboard leaves when the person is done with it, and a number field reads what an Arabic number pad types.
    5. In the iPhone app, date and time fields read like the rest of the screens.
-   6. In the iPhone app, the strip under the clock stays there while the keyboard is up. */
+   6. In the iPhone app, the strip under the clock stays there while the keyboard is up, and the tab bar is put away. */
 (function () {
   "use strict";
 
@@ -61,9 +61,16 @@
   const typing = () => { const a = document.activeElement; return a && a !== document.body && a.blur ? a : null; };
   document.addEventListener("submit", e => { const a = typing(); if (a && e.target.id !== "sanadForm" && e.target.contains(a)) a.blur(); }, true);
   document.addEventListener("keydown", e => { const t = e.target; if (e.key === "Enter" && !e.isComposing && t && t.matches && t.matches("input") && !t.form) t.blur(); });
-  /* the key says what it does: "تم" where it closes the keyboard (a search field keeps the phone's own "بحث") */
-  document.addEventListener("focusin", e => { const t = e.target;
-    if (t && t.matches && t.matches("input:not([type=search]):not([type=date]):not([type=time]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range])") && !t.getAttribute("enterkeyhint")) t.setAttribute("enterkeyhint", "done"); });
+  /* The key says what it does: "تم" where it closes the keyboard, "بحث" on a search. The phone reads this as the
+     field takes the focus, before the page hears of it, so it is written when the finger lands on the field. (And
+     at the focus too, for a field reached with the arrows above the keyboard: right from its second time on.) */
+  const hint = t => { if (t && t.matches && t.matches("input:not([type=date]):not([type=time]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range])") && !t.getAttribute("enterkeyhint")) t.setAttribute("enterkeyhint", t.type === "search" ? "search" : "done"); };
+  document.addEventListener("pointerdown", e => hint(e.target), true);
+  document.addEventListener("focusin", e => hint(e.target));
+  /* the helper's own send button does what the keyboard's send key does: the keyboard stays for the next
+     question. (A press on a button takes the focus away from the field; held back here, it stays where it is.) */
+  document.addEventListener("mousedown", e => { const b = e.target.closest && e.target.closest("#sanadForm button[type=submit]"), a = document.activeElement;
+    if (b && a && a.id === "sanadIn") e.preventDefault(); });
   /* another tab: nothing is being typed there */
   window.addEventListener("hashchange", () => { const a = typing(); if (a && !(el && el.contains(a))) a.blur(); });
   /* A number field (weight, reps, calories, steps, balance, barcode). A tap on it picks the whole number, so
@@ -107,14 +114,22 @@
     all(document);
   }
 
-  /* ---------- 6. the strip under the clock stays under the clock (the iPhone app) ----------
+  /* ---------- 6. the keyboard is up: what is pinned to the page's edges (the iPhone app) ----------
      With the keyboard up, the phone slides the whole page up to bring the field into view, and what is pinned to
-     the top of the page leaves with it: the strip behind the clock and battery (ds/polish.css) and any message.
-     The page is told how far it has slid (--slid), and those two come back down by that much. */
+     the page's edges moves with it. The strip behind the clock and battery (ds/polish.css) and any message leave
+     through the top: the page is told how far it has slid (--slid), and those two come back down by that much.
+     The tab bar is pinned to the bottom, so it rides up and sits on top of the keyboard: while the keyboard is
+     up (html.keys) it is put away, as the keyboard covers the tab bar in any iPhone app. */
   if (window.__APP && window.visualViewport) {
-    const vv = window.visualViewport, root = document.documentElement; let last = 0;
-    const follow = () => { const top = Math.max(0, Math.round(vv.offsetTop)); if (top === last) return; last = top;
-      root.style.setProperty("--slid", top + "px"); root.classList.toggle("slid", top > 0); };
+    const vv = window.visualViewport, root = document.documentElement; let last = 0, keys = false;
+    const follow = () => {
+      const top = Math.max(0, Math.round(vv.offsetTop));
+      if (top !== last) { last = top; root.style.setProperty("--slid", top + "px"); root.classList.toggle("slid", top > 0); }
+      /* the keyboard takes a third of the screen or more: what can be seen is that much shorter than the page's
+         own window. (A pinch to zoom shows less too, but at a bigger scale: times the scale it is the same height.) */
+      const up = root.clientHeight - vv.height * vv.scale > 120;
+      if (up !== keys) { keys = up; root.classList.toggle("keys", up); }
+    };
     vv.addEventListener("scroll", follow); vv.addEventListener("resize", follow);
   }
 })();
