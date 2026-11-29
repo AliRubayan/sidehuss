@@ -107,7 +107,8 @@ jobs:
           # fields as a finger does (ios/DabbirUITests), on the data the walk left, and photographs each screen.
           # Each test is said as it starts and ends, with its own notes and why it failed, so a pass that runs out of time still shows where it was
           # (on the first pass with Xcode 27 this step ran out of its 14 minutes and left no word), and a test
-          # that hangs is stopped after two and a half minutes so the others still run.
+          # that hangs is stopped after two and a half minutes so the others still run (four for the one that
+          # opens the phone's file browser twice: that browser's first start alone has taken most of a minute).
           # The tests write their photos to /tmp/dabbir-kb, which is the screenshots' folder itself: what was
           # photographed before a pass ran out of time is kept with the rest.
           OUT="$RUNNER_TEMP/shots"; mkdir -p "$OUT"
@@ -139,7 +140,7 @@ jobs:
           fi
           (cd ios && xcodebuild test -project Dabbir.xcodeproj -scheme Dabbir -configuration Debug -sdk iphonesimulator \
             -destination "id=$UDID" -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/kb.xcresult" \
-            -test-timeouts-enabled YES -default-test-execution-time-allowance 150 -maximum-test-execution-time-allowance 150 \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 150 -maximum-test-execution-time-allowance 240 \
             ONLY_ACTIVE_ARCH=NO DABBIR_DEMO=YES 2>&1) | tee "$RUNNER_TEMP/kb-test.log" | grep --line-buffered -E "^Test (Case|Suite) .*(started|passed|failed)|Testing started|^\*\* |BUILD (SUCCEEDED|FAILED)|xcodebuild: error|: error: |KB: " | sed -l 's/^/  now: /'
           CODE=${PIPESTATUS[0]}
           touch "$RUNNER_TEMP/kb-test.done"; [ -z "$WATCH" ] || wait $WATCH 2>/dev/null

@@ -138,6 +138,7 @@ final class KeyboardShots: XCTestCase {
     /// simulator's Files), and the page has to show what it read. Changes the example data's money; the tests
     /// after this one start from nothing.
     func test7PickFile() {
+        executionTimeAllowance = 240 // two starts of the phone's file browser, each of which may take most of a minute
         let statement = open("files", Self.toToday + """
             const f = Q('#stFile'); f.accept = '.csv,text/csv,application/pdf'; // what a person's own app asks the phone for
             f.addEventListener('click', () => note('the phone was asked for a file of: ' + f.accept));
@@ -485,13 +486,20 @@ final class KeyboardShots: XCTestCase {
     }
 
     /// Waits for the phone's file browser. The app has no bars of its own (it is one page), so a navigation bar,
-    /// a tab bar or a search field over it is the browser's.
+    /// a tab bar or a search field over it is the browser's. The browser is another program that the phone
+    /// starts, and its first start can be slow: on GitHub's Xcode 27 machine it was still an empty sheet after
+    /// twelve seconds (twenty-second pass). So the wait is 45 seconds by the clock.
     private func filesUp() -> Bool {
-        for _ in 0..<24 {
-            if app.navigationBars.count > 0 || app.tabBars.count > 0 || app.searchFields.count > 0 { return true }
+        let began = Date()
+        while Date().timeIntervalSince(began) < 45 {
+            if app.navigationBars.count > 0 || app.tabBars.count > 0 || app.searchFields.count > 0 {
+                let took = Int(Date().timeIntervalSince(began))
+                if took > 12 { print("KB: the phone's file browser took \(took) seconds to come up") }
+                return true
+            }
             pause(0.5)
         }
-        print("KB: the phone's file browser did not come up")
+        print("KB: the phone's file browser did not come up in 45 seconds")
         return false
     }
 

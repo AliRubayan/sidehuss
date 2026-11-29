@@ -400,6 +400,9 @@ def motion(log, start, film, out):
     if not marks: print("The keyboard in motion: the test said no moment to cut the film at."); return
     try: length = float(run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", film], 60)[0])
     except ValueError: length = 0.0
+    # how many pictures the film holds: a simulator on a machine with no graphics card draws few of them
+    try: held = int(run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_packets", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", film], 90)[0].split(",")[0])
+    except ValueError: held = 0
     rows = max(1, min(10, -(-int((length or 60) + 0.999) // 12)))
     run(["ffmpeg", "-loglevel", "error", "-y", "-i", film, "-vf", "fps=1,scale=98:-2,tile=12x%d" % rows, "-frames:v", "1", "-q:v", "6", os.path.join(out, "m-all.jpg")])
     said = []
@@ -424,7 +427,7 @@ def motion(log, start, film, out):
             said.append("%s: the screen moves from %.2f to %.2f seconds after the test's word, in %d frames%s%s" % (what, a, b, len(first), " (the first 21 are kept)" if len(first) > 21 else "", ", and it moves again later (%d frames, not kept)" % (len(moving) - len(first)) if len(moving) > len(first) else ""))
         else:
             said.append("%s: nothing moved in the twelve seconds from %.1f seconds into the film (the film's clock may not match the test's)%s" % (what, frm, " (ffmpeg said: %s)" % err[:160] if err else ""))
-    print("The keyboard in motion, from a film of %.1f seconds: %s." % (length, "; ".join(said)))
+    print("The keyboard in motion, from a film of %.1f seconds and %d pictures: %s." % (length, held, "; ".join(said)))
 
 if __name__ == "__main__":
     if sys.argv[1] == "motion": motion(*sys.argv[2:6]); sys.exit(0)
