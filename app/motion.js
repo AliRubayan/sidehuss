@@ -7,12 +7,17 @@
   const SCOPE = "#ob, section.view, #sheetBody";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
+  // what the phone layer (polish.js) puts on a field stays through a redraw: the words in a date or time field,
+  // and what the keyboard's return key says
+  const OURS = new Set(["data-show", "enterkeyhint"]);
   function syncAttrs(a, b) {
-    for (const { name } of [...a.attributes]) if (!b.hasAttribute(name)) a.removeAttribute(name);
+    for (const { name } of [...a.attributes]) if (!b.hasAttribute(name) && !OURS.has(name)) a.removeAttribute(name);
     for (const { name, value } of [...b.attributes]) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
     if (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT") {
       if (a.type === "checkbox" || a.type === "radio") a.checked = b.hasAttribute("checked");
       else if (document.activeElement !== a && a.value !== (b.getAttribute("value") ?? a.value)) a.value = b.getAttribute("value") ?? "";
+      // a date or time field's words follow its value (polish.js), also when a redraw is what changed it
+      if (window.__showField && (a.type === "date" || a.type === "time")) window.__showField(a);
     }
   }
   function fresh(n) { if (n.nodeType === 1 && !reduce.matches) n.classList.add("m-in"); return n; }

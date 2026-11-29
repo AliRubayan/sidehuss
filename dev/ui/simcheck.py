@@ -1,7 +1,9 @@
-# Two small helpers for the iPhone simulator check in .github/workflows/preview.yml.
+# Small helpers for the iPhone simulator check in .github/workflows/preview.yml.
 #   xcrun simctl list devices available -j | python3 dev/ui/simcheck.py device   -> the simulator to use (its id)
 #   python3 dev/ui/simcheck.py check <folder>   -> reads what the walk left (info.txt, done.txt, *.png) and
 #                                                   fails if the app did not come up as the approved screens
+#   python3 dev/ui/simcheck.py keyboard <folder> -> prints what the page saw while the keyboard photos were taken
+#                                                   (kb-*.txt, written by ios/DabbirUITests/KeyboardShots.swift). Never fails.
 import json, os, sys
 
 def device():
@@ -60,5 +62,23 @@ def check(folder):
     print("\n".join(lines))
     if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n\n".join(lines) + "\n")
 
+def keyboard(folder):
+    names = sorted(f for f in os.listdir(folder) if f.startswith("kb-") and f.endswith(".txt")) if os.path.isdir(folder) else []
+    photos = sorted(f for f in os.listdir(folder) if f.startswith("k") and f.endswith(".png")) if os.path.isdir(folder) else []
+    print("keyboard photos: %d (%s)" % (len(photos), ", ".join(p[:-4] for p in photos)))
+    for f in names:
+        try: rows = json.loads(open(os.path.join(folder, f), encoding="utf8").read())
+        except Exception as e: print(f, "could not be read:", e); continue
+        print("%s  (page %s px tall; language %s, calendar %s)" % (f[3:-4], rows[0].get("innerH") if rows else "?", rows[0].get("lang") if rows else "?", rows[0].get("cal") if rows else "?"))
+        last = None
+        for r in rows:
+            line = "  %-13s page shows %s px from %s, scrolled %s | field %s at %s..%s %s | holds %s%s%s%s" % (
+                r.get("why"), r.get("vvH"), r.get("vvTop"), r.get("y"), r.get("field") or "-", r.get("top"), r.get("bottom"),
+                {True: "IN VIEW", False: "HIDDEN", None: ""}[r.get("inView")], json.dumps(r.get("value") or "", ensure_ascii=False),
+                " | words " + json.dumps(r["words"], ensure_ascii=False) if r.get("words") is not None else "",
+                " | key " + r["key"] if r.get("key") else "", " | sheet " + r["sheet"] if r.get("sheet") else "")
+            if line[15:] != last: print("  %6.1fs%s" % (r.get("t", 0) / 1000.0, line))
+            last = line[15:]
+
 if __name__ == "__main__":
-    device() if sys.argv[1] == "device" else check(sys.argv[2])
+    device() if sys.argv[1] == "device" else keyboard(sys.argv[2]) if sys.argv[1] == "keyboard" else check(sys.argv[2])

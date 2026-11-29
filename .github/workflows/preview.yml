@@ -39,20 +39,29 @@ jobs:
           # the app shows prayer times on the phone's own clock: put this Mac (and so the simulator) on Saudi time
           sudo systemsetup -settimezone Asia/Riyadh > /dev/null 2>&1 || true
           date
+          # the simulator shows its own keyboard, as a phone does (it hides it when it thinks a Mac keyboard is attached)
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false || true
           UDID=$(xcrun simctl list devices available -j | python3 dev/ui/simcheck.py device)
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b > /dev/null
-          # a Saudi phone: Arabic, Saudi region. The phone's own pickers, date and time fields and prompts follow these,
-          # and they only change after a restart of the simulator.
+          # a Saudi phone: Arabic, Saudi region, an Arabic keyboard. The phone's own pickers, date and time fields and
+          # prompts follow these, and they only change after a restart of the simulator. The app is then opened with
+          # no language of its own, so it sees exactly what it would see on such a phone.
           xcrun simctl spawn "$UDID" defaults write "Apple Global Domain" AppleLanguages -array ar-SA
           xcrun simctl spawn "$UDID" defaults write "Apple Global Domain" AppleLocale -string ar_SA
+          xcrun simctl spawn "$UDID" defaults write "Apple Global Domain" AppleKeyboards -array "ar@sw=Arabic;hw=Automatic" "en_US@sw=QWERTY;hw=Automatic" "emoji@sw=Emoji" || true
+          xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
+          xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.preferences DidShowGestureKeyboardIntroduction -bool true || true
           xcrun simctl shutdown "$UDID"
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b > /dev/null
           xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
           xcrun simctl install "$UDID" ios/build/Build/Products/Debug-iphonesimulator/Dabbir.app
+          # the first photo after a start is slow: take one now, so the first screen's photo is of the first screen
+          xcrun simctl io "$UDID" screenshot --type=png "$RUNNER_TEMP/warm-up.png" > /dev/null 2>&1 || true
           # the app runs this script once its first screen is drawn, and waits at each step for its photo (WebAppView.swift, test builds only)
-          xcrun simctl launch "$UDID" com.dabbir.app -AppleLanguages "(ar)" -AppleLocale ar_SA -dabbirEval "$(node dev/ui/sim.cjs | base64 | tr -d '\n')" > /dev/null
+          xcrun simctl launch "$UDID" com.dabbir.app -dabbirEval "$(node dev/ui/sim.cjs | base64 | tr -d '\n')" > /dev/null
           SHOTS="$(xcrun simctl get_app_container "$UDID" com.dabbir.app data)/Documents/shots"
           OUT="$RUNNER_TEMP/shots"; mkdir -p "$OUT"
           for i in $(seq 1 1800); do   # six minutes at most
@@ -66,6 +75,30 @@ jobs:
           done
           cp "$SHOTS"/*.txt "$OUT"/ 2>/dev/null || true
           python3 dev/ui/simcheck.py check "$OUT"
+      - name: Keyboard and picker photos (a real touch on each kind of field)
+        if: env.TOKEN != '' && !cancelled()
+        continue-on-error: true   # these photos are for a person to look at; they do not decide the upload
+        timeout-minutes: 14
+        run: |
+          # the walk above presses buttons from inside the page, which cannot open a keyboard. This touches the
+          # fields as a finger does (ios/DabbirUITests), on the data the walk left, and photographs each screen.
+          rm -rf /tmp/dabbir-kb && mkdir -p /tmp/dabbir-kb
+          set +e
+          (cd ios && xcodebuild test -project Dabbir.xcodeproj -scheme Dabbir -configuration Debug -sdk iphonesimulator \
+            -destination "id=$UDID" -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/kb.xcresult" \
+            ONLY_ACTIVE_ARCH=NO DABBIR_DEMO=YES > "$RUNNER_TEMP/kb-test.log" 2>&1)
+          CODE=$?
+          echo "touch test finished with exit code $CODE"
+          grep -E "error:|Test Case|TEST (SUCCEEDED|FAILED)|KB:|XCTFail|Testing failed|BUILD" "$RUNNER_TEMP/kb-test.log" | sort -u | tail -80
+          [ "$CODE" = 0 ] || tail -30 "$RUNNER_TEMP/kb-test.log"
+          OUT="$RUNNER_TEMP/shots"; mkdir -p "$OUT"
+          cp /tmp/dabbir-kb/* "$OUT"/ 2>/dev/null
+          # if the test could not write its photos there, they are still in the result bundle
+          ls "$OUT"/k1*.png > /dev/null 2>&1 || xcrun xcresulttool export attachments --path "$RUNNER_TEMP/kb.xcresult" --output-path "$OUT" > /dev/null 2>&1
+          SHOTS="$(xcrun simctl get_app_container "$UDID" com.dabbir.app data)/Documents/shots"
+          cp "$SHOTS"/kb-*.txt "$OUT"/ 2>/dev/null
+          python3 dev/ui/simcheck.py keyboard "$OUT"
+          exit 0
       - name: Keep the simulator screenshots
         if: env.TOKEN != '' && !cancelled()
         uses: actions/upload-artifact@v4
@@ -91,5 +124,5 @@ jobs:
           KEY=$(echo "$R" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("publicKey",""))')
           test -n "$KEY" || { echo "Appetize upload failed: $(echo "$R" | head -c 300)"; exit 1; }
           # Saudi time and Arabic, on the same iOS the walk above was photographed on
-          echo "Try it: https://appetize.io/app/$KEY?device=iphone15pro&osVersion=26&language=ar&locale=ar_SA&timezone=Asia%2FRiyadh" | tee -a $GITHUB_STEP_SUMMARY
+          echo "Try it: https://appetize.io/app/$KEY?device=iphone15pro&osVersion=26&language=ar&timezone=Asia%2FRiyadh" | tee -a $GITHUB_STEP_SUMMARY
           [ -n "$APP_KEY" ] || echo "Set repo variable APPETIZE_APP_KEY=$KEY to keep this link for later builds." >> $GITHUB_STEP_SUMMARY

@@ -265,7 +265,8 @@ extension WebBridge {
             let mark = Self.shots.appendingPathComponent(name + ".want")
             try? Data().write(to: mark)
             Task {
-                for _ in 0..<150 where FileManager.default.fileExists(atPath: mark.path) { try? await Task.sleep(for: .milliseconds(100)) }
+                // a minute at most: the first photo after a simulator starts can take a long while to arrive
+                for _ in 0..<600 where FileManager.default.fileExists(atPath: mark.path) { try? await Task.sleep(for: .milliseconds(100)) }
                 reply(!FileManager.default.fileExists(atPath: mark.path), nil)
             }
             return true

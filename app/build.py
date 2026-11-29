@@ -189,6 +189,10 @@ rep('const netMsg=e=>e&&(e.name==="AbortError"', 'const netMsg=e=>e&&(e.code==="
 rep('function maybeCoach(){ const wk=weekStart(TODAY); if(coachBusy||!SRV.ai||(A.coach&&A.coach.week===wk)) return;',
     'let coachWait=0; function maybeCoach(){ const wk=weekStart(TODAY); if(coachBusy||!SRV.ai||Date.now()<coachWait||(A.coach&&A.coach.week===wk)) return;')
 rep('.catch(()=>{ A.coach={week:wk,items:[],dec:{}}; save(); }).finally(()=>{ coachBusy=false; }); }', '.catch(()=>{ coachWait=Date.now()+30*60000; }).finally(()=>{ coachBusy=false; }); }')
+# a phone's keyboard stays up for as long as its field has the focus. A field behind a sheet that opens lets
+# go of it (or the keyboard would sit on top of the sheet), and so does a field inside a sheet that closes.
+rep('function sheet(on){ if(!on&&typeof stopScan==="function") stopScan();',
+    'function sheet(on){ const fa=document.activeElement; if(fa&&fa!==document.body&&fa.blur&&($("#sheet").contains(fa)?!on:on)) fa.blur(); if(!on&&typeof stopScan==="function") stopScan();')
 # codes are not words: no autocorrect, no spelling marks
 rep('<input id="jCode" placeholder="RTN-XXXX"', '<input id="jCode" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="RTN-XXXX"')
 rep('<input id="tgCode" placeholder="NKH-XXXX"', '<input id="tgCode" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="NKH-XXXX"')

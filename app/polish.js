@@ -1,7 +1,9 @@
 /* Phone behaviour that CSS alone can't give. Loaded last, after the app's own script and proto.js.
    1. A sheet follows the finger and closes when it is pulled down by its handle or title.
    2. Inside the iPhone app, the phone gives a light tap where a native app would.
-   3. A tap on the tab you are already on goes back to its top, as tab bars do on an iPhone. */
+   3. A tap on the tab you are already on goes back to its top, as tab bars do on an iPhone.
+   4. The keyboard leaves when the person is done with it.
+   5. In the iPhone app, date and time fields read like the rest of the screens. */
 (function () {
   "use strict";
 
@@ -50,4 +52,37 @@
        smooth, and instant when the phone asks for less motion. */
     if (a && (location.hash || "#today") === a.getAttribute("href")) { e.preventDefault(); window.scrollTo(0, 0); const sc = document.getElementById("scroller"); if (sc && sc.scrollTo) sc.scrollTo(0, 0); }
   });
+
+  /* ---------- 4. the keyboard leaves when the person is done with it ----------
+     A phone's keyboard stays up for as long as its field has the focus. After "تم" on a note it would sit on
+     top of the review sheet, and on a field outside a form the key would do nothing at all. The helper is a
+     conversation: its keyboard stays for the next question. (A sheet that opens or closes: see sheet() in build.py.) */
+  const typing = () => { const a = document.activeElement; return a && a !== document.body && a.blur ? a : null; };
+  document.addEventListener("submit", e => { const a = typing(); if (a && e.target.id !== "sanadForm" && e.target.contains(a)) a.blur(); }, true);
+  document.addEventListener("keydown", e => { const t = e.target; if (e.key === "Enter" && !e.isComposing && t && t.matches && t.matches("input") && !t.form) t.blur(); });
+  /* the key says what it does: "تم" where it closes the keyboard (a search field keeps the phone's own "بحث") */
+  document.addEventListener("focusin", e => { const t = e.target;
+    if (t && t.matches && t.matches("input:not([type=search]):not([type=date]):not([type=time]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range])") && !t.getAttribute("enterkeyhint")) t.setAttribute("enterkeyhint", "done"); });
+  /* another tab: nothing is being typed there */
+  window.addEventListener("hashchange", () => { const a = typing(); if (a && !(el && el.contains(a))) a.blur(); });
+
+  /* ---------- 5. date and time fields read like the rest of the screens (the iPhone app) ----------
+     The phone writes these fields in its own calendar and digits: on an iPhone set to Arabic and Saudi Arabia
+     that is the Hijri date and ٤:٠٠ م, inside an app that says 6 ديسمبر and 4:00 م everywhere else. The phone's
+     own picker still opens on a tap; only the words in the field are ours (data-show, drawn by ds/polish.css). */
+  if (window.__APP && typeof t12p === "function" && typeof MONTHS === "object" && typeof DAYS === "object") {
+    const FIELDS = "input[type=date],input[type=time]";
+    const words = i => { const v = i.value; if (!v) return "";
+      if (i.type === "time") return t12p(v.slice(0, 5));
+      const [y, m, d] = v.split("-").map(Number), now = new Date();
+      if (!y || !m || !d) return "";
+      /* this year: the day's name and the date, as the screens' headers say it. Another year: the year instead. */
+      return y === now.getFullYear() ? DAYS[new Date(y, m - 1, d).getDay()] + " " + d + " " + MONTHS[m - 1] : d + " " + MONTHS[m - 1] + " " + y; };
+    const show = i => { let w; try { w = words(i); } catch (x) { i.removeAttribute("data-show"); return; } if (i.getAttribute("data-show") !== w) i.setAttribute("data-show", w); };
+    const all = root => { if (root.matches && root.matches(FIELDS)) show(root); else if (root.querySelectorAll) root.querySelectorAll(FIELDS).forEach(show); };
+    new MutationObserver(list => { for (const m of list) for (const n of m.addedNodes) if (n.nodeType === 1) all(n); }).observe(document.documentElement, { childList: true, subtree: true });
+    ["input", "change", "focusout"].forEach(ev => document.addEventListener(ev, e => { const t = e.target; if (t && t.matches && t.matches(FIELDS)) show(t); }, true));
+    window.__showField = show; /* a redraw that keeps the field (motion.js) asks for its words again */
+    all(document);
+  }
 })();

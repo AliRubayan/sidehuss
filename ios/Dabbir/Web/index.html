@@ -1188,6 +1188,19 @@ html:root:not(.ds-off),html:root:not(.ds-off)[data-theme]{
 :root input[type=date],:root input[type=time]{-webkit-appearance:none;appearance:none}
 :root input[type=date]{min-width:8em} :root input[type=time]{min-width:6em}   /* an empty one keeps its shape */
 input::-webkit-date-and-time-value{text-align:start;unicode-bidi:plaintext;margin:0}
+/* in the iPhone app the words in these fields are ours (polish.js sets data-show): the same months and digits as
+   every other date in the app, whatever calendar the phone is set to. The phone's own text is put away, its
+   picker still opens on a tap. An empty one says what it is for, quietly. */
+html.in-app input[data-show]{display:inline-flex;align-items:center;direction:rtl}
+html.in-app input[data-show]::-webkit-date-and-time-value{display:none}
+/* our words are Arabic: they read right to left and start on the right, like every other field
+   (the margin says "right" outright, because some browsers keep these fields left to right whatever they are told) */
+html.in-app input[data-show]::before{content:attr(data-show);white-space:nowrap;direction:rtl;unicode-bidi:isolate;margin-left:auto}
+html.in-app input[data-show=""]::before{content:attr(aria-label);color:var(--muted)}
+/* (the same in the desktop stand-in the checks run in, where the browser's own text has other names) */
+html.in-app input[data-show]{position:relative}
+html.in-app input[data-show]::-webkit-datetime-edit{display:none}
+html.in-app input[data-show]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;opacity:0}
 
 /* ---------- 2. nothing is cut hard: lists fade under the bar and the main button ---------- */
 #ob.prem .ob-body{padding-bottom:28px;
@@ -2365,7 +2378,7 @@ function openEvent(e){
         if(isNew) A.events.push(rec); else A.events=A.events.map(x=>x.id===e.id?rec:x); },`${title} · ${t12p(st.start)}${st.weekly?" كل أسبوع":""}`); sheet(false); }
     if(b.id==="evDel"){ change(()=>{ A.events=A.events.filter(x=>x.id!==e.id); },`حذفنا ${st.title}`); sheet(false); } };
 }
-function sheet(on){ if(!on&&typeof stopScan==="function") stopScan(); $("#sheet").classList.toggle("on",on); $("#scrim").classList.toggle("on",on); }
+function sheet(on){ const fa=document.activeElement; if(fa&&fa!==document.body&&fa.blur&&($("#sheet").contains(fa)?!on:on)) fa.blur(); if(!on&&typeof stopScan==="function") stopScan(); $("#sheet").classList.toggle("on",on); $("#scrim").classList.toggle("on",on); }
 $("#scrim").addEventListener("click",()=>sheet(false));
 
 /* ================= render: focus, tasks, streak, challenges ================= */

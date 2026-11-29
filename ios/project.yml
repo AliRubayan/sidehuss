@@ -55,8 +55,26 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ENABLE_PREVIEWS: YES
         DABBIR_DEMO: "NO"
+  # Touches the app the way a finger does, to photograph the keyboard and the phone's pickers (CI only, see preview.yml).
+  # Built only when tests are run; it is no part of the app.
+  DabbirUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [DabbirUITests]
+    dependencies:
+      - target: Dabbir
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dabbir.app.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Dabbir
+        TARGETED_DEVICE_FAMILY: 1
+        SWIFT_VERSION: 5.0
 schemes:
   Dabbir:
     build:
       targets:
         Dabbir: all
+        DabbirUITests: [test]
+    test:
+      targets: [DabbirUITests]

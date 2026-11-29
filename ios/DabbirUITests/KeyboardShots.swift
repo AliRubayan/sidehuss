@@ -1,0 +1,180 @@
+import XCTest
+
+/// Photographs the screens with the phone's keyboard and pickers open.
+///
+/// The scripted walk (dev/ui/sim.cjs) presses buttons from inside the page, and a page cannot open the keyboard
+/// by itself: only a real touch does. So each test here brings a screen up through the same hook the walk uses
+/// (`-dabbirEval`, test builds only), touches a field the way a finger would, types, and photographs the whole
+/// screen. The page also writes down what it saw (how much of it the keyboard left, whether the field stayed
+/// in view, what the field holds): `Documents/shots/kb-<name>.txt`, printed by `dev/ui/simcheck.py keyboard`.
+///
+/// Run by `.github/workflows/preview.yml` after the walk, on the data the walk left. Photos: `/tmp/dabbir-kb`.
+/// Nothing here decides whether a build is uploaded: the photos are for a person to look at.
+final class KeyboardShots: XCTestCase {
+    private static let out = URL(fileURLWithPath: "/tmp/dabbir-kb", isDirectory: true)
+    private var app = XCUIApplication()
+
+    override func setUpWithError() throws {
+        continueAfterFailure = true
+        try FileManager.default.createDirectory(at: Self.out, withIntermediateDirectories: true)
+    }
+
+    // MARK: the screens
+
+    /// The main action: a note typed on the first tab, then "done" on the keyboard.
+    func test1Note() {
+        let box = open("note", Self.toToday + "mark('#smartIn');")
+        guard found(box, "note") else { return }
+        photo("k10-note-before")
+        box.tap(); keyboardUp(); photo("k11-note-keyboard")
+        app.typeText("واجب رياضيات بكرة 5م"); pause(0.8); photo("k12-note-typed")
+        app.typeText("\n"); pause(2.2); photo("k13-note-done") // the keyboard goes and the review sheet comes up
+    }
+
+    /// The helper is a conversation: its keyboard stays for the next question, and the answer has to show above it.
+    func test2Helper() {
+        let box = open("helper", Self.toToday + "openSanad(); await W(1000); mark('#sanadIn');")
+        guard found(box, "helper") else { return }
+        box.tap(); keyboardUp(); photo("k21-helper-keyboard")
+        app.typeText("كم باقي لي اليوم"); pause(0.8); photo("k22-helper-typed")
+        app.typeText("\n"); pause(5); photo("k23-helper-answer")
+    }
+
+    /// A sheet with a title to type and the phone's own time wheels.
+    func test3Event() {
+        let title = open("event", Self.toToday + "location.hash = '#calendar'; await W(1000); C('#addEv'); await W(1000); mark('#evTitle'); mark('#evStart', 'kbtarget2');")
+        guard found(title, "event") else { return }
+        title.tap(); keyboardUp(); photo("k31-event-keyboard")
+        app.typeText("محاضرة الفيزياء"); pause(0.8); photo("k32-event-typed")
+        app.typeText("\n"); pause(1.5); photo("k33-event-done") // the whole sheet again, the title kept
+        let time = element("kbtarget2")
+        guard time.waitForExistence(timeout: 5) else { tree("event-time"); return }
+        time.tap(); pause(2); photo("k34-event-time-picker")
+        // one wheel, then another: the picker has to stay open between them
+        let wheels = app.pickerWheels
+        if wheels.count > 0 {
+            wheels.element(boundBy: 0).swipeUp(); pause(1.2); photo("k35-event-time-hour")
+            if wheels.count > 1 { wheels.element(boundBy: 1).swipeUp(); pause(1.2); photo("k36-event-time-minute") }
+        } else { tree("event-time-picker") }
+        away(); pause(1.5); photo("k37-event-time-done")
+    }
+
+    /// The phone's own calendar, opened from the exam sheet.
+    func test4ExamDate() {
+        let date = open("exam", Self.toToday + "location.hash = '#calendar'; await W(1000); C('#examBtn'); await W(1000); mark('#exDate');")
+        guard found(date, "exam") else { return }
+        photo("k41-exam-before")
+        date.tap(); pause(2); photo("k42-exam-date-picker")
+        if app.datePickers.count == 0 { tree("exam-date-picker") }
+        away(); pause(1.5); photo("k43-exam-date-done")
+    }
+
+    /// A number: the phone's number pad has no "done" key, only the bar above it.
+    func test5Weight() {
+        let box = open("weight", Self.toToday + "location.hash = '#workout'; await W(1500); mark(() => [...document.querySelectorAll('#wBody input[inputmode=decimal]')].find(i => i.getBoundingClientRect().height > 0));")
+        guard found(box, "weight") else { return }
+        photo("k50-weight-before")
+        box.tap(); keyboardUp(); photo("k51-weight-keyboard")
+        app.typeText("62.5"); pause(0.8); photo("k52-weight-typed")
+        let done = app.toolbars.buttons.matching(NSPredicate(format: "label IN %@", ["Done", "تم"])).firstMatch
+        if done.exists { done.tap() } else { tree("weight-bar"); away() }
+        pause(1.5); photo("k53-weight-done")
+    }
+
+    /// A search field in a tall sheet, and a field at the very bottom of it.
+    func test6Swap() {
+        let search = open("swap", Self.toToday + "location.hash = '#workout'; await W(1500); C('.swapbtn'); await W(1000); mark('#swQ'); mark('#swNew', 'kbtarget2');")
+        guard found(search, "swap") else { return }
+        search.tap(); keyboardUp(); photo("k61-swap-search-keyboard")
+        app.typeText("سكوات"); pause(1); photo("k62-swap-search-typed")
+        app.typeText("\n"); pause(1.5); photo("k63-swap-search-done")
+        let new = element("kbtarget2")
+        guard new.waitForExistence(timeout: 5) else { tree("swap-new"); return }
+        new.tap(); keyboardUp(); photo("k64-swap-new-keyboard")
+    }
+
+    /// The first thing anyone types: their name, on a phone that has never opened the app. Runs last (it clears the data).
+    func test9Name() {
+        app = XCUIApplication()
+        app.launchArguments = ["-dabbirEval", Data("localStorage.clear();".utf8).base64EncodedString()]
+        app.launch(); pause(3); app.terminate()
+        let name = open("name", "await W(1200); C('[data-cons=\"1\"]'); C('[data-cons=\"2\"]'); await W(400); C('[data-consok]'); await W(1000); C('#ob [data-login=\"apple\"]'); await W(1200); mark('#obName');")
+        guard found(name, "name") else { return }
+        photo("k91-name-before")
+        name.tap(); keyboardUp(); photo("k92-name-keyboard")
+        app.typeText("علي"); pause(0.8); photo("k93-name-typed")
+        app.typeText("\n"); pause(1.5); photo("k94-name-done") // the keyboard goes, the button to go on is in reach again
+    }
+
+    // MARK: helpers
+
+    /// From wherever the walk left the app to the first tab, with nothing open.
+    private static let toToday = "await W(800); if (Q('#fov') && !Q('#fov').hidden) C('#fov [data-fov=close]'); if (Q('.sheet.on')) sheet(false); await W(400); location.hash = '#today'; await W(1200); window.scrollTo(0, 0); await W(300); "
+
+    /// What every page script starts with: the walk's helpers, and a diary of what the keyboard did to the page.
+    private static let prelude = """
+    const W = ms => new Promise(r => setTimeout(r, ms)), Q = s => document.querySelector(s), C = s => { const e = Q(s); if (e) e.click(); return !!e; };
+    const post = m => window.webkit.messageHandlers.dabbir.postMessage(m), vv = window.visualViewport, diary = [], t0 = Date.now();
+    const note = why => { const a = document.activeElement, on = a && a !== document.body, r = on ? a.getBoundingClientRect() : null;
+      diary.push({ t: Date.now() - t0, why, innerH: innerHeight, vvH: Math.round(vv.height), vvTop: Math.round(vv.offsetTop), y: Math.round(scrollY),
+        field: on ? (a.id || a.type || a.tagName) : '', top: r && Math.round(r.top), bottom: r && Math.round(r.bottom),
+        inView: r ? r.top >= vv.offsetTop - 1 && r.bottom <= vv.offsetTop + vv.height + 1 : null,
+        value: on && 'value' in a ? String(a.value).slice(0, 40) : '', key: on && a.getAttribute ? a.getAttribute('enterkeyhint') : null,
+        words: on && a.getAttribute ? a.getAttribute('data-show') : null, sheet: Q('.sheet.on') ? ((Q('#sheetBody h3 span') || {}).textContent || '') : null,
+        lang: navigator.language, cal: Intl.DateTimeFormat().resolvedOptions().calendar });
+      post({ op: 'write', name: 'kb-NAME', text: JSON.stringify(diary) }); };
+    vv.addEventListener('resize', () => note('page resized'));
+    document.addEventListener('focusin', () => { note('focus'); setTimeout(() => note('focus +1s'), 1000); setTimeout(() => note('focus +2.5s'), 2500); });
+    document.addEventListener('focusout', () => { note('blur'); setTimeout(() => note('blur +1.5s'), 1500); });
+    document.addEventListener('change', () => note('change'), true);
+    let quiet = 0; document.addEventListener('input', () => { clearTimeout(quiet); quiet = setTimeout(() => note('typed'), 500); }, true);
+    // the field to touch gets a name the test can find; a redraw may take it off, so it is put back
+    const mark = (sel, name = 'kbtarget') => { const put = () => { const e = typeof sel === 'string' ? Q(sel) : sel(); if (e && e.getAttribute('aria-label') !== name) e.setAttribute('aria-label', name); }; put(); setInterval(put, 300); };
+    note('start');
+    """
+
+    /// Starts the app and runs `js` in its page; `js` ends by marking the field to touch. Returns that field.
+    private func open(_ name: String, _ js: String) -> XCUIElement {
+        app = XCUIApplication()
+        let script = Self.prelude.replacingOccurrences(of: "NAME", with: name) + "\n" + js + "\nnote('ready');"
+        app.launchArguments = ["-dabbirEval", Data(script.utf8).base64EncodedString()]
+        app.launch()
+        return element("kbtarget")
+    }
+
+    private func element(_ label: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+    }
+
+    private func found(_ field: XCUIElement, _ name: String) -> Bool {
+        if field.waitForExistence(timeout: 40) { pause(0.6); return true }
+        photo("k-\(name)-not-found"); tree(name)
+        XCTFail("the page never showed the field for \(name)")
+        return false
+    }
+
+    private func keyboardUp() {
+        let up = app.keyboards.firstMatch.waitForExistence(timeout: 8)
+        // a new simulator may explain its keyboard first
+        for label in ["Continue", "متابعة"] where app.buttons[label].exists { app.buttons[label].tap() }
+        if !up { print("KB: no keyboard came up") }
+        pause(1.2)
+    }
+
+    /// A touch on an empty part of the screen, near the top: what a person does to put a picker away.
+    private func away() { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.09)).tap() }
+
+    private func pause(_ seconds: TimeInterval) { Thread.sleep(forTimeInterval: seconds) }
+
+    private func photo(_ name: String) {
+        let shot = XCUIScreen.main.screenshot()
+        do { try shot.pngRepresentation.write(to: Self.out.appendingPathComponent(name + ".png")) } catch { print("KB: could not write \(name): \(error)") }
+        let kept = XCTAttachment(screenshot: shot); kept.name = name; kept.lifetime = .keepAlways; add(kept)
+        print("KB: photo \(name), keyboard \(app.keyboards.count > 0 ? "up" : "down")")
+    }
+
+    /// How the phone describes the screen, for when a field or a picker is not where the test looked.
+    private func tree(_ name: String) {
+        try? app.debugDescription.write(to: Self.out.appendingPathComponent("tree-\(name).txt"), atomically: true, encoding: .utf8)
+    }
+}
