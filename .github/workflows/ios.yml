@@ -49,7 +49,7 @@ jobs:
           plutil -lint "$APP/PrivacyInfo.xcprivacy"
           /usr/libexec/PlistBuddy -c 'Print :NSPrivacyAccessedAPITypes' "$APP/PrivacyInfo.xcprivacy" | grep -q CA92.1 || { echo "the privacy file does not say why the app reads its own settings"; exit 1; }
           # the hooks the simulator checks use (a script run in the page, stand-ins for the phone's answers) are not compiled in
-          if strings -a "$APP/Dabbir" | grep -E "dabbirRemindStandIn|name: 'error'"; then echo "test hooks are in the Release build"; exit 1; fi
+          if strings -a "$APP/Dabbir" | grep -E "dabbirRemindStandIn|dabbirHealthStandIn|name: 'error'"; then echo "test hooks are in the Release build"; exit 1; fi
           echo "Release build: not test mode, privacy file in place, no test hooks. $(du -sh "$APP" | cut -f1) on a simulator."
       - name: Archive it for a real iPhone (the last step before Apple's signature)
         working-directory: ios

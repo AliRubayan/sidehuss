@@ -44,6 +44,8 @@
 .ochips button{min-height:36px;min-width:44px}
 .seg.sm button,.seg button[data-dur]{min-width:44px}
 .stepper button{width:44px;height:44px} .stepper input{height:44px}
+/* the profile's number rows: a step goal (8,000, 12,000) is four or five figures wide, and the field cut the last one off */
+#sheetBody .gr .stepper input{width:68px;padding:0 4px}
 .label select{min-height:44px;margin-block:-4px}
 /* pickers look the same on every phone. Left to the system, an iPhone draws its own short box with a double
    arrow and ignores the height above. So the arrow is ours: one small chevron in the colour of the text
@@ -192,3 +194,9 @@ html.in-app input:focus,html.in-app textarea:focus{will-change:transform}
    measured a moment before its font arrived, and the unit then dropped to a line of its own. The label takes
    the ring's full width, so there is nothing to measure, and it never breaks (as .bp>span already does). */
 .tr>span{align-self:stretch;text-align:center;white-space:nowrap}
+/* صحة أبل (the Health app): the offer inside the steps and sleep sheets (hkOffer, build.py section 28). An outline pill, as the one
+   other quiet action of this size is drawn (.oadv in setup), so it reads as something to press and not as a line of text. */
+.hkoffer{display:flex;align-items:center;justify-content:center;width:auto;margin:var(--s1) auto var(--s3);min-height:38px;padding:0 var(--s4);border:1px solid var(--input);border-radius:var(--radius-full);background:transparent;color:var(--foreground);font:inherit;font-size:var(--text-sm);font-weight:500;position:relative;transition:transform var(--t-release) var(--ease-out),opacity var(--t-ui) ease}
+.hkoffer::after{content:"";position:absolute;inset:-4px 0}
+.hkoffer:active{transform:scale(var(--press-scale));transition-duration:var(--t-press)}
+.hkoffer:disabled{opacity:.55}

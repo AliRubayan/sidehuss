@@ -228,6 +228,79 @@ final class KeyboardShots: XCTestCase {
         pause(2) // the page's own note of what it heard (below) is written a moment after
     }
 
+    /// صحة أبل (the Health app), with the phone's real sheet of switches (`-dabbirHealth real`; a scripted walk only has a stand-in for
+    /// it). A person's own app (`-dabbirReal YES`, the only place the link is offered) is set up from the first
+    /// screen, the offer in the steps sheet is touched, and the phone's sheet comes up with the app's own sentence on
+    /// it. Every switch is turned on and "allow" is pressed. A simulator's Health app holds nothing, so what can be
+    /// seen is that the sheet comes at all (it only does for an app that carries Apple's permission to read Health
+    /// and says why) and that the page then takes the link as on, with nothing to show yet.
+    func test8Health() {
+        emptied()
+        let offer = open("health", """
+            const until = async (f, ms) => { for (let t = 0; t < ms && !f(); t += 200) await W(200); return !!f(); };
+            if (!(A && A.onboarded)) {
+              await W(1200); C('[data-cons="1"]'); C('[data-cons="2"]'); await W(400); C('[data-consok]'); await W(1000);
+              C('#ob [data-login="apple"]'); await W(1200); if (Q('#obName')) Q('#obName').value = 'علي';
+              for (let i = 0; i < 14 && !(A && A.onboarded); i++) {
+                const was = obStep; C('#ob [data-ob=next]');
+                if (was === 3) await until(() => (Q('#ob h2') || {}).textContent === 'خطتك جاهزة', 12000);
+                await W(900);
+              }
+            }
+            await until(() => A && A.onboarded && Q('#ob').hidden, 20000);
+            const H = window.__health;
+            note('a person\\'s own app: ' + !!window.__REAL + ', set up: ' + !!(A && A.onboarded) + ', the page has the link: ' + !!H);
+            await until(() => H && H.available, 8000);
+            note('the phone has a Health app: ' + !!(H && H.available) + ', linked: ' + !!(H && H.on));
+            if (H) { const ask0 = window.__phoneHealth.ask; window.__phoneHealth.ask = async () => { note('the page asked the phone to link'); const r = await ask0(); note('the phone answered: ' + JSON.stringify(r)); return r; }; }
+            location.hash = '#progress'; await W(900); C('#fitBtn'); await W(900);
+            mark('#sheetBody [data-hk]');
+            (async () => { await until(() => H && H.on, 120000); await W(1500);
+              note('then: linked ' + !!(H && H.on) + ', nothing came ' + !!(H && H.empty) + ', days ' + Object.keys((H && H.behind) || {}).length); mark('#fitBtn', 'kblinked'); })();
+            """, extra: ["-dabbirReal", "YES", "-dabbirHealth", "real"])
+        guard found(offer, "health") else { return }
+        photo("k86-health-offer")
+        offer.tap()
+        // The phone's own sheet. Which program draws it is the phone's business: it is looked for in the app, in the
+        // Health sheet's own program and on the home screen, by its "allow" button.
+        let allowWords = ["Allow", "السماح", "سماح"], allOnWords = ["Turn On All", "Turn All On", "تشغيل الكل", "تشغيل الجميع"]
+        let hosts: [(String, XCUIApplication)] = [("the app", app), ("the Health sheet's own program", XCUIApplication(bundleIdentifier: "com.apple.HealthPrivacyService")),
+                                                  ("the home screen", XCUIApplication(bundleIdentifier: "com.apple.springboard"))]
+        var host: XCUIApplication?
+        let until = Date().addingTimeInterval(25)
+        search: while Date() < until {
+            for (name, one) in hosts where one.state != .notRunning && one.state != .unknown {
+                if one.buttons.matching(NSPredicate(format: "label IN %@", allowWords)).firstMatch.exists { host = one; print("KB: the Health sheet is drawn by \(name)"); break search }
+            }
+            pause(0.5)
+        }
+        guard let host else {
+            photo("k87-health-no-sheet"); tree("health")
+            for (name, one) in hosts.dropFirst() where one.state != .notRunning && one.state != .unknown {
+                try? one.debugDescription.write(to: Self.out.appendingPathComponent("tree-health-\(name.hasSuffix("screen") ? "board" : "service").txt"), atomically: true, encoding: .utf8)
+            }
+            print("KB: the phone's Health sheet was not found: no \"allow\" button in the app, in the sheet's own program or on the home screen")
+            return
+        }
+        pause(1.0); photo("k87-health-sheet")
+        let allOn = host.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", allOnWords)).firstMatch
+        if allOn.exists { allOn.tap(); print("KB: every Health switch was turned on by the sheet's own row for that") }
+        else {
+            // not the words expected: each switch that is off is turned on, and how the phone describes the sheet is kept
+            let switches = host.switches.allElementsBoundByIndex
+            var turned = 0
+            for one in switches where one.exists && (one.value as? String) == "0" { one.tap(); turned += 1; pause(0.2) }
+            print("KB: no row that turns every Health switch on was found; \(turned) of \(switches.count) switches were turned on one by one")
+            try? host.debugDescription.write(to: Self.out.appendingPathComponent("tree-health-sheet.txt"), atomically: true, encoding: .utf8)
+        }
+        pause(0.8); photo("k88-health-switches-on")
+        let allow = host.buttons.matching(NSPredicate(format: "label IN %@", allowWords)).firstMatch
+        if allow.exists && allow.isEnabled { allow.tap() } else { print("KB: the Health sheet's \"allow\" could not be pressed (there: \(allow.exists), on: \(allow.exists && allow.isEnabled))") }
+        // the page says the link is on, and marks the steps tile
+        if !element("kblinked").waitForExistence(timeout: 20) { print("KB: the page did not take the link as on within 20 seconds") }
+        pause(1.0); photo("k89-health-linked")
+    }
+
     /// Reminders, with the phone's real question and its real list (`-dabbirNotify real`; a scripted walk only has a
     /// stand-in for them). The last step of setup is pressed by touch: the phone asks, the answer is "allow", and
     /// the page hands over its week. Then the page asks for one more reminder a few seconds ahead, the app is left,

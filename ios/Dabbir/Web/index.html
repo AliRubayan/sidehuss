@@ -1176,6 +1176,8 @@ html:root:not(.ds-off),html:root:not(.ds-off)[data-theme]{
 .ochips button{min-height:36px;min-width:44px}
 .seg.sm button,.seg button[data-dur]{min-width:44px}
 .stepper button{width:44px;height:44px} .stepper input{height:44px}
+/* the profile's number rows: a step goal (8,000, 12,000) is four or five figures wide, and the field cut the last one off */
+#sheetBody .gr .stepper input{width:68px;padding:0 4px}
 .label select{min-height:44px;margin-block:-4px}
 /* pickers look the same on every phone. Left to the system, an iPhone draws its own short box with a double
    arrow and ignores the height above. So the arrow is ours: one small chevron in the colour of the text
@@ -1324,6 +1326,12 @@ html.in-app input:focus,html.in-app textarea:focus{will-change:transform}
    measured a moment before its font arrived, and the unit then dropped to a line of its own. The label takes
    the ring's full width, so there is nothing to measure, and it never breaks (as .bp>span already does). */
 .tr>span{align-self:stretch;text-align:center;white-space:nowrap}
+/* صحة أبل (the Health app): the offer inside the steps and sleep sheets (hkOffer, build.py section 28). An outline pill, as the one
+   other quiet action of this size is drawn (.oadv in setup), so it reads as something to press and not as a line of text. */
+.hkoffer{display:flex;align-items:center;justify-content:center;width:auto;margin:var(--s1) auto var(--s3);min-height:38px;padding:0 var(--s4);border:1px solid var(--input);border-radius:var(--radius-full);background:transparent;color:var(--foreground);font:inherit;font-size:var(--text-sm);font-weight:500;position:relative;transition:transform var(--t-release) var(--ease-out),opacity var(--t-ui) ease}
+.hkoffer::after{content:"";position:absolute;inset:-4px 0}
+.hkoffer:active{transform:scale(var(--press-scale));transition-duration:var(--t-press)}
+.hkoffer:disabled{opacity:.55}
 </style>
 </head>
 <body>
@@ -1676,6 +1684,8 @@ async function pdfToImages(file,maxPages=6){
 let view="today", wTab="today", trTab="lifts", trMetric="weight", fTab="focus", mTab="overview", openEx=null, wDraft=null, draft={}, calSel=TODAY, calWeek=0, session=null, focusMin=25, focusTask="";
 const P=()=>A.profile, G=()=>goals(P());
 const day=d=>(A.days[d] ||= {foods:[]}), td=()=>day(TODAY);
+const mine=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k)?o[k]:undefined, hkCan=()=>!!(window.__health&&window.__health.available), hkOn=()=>!!(window.__health&&window.__health.on), hkFrom=(o,k)=>hkOn()&&o[k]!=null&&mine(o,k)===undefined;
+const hkOffer=t=>hkCan()&&!hkOn()?`<button type="button" class="hkoffer" data-hk>${t}</button>`:"";
 const sessNames=()=>Object.keys(SPLITS[P().split].sessions);
 function lastLogged(){ const p=A.log.filter(r=>r.date<TODAY); return p.length?p[p.length-1]:null; }
 function nextSession(){ const t=A.log.find(r=>r.date===TODAY); if(t) return t.session; const n=sessNames(), l=lastLogged(); if(!l) return n[0]; return n[(n.indexOf(l.session)+1)%n.length]||n[0]; }
@@ -2165,9 +2175,10 @@ function openBalance(){
   $("#sheetBody").onclick=e=>{ if(e.target.closest("[data-close]")) sheet(false); };
 }
 function openSteps(){
+  if(hkFrom(td(),"steps")){ toast("خطواتك تجي من صحة أبل وتتحدّث لحالها"); return; }
   const t=td(); let v=t.steps??0;
   const draw=()=>{ $("#sheetBody").innerHTML=`<h3><span>كم خطوة مشيت اليوم؟</span><button type="button" data-close>إلغاء</button></h3>
-    <p class="hint" style="margin-top:-6px">تلقاها في تطبيق «الصحة» بالآيفون.${LATER.soon?"":" القراءة التلقائية جاية في تحديث قريب."}</p>
+    <p class="hint" style="margin-top:-6px">تلقاها في تطبيق «الصحة» بالآيفون.${LATER.soon?"":" القراءة التلقائية جاية في تحديث قريب."}</p>${hkOffer("اقرأها من صحة أبل")}
     <div class="slv"><button type="button" data-std="-500" aria-label="أقل">−</button><input id="stIn" class="num" inputmode="numeric" value="${v}" aria-label="الخطوات" style="width:140px;border:0;background:none;text-align:center;font-family:var(--round);font-size:40px;font-weight:700;color:inherit"><button type="button" data-std="500" aria-label="أكثر">+</button></div>
     <div class="chiprow" style="justify-content:center;margin:10px 0 14px">${[3000,5000,8000,10000,12000].map(h=>`<button type="button" class="chip" data-sth="${h}"><span class="num">${fmt(h)}</span></button>`).join("")}</div>
     <button type="button" class="tap primary block" id="stSave">احفظ</button>`; };
@@ -2183,7 +2194,7 @@ function openSleep(){
     <div class="slv"><button type="button" data-sd="-0.5" aria-label="أقل">−</button><b class="num">${fmt(v,1)}</b><span>ساعة</span><button type="button" data-sd="0.5" aria-label="أكثر">+</button></div>
     <div class="chiprow" style="justify-content:center;margin:10px 0 14px">${[5,6,7,8,9].map(h=>`<button type="button" class="chip ${v===h?"on":""}" data-sh="${h}"><span class="num">${h}</span> س</button>`).join("")}</div>
     <button type="button" class="tap primary block" id="sleepSave">احفظ</button>
-    <p class="hint" style="text-align:center">سجّله كل صباح بلمسة.${LATER.soon?"":" القراءة التلقائية جاية في تحديث قريب."}</p>`; };
+    <p class="hint" style="text-align:center">${hkFrom(td(),"sleep")?"هذا من صحة أبل. عدّله إذا مو مضبوط.":"سجّله كل صباح بلمسة."}${LATER.soon?"":" القراءة التلقائية جاية في تحديث قريب."}</p>${hkOffer("اقرأه من صحة أبل")}`; };
   draw(); sheet(true); $("#sheetBody").onchange=null;
   $("#sheetBody").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.close!==undefined) sheet(false);
     if(b.dataset.sd){ v=Math.max(0,Math.min(14,v+ +b.dataset.sd)); draw(); } if(b.dataset.sh){ v=+b.dataset.sh; draw(); }
@@ -2295,8 +2306,8 @@ function openCloseDay(){
 }
 /* progress page: the weekly balance and today's numbers moved here from the summary */
 function renderDayMetrics(){ const t=td(), p=P(), g=G();
-  $("#p-day").innerHTML=`<div class="label"><span>اليوم</span></div><div class="metrics m3"><button type="button" class="m mbtn" id="foodDay"><div class="mk">أكلت</div><div class="mv">${fmt(t.kcal||0)}<small> / ${fmt(g.kcal)}</small></div></button><button type="button" class="m mbtn" id="sleepBtn"><div class="mk">النوم ✎</div><div class="mv" style="color:var(--sleep)">${t.sleep!=null?fmt(t.sleep,1)+"<small> س</small>":"–"}</div></button><button type="button" class="m mbtn" id="fitBtn"><div class="mk">الخطوات ✎</div><div class="mv">${t.steps!=null?fmt(t.steps):"–"}</div></button></div>
-    <div class="metrics m3" style="margin-top:8px"><div class="m"><div class="mk">ماء</div><div class="mv" style="color:var(--r2)">${fmt(t.water||0,2)}<small> / ${fmt(g.water,2)} ل</small></div></div><div class="m"><div class="mk">كافيين</div><div class="mv">${fmt(t.caf||0)}<small> ملغ</small></div></div><div class="m"><div class="mk">الوزن</div><div class="mv">${t.weight!=null?fmt(t.weight,1):"–"}<small> كغ</small></div></div></div>`; }
+  $("#p-day").innerHTML=`<div class="label"><span>اليوم</span></div><div class="metrics m3"><button type="button" class="m mbtn" id="foodDay"><div class="mk">أكلت</div><div class="mv">${fmt(t.kcal||0)}<small> / ${fmt(g.kcal)}</small></div></button><button type="button" class="m mbtn" id="sleepBtn"><div class="mk">النوم ${hkFrom(t,"sleep")?"· صحة أبل":"✎"}</div><div class="mv" style="color:var(--sleep)">${t.sleep!=null?fmt(t.sleep,1)+"<small> س</small>":"–"}</div></button><button type="button" class="m mbtn" id="fitBtn"><div class="mk">الخطوات ${hkFrom(t,"steps")?"· صحة أبل":"✎"}</div><div class="mv">${t.steps!=null?fmt(t.steps):"–"}</div></button></div>
+    <div class="metrics m3" style="margin-top:8px"><div class="m"><div class="mk">ماء</div><div class="mv" style="color:var(--r2)">${fmt(t.water||0,2)}<small> / ${fmt(g.water,2)} ل</small></div></div><div class="m"><div class="mk">كافيين</div><div class="mv">${fmt(t.caf||0)}<small> ملغ</small></div></div><div class="m"><div class="mk">الوزن${hkFrom(t,"weight")?" · صحة أبل":""}</div><div class="mv">${t.weight!=null?fmt(t.weight,1):"–"}<small> كغ</small></div></div></div>`; }
 /* ================= render: workout ================= */
 /* after-session feedback per muscle → next week's sets (RP-style, 3 taps) */
 const FBV=[["light","خفيف"],["ok","مضبوط"],["hard","فوق طاقتي"]];
@@ -2935,8 +2946,8 @@ function sanadContext(){
   return `اليوم ${TODAY} (${DAYS[D(TODAY).getDay()]}). الهدف: ${GOALS[p.goal].t}. الوزن ${p.weight} كغ.
 التقسيمة: ${SPLITS[p.split].name}، أيام النادي: ${p.days.map(d=>DAYS[d]).join("، ")}. تمرين اليوم المقترح: ${nextSession()}.
 أهداف يومية: بروتين ${g.protein} غ، ماء ${g.water} لتر، خطوات ${g.steps}.
-اليوم: أكل ${t.kcal||0} سعرة، بروتين ${t.protein||0} غ، ماء ${t.water||0} لتر، كافيين ${t.caf||0} ملغ، خطوات ${t.steps??"ما سجل"}، نوم ${t.sleep??"ما سجل"} ساعة.
-آخر ٧ أيام: متوسط بروتين ${avg("protein")} غ، نوم ${avg("sleep")} س، خطوات ${avg("steps")}. أيام نادي ${gd}، مجموعات صعبة ${hard}. تركيز ${fh} ساعة.
+اليوم: أكل ${t.kcal||0} سعرة، بروتين ${t.protein||0} غ، ماء ${t.water||0} لتر، كافيين ${t.caf||0} ملغ${hkOn()?"":`، خطوات ${t.steps??"ما سجل"}، نوم ${t.sleep??"ما سجل"} ساعة`}.
+آخر ٧ أيام: متوسط بروتين ${avg("protein")} غ${hkOn()?"":`، نوم ${avg("sleep")} س، خطوات ${avg("steps")}`}. أيام نادي ${gd}، مجموعات صعبة ${hard}. تركيز ${fh} ساعة.
 توازن الأسبوع: ${B2}.
 مواعيد اليوم: ${evs}.
 مهام مفتوحة: ${open}.`;
@@ -3152,6 +3163,9 @@ const remindLine=()=>({on:"شغّالة: الصلاة والنادي والمه�
 const remindRow=line=>`<button type="button" class="conn" id="remindRow" style="width:100%;border:0;${line?"border-bottom:.5px solid var(--line);":""}background:none;text-align:start;color:inherit">${ico("bell","#FF8A7A")}<span class="tx" style="flex:1"><b>التنبيهات</b><span>${remindLine()}</span></span><span style="color:var(--faint)">‹</span></button>`;
 window.__remindShow=()=>{ const el=$("#remindRow .tx span"); if(el) el.textContent=remindLine(); };
 const remindPress=()=>{ if(window.__remindState==="ask") window.__remind.ask().then(window.__remindShow); else window.__settings(); };
+const healthRow=()=>hkCan()?`<button type="button" class="conn" id="healthRow" style="width:100%;border:0;background:none;text-align:start;color:inherit">${ico("drop","#FF8A7A")}<span class="tx" style="flex:1"><b>صحة أبل</b><span>${hkOn()?"مربوطة: خطواتك ونومك ووزنك":"اربطها، وخطواتك ونومك ووزنك تجي بدون كتابة"}</span></span><span style="color:var(--faint)">‹</span></button>`:"";
+const healthPress=()=>{ const h=window.__health; if(!h) return; if(!h.on){ h.link().then(()=>{ if($("#healthRow")) openProfile(); }); return; }
+  confirmInline("تفصل صحة أبل؟ أرقامها تختفي من دبّر، واللي كتبته بنفسك يبقى. وتقدر تربطها مرة ثانية متى ما تبي.",()=>{ h.unlink().then(()=>openProfile()); }); };
 function openIntegrations(){
   const soon=[["health","صحة أبل","الخطوات والنوم تلقائياً","#FF8A7A","drop"],["cal","التقويم","مواعيدك من جوالك","#FF8A7A","cal"],["st","Screen Time","قفل التطبيقات وقت التركيز","#8FB3FF","lock"],["notif","التنبيهات","الصلاة والماء والتمرين","#FF8A7A","bell"],["claude","Claude","Claude يستخدم دبّر عنك","#FF8A7A","spark"]];
   $("#sheetBody").innerHTML=`<h3><span>الربط</span><button type="button" data-back>رجوع</button></h3>
@@ -3236,7 +3250,7 @@ function openProfile(){
     <div class="cgh">جسمك وأهدافك</div>
     <div class="group">${(()=>{ const g=G(); return [["الوزن","weight",p.weight,"كغ",1],["الطول","height",p.height,"سم",1],["بروتين","protein",g.protein,"غ",5],["ماء","water",g.water,"لتر",.25],["خطوات","steps",g.steps,"",500]].map(([l,k,v,u,st])=>`<div class="gr"><span>${l}</span><div class="stepper"><button type="button" data-pg="${k}" data-d="-${st}" aria-label="أقل">−</button><input value="${k==="water"?fmt(v,2):v}" readonly aria-label="${l}"><span class="u">${u}</span><button type="button" data-pg="${k}" data-d="${st}" aria-label="أكثر">+</button></div></div>`).join(""); })()}</div>
     <div class="group">
-      ${LATER.soon?remindRow(false):`<button type="button" class="conn" id="openInt" style="width:100%;border:0;background:none;text-align:start;color:inherit">${ico("ring","var(--tint)")}<span class="tx" style="flex:1"><b>الربط</b><span>${window.__phoneRemind?"التنبيهات · ":""}${A.mailCode?"إيميل الجامعة مربوط":"إيميل الجامعة"} · والباقي قريباً</span></span><span style="color:var(--faint)">‹</span></button>`}</div>
+      ${LATER.soon?remindRow(hkCan())+healthRow():`<button type="button" class="conn" id="openInt" style="width:100%;border:0;background:none;text-align:start;color:inherit">${ico("ring","var(--tint)")}<span class="tx" style="flex:1"><b>الربط</b><span>${window.__phoneRemind?"التنبيهات · ":""}${A.mailCode?"إيميل الجامعة مربوط":"إيميل الجامعة"} · والباقي قريباً</span></span><span style="color:var(--faint)">‹</span></button>`}</div>
     <div class="cgh">بياناتك</div>
     <div class="group">
       <button type="button" class="conn" id="backup" style="width:100%;border:0;background:none;text-align:start;color:inherit">${ico("drop","var(--good)")}<span class="tx" style="flex:1"><b>نسخة احتياطية</b><span>${A.lastBackup?"آخر نسخة "+nice(A.lastBackup):"ما أخذت نسخة للحين"}</span></span><span style="color:var(--faint)">‹</span></button>
@@ -3255,7 +3269,7 @@ function openProfile(){
     if(b.id==="logout"){ confirmInline("نطلعك من حسابك ونمسح بياناتك من هالجوال. بياناتك تبقى محفوظة في حسابك وترجع لما تدخل.",()=>doLogout()); return; }
     if(b.id==="delAcc"){ confirmInline("نحذف حسابك وكل بياناتك من السيرفر ومن هالجوال نهائياً. ما نقدر نرجّعها بعدين.",()=>doDeleteAccount(),true); return; }
     if(b.id==="snaps"){ openSnapshots(); return; }
-    if(b.id==="openInt") openIntegrations(); if(b.id==="remindRow") remindPress(); if(b.id==="backup") doBackup(); if(b.id==="restore") $("#restoreFile").click(); if(b.id==="feedback") openFeedback(); if(b.id==="wipe") openWipe();
+    if(b.id==="openInt") openIntegrations(); if(b.id==="remindRow") remindPress(); if(b.id==="healthRow") healthPress(); if(b.id==="backup") doBackup(); if(b.id==="restore") $("#restoreFile").click(); if(b.id==="feedback") openFeedback(); if(b.id==="wipe") openWipe();
     if(b.id==="pfSalah"){ p.salah=p.salah===false; save(); render(); openProfile(); }
     if(b.id==="replay"){ sheet(false); startOnboarding(); } };
   $("#sheetBody").onchange=e=>{ if(e.target.id==="pfCity"){ p.city=e.target.value; save(); render(); toast(`أوقات الصلاة لمدينة ${CITIES[p.city][0]}`); } };
@@ -3545,6 +3559,7 @@ setInterval(()=>{ if(!document.hidden){ if(!TOKEN) claimLogin(); } },4000);
 if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 <script src="proto.js"></script>
+<script src="health.js"></script>
 <script src="polish.js"></script>
 </body>
 </html>

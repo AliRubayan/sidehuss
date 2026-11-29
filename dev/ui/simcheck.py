@@ -7,6 +7,9 @@
 #   python3 dev/ui/simcheck.py person <folder>   -> reads what the two walks of a person's own app left (new-done.txt,
 #                                                   back-done.txt): a new person starts empty, on their own data, and
 #                                                   finds it again when the app is opened the second time
+#   python3 dev/ui/simcheck.py linked <folder>   -> reads what the walk of the link to Health left (health-done.txt): linked
+#                                                   from the steps sheet, Health's numbers on the day's tiles, none of
+#                                                   them written down with the person's document, and gone when unlinked
 #   python3 dev/ui/simcheck.py store <folder> <width>x<height> -> reads what the walk for the App Store's screenshots
 #                                                   left (store-done.txt, s*.png): a person's own app, nothing of the
 #                                                   six left-out things on it, no passing message in a photo, each
@@ -186,6 +189,44 @@ def person(folder):
     if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n" + line + "\n")
     if bad: sys.exit(1)
 
+def linked(folder):
+    """صحة أبل in a person's own app (dev/ui/sim.cjs health), with the walk's stand-in for the Health app: a made-up
+    fortnight of steps and nights and a weight every third day (healthStandIn in WebAppView.swift)."""
+    p = os.path.join(folder, "health-done.txt")
+    try: d = json.loads(open(p, encoding="utf8").read()) if os.path.exists(p) else None
+    except Exception as e: d = {"errs": ["could not read health-done: %s" % e]}
+    short = lambda x: json.dumps(x, ensure_ascii=False)[:200]
+    bad = []
+    if not d: bad.append("the walk did not finish")
+    else:
+        h = d.get("health") or {}
+        b, l, u = h.get("before") or {}, h.get("linked") or {}, h.get("unlinked") or {}
+        for name in ("before", "offer", "linked", "sleepSheet", "row", "unlinked"): print("  " + name.ljust(11), json.dumps(h.get(name), ensure_ascii=False))
+        for step, msg in d.get("said", []): print("  said at %-18s %s" % (step, msg))
+        if not b.get("available") or b.get("on"): bad.append("before the link the page did not see a Health app that is not linked yet (%s)" % short(b))
+        if "صحة أبل" not in (h.get("offer") or ""): bad.append("the steps sheet did not offer the link (%r)" % h.get("offer"))
+        if not l.get("on") or (l.get("behind") or 0) < 10: bad.append("the link did not come on with the fortnight (%s)" % short(l))
+        else:
+            tiles = l.get("tiles") or {}
+            for k in ("steps", "sleep", "weight"):
+                t = tiles.get(k)
+                if not t or "صحة أبل" not in t[0] or not any(c.isdigit() for c in t[1]): bad.append("the %s tile does not show Health's number and say so (%s)" % (k, short(t)))
+            if any(l.get("own") or [True]): bad.append("a number from Health became the day's own (%s)" % l.get("own"))
+            if l.get("written"): bad.append("Health's numbers were written down with the person's document: " + ", ".join(l["written"]))
+            if (l.get("writtenDays") or 0) > 1 or (l.get("pageDays") or 0) < 10: bad.append("%s days are written down and %s are on the page: the days Health brought should be on the page only" % (l.get("writtenDays"), l.get("pageDays")))
+            if "صحة أبل" not in (h.get("sleepSheet") or ["", ""])[1]: bad.append("the sleep sheet does not say its number is Health's (%s)" % short(h.get("sleepSheet")))
+            if "مربوطة" not in (h.get("row") or ""): bad.append("the profile's row does not say the link is on (%r)" % h.get("row"))
+            if u.get("on") or u.get("behind") or (u.get("read") or [1])[0] is not None or u.get("pageDays") != u.get("writtenDays") or u.get("written"):
+                bad.append("after unlinking, something of Health's is still there (%s)" % short(u))
+        if d.get("errs"): bad.append("page errors: " + " | ".join(d["errs"][:5]))
+    if os.path.exists(os.path.join(folder, "health-done-error.txt")): bad.append("the walk script broke: " + open(os.path.join(folder, "health-done-error.txt"), encoding="utf8").read()[:300])
+    line = ("The link to Health: FAILED: " + "; ".join(bad)) if bad else (
+        "The link to Health passed (with a stand-in for the Health app): offered in the steps sheet, %s days came, the three tiles show Health's numbers and say so, "
+        "none of them is written down with the person's document (%s day written, %s on the page), and after unlinking they are gone." % (l.get("behind"), l.get("writtenDays"), l.get("pageDays")))
+    print(line)
+    if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n" + line + "\n")
+    if bad: sys.exit(1)
+
 def reminders_seen(rows):
     """The touch test of the phone's real reminders (KeyboardShots.test8Notify): what its diary says happened."""
     said = [str(r.get("why") or "") for r in rows]
@@ -241,6 +282,31 @@ def signin_seen(rows):
     line = ("Sign in on the simulator: FAILED: " + "; ".join(bad)) if bad else (
         "Sign in on the simulator passed: the press reached the phone, Apple could not sign anyone in here (%s%s), and the page stayed on the first step%s." % (
             got.get("code"), ", " + got["why"] if got.get("why") else "", " and said: " + words[-1] if words else ""))
+    print(line)
+    if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n" + line + "\n")
+
+def health_seen(rows):
+    """The touch test of the link to Health (KeyboardShots.test8Health). A simulator's Health app holds nothing, so the
+    most that can be seen is that the phone's own sheet of switches comes up when the offer is touched (it only does
+    for an app that carries Apple's permission to read Health and says why), and that the page then takes the link
+    as on, with nothing to show yet."""
+    said = [str(r.get("why") or "") for r in rows]
+    answer = next((w[len("the phone answered: "):] for w in said if w.startswith("the phone answered: ")), None)
+    try: got = json.loads(answer) if answer else None
+    except Exception: got = {"unreadable": answer[:120]}
+    then = next((w for w in said if w.startswith("then: ")), "")
+    words = [w[6:] for w in said if w.startswith("said: ")]
+    bad = []
+    if not any(w.startswith("a person's own app: true, set up: true, the page has the link: true") for w in said):
+        bad.append("the app was not opened as a person's own and set up, with the link in the page (%s)" % next((w for w in said if w.startswith("a person's own app")), "nothing said"))
+    elif "the phone has a Health app: true, linked: false" not in said: bad.append("the page did not hear from the phone that there is a Health app, not linked yet (%s)" % next((w for w in said if w.startswith("the phone has")), "nothing said"))
+    elif "the page asked the phone to link" not in said: bad.append("the touch on the offer did not reach the phone")
+    elif got is None: bad.append("the phone never answered the page: its sheet of switches did not come up, or was not answered")
+    elif not got.get("on"): bad.append("the phone could not link (%s)%s" % (answer[:160], ", and the page said: " + words[-1] if words else ""))
+    elif "linked true" not in then: bad.append("the page did not take the link as on (%s)" % (then or "nothing said after the answer"))
+    line = ("Health on the simulator: FAILED: " + "; ".join(bad)) if bad else (
+        "Health on the simulator passed: the offer was touched, the phone's own sheet was answered, and the page took the link as on (%s)%s." % (
+            then[6:], ", saying: " + words[-1] if words else ""))
     print(line)
     if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n" + line + "\n")
 
@@ -356,6 +422,7 @@ def keyboard(folder):
         if f == "kb-notify.txt": reminders_seen(rows)
         if f == "kb-signin.txt": signin_seen(rows)
         if f == "kb-plans.txt": plans_seen(rows)
+        if f == "kb-health.txt": health_seen(rows)
         if f == "kb-files.txt":
             try: restore = json.loads(open(os.path.join(folder, "kb-restore.txt"), encoding="utf8").read())
             except Exception: restore = []
@@ -364,7 +431,7 @@ def keyboard(folder):
     # a field the test could not find: how the phone described the screen's text fields
     for f in sorted(x for x in os.listdir(folder) if x.startswith("tree-") and x.endswith(".txt")) if os.path.isdir(folder) else []:
         if "files" in f: files_seen(os.path.join(folder, f)); continue
-        lines = [l.strip() for l in open(os.path.join(folder, f), encoding="utf8", errors="replace") if any(k in l for k in ("TextField", "SearchField", "kbtarget", "kbnext", "Picker", "Key,", "Activity", "Sheet") + (("Alert", "Button", "Notification", "StaticText") if "notify" in f or "signin" in f or "plans" in f else ()))]
+        lines = [l.strip() for l in open(os.path.join(folder, f), encoding="utf8", errors="replace") if any(k in l for k in ("TextField", "SearchField", "kbtarget", "kbnext", "Picker", "Key,", "Activity", "Sheet") + (("Alert", "Button", "Notification", "StaticText", "Switch", "Cell") if "notify" in f or "signin" in f or "plans" in f or "health" in f else ()))]
         print("%s: %d lines about fields, pickers, keys and sheets" % (f, len(lines)))
         for l in lines[:14]: print("    " + l[:220])
 
@@ -424,4 +491,4 @@ def files_seen(path):
     for l in out[:60]: print("    " + l[:200])
 
 if __name__ == "__main__":
-    device(sys.argv[2] if len(sys.argv) > 2 else None, sys.argv[3] if len(sys.argv) > 3 else "phone", sys.argv[4] if len(sys.argv) > 4 else None) if sys.argv[1] == "device" else store(sys.argv[2], sys.argv[3]) if sys.argv[1] == "store" else keyboard(sys.argv[2]) if sys.argv[1] == "keyboard" else person(sys.argv[2]) if sys.argv[1] == "person" else check(sys.argv[2])
+    device(sys.argv[2] if len(sys.argv) > 2 else None, sys.argv[3] if len(sys.argv) > 3 else "phone", sys.argv[4] if len(sys.argv) > 4 else None) if sys.argv[1] == "device" else store(sys.argv[2], sys.argv[3]) if sys.argv[1] == "store" else keyboard(sys.argv[2]) if sys.argv[1] == "keyboard" else person(sys.argv[2]) if sys.argv[1] == "person" else linked(sys.argv[2]) if sys.argv[1] == "linked" else check(sys.argv[2])

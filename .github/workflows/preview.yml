@@ -136,11 +136,11 @@ jobs:
       - name: A new person's app (their own data, kept between launches)
         if: env.TOKEN != '' && !cancelled()
         continue-on-error: true   # the test link shows the example data; this is the app people will download
-        timeout-minutes: 6
+        timeout-minutes: 8   # four walks, about two minutes together when all is well (each gives up after two and a half)
         run: |
           # the same build, opened as a person's own app (-dabbirReal YES) on a phone that has never had it:
           # from the first screen to an empty first day, then closed and opened again, and once more with the
-          # web view's storage emptied (dev/ui/sim.cjs new, back, lost)
+          # web view's storage emptied, and a fourth time to link the Health app (dev/ui/sim.cjs new, back, lost, health)
           xcrun simctl terminate "$UDID" com.dabbir.app > /dev/null 2>&1 || true
           xcrun simctl uninstall "$UDID" com.dabbir.app || true
           xcrun simctl install "$UDID" ios/build/Build/Products/Debug-iphonesimulator/Dabbir.app
@@ -173,7 +173,15 @@ jobs:
           rm -rf "$DATA/Library/WebKit"
           echo "left of it: $(find "$DATA/Library" -iname '*localstorage*' 2>/dev/null | wc -l | tr -d ' ') files"
           walk lost
-          python3 dev/ui/simcheck.py person "$OUT"
+          # the same person links صحة أبل (the Health app). A walk cannot press the switches on the phone's own sheet, and a
+          # simulator's Health app is empty, so the phone's side is a stand-in here: a made-up fortnight (healthStandIn
+          # in WebAppView.swift). The phone's real sheet is touched in the step above (test8Health).
+          sleep 2
+          walk health
+          # both are judged and both lines are printed; the step fails if either does
+          LINKED=0; python3 dev/ui/simcheck.py linked "$OUT" || LINKED=$?
+          PERSON=0; python3 dev/ui/simcheck.py person "$OUT" || PERSON=$?
+          [ "$LINKED" = 0 ] && [ "$PERSON" = 0 ]
       - name: Keep the simulator screenshots
         if: env.TOKEN != '' && !cancelled()
         uses: actions/upload-artifact@v4

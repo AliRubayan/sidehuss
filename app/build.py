@@ -527,13 +527,51 @@ rep('sum=c=>-out.filter(t=>t.cat===c).reduce((a,t)=>a+t.amount,0), subs=out.filt
 rep('</button>`:""}`;\n  const C=nowCands()',
     '</button>`:""}<a class="plink" href="#progress"><span><b>تقدمك</b><small>الخطوات · النوم · الوزن · القوة</small></span><span class="go">‹</span></a>`;\n  const C=nowCands()')
 
+# 28. صحة أبل (the Health app): steps, sleep and weight, read by the phone, shown and never written down
+# On the screens it is «صحة أبل», the name the approved prototype gives it. The phone itself calls the app «صحة أبل» in
+# Arabic, and so does the Ministry of Health's own app, which is the one a person here thinks of first.
+# A person's own iPhone app only (window.__phoneHealth, shim.js): app/health.js does the linking and puts each day's
+# numbers behind that day's record. Here are the page's own lines that have to know about it.
+# mine(): a number the person typed (the day's own). hkFrom(): the number on show came from Health.
+# hkOffer(): the line in a sheet that offers the link, where there is a Health app and it is not linked yet.
+rep('const day=d=>(A.days[d] ||= {foods:[]}), td=()=>day(TODAY);',
+    'const day=d=>(A.days[d] ||= {foods:[]}), td=()=>day(TODAY);\n'
+    'const mine=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k)?o[k]:undefined, hkCan=()=>!!(window.__health&&window.__health.available), hkOn=()=>!!(window.__health&&window.__health.on), hkFrom=(o,k)=>hkOn()&&o[k]!=null&&mine(o,k)===undefined;\n'
+    'const hkOffer=t=>hkCan()&&!hkOn()?`<button type="button" class="hkoffer" data-hk>${t}</button>`:"";')
+# steps: the phone counts them all day, so a count from Health is not typed over; the sheet offers the link instead of typing
+rep('function openSteps(){\n  const t=td(); let v=t.steps??0;',
+    'function openSteps(){\n  if(hkFrom(td(),"steps")){ toast("خطواتك تجي من صحة أبل وتتحدّث لحالها"); return; }\n  const t=td(); let v=t.steps??0;')
+rep('تلقاها في تطبيق «الصحة» بالآيفون.${LATER.soon?"":" القراءة التلقائية جاية في تحديث قريب."}</p>',
+    'تلقاها في تطبيق «الصحة» بالآيفون.${LATER.soon?"":" القراءة التلقائية جاية في تحديث قريب."}</p>${hkOffer("اقرأها من صحة أبل")}')
+# sleep: Health's number opens in the sheet, and the person can still put their own over it
+rep('<p class="hint" style="text-align:center">سجّله كل صباح بلمسة.${LATER.soon?"":" القراءة التلقائية جاية في تحديث قريب."}</p>',
+    '<p class="hint" style="text-align:center">${hkFrom(td(),"sleep")?"هذا من صحة أبل. عدّله إذا مو مضبوط.":"سجّله كل صباح بلمسة."}${LATER.soon?"":" القراءة التلقائية جاية في تحديث قريب."}</p>${hkOffer("اقرأه من صحة أبل")}')
+# the tiles on "تقدمك" say where a number came from
+rep('<div class="mk">النوم ✎</div>', '<div class="mk">النوم ${hkFrom(t,"sleep")?"· صحة أبل":"✎"}</div>')
+rep('<div class="mk">الخطوات ✎</div>', '<div class="mk">الخطوات ${hkFrom(t,"steps")?"· صحة أبل":"✎"}</div>')
+rep('<div class="mk">الوزن</div><div class="mv">${t.weight!=null?fmt(t.weight,1):"–"}', '<div class="mk">الوزن${hkFrom(t,"weight")?" · صحة أبل":""}</div><div class="mv">${t.weight!=null?fmt(t.weight,1):"–"}')
+# The helper's context is the one place steps and sleep went to the AI. While صحة أبل is linked they are left out of
+# it altogether (a number read from Health is not shared with anyone), and so is the week's average of them.
+rep('، كافيين ${t.caf||0} ملغ، خطوات ${t.steps??"ما سجل"}، نوم ${t.sleep??"ما سجل"} ساعة.',
+    '، كافيين ${t.caf||0} ملغ${hkOn()?"":`، خطوات ${t.steps??"ما سجل"}، نوم ${t.sleep??"ما سجل"} ساعة`}.')
+rep('آخر ٧ أيام: متوسط بروتين ${avg("protein")} غ، نوم ${avg("sleep")} س، خطوات ${avg("steps")}. أيام نادي',
+    'آخر ٧ أيام: متوسط بروتين ${avg("protein")} غ${hkOn()?"":`، نوم ${avg("sleep")} س، خطوات ${avg("steps")}`}. أيام نادي')
+# the profile: a row under the reminders that links صحة أبل and unlinks it
+rep('const remindPress=()=>{ if(window.__remindState==="ask") window.__remind.ask().then(window.__remindShow); else window.__settings(); };',
+    'const remindPress=()=>{ if(window.__remindState==="ask") window.__remind.ask().then(window.__remindShow); else window.__settings(); };\n'
+    'const healthRow=()=>hkCan()?`<button type="button" class="conn" id="healthRow" style="width:100%;border:0;background:none;text-align:start;color:inherit">${ico("drop","#FF8A7A")}<span class="tx" style="flex:1"><b>صحة أبل</b><span>${hkOn()?"مربوطة: خطواتك ونومك ووزنك":"اربطها، وخطواتك ونومك ووزنك تجي بدون كتابة"}</span></span><span style="color:var(--faint)">‹</span></button>`:"";\n'
+    'const healthPress=()=>{ const h=window.__health; if(!h) return; if(!h.on){ h.link().then(()=>{ if($("#healthRow")) openProfile(); }); return; }\n'
+    '  confirmInline("تفصل صحة أبل؟ أرقامها تختفي من دبّر، واللي كتبته بنفسك يبقى. وتقدر تربطها مرة ثانية متى ما تبي.",()=>{ h.unlink().then(()=>openProfile()); }); };')
+rep('${LATER.soon?remindRow(false):`<button type="button" class="conn" id="openInt"', '${LATER.soon?remindRow(hkCan())+healthRow():`<button type="button" class="conn" id="openInt"')
+rep('if(b.id==="openInt") openIntegrations(); if(b.id==="remindRow") remindPress();', 'if(b.id==="openInt") openIntegrations(); if(b.id==="remindRow") remindPress(); if(b.id==="healthRow") healthPress();')
+
 # 8. دبّر's own layer, after the app's script
 i = s.rindex('</body>')
-s = s[:i] + '<script src="proto.js"></script>\n<script src="polish.js"></script>\n' + s[i:]
+s = s[:i] + '<script src="proto.js"></script>\n<script src="health.js"></script>\n<script src="polish.js"></script>\n' + s[i:]
 os.makedirs(OUT, exist_ok=True)
 open(os.path.join(OUT, 'index.html'), 'w', encoding="utf8").write(s)
 # keep.js is for the iPhone app alone: the phone runs it before the page (Kept.swift), no page asks for it
-for f in ['shim.js', 'proto.js', 'motion.js', 'reminders.js', 'polish.js'] + ([] if CHART_CDN else ['keep.js']):
+for f in ['shim.js', 'proto.js', 'health.js', 'motion.js', 'reminders.js', 'polish.js'] + ([] if CHART_CDN else ['keep.js']):
     shutil.copyfile(os.path.join(D, f), os.path.join(OUT, f))
 missing = [f for f in ['api.js', 'lib/chart.umd.min.js', 'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'fonts/readex-pro-arabic-400-normal.woff2', 'icons/icon-192.png'] if not os.path.exists(os.path.join(OUT, f)) and not (CHART_CDN and 'chart' in f)]
 if missing: raise SystemExit("missing in " + OUT + ": " + ", ".join(missing))

@@ -302,6 +302,10 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
     fileprivate static let scriptedReminders = UserDefaults.standard.string(forKey: "dabbirEval") != nil && UserDefaults.standard.string(forKey: "dabbirNotify") != "real"
     fileprivate var givenReminders: [[String: Any]] = []
     fileprivate var askedReminders = 0
+    /// The same for the Health app: a scripted walk cannot press the switches on the phone's own sheet, and a
+    /// simulator's Health app is empty. In a walk the link is taken as allowed and answers with a made-up fortnight
+    /// (`healthStandIn`). A touch test that wants the phone's real sheet launches with `-dabbirHealth real`.
+    fileprivate static let scriptedHealth = UserDefaults.standard.string(forKey: "dabbirEval") != nil && UserDefaults.standard.string(forKey: "dabbirHealth") != "real"
     #endif
 
     override init() {
@@ -353,6 +357,22 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
                 case "remindAsk": replyHandler(await PageReminders.shared.ask(), nil)
                 case "remind": replyHandler(await PageReminders.shared.set(list), nil)
                 default: replyHandler(await PageReminders.shared.state(), nil)
+                }
+            }
+        case "healthState", "healthAsk", "healthRead", "healthOff":
+            // the Health app: the phone reads steps, sleep and weight for the page to show, and nobody keeps them (HealthLink).
+            // A person's own app only: the example data has its own numbers.
+            guard AppMode.real else { replyHandler(["available": false, "on": false] as [String: Any], nil); return }
+            #if DEBUG
+            if Self.scriptedHealth { replyHandler(healthStandIn(op), nil); return }
+            #endif
+            let days = (m["days"] as? Int) ?? 120
+            Task {
+                switch op {
+                case "healthAsk": replyHandler(await HealthLink.shared.ask(), nil)
+                case "healthRead": replyHandler(await HealthLink.shared.read(days: days), nil)
+                case "healthOff": replyHandler(await HealthLink.shared.off(), nil)
+                default: replyHandler(await HealthLink.shared.state(), nil)
                 }
             }
         case "signIn":
@@ -572,6 +592,29 @@ extension WebBridge {
         default:
             return state
         }
+    }
+
+    /// The stand-in for the Health app in a scripted walk: off until the page asks, then a made-up fortnight that
+    /// ends today. Steps every day, a night's sleep every day, a weight every third day.
+    fileprivate func healthStandIn(_ op: String) -> [String: Any] {
+        let key = "dabbirHealthStandIn"
+        if op == "healthAsk" { UserDefaults.standard.set(true, forKey: key) }
+        if op == "healthOff" { UserDefaults.standard.set(false, forKey: key) }
+        let on = UserDefaults.standard.bool(forKey: key)
+        guard op == "healthRead" else { return ["available": true, "on": on] }
+        guard on else { return ["on": false, "days": [String: Any]()] }
+        let cal: Calendar = { var c = Calendar(identifier: .gregorian); c.timeZone = .current; return c }()
+        let today = cal.startOfDay(for: Date())
+        let steps = [6214, 9130, 7422, 10388, 5210, 8040, 11020, 4630, 8815, 7240, 9566, 6102, 12044, 7890]
+        let sleep = [7.2, 6.5, 7.8, 6.9, 8.1, 7.4, 6.2, 7.0, 7.6, 6.8, 8.0, 7.3, 6.6, 7.9]
+        var days: [String: [String: Any]] = [:]
+        for back in 0..<steps.count {
+            guard let day = cal.date(byAdding: .day, value: -back, to: today) else { continue }
+            var one: [String: Any] = ["steps": steps[back], "sleep": sleep[back]]
+            if back % 3 == 0 { one["weight"] = ((81.4 + Double(back) * 0.1) * 10).rounded() / 10 }
+            days[HealthReads.key(day, cal)] = one
+        }
+        return ["on": true, "days": days]
     }
 
     fileprivate func testOp(_ op: String, _ m: [String: Any], _ reply: @escaping (Any?, String?) -> Void) -> Bool {

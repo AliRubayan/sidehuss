@@ -26,8 +26,8 @@ done
 # the page inside it is the one that reaches nothing outside the app (app/build.py, section 24)
 grep -q 'http-equiv="Content-Security-Policy"' "$APP/Web/index.html" || { echo "the page in the iPhone archive has lost its own rule"; exit 1; }
 # the hooks the simulator checks use are not compiled in
-if strings -a "$APP/Dabbir" | grep -E "dabbirRemindStandIn|name: 'error'|barLeftOut|BarLeftOut|dabbirNow"; then echo "test hooks are in the iPhone archive"; exit 1; fi
-# what the signature carries: Sign in with Apple has to be written in it
+if strings -a "$APP/Dabbir" | grep -E "dabbirRemindStandIn|dabbirHealthStandIn|name: 'error'|barLeftOut|BarLeftOut|dabbirNow"; then echo "test hooks are in the iPhone archive"; exit 1; fi
+# what the signature carries: Sign in with Apple and the link to Health have to be written in it
 ENT=$(codesign -d --entitlements - --xml "$APP" 2>/dev/null)
 [ -n "$ENT" ] || ENT=$(codesign -d --entitlements :- "$APP" 2>/dev/null)
 HAS=$(printf '%s' "$ENT" | grep -o '<key>[^<]*</key>' | sed 's/<[^>]*>//g' | sort | tr '\n' ' ')
@@ -35,4 +35,12 @@ case " $HAS" in
   *" com.apple.developer.applesignin "*) ;;
   *) echo "the iPhone archive's signature does not carry Sign in with Apple (it carries: ${HAS:-nothing}), so the app Apple gets would not have it"; codesign -dvv "$APP" 2>&1 | head -12; exit 1 ;;
 esac
+case " $HAS" in
+  *" com.apple.developer.healthkit "*) ;;
+  *) echo "the iPhone archive's signature does not carry the link to Health (it carries: ${HAS:-nothing}), so the app Apple gets could not read from it"; exit 1 ;;
+esac
+# the app asks to read from Health, so it must say why in the phone's own sheet: Apple refuses an upload that asks and does not say.
+# It only reads, so it must not carry the line for writing (a line for a thing the app never does is a question at review).
+[ -n "$(P NSHealthShareUsageDescription 2>/dev/null)" ] || { echo "the iPhone archive asks for Health and does not say why (NSHealthShareUsageDescription)"; exit 1; }
+if P NSHealthUpdateUsageDescription >/dev/null 2>&1; then echo "the iPhone archive says why it writes to Health, and the app never writes there"; exit 1; fi
 echo "iPhone archive: arm64, iOS $(P MinimumOSVersion) and later, version $(P CFBundleShortVersionString) ($(P CFBundleVersion)), made with Xcode $(P DTXcode) and the iOS $(P DTPlatformVersion) kit. $(du -sh "$APP" | cut -f1) before Apple's signature. Its own signature carries: $HAS"

@@ -36,7 +36,11 @@ const KEPT_KEYS = JSON.parse((fs.readFileSync(path.join(__dirname, '../../ios/Da
 //      'canceled' }); restoreFinds: the plan a restore finds, or restoreFinds(n) to say so each time. t.store = { tier, since, proof, bought, restored, renew(), end(),
 //      set(tier), quietly(tier) }: renew(), end() and set() are Apple changing the plan while the app is open, and the page is
 //      told as the phone tells it; quietly() changes it without a word, as when the phone has not heard yet.
-// Returns { page, errs, calls, kept, remind, account, store, run, goto, again, close }. again({ lost }) closes the app and opens it again: a new page
+//      health: { available, on, days, answer } -> the stand-in for the Health app (HealthLink.swift), in a person's own app only:
+//      available (true by default: the device has a Health app), on (the person linked it on an earlier launch), days ({ '2026-11-29':
+//      { steps, sleep, weight } }: what Health holds; change t.health.days to make it hold something else), answer: 'fail' -> the
+//      phone could not ask. t.health = { available, on, days, asked, reads }.
+// Returns { page, errs, calls, kept, remind, account, store, health, run, goto, again, close }. again({ lost }) closes the app and opens it again: a new page
 // that is given what the phone has kept by then. lost: the page's storage was emptied in between. Read the page from the
 // returned object afterwards (t.page), not from a copy taken before.
 // Chromium has no notch, so the safe areas are written into the page as it is served: env(safe-area-inset-top) -> 59px.
@@ -54,6 +58,8 @@ async function open(opt = {}) {
   const kept = Object.assign(Object.fromEntries(KEPT_KEYS.map(k => [k, null])), opt.kept);
   const remind = { state: opt.remind || 'ask', asked: 0, sets: 0, list: [] };
   let askedNow = 0;
+  // the Health app (HealthLink.swift): the phone remembers whether the link is on, reads when asked, and keeps nothing
+  const health = Object.assign({ available: true, on: false, days: {}, asked: 0, reads: 0 }, opt.health);
   // the account (PhoneAccount.swift): the phone signs in and holds the session; the page never sees it
   const SERVER = 'http://localhost:8788';
   const account = { signedIn: false, asked: 0, session: null, sub: 'apple-ui-' + crypto.randomBytes(6).toString('hex'),
@@ -118,6 +124,13 @@ async function open(opt = {}) {
       if (m.plan !== 'plus' && m.plan !== 'pro') return { ok: false, code: 'failed' };
       return { ok: true, ...(await hold(m.plan, true)) }; // the page hears of the new plan, then the purchase is answered
     }
+    if (/^health(State|Ask|Read|Off)$/.test(m.op)) {
+      if (!opt.real || !health.available) return m.op === 'healthRead' ? { on: false, days: {} } : { available: false, on: false }; // the example data has its own numbers
+      if (m.op === 'healthAsk') { health.asked++; health.on = health.answer !== 'fail'; }
+      if (m.op === 'healthOff') health.on = false;
+      if (m.op === 'healthRead') { health.reads++; return health.on ? { on: true, days: JSON.parse(JSON.stringify(health.days)) } : { on: false, days: {} }; }
+      return { available: true, on: health.on };
+    }
     // reminders (PageReminders.swift): the phone asks once, and holds the list only while it is allowed to ring
     if (m.op === 'remindState') return remind.state;
     if (m.op === 'remindAsk') { if (remind.state === 'ask') { remind.asked++; askedNow++; remind.state = opt.remindAnswer || 'on'; } return remind.state; }
@@ -142,7 +155,7 @@ async function open(opt = {}) {
   const run = async js => { try { await page.evaluate('(async()=>{' + js + '})()'); } catch (e) { errs.push(e.message.split('\n')[0]); } };
   // the journey up to a named step of steps.cjs (inclusive), without screenshots
   const goto = async name => { for (const [n, js] of require('./steps.cjs')) { await run(js); await page.waitForTimeout(250); if (n === name) return; } };
-  const t = { page, errs, calls, kept, remind, account, store, run, goto, close: async () => { await b.close(); srv.close(); },
+  const t = { page, errs, calls, kept, remind, account, store, health, run, goto, close: async () => { await b.close(); srv.close(); },
     again: async (o = {}) => { await page.close(); if (o.lost) { await ctx.close(); ctx = await b.newContext(look); } t.page = await start(); return t.page; } };
   return t;
 }

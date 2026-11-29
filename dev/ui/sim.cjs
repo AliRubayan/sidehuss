@@ -11,7 +11,9 @@
 //   node dev/ui/sim.cjs new    a new person, from the first screen to their first empty day, tab by tab
 //   node dev/ui/sim.cjs back   the same person opening the app again: what they entered must still be there
 //   node dev/ui/sim.cjs lost   and once more after the web view's storage was emptied: the phone's own copy (Kept.swift) brings it back
-// They leave new-done.txt, back-done.txt and lost-done.txt.
+//   node dev/ui/sim.cjs health  صحة أبل, linked from the steps sheet with the walk's stand-in for the Health app (a made-up fortnight:
+//                               healthStandIn in WebAppView.swift), shown on the day's tiles and in the weight chart, then unlinked
+// They leave new-done.txt, back-done.txt, lost-done.txt and health-done.txt.
 //
 // And one for the App Store's screenshots (store.yml): `-dabbirReal YES -dabbirNow 2026-12-02T09:41:00+03:00`
 //   node dev/ui/sim.cjs store   a person's own app, set up from the first screen, given four weeks of sample data,
@@ -81,6 +83,14 @@ const steps = mode === 'demo' ? all.map(([n]) => [n, say(n), true])
       loadStatement(new File(['date,description,amount\\n' + STATEMENT.map(([n, what, amount]) => addDays(TODAY, -n) + ',' + what + ',' + amount).join('\\n') + '\\n'], 'statement.csv', { type: 'text/csv' }));
       await W(2600); const acc = finAccounts()[0]; if (acc) { acc.open = 1850; save(); renderMoney(); } await W(700); await quiet(); window.scrollTo({ top: 0, behavior: 'instant' }); await W(500);
       store.money = ((Q('#mBody') || {}).innerText || '').replace(/\\s+/g, ' ').slice(0, 300);`, true]]
+  : mode === 'health' ? [
+    ['h1-health-offer', `await until(() => window.__health && window.__health.available, 6000); store.before = healthFacts(); location.hash = '#progress'; await W(900); C('#fitBtn'); await W(900); store.offer = (Q('#sheetBody [data-hk]') || {}).textContent || null;`, true],
+    ['h2-health-linked', `C('#sheetBody [data-hk]'); await until(() => window.__health && window.__health.on && !Q('.sheet.on'), 8000); await W(1200); window.scrollTo({ top: 0, behavior: 'instant' }); await W(400); store.linked = healthFacts();`, true],
+    ['h3-health-sleep', `C('#sleepBtn'); await W(900); store.sleepSheet = [(Q('#sheetBody .slv b') || {}).textContent || '', (Q('#sheetBody .hint') || {}).textContent || ''];`, true],
+    ['h4-health-body', `sheet(false); await W(450); C('[data-tr="body"]'); await W(1200); const c = Q('#pBody'); if (c) c.scrollIntoView({ block: 'start' }); await W(500);`, true],
+    ['h5-health-profile', `window.scrollTo({ top: 0, behavior: 'instant' }); openProfile(); await W(800); const r = Q('#healthRow'); if (r) r.scrollIntoView({ block: 'center' }); await W(500); store.row = r ? r.querySelector('.tx').textContent : null;`, true],
+    ['h6-health-unlink-ask', `C('#healthRow'); await W(800);`, true],
+    ['h7-health-unlinked', `C('#cfOk'); await until(() => window.__health && !window.__health.on, 6000); await W(900); sheet(false); await W(450); C('[data-tr="lifts"]'); window.scrollTo({ top: 0, behavior: 'instant' }); await W(600); store.unlinked = healthFacts();`, true]]
   : mode === 'lost' ? [['n91-storage-emptied', `await W(1200);`, true]]
   : [['n90-opened-again', `await W(1200);`, true]];
 // for the store's screenshots: the note of the listing's first line, and one month of a made-up statement as
@@ -99,6 +109,15 @@ window.setTimeout = (f, ms, ...a) => realTimeout(() => { if (typeof f !== 'funct
 const release = () => { hold = false; for (const f of held.splice(0)) { try { f(); } catch (e) { errs.push('held timer: ' + (e && e.message)); } } };
 const W = ms => new Promise(r => realTimeout(r, ms)), Q = s => document.querySelector(s), C = s => { const e = Q(s); if (e) e.click(); return !!e; };
 const until = async (f, ms) => { for (let t = 0; t < ms && !f(); t += 200) await W(200); return !!f(); };
+// صحة أبل: what the day's tiles show, what the page reads for today, whether a number is the person's own, and which
+// of the three the document as it is written down holds in any of its days (none of Health's may be there)
+const healthFacts = () => { try { const H = window.__health || {}, t = (A && A.days && A.days[TODAY]) || {}, F = ['steps', 'sleep', 'weight'];
+  const tile = sel => { const b = Q(sel); return b ? [b.querySelector('.mk').textContent.trim(), b.querySelector('.mv').textContent.trim()] : null; };
+  const w = [...document.querySelectorAll('#p-day .m')].find(m => /الوزن/.test(m.textContent));
+  const saved = (JSON.parse(localStorage.getItem(KEY) || '{}').days) || {};
+  return { available: !!H.available, on: !!H.on, behind: Object.keys(H.behind || {}).length, tiles: { steps: tile('#fitBtn'), sleep: tile('#sleepBtn'), weight: w ? [w.querySelector('.mk').textContent.trim(), w.querySelector('.mv').textContent.trim()] : null },
+    read: F.map(f => t[f] == null ? null : t[f]), own: F.map(f => Object.prototype.hasOwnProperty.call(t, f)), written: F.filter(f => Object.values(saved).some(d => d && f in d)),
+    writtenDays: Object.keys(saved).length, pageDays: Object.keys((A && A.days) || {}).length }; } catch (e) { return { error: String(e && e.message || e) }; } };
 // a passing message is put away before a photo that is meant for the App Store
 const quiet = async () => { const t = Q('#toast'); if (t && t.classList.contains('show')) { t.classList.remove('show'); await W(450); } };
 const NOTE = ${JSON.stringify(NOTE)}, STATEMENT = ${JSON.stringify(STATEMENT)}, store = {};
@@ -192,6 +211,6 @@ if (MODE === 'demo') {
   pdf.onPage = !!Q('script[src*="pdf.worker"]'); pdf.refused = refused.splice(0);
   try { pdf.origin = new URL(location.href).origin; } catch (e) { pdf.origin = 'unknown'; }
 }
-await native({ op: 'write', name: MODE === 'demo' ? 'done' : MODE + '-done', text: JSON.stringify({ steps: steps.filter(s => s[2]).length, errs, seen, calls, said, safe: safeNow(), person: MODE === 'demo' ? null : person(), reminders, offer, outside, pdf, store: MODE === 'store' ? store : undefined }) });
+await native({ op: 'write', name: MODE === 'demo' ? 'done' : MODE + '-done', text: JSON.stringify({ steps: steps.filter(s => s[2]).length, errs, seen, calls, said, safe: safeNow(), person: MODE === 'demo' ? null : person(), reminders, offer, outside, pdf, store: MODE === 'store' ? store : undefined, health: MODE === 'health' ? store : undefined }) });
 `;
 process.stdout.write(body);

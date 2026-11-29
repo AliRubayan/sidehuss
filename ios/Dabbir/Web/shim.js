@@ -69,6 +69,10 @@ if (window.__APP) document.documentElement.classList.add("in-app");
   /* reminders: the page plans them and the phone rings (proto.js, section 8). ask: the phone's own question, once.
      set: what the phone holds is replaced by this list, { state, count } comes back. state: "on", "off" or "ask". */
   if (window.__APP) window.__phoneRemind = { ask: () => native("remindAsk"), set: list => native("remind", { list }), state: () => native("remindState") };
+  /* The Health app («صحة أبل» on the screens), in a person's own app: the phone reads steps, sleep and weight, and the page shows them
+     without keeping them (health.js). state and ask answer { available, on }; read answers { on, days: { "2026-11-29":
+     { steps, sleep, weight } } } for that many days back; off switches the link off. */
+  if (window.__APP && window.__REAL) window.__phoneHealth = { state: () => native("healthState"), ask: () => native("healthAsk"), read: days => native("healthRead", { days }), off: () => native("healthOff") };
   /* the account: Sign in with Apple is asked by the phone, and the session stays with the phone (proto.js, section 9).
      Only where the phone says so (window.__SIGNIN, a build for people): the test link keeps the screens' stand-in, as
      a simulator has no Apple account. signIn answers { ok: true, name } or { ok: false, code }; state { signedIn }. */

@@ -20,6 +20,8 @@ targets:
       path: Dabbir.entitlements
       properties:
         com.apple.developer.applesignin: [Default]
+        # the Health app: steps, sleep and weight are read, nothing is written (Dabbir/Health/HealthLink.swift)
+        com.apple.developer.healthkit: true
     info:
       path: Info.plist
       properties:
@@ -35,6 +37,9 @@ targets:
         NSMicrophoneUsageDescription: دبّر يسمعك لما تضغط الزر عشان يسجّل كلامك. الصوت ما يطلع من جوالك.
         NSSpeechRecognitionUsageDescription: نحوّل كلامك لنص على جوالك نفسه، بدون ما نرسل الصوت لأي مكان.
         NSCameraUsageDescription: عشان تصوّر جدولك أو وجبتك وتضيفها في دبّر.
+        # what the phone's own sheet says when a person links the Health app (the sheet names the app itself, in the phone's
+        # language). The app only reads, so there is no line for writing.
+        NSHealthShareUsageDescription: دبّر يقرأ خطواتك ونومك ووزنك ويعرضها لك بدل ما تكتبها بنفسك. الأرقام ما تطلع من جوالك وما تنحفظ في دبّر.
         ITSAppUsesNonExemptEncryption: false
         DabbirAPIBase: https://routine-87v.pages.dev/api
         DabbirDemo: $(DABBIR_DEMO)
