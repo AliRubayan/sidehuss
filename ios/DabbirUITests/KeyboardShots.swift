@@ -102,6 +102,30 @@ final class KeyboardShots: XCTestCase {
         new.tap(); keyboardUp(); photo("k64-swap-new-keyboard")
     }
 
+    /// What the page asks the phone itself to do: its share sheet (the backup file) and its clipboard (a copy
+    /// button). Both need a real touch, so the scripted walk cannot press them.
+    func test7Phone() {
+        let backup = open("share", Self.toToday + """
+            note('can share a file: ' + !!(navigator.canShare && navigator.canShare({ files: [new File(['{}'], 'a.json', { type: 'application/json' })] })) + ', clipboard: ' + !!navigator.clipboard);
+            const sh = navigator.share && navigator.share.bind(navigator);
+            if (sh) navigator.share = d => { note('share asked: ' + (d.files && d.files[0] ? d.files[0].name : 'text')); return sh(d).then(r => { note('share ended: done'); return r; }, e => { note('share ended: ' + (e && e.name)); throw e; }); };
+            openProfile(); await W(1000); Q('#backup').scrollIntoView({ block: 'center' }); await W(500); mark('#backup');
+            setInterval(() => { const b = Q('#backup .tx span'), w = b ? b.textContent : ''; if (w !== window.__rowWas) { window.__rowWas = w; note('row: ' + w); } }, 300);
+            """)
+        guard found(backup, "share") else { return }
+        photo("k71-backup-before")
+        backup.tap(); pause(3.5); photo("k72-backup-share-sheet")
+        if !app.otherElements["ActivityListView"].exists { tree("share-sheet") }
+        // closed without saving anything: the row must not say a copy was taken
+        let close = app.buttons.matching(NSPredicate(format: "label IN %@ OR identifier IN %@", ["Close", "إغلاق"], ["Close", "close"])).firstMatch
+        if close.exists { close.tap() } else { away() }
+        pause(2.5); photo("k73-backup-closed")
+
+        let copy = open("copy", Self.toToday + "openClaude(); await W(1000); Q('#sheetBody [data-copy]').scrollIntoView({ block: 'center' }); await W(500); mark('#sheetBody [data-copy]');")
+        guard found(copy, "copy") else { return }
+        copy.tap(); pause(1.2); photo("k75-copy-said") // "نسخنا الرابط" when the phone's clipboard took it
+    }
+
     /// The first thing anyone types: their name, on a phone that has never opened the app. Runs last (it clears the data).
     func test9Name() {
         app = XCUIApplication()
@@ -149,6 +173,10 @@ final class KeyboardShots: XCTestCase {
     document.addEventListener('change', () => note('change'), true);
     new MutationObserver(() => { const k = document.documentElement.classList.contains('keys'); if (k !== window.__keysWas) { window.__keysWas = k; note(k ? 'keyboard up' : 'keyboard down'); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     let quiet = 0; document.addEventListener('input', () => { clearTimeout(quiet); quiet = setTimeout(() => note('typed'), 500); }, true);
+    // every message the app shows, even one that is gone before its photo
+    const toastEl = Q('#toast'); let saidLast = '';
+    if (toastEl) new MutationObserver(() => { const m = toastEl.classList.contains('show') ? (Q('#toastMsg') || {}).textContent || '' : ''; if (m !== saidLast) { saidLast = m; if (m) note('said: ' + m); } })
+      .observe(toastEl, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true, characterData: true });
     // the field to touch gets a name the test can find; a redraw may take it off, so it is put back
     const mark = (sel, name = 'kbtarget') => { const put = () => { const e = typeof sel === 'string' ? Q(sel) : sel(); if (e && e.getAttribute('aria-label') !== name) e.setAttribute('aria-label', name); }; put(); setInterval(put, 300); };
     note(diary.length ? 'start again: the page reloaded' : 'start');

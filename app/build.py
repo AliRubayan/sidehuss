@@ -210,6 +210,38 @@ rep('<input id="swQ" type="search" ', '<input id="swQ" type="search" autocorrect
 rep('<input id="swNew" ', '<input id="swNew" autocorrect="off" spellcheck="false" ')
 rep('<input type="text" id="obName" class="oname" ', '<input type="text" id="obName" class="oname" autocorrect="off" spellcheck="false" ')
 
+# 16. what the page hands to the phone: a file, and the old name that still showed in two places
+# The backup. Its file is named after دبّر. And "last copy: today" is written only once a copy has really been
+# handed over: the phone's share sheet says so (a person who closes it has no copy), and so does the artifact's
+# viewer, which is the only thing that can save a file there (window.__save, shim.js). A plain browser download
+# cannot say, so there it counts as it did.
+rep("""function doBackup(){
+  A.lastBackup=TODAY; save();
+  const blob=new Blob([JSON.stringify({app:"routine",ver:APP_VER,at:new Date().toISOString(),data:A})],{type:"application/json"}), name=`routine-backup-${TODAY}.json`;
+  const file=new File([blob],name,{type:"application/json"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){ navigator.share({files:[file],title:"نسخة دبّر"}).catch(()=>{}); }
+  else { const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); }
+  toast("جهّزنا النسخة. احفظها في الملفات أو أرسلها لنفسك"); openProfile();
+}""", """function doBackup(){
+  const blob=new Blob([JSON.stringify({app:"dabbir",ver:APP_VER,at:new Date().toISOString(),data:A})],{type:"application/json"}), name=`dabbir-backup-${TODAY}.json`;
+  const file=new File([blob],name,{type:"application/json"}), ready="جهّزنا النسخة. احفظها في الملفات أو أرسلها لنفسك";
+  const kept=()=>{ A.lastBackup=TODAY; save(); if($("#sheet").classList.contains("on")&&$("#backup")) openProfile(); };
+  const failed=e=>{ if(!e||(e.name!=="AbortError"&&e.code!=="declined")) toast("ما قدرنا نجهّز النسخة هنا"); };
+  if(window.__save){ window.__save.save({filename:name,data:blob}).then(()=>{ toast("نزّلنا النسخة"); kept(); },failed); return; }
+  if(navigator.canShare&&navigator.canShare({files:[file]})){ toast(ready); navigator.share({files:[file],title:"نسخة دبّر"}).then(kept,failed); return; }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast(ready); kept();
+}""")
+# the old name glued to a letter reads as another word («يتصل بروتين» is "connects protein"), so step 1 left it
+rep('Claude يتصل بروتين عبر MCP', 'Claude يتصل بدبّر عبر MCP')
+# the example link in the same sheet named a site that is somebody else's. ".example" is nobody's, by rule.
+rep('const MCP_URL="https://mcp.routine.app/mcp";', 'const MCP_URL="https://mcp.dabbir.example/mcp";')
+# an invite to a challenge or to study together ended with the page's own address. In the app that is
+# dabbir://app/index.html, which opens nothing on a friend's phone. The friend types the code in the app, so
+# the invite is the code alone, until there is an App Store link to send with it.
+rep('const url=location.origin+location.pathname+"?join="+code, text=`انضم لتحديي في دبّر\\nالكود: ${code}\\n${url}`;', 'const text=`انضم لتحديي في دبّر\\nالكود: ${code}`;')
+rep('const url=location.origin+location.pathname+"?tg="+TG.code, text=`تعال نذاكر مع بعض في دبّر\\nالكود: ${TG.code}\\n${url}`;', 'const text=`تعال نذاكر مع بعض في دبّر\\nالكود: ${TG.code}`;')
+
 # 8. دبّر's own layer, after the app's script
 i = s.rindex('</body>')
 s = s[:i] + '<script src="proto.js"></script>\n<script src="polish.js"></script>\n' + s[i:]

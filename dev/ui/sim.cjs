@@ -62,6 +62,12 @@ for (const [name, run] of steps) {
   seen[name] = { ob: Q('#ob') && !Q('#ob').hidden ? ((Q('#ob h2') || {}).textContent || '') : null, sheet: Q('.sheet.on') ? ((Q('#sheetBody h3 span') || {}).textContent || '') : null,
     view: location.hash, y: Math.round(scrollY), toast: Q('#toast.show') ? Q('#toastMsg').textContent : null };
   if (name === '21-review' || name === '22-after-save') seen[name].text = Q('.sheet.on') ? Q('#sheetBody').innerText.replace(/\\s+/g, ' ').slice(0, 260) : '';
+  // how far the first tab scrolls: the page's height, where its last card ends, and what reaches lowest on the page
+  if (name === '12-today-scrolled') { const de = document.documentElement, pinned = e => { for (; e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).position === 'fixed') return true; return false; };
+    const low = [...document.querySelectorAll('body *')].filter(e => !pinned(e)).map(e => [e, e.getBoundingClientRect()]).filter(x => x[1].height > 0).sort((a, b) => b[1].bottom - a[1].bottom).slice(0, 4)
+      .map(x => (x[0].id ? '#' + x[0].id : x[0].tagName + '.' + String(x[0].className).slice(0, 24)) + ' ' + Math.round(x[1].bottom + scrollY));
+    const a = document.activeElement;
+    seen[name].page = { docH: de.scrollHeight, bodyH: document.body.scrollHeight, innerH: innerHeight, vvH: Math.round(visualViewport.height), plan: Math.round(Q('#t-plan').getBoundingClientRect().bottom + scrollY), low, focus: a === document.body ? 'body' : a.id || a.tagName }; }
   await native({ op: 'shot', name });
   if (hold) release();
 }

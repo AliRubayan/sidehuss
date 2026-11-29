@@ -89,8 +89,8 @@ def keyboard(folder):
             last = line[15:]
     # a field the test could not find: how the phone described the screen's text fields
     for f in sorted(x for x in os.listdir(folder) if x.startswith("tree-") and x.endswith(".txt")) if os.path.isdir(folder) else []:
-        lines = [l.strip() for l in open(os.path.join(folder, f), encoding="utf8", errors="replace") if any(k in l for k in ("TextField", "SearchField", "kbtarget", "kbnext", "Picker", "Key,"))]
-        print("%s: %d lines about fields, pickers and keys" % (f, len(lines)))
+        lines = [l.strip() for l in open(os.path.join(folder, f), encoding="utf8", errors="replace") if any(k in l for k in ("TextField", "SearchField", "kbtarget", "kbnext", "Picker", "Key,", "Activity", "Sheet"))]
+        print("%s: %d lines about fields, pickers, keys and sheets" % (f, len(lines)))
         for l in lines[:14]: print("    " + l[:220])
 
 if __name__ == "__main__":

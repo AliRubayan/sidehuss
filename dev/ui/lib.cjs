@@ -12,7 +12,8 @@ const PHONES = { se: [375, 667, 20, 0], mini: [375, 812, 50, 34], 14: [390, 844,
 const SERVER_PATHS = ['note', 'merchants', 'ai/parse', 'ai/food', 'ai/chat', 'ai/coach'];
 
 // opt: root, width, height, dpr, reducedMotion, artifact (no bridge), api(m) -> {status, body} to answer API calls yourself, voice: 'listening' | 'denied' | 'unavailable',
-//      phone: a name from PHONES (sets the size and the safe areas), safe: [top, bottom] in px, op(m, page) -> answer a bridge call yourself.
+//      phone: a name from PHONES (sets the size and the safe areas), safe: [top, bottom] in px, op(m, page) -> answer a bridge call yourself,
+//      now: the moment the page believes it is opened at ('2026-11-29T08:17:00+03:00'); its clock runs on from there.
 // Chromium has no notch, so the safe areas are written into the page as it is served: env(safe-area-inset-top) -> 59px.
 async function open(opt = {}) {
   const root = opt.root || WEB;
@@ -40,6 +41,8 @@ async function open(opt = {}) {
     if (m.op === 'voiceStop') return opt.heard || '';
     return '';
   });
+  if (opt.now) await page.addInitScript(at => { const Real = Date, off = at - Real.now();
+    window.Date = class extends Real { constructor(...a) { if (a.length) super(...a); else super(Real.now() + off); } static now() { return Real.now() + off; } }; }, new Date(opt.now).getTime());
   if (!opt.artifact) await page.addInitScript(() => { window.webkit = { messageHandlers: { dabbir: { postMessage: m => window.__nativeCall(m) } } }; });
   await page.addInitScript(() => { window.W = ms => new Promise(r => setTimeout(r, ms)); window.Q = s => document.querySelector(s); window.C = s => { const e = document.querySelector(s); if (e) e.click(); return !!e; }; });
   await page.goto('http://localhost:' + srv.address().port + '/index.html'); await page.waitForTimeout(1500);

@@ -1,7 +1,8 @@
 /* Glue between the app's screens (index.html, built by build.py from public/index.html) and what answers them.
    The same screens run in two places:
    1. The artifact, in a browser: the server's code runs inside the page (api.js) with Claude standing in for
-      the server's AI model, voice is the browser's dictation, and every load starts from the beginning.
+      the server's AI model, voice is the browser's dictation, the viewer saves the backup file, and every load
+      starts from the beginning.
    2. The iPhone app (ios/Dabbir/Web, shown by WebAppView.swift): AI calls go through the app to the live
       server, voice is the phone's own on-device dictation, and data stays between launches.
    Also here: the plans, as approved. Free: 10 AI notes in total. Plus: 100 a month. Pro: 300 a month.
@@ -67,6 +68,8 @@ if (window.__APP) document.documentElement.classList.add("in-app");
   } else if (window.claude && window.claude.use) {
     sampleReady = Promise.race([new Promise(r => setTimeout(r, 4000)), window.claude.use("sample").then(async s => { SAMPLE = s; if (s) { try { SAMPLE_IMG = !!(await s.limits()).images; } catch (e) {} } }).catch(() => {})]);
     window.claude.use("dictation").then(d => { if (d) wireDictation(d); }).catch(() => {});
+    /* a file the page makes (the backup) can only be saved by the viewer around the artifact: __save.save({ filename, data }) */
+    window.claude.use("downloads").then(d => { window.__save = d; }).catch(() => {});
   }
 
   // the server's call to its AI model -> Claude in this page

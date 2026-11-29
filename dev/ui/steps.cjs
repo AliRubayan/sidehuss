@@ -15,7 +15,7 @@ module.exports = [
   ["09-summary", `C('#ob [data-ob=next]'); await W(700);`],
   ["10-notify", `C('#ob [data-ob=next]'); await W(700);`],
   ["11-today", `C('#ob [data-ob=next]'); await W(1500);`],
-  ["12-today-scrolled", `window.scrollTo(0, 700); await W(500);`],
+  ["12-today-scrolled", `window.scrollTo({ top: 700, behavior: 'instant' }); await W(500);`],   // at once: the page's own scrolling is smooth, and a photo must not catch it part-way
   ["13-workout", `C('nav.tabs [data-v=workout]'); await W(800);`],   // straight from the scrolled page: a tab opens at its top
   ["14-calendar", `C('nav.tabs [data-v=calendar]'); await W(800);`],
   ["15-focus", `C('nav.tabs [data-v=focus]'); await W(800);`],

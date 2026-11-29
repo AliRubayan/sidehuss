@@ -2495,7 +2495,7 @@ async function syncChallenges(){
   A.challenges=A.challenges.filter(c=>!c.gone); if(changed) save();
 }
 function copyText(t,okMsg){ const fb=()=>toast(okMsg?t:"انسخه: "+t); try{ if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(t).then(()=>toast(okMsg||"نسخناه"),fb); else fb(); }catch(e){ fb(); } }
-function shareChallenge(code){ const url=location.origin+location.pathname+"?join="+code, text=`انضم لتحديي في دبّر\nالكود: ${code}\n${url}`;
+function shareChallenge(code){ const text=`انضم لتحديي في دبّر\nالكود: ${code}`;
   if(navigator.share) navigator.share({title:"تحدي دبّر",text}).catch(()=>{}); else copyText(text,"نسخنا الدعوة، أرسلها لأصحابك"); }
 function openChallenge(){
   const st={type:"focus",days:14,title:""}; let busy=false, err="";
@@ -2641,7 +2641,7 @@ function openTogether(pre){
   $("#sheetBody").onclick=async e=>{ const b=e.target.closest("button"); if(!b||busy) return;
     if(b.dataset.close!==undefined){ stop(); TG=null; sheet(false); return; }
     if(b.dataset.tgmin){ min=+b.dataset.tgmin; draw(); } if(b.dataset.tgj!==undefined){ mode="join"; err=""; draw(); }
-    if(b.dataset.tgshare!==undefined){ const url=location.origin+location.pathname+"?tg="+TG.code, text=`تعال نذاكر مع بعض في دبّر\nالكود: ${TG.code}\n${url}`; if(navigator.share) navigator.share({title:"ذاكروا مع بعض",text}).catch(()=>{}); else copyText(text,"نسخنا الدعوة"); }
+    if(b.dataset.tgshare!==undefined){ const text=`تعال نذاكر مع بعض في دبّر\nالكود: ${TG.code}`; if(navigator.share) navigator.share({title:"ذاكروا مع بعض",text}).catch(()=>{}); else copyText(text,"نسخنا الدعوة"); }
     const call=async(path,body)=>{ busy=true; err=""; draw(); try{ TG=await api(path,body,{timeout:10000}); watch(); }catch(x){ err=netMsg(x); } busy=false; draw(); };
     if(b.dataset.tgnew!==undefined) await call("tg/create",{uid:A.uid,name:P().name||"أنا",min});
     if(b.dataset.tgjoin!==undefined){ if(!/^NKH-[A-Z0-9]{4}$/.test(code)){ err="الكود شكله كذا: NKH-AB12"; draw(); return; } await call("tg/join",{code,uid:A.uid,name:P().name||"صاحبك"}); }
@@ -2937,7 +2937,7 @@ function openSanad(){
 /* ===== Routine as a Claude connector (MCP): Claude uses the app for the user ===== */
 const MCP_TOOLS=[["get_today","ملخص اليوم"],["log_set","يسجّل مجموعة"],["log_food","يسجّل أكل"],["log_water","يضيف ماء"],["get_calendar","يقرأ جدولك"],["add_event","يضيف موعد"],["find_free_time","يدوّر وقت فاضي"],["set_exam_mode","وضع الاختبارات"],["add_task","يضيف مهمة"],["start_focus","يبدأ تركيز"],["get_spending","يحلل مصاريفك"],["get_progress","يقرأ تقدمك"]];
 const MCP_PERMS=[["read","يقرأ بياناتك","التمارين، الأكل، النوم، الجدول، المهام"],["write_log","يسجّل عنك","مجموعات، أكل، ماء، وزن"],["write_plan","يرتّب جدولك","مواعيد، مهام، وضع الاختبارات"],["money","يشوف مصاريفك","تحليل كشف الحساب فقط، بدون تحويلات"]];
-const MCP_URL="https://mcp.routine.app/mcp";
+const MCP_URL="https://mcp.dabbir.example/mcp";
 function openClaude(mode){
   const p=P(); p.mcpPerm=p.mcpPerm||{read:true,write_log:true,write_plan:true,money:false}; A.claudeLog=A.claudeLog||[{t:"سجّل 3 مجموعات سحب أمامي",d:addDays(TODAY,-1)},{t:"أضاف موعد: مراجعة الاختبار",d:addDays(TODAY,-2)},{t:"قرأ ملخص أسبوعك",d:addDays(TODAY,-3)}];
   const on=!!p.conn.claude;
@@ -2955,7 +2955,7 @@ function openClaude(mode){
     <div class="apps" style="margin:0 2px 12px">${MCP_TOOLS.map(([k,n])=>`<span title="${n}" class="num">${k}</span>`).join("")}</div>
     <div class="cgh">آخر شي سواه Claude</div>
     <div class="group">${A.claudeLog.slice(0,5).map(l=>`<div class="gr"><span>${esc(l.t)}</span><span style="color:var(--muted);font-size:13px">${l.d===TODAY?"اليوم":nice(l.d)}</span></div>`).join("")}</div>
-    <p class="hint" style="text-align:center">تجريبي: الرابط مثال. في الحقيقي، Claude يتصل بروتين عبر MCP ويطلب إذنك قبل أي تعديل.</p>`;
+    <p class="hint" style="text-align:center">تجريبي: الرابط مثال. في الحقيقي، Claude يتصل بدبّر عبر MCP ويطلب إذنك قبل أي تعديل.</p>`;
   sheet(true); $("#sheetBody").onchange=null;
   $("#sheetBody").onclick=e=>{ const b=e.target.closest("button"); if(!b) return;
     if(b.dataset.close!==undefined) sheet(false);
@@ -3142,12 +3142,14 @@ function openLockPreview(){
   $("#sheetBody").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.back!==undefined) openProfile(); if(b.dataset.water){ addWater(.25); openLockPreview(); } };
 }
 function doBackup(){
-  A.lastBackup=TODAY; save();
-  const blob=new Blob([JSON.stringify({app:"routine",ver:APP_VER,at:new Date().toISOString(),data:A})],{type:"application/json"}), name=`routine-backup-${TODAY}.json`;
-  const file=new File([blob],name,{type:"application/json"});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){ navigator.share({files:[file],title:"نسخة دبّر"}).catch(()=>{}); }
-  else { const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); }
-  toast("جهّزنا النسخة. احفظها في الملفات أو أرسلها لنفسك"); openProfile();
+  const blob=new Blob([JSON.stringify({app:"dabbir",ver:APP_VER,at:new Date().toISOString(),data:A})],{type:"application/json"}), name=`dabbir-backup-${TODAY}.json`;
+  const file=new File([blob],name,{type:"application/json"}), ready="جهّزنا النسخة. احفظها في الملفات أو أرسلها لنفسك";
+  const kept=()=>{ A.lastBackup=TODAY; save(); if($("#sheet").classList.contains("on")&&$("#backup")) openProfile(); };
+  const failed=e=>{ if(!e||(e.name!=="AbortError"&&e.code!=="declined")) toast("ما قدرنا نجهّز النسخة هنا"); };
+  if(window.__save){ window.__save.save({filename:name,data:blob}).then(()=>{ toast("نزّلنا النسخة"); kept(); },failed); return; }
+  if(navigator.canShare&&navigator.canShare({files:[file]})){ toast(ready); navigator.share({files:[file],title:"نسخة دبّر"}).then(kept,failed); return; }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast(ready); kept();
 }
 function doRestore(file){
   const r=new FileReader(); r.onload=()=>{ try{ const j=JSON.parse(String(r.result)), d=j&&j.data; if(!d||!d.profile||!d.onboarded) throw 0;
