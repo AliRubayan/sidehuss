@@ -16,6 +16,16 @@ enum AppMode {
         return !AppMode.demo
     }()
 
+    /// Sign in with Apple is asked for real (`PhoneAccount`). The test link keeps the screens' stand-in: a simulator
+    /// has no Apple account to sign in with, and the server answers a test build without one. A touch test can ask
+    /// for the real one with `-dabbirSignIn real`, to see what the phone does with it.
+    static let signIn: Bool = {
+        #if DEBUG
+        if let said = UserDefaults.standard.string(forKey: "dabbirSignIn") { return said == "real" }
+        #endif
+        return !AppMode.demo
+    }()
+
     /// The version the App Store shows for this build. The screens show the same one in the profile.
     static let version = (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? ""
 }

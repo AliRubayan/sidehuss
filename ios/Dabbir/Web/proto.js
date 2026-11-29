@@ -260,7 +260,40 @@ if (window.__phoneRemind) {
   if (A && A.onboarded) soon();
 }
 
-/* ---------- 9. a person who opens the app again ---------- */
+/* ---------- 9. the account: Sign in with Apple, asked by the phone (a build for people) ---------- */
+/* In the artifact and on the test link the button on the first step stands in for Apple (signIn, build.py). Where
+   the phone says sign-in is real (window.__phoneAccount), the phone asks Apple, the server gives the phone a
+   session, and the phone keeps it. The page holds no token: it only knows that the person is signed in (ME). */
+if (window.__phoneAccount) {
+  const AC = window.__phoneAccount;
+  const signed = name => { ME = { id: "apple", name: name || "", email: "" }; };
+  let asking = null;
+  /* why "again": the server no longer knew the phone's session, in the middle of something the person asked for */
+  window.__appleSignIn = why => asking || (asking = (async () => {
+    if (why === "again") { ME = null; toast("انتهت جلستك. ادخل بحساب Apple وكمّل"); }
+    let r = null; try { r = await AC.signIn(); } catch (e) {}
+    if (!r || !r.ok) { if (!r || r.code !== "canceled") toast(r && r.code === "offline" ? "ما فيه نت. جرّب بعد شوي" : "ما قدرنا ندخلك، جرّب مرة ثانية"); return false; }
+    signed(r.name); toast("دخلت بحساب Apple");
+    if (!$("#ob").hidden && consented()) { if (obP && r.name && !obP.name) obP.name = r.name; obStep = Math.max(obStep, 1); drawOb(); } /* Apple gave a name: the next step starts with it */
+    else if ($(".sheet.on") && $("#wipe")) openProfile();
+    return true;
+  })().finally(() => { asking = null; }));
+  /* a person who signed in and closed the app before the end of setup is not asked twice */
+  AC.state().then(a => { if (a && a.signedIn && !ME) { signed(""); if (!$("#ob").hidden && consented() && obStep === 0) drawOb(); } }, () => {});
+  /* "احذف حسابي وكل بياناتي": the account goes first, on the server. Only then is the phone emptied, so a person who
+     is offline is not left with an account they cannot reach. Their consent goes with it. */
+  openWipe = function () {
+    confirmInline("نحذف حسابك عندنا، وكل شي ينمسح من هالجوال: التمارين، الأكل، الجدول، المال. ما نقدر نرجّعها بعدين. خذ نسخة احتياطية قبل إذا تبي.", async () => {
+      const b = $("#cfOk"); if (!b || b.disabled) return; b.disabled = true;
+      try { await api("account", null, { method: "DELETE", timeout: 40000 }); }
+      catch (e) { b.disabled = false; toast(e && e.code === "auth" ? "ادخل بحساب Apple أول، عشان نحذف حسابك" : "ما قدرنا نحذف حسابك. تأكد من النت وجرّب مرة ثانية"); return; }
+      try { localStorage.removeItem(KEY); localStorage.removeItem(CK); } catch (x) {}
+      location.replace(location.pathname);
+    }, true);
+  };
+}
+
+/* ---------- 10. a person who opens the app again ---------- */
 /* Their first screen was drawn by the page itself, before this file loaded: with no count of AI notes under the
    box, and with the money tab as the page draws it, open to a free plan. Draw it once more, now that the plans
    and the lock above are in place. */

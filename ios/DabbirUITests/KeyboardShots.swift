@@ -202,6 +202,34 @@ final class KeyboardShots: XCTestCase {
         }
     }
 
+    /// Sign in with Apple, asked of the phone itself (`-dabbirSignIn real`; on the test link the button only stands in
+    /// for it). A simulator has no Apple account, so nobody can be signed in here. What this sees is the rest: the
+    /// press reaches the phone, the phone asks Apple, and when Apple cannot, the page says so plainly and stays on
+    /// the first step. Clears the data, like the tests around it.
+    func test8SignIn() {
+        app = XCUIApplication()
+        app.launchArguments = ["-dabbirEval", Data("localStorage.clear();".utf8).base64EncodedString()]
+        app.launch(); pause(3); app.terminate()
+        let apple = open("signin", """
+            const phone = window.__phoneAccount;
+            note('the phone asks Apple itself: ' + !!phone);
+            if (phone) { const ask = phone.signIn; phone.signIn = async () => { note('the phone was asked to sign in'); const r = await ask(); note('the phone answered: ' + JSON.stringify(r)); setTimeout(() => note('then: step ' + obStep + ', signed in ' + !!ME), 600); return r; }; }
+            await W(1200); C('[data-cons="1"]'); C('[data-cons="2"]'); await W(400); C('[data-consok]'); await W(1000);
+            mark('#ob [data-login="apple"]');
+            """, extra: ["-dabbirSignIn", "real"])
+        guard found(apple, "signin") else { return }
+        photo("k86-signin-before")
+        apple.tap(); pause(2); photo("k87-signin-asked") // Apple's sheet, or the page's own words when Apple cannot
+        // whatever the phone put up over the app is described and closed, so the page gets its answer
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for (name, host) in [("app", app), ("phone", board)] where host.alerts.count > 0 || host.sheets.count > 0 {
+            try? host.debugDescription.write(to: Self.out.appendingPathComponent("tree-signin-\(name).txt"), atomically: true, encoding: .utf8)
+            let close = host.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "إلغاء", "Close", "إغلاق", "Not Now", "ليس الآن"])).firstMatch
+            if close.exists { close.tap(); pause(1) }
+        }
+        pause(2); photo("k88-signin-answer")
+    }
+
     /// The first thing anyone types: their name, on a phone that has never opened the app. Runs last (it clears the data).
     func test9Name() {
         app = XCUIApplication()

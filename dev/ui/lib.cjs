@@ -1,7 +1,7 @@
 // Shared by ref.cjs, audit.cjs and states.cjs: serves the built screens (ios/Dabbir/Web) and opens them in
 // Chromium the way the iPhone app runs them, with a stand-in for the phone's bridge that talks to dev/server.mjs.
 const { chromium } = require('playwright');
-const http = require('http'), fs = require('fs'), path = require('path');
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const WEB = path.join(__dirname, '../../ios/Dabbir/Web');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2' };
 
@@ -24,7 +24,12 @@ const KEPT_KEYS = JSON.parse((fs.readFileSync(path.join(__dirname, '../../ios/Da
 //      kept: { key: { at, text } | null } -> the phone's own copy of what the page saved, to start from (a person's own app only).
 //      remind: 'ask' (default: the phone has not asked about notifications yet) | 'on' | 'off', and remindAnswer: what the person
 //      answers when asked ('on' by default). t.remind = { state, asked, sets, list }: what the phone was asked to ring for.
-// Returns { page, errs, calls, kept, remind, run, goto, again, close }. again({ lost }) closes the app and opens it again: a new page
+//      signIn: true -> the phone asks Apple itself (window.__SIGNIN, a build for people; without it the screens' own button stands
+//      in, as on the test link). The stand-in phone then signs in at the local server as a made-up Apple person and keeps the
+//      session, as PhoneAccount.swift does, and sends no test-build header. signInAnswer(n) -> answer the n-th question yourself
+//      ({ ok: false, code: 'canceled' }); appleName: the name Apple offers ('علي'). t.account = { signedIn, asked, session,
+//      expire() }: expire() makes the server forget the session while the phone still holds it.
+// Returns { page, errs, calls, kept, remind, account, run, goto, again, close }. again({ lost }) closes the app and opens it again: a new page
 // that is given what the phone has kept by then. lost: the page's storage was emptied in between. Read the page from the
 // returned object afterwards (t.page), not from a copy taken before.
 // Chromium has no notch, so the safe areas are written into the page as it is served: env(safe-area-inset-top) -> 59px.
@@ -42,6 +47,19 @@ async function open(opt = {}) {
   const kept = Object.assign(Object.fromEntries(KEPT_KEYS.map(k => [k, null])), opt.kept);
   const remind = { state: opt.remind || 'ask', asked: 0, sets: 0, list: [] };
   let askedNow = 0;
+  // the account (PhoneAccount.swift): the phone signs in and holds the session; the page never sees it
+  const SERVER = 'http://localhost:8788';
+  const account = { signedIn: false, asked: 0, session: null, sub: 'apple-ui-' + crypto.randomBytes(6).toString('hex'),
+    expire: async () => { if (account.session) await fetch(SERVER + '/api/auth/logout', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + account.session }, body: '{}' }); } };
+  const appleSignIn = async () => {
+    const raw = crypto.randomBytes(16).toString('hex'), hashed = crypto.createHash('sha256').update(raw).digest('hex'); // Apple signs the hash, the server is given the value
+    const token = await (await fetch(SERVER + '/__mint?apple=1&sub=' + account.sub + '&nonce=' + hashed)).text();
+    const r = await fetch(SERVER + '/api/auth/apple-app', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token, nonce: raw }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.token) return { ok: false, code: 'server' };
+    account.session = j.token; account.signedIn = true;
+    return { ok: true, name: opt.appleName === undefined ? 'علي' : opt.appleName };
+  };
   const start = async () => {
   askedNow = 0;
   page = await ctx.newPage();
@@ -53,10 +71,21 @@ async function open(opt = {}) {
     if (m.op === 'keep') { if (opt.real && KEPT_KEYS.includes(m.key) && typeof m.at === 'number') kept[m.key] = m.text === null ? null : { at: m.at, text: String(m.text) }; return null; }
     if (m.op === 'api') {
       if (opt.api) { const r = await opt.api(m); if (r) return r; }
-      if (!SERVER_PATHS.includes(m.path)) return { status: 404, body: '{"error":"مو متوفر"}' };
-      try { const r = await fetch('http://localhost:8788/api/' + m.path, { method: m.method || 'GET', headers: { 'content-type': 'application/json', 'x-dabbir-demo': opt.install || 'ui-check' }, body: m.body || undefined }); return { status: r.status, body: await r.text() }; }
+      const method = String(m.method || 'GET').toUpperCase(), deleting = !!opt.signIn && m.path === 'account' && method === 'DELETE';
+      if (!deleting && !SERVER_PATHS.includes(m.path)) return { status: 404, body: '{"error":"مو متوفر"}' };
+      // who is asking: a test build says which install it is; a build for people sends the session it was given at sign-in
+      const headers = { 'content-type': 'application/json' }, session = account.session;
+      if (!opt.signIn) headers['x-dabbir-demo'] = opt.install || 'ui-check';
+      if (session) headers.authorization = 'Bearer ' + session;
+      try { const r = await fetch(SERVER + '/api/' + m.path, { method: deleting ? 'DELETE' : method === 'POST' ? 'POST' : 'GET', headers, body: method === 'POST' && m.body ? m.body : undefined });
+        if (session && account.session === session && (r.status === 401 || (deleting && r.status === 200))) { account.session = null; account.signedIn = false; } // the server no longer knows it, or the account is gone
+        return { status: r.status, body: await r.text() }; }
       catch (e) { return { status: 503, body: '{"error":"ما فيه نت. جرّب بعد شوي"}' }; }
     }
+    if (m.op === 'signIn') { if (!opt.signIn) return { ok: false, code: 'off' }; account.asked++;
+      const said = opt.signInAnswer ? await opt.signInAnswer(account.asked) : undefined; if (said) return said;
+      try { return await appleSignIn(); } catch (e) { return { ok: false, code: 'offline' }; } }
+    if (m.op === 'account') return { signedIn: account.signedIn };
     // reminders (PageReminders.swift): the phone asks once, and holds the list only while it is allowed to ring
     if (m.op === 'remindState') return remind.state;
     if (m.op === 'remindAsk') { if (remind.state === 'ask') { remind.asked++; askedNow++; remind.state = opt.remindAnswer || 'on'; } return remind.state; }
@@ -69,7 +98,7 @@ async function open(opt = {}) {
   if (opt.now) await page.addInitScript(at => { const Real = Date, off = at - Real.now();
     window.Date = class extends Real { constructor(...a) { if (a.length) super(...a); else super(Real.now() + off); } static now() { return Real.now() + off; } }; }, new Date(opt.now).getTime());
   // what the phone tells the page before its first line runs (WebBridge.facts in WebAppView.swift)
-  if (!opt.artifact) await page.addInitScript(f => { window.__REAL = f.real; window.__VER = f.ver; }, { real: !!opt.real, ver: VERSION });
+  if (!opt.artifact) await page.addInitScript(f => { window.__REAL = f.real; window.__VER = f.ver; window.__SIGNIN = f.signIn; }, { real: !!opt.real, ver: VERSION, signIn: !!opt.signIn });
   if (!opt.artifact) await page.addInitScript(() => { window.webkit = { messageHandlers: { dabbir: { postMessage: m => window.__nativeCall(m) } } }; });
   // a person's own app: the phone's copy as it is at this launch, then the page's side of it (Kept.script)
   if (!opt.artifact && opt.real) await page.addInitScript('window.__KEPT = ' + JSON.stringify(kept) + ';\n' + fs.readFileSync(path.join(root, 'keep.js'), 'utf8'));
@@ -81,7 +110,7 @@ async function open(opt = {}) {
   const run = async js => { try { await page.evaluate('(async()=>{' + js + '})()'); } catch (e) { errs.push(e.message.split('\n')[0]); } };
   // the journey up to a named step of steps.cjs (inclusive), without screenshots
   const goto = async name => { for (const [n, js] of require('./steps.cjs')) { await run(js); await page.waitForTimeout(250); if (n === name) return; } };
-  const t = { page, errs, calls, kept, remind, run, goto, close: async () => { await b.close(); srv.close(); },
+  const t = { page, errs, calls, kept, remind, account, run, goto, close: async () => { await b.close(); srv.close(); },
     again: async (o = {}) => { await page.close(); if (o.lost) { await ctx.close(); ctx = await b.newContext(look); } t.page = await start(); return t.page; } };
   return t;
 }

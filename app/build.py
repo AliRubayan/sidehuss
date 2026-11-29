@@ -36,7 +36,9 @@ rep('any=(L.apple||L.google)&&!IS_DEMO&&!TOKEN;', 'any=!ME;')
 rep('${TOKEN&&ME?`<p class="ohint" style="text-align:center">دخلت باسم ${esc(ME.email||ME.name||"حسابك")} ✓</p>`:""}',
     '${ME?`<p class="ohint" style="text-align:center">دخلت بحساب Apple ✓</p>`:""}')
 rep('cta=any?"ابدأ بدون حساب":"ابدأ"; }', 'cta="ابدأ"; ok=!!ME; }')
-rep('function signIn(p){', 'function signIn(p){ ME={id:"apple",name:"",email:""}; toast("دخلت بحساب Apple"); obStep=Math.max(obStep,1); drawOb(); return;')
+# In a build for people the phone asks Apple (window.__appleSignIn, proto.js section 9). Here and on the test link the
+# button stands in for it.
+rep('function signIn(p){', 'function signIn(p){ if(window.__appleSignIn){ window.__appleSignIn(); return; } ME={id:"apple",name:"",email:""}; toast("دخلت بحساب Apple"); obStep=Math.max(obStep,1); drawOb(); return;')
 
 # 4. last onboarding step: a real app asks for notifications instead of "Add to Home Screen"
 i = s.index('if(obStep===7){ body=`<h2>ثبّته على جوالك</h2>')
@@ -330,6 +332,15 @@ rep('<div class="group"><button type="button" class="conn" id="mailSetup" style=
 rep('<div class="group">${soon.map(([k,n,d,c,ic])=>', '<div class="group">${soon.filter(x=>!(window.__phoneRemind&&x[0]==="notif")).map(([k,n,d,c,ic])=>')
 rep('if(b.id==="mailSetup") openMailSetup(); };', 'if(b.id==="mailSetup") openMailSetup(); if(b.id==="remindRow"){ if(window.__remindState==="ask") window.__remind.ask().then(()=>{ if($("#remindRow")) openIntegrations(); }); else window.__settings(); } };')
 rep('<b>الربط</b><span>${A.mailCode?"إيميل الجامعة مربوط":"إيميل الجامعة"} · والباقي قريباً</span>', '<b>الربط</b><span>${window.__phoneRemind?"التنبيهات · ":""}${A.mailCode?"إيميل الجامعة مربوط":"إيميل الجامعة"} · والباقي قريباً</span>')
+
+# 22. the account in the profile. Sign-in is the first step of setup, so the profile has no "save your data in an
+# account" card: the phone holds the session (PhoneAccount.swift) and the page holds none. Only a person whose
+# session the phone has lost is offered the button again. And where sign-in is real, the button that deletes the
+# data deletes the account with it (proto.js section 9), and says so.
+rep(':(L.apple||L.google)&&!IS_DEMO?`<div class="card" style="margin-bottom:12px"><b>احفظ بياناتك في حساب</b><p class="hint" style="margin:4px 0 10px">عشان ما تضيع لو غيّرت جوالك، وتقدر تفتحها من أي جهاز.</p>${loginButtons()}</div>`:""}',
+    ':window.__phoneAccount&&!ME?`<div class="card" style="margin-bottom:12px"><b>ادخل بحساب Apple</b><p class="hint" style="margin:4px 0 10px">عشان تكمل ملاحظاتك الذكية واشتراكك.</p>${loginButtons()}</div>`:""}')
+rep('id="wipe" style="margin-top:8px;background:transparent;color:var(--bad)">احذف كل بياناتي</button>',
+    'id="wipe" style="margin-top:8px;background:transparent;color:var(--bad)">${window.__phoneAccount?"احذف حسابي وكل بياناتي":"احذف كل بياناتي"}</button>')
 
 # 8. دبّر's own layer, after the app's script
 i = s.rindex('</body>')

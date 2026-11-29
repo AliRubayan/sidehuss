@@ -59,6 +59,10 @@ if (window.__APP) document.documentElement.classList.add("in-app");
   /* reminders: the page plans them and the phone rings (proto.js, section 8). ask: the phone's own question, once.
      set: what the phone holds is replaced by this list, { state, count } comes back. state: "on", "off" or "ask". */
   if (window.__APP) window.__phoneRemind = { ask: () => native("remindAsk"), set: list => native("remind", { list }), state: () => native("remindState") };
+  /* the account: Sign in with Apple is asked by the phone, and the session stays with the phone (proto.js, section 9).
+     Only where the phone says so (window.__SIGNIN, a build for people): the test link keeps the screens' stand-in, as
+     a simulator has no Apple account. signIn answers { ok: true, name } or { ok: false, code }; state { signedIn }. */
+  if (window.__APP && window.__SIGNIN) window.__phoneAccount = { signIn: () => native("signIn"), state: () => native("account") };
   if (window.__APP) {
     // the phone listens and writes the words itself (on the device); it tells us what it has heard so far
     const on = {}; let live = false;
@@ -102,12 +106,15 @@ if (window.__APP) document.documentElement.classList.add("in-app");
     if (path === "health") await sampleReady;
     if (path === "health") return new Response(JSON.stringify({ ok: true, ai: !!SAMPLE, db: false, login: { apple: true } }), { headers: { "content-type": "application/json" } });
     /* what has an answer behind it: the AI paths in both places, and in the app also a note the person writes to us */
-    if (!/^(ai\/|note|merchants)/.test(path) && !(window.__APP && path === "feedback")) return new Response(JSON.stringify({ error: "مو متوفر في النموذج التجريبي" }), { status: 503, headers: { "content-type": "application/json" } });
+    if (!/^(ai\/|note|merchants)/.test(path) && !(window.__APP && path === "feedback") && !(window.__phoneAccount && path === "account")) return new Response(JSON.stringify({ error: "مو متوفر في النموذج التجريبي" }), { status: 503, headers: { "content-type": "application/json" } });
     if (AI_NOTES.test(u.pathname) && plan().left <= 0) { setTimeout(() => window.__usedUp && window.__usedUp(), 50); return usedUp(); }
     if (window.__APP) {
       // the app sends it to the live server (the same code as api.js, with the real AI model) and hands back the answer
-      let r; try { r = await native("api", { path, method: (init && init.method) || "GET", body: init && typeof init.body === "string" ? init.body : null }); }
-      catch (e) { r = null; }
+      const send = async () => { try { return await native("api", { path, method: (init && init.method) || "GET", body: init && typeof init.body === "string" ? init.body : null }); } catch (e) { return null; } };
+      let r = await send();
+      /* the server no longer knows the phone's session (they last six months): the phone asks Apple again, and
+         the same call is sent once more */
+      if (r && r.status === 401 && window.__appleSignIn && await window.__appleSignIn("again")) r = await send();
       if (!r || !r.status) r = { status: 503, body: JSON.stringify({ error: "ما فيه نت. جرّب بعد شوي" }) };
       const res = new Response(r.body || "{}", { status: r.status, headers: { "content-type": "application/json" } });
       if (res.ok && AI_NOTES.test(u.pathname)) used();

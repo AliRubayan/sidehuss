@@ -93,11 +93,12 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
     /// The app's saffron (`--primary` in the screens, `AccentColor` in the assets).
     static let tint = UIColor(red: 245 / 255, green: 165 / 255, blue: 36 / 255, alpha: 1)
 
-    /// Set in the page before any of its scripts: `__REAL` (the person's own data, not the example data) and
-    /// `__VER` (this build's version, shown in the profile and sent with a note to us).
+    /// Set in the page before any of its scripts: `__REAL` (the person's own data, not the example data), `__VER`
+    /// (this build's version, shown in the profile and sent with a note to us) and `__SIGNIN` (Sign in with Apple
+    /// is asked by the phone, not stood in for by the screens).
     static var facts: String {
         let version = AppMode.version.filter { $0.isNumber || $0 == "." }
-        return "window.__REAL = \(AppMode.real); window.__VER = \"\(version)\";"
+        return "window.__REAL = \(AppMode.real); window.__VER = \"\(version)\"; window.__SIGNIN = \(AppMode.signIn);"
     }
 
     weak var web: WKWebView?
@@ -166,6 +167,12 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
                 default: replyHandler(await PageReminders.shared.state(), nil)
                 }
             }
+        case "signIn":
+            // Sign in with Apple: the phone asks, and keeps the session (PhoneAccount)
+            guard AppMode.signIn else { replyHandler(["ok": false, "code": "off"] as [String: Any], nil); return }
+            Task { replyHandler(await PhoneAccount.shared.signIn(over: self.web?.window), nil) }
+        case "account":
+            replyHandler(["signedIn": PhoneAccount.shared.signedIn], nil)
         case "keep":
             // a save the page made (or a key it removed: text is null), for the phone's own copy
             if AppMode.real, let key = m["key"] as? String, let at = m["at"] as? Double {
@@ -183,23 +190,33 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
 
     /// The only calls that leave the phone: a note's text to be sorted (note, ai/parse, ai/food), shop names for
     /// the money tab (merchants), a question to the helper, the weekly coach, and a note the person writes to us
-    /// from their profile (feedback). Photos and statements never do.
+    /// from their profile (feedback). Photos and statements never do. A person who is signed in can also have
+    /// their account deleted (DELETE account).
     private static let serverPaths: Set<String> = ["note", "merchants", "ai/parse", "ai/food", "ai/chat", "ai/coach", "feedback"]
 
     private func api(_ m: [String: Any]) async -> [String: Any] {
-        guard let path = m["path"] as? String, Self.serverPaths.contains(path) else {
+        let method = ((m["method"] as? String) ?? "GET").uppercased()
+        guard let path = m["path"] as? String else { return ["status": 404, "body": #"{"error":"مو متوفر"}"#] }
+        let deleting = AppMode.signIn && path == "account" && method == "DELETE"
+        guard deleting || Self.serverPaths.contains(path) else {
             return ["status": 404, "body": #"{"error":"مو متوفر"}"#]
         }
         var request = URLRequest(url: API.base.appending(path: path))
-        let post = (m["method"] as? String)?.uppercased() == "POST"
-        request.httpMethod = post ? "POST" : "GET"
+        let post = method == "POST"
+        request.httpMethod = deleting ? "DELETE" : post ? "POST" : "GET"
         request.timeoutInterval = 45
         request.setValue("application/json", forHTTPHeaderField: "content-type")
         if AppMode.demo { request.setValue(DemoInstall.id, forHTTPHeaderField: "x-dabbir-demo") }
+        // who is asking: the session the phone was given at sign-in. The page never sees it.
+        let session = PhoneAccount.shared.session
+        if let session { request.setValue("Bearer \(session)", forHTTPHeaderField: "authorization") }
         if post, let body = m["body"] as? String { request.httpBody = Data(body.utf8) }
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
-            return ["status": (response as? HTTPURLResponse)?.statusCode ?? 502, "body": String(decoding: data, as: UTF8.self)]
+            let status = (response as? HTTPURLResponse)?.statusCode ?? 502
+            // the server no longer knows this session, or the account is gone: the phone is signed out
+            if let session, status == 401 || (deleting && status == 200) { PhoneAccount.shared.forget(session) }
+            return ["status": status, "body": String(decoding: data, as: UTF8.self)]
         } catch {
             #if DEBUG
             // test builds only, for the simulator check's log: why the phone could not reach the server

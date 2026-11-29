@@ -159,6 +159,29 @@ def reminders_seen(rows):
     print(line)
     if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n" + line + "\n")
 
+def signin_seen(rows):
+    """The touch test of the phone's own sign-in (KeyboardShots.test8SignIn). A simulator has no Apple account, so
+    the most that can be seen is that the press reaches the phone and the page deals with Apple's answer."""
+    said = [str(r.get("why") or "") for r in rows]
+    answer = next((w[len("the phone answered: "):] for w in said if w.startswith("the phone answered: ")), None)
+    try: got = json.loads(answer) if answer else None
+    except Exception: got = {"unreadable": answer[:120]}
+    then = next((w for w in said if w.startswith("then: ")), "")
+    words = [w[6:] for w in said if w.startswith("said: ")]
+    bad = []
+    if "the phone asks Apple itself: true" not in said: bad.append("the page was not told that the phone signs in (window.__SIGNIN)")
+    elif "the phone was asked to sign in" not in said: bad.append("the press on the Apple button did not reach the phone")
+    elif got is None: bad.append("the phone never answered the page")
+    elif got.get("ok") is True: bad.append("the simulator signed someone in, which it cannot: " + answer[:160])
+    else:
+        if "step 0" not in then or "signed in false" not in then: bad.append("after Apple could not, the page did not stay signed out on the first step (%s)" % then)
+        if got.get("code") != "canceled" and not any("ما قدرنا ندخلك" in w or "ما فيه نت" in w for w in words): bad.append("the page said nothing when sign-in failed (%s)" % " | ".join(words))
+    line = ("Sign in on the simulator: FAILED: " + "; ".join(bad)) if bad else (
+        "Sign in on the simulator passed: the press reached the phone, Apple could not sign anyone in here (%s%s), and the page stayed on the first step%s." % (
+            got.get("code"), ", " + got["why"] if got.get("why") else "", " and said: " + words[-1] if words else ""))
+    print(line)
+    if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n" + line + "\n")
+
 def keyboard(folder):
     names = sorted(f for f in os.listdir(folder) if f.startswith("kb-") and f.endswith(".txt")) if os.path.isdir(folder) else []
     photos = sorted(f for f in os.listdir(folder) if f.startswith("k") and f.endswith(".png")) if os.path.isdir(folder) else []
@@ -183,9 +206,10 @@ def keyboard(folder):
             if line[15:] != last: print("  %6.1fs%s" % (r.get("t", 0) / 1000.0, line))
             last = line[15:]
         if f == "kb-notify.txt": reminders_seen(rows)
+        if f == "kb-signin.txt": signin_seen(rows)
     # a field the test could not find: how the phone described the screen's text fields
     for f in sorted(x for x in os.listdir(folder) if x.startswith("tree-") and x.endswith(".txt")) if os.path.isdir(folder) else []:
-        lines = [l.strip() for l in open(os.path.join(folder, f), encoding="utf8", errors="replace") if any(k in l for k in ("TextField", "SearchField", "kbtarget", "kbnext", "Picker", "Key,", "Activity", "Sheet") + (("Alert", "Button", "Notification", "StaticText") if "notify" in f else ()))]
+        lines = [l.strip() for l in open(os.path.join(folder, f), encoding="utf8", errors="replace") if any(k in l for k in ("TextField", "SearchField", "kbtarget", "kbnext", "Picker", "Key,", "Activity", "Sheet") + (("Alert", "Button", "Notification", "StaticText") if "notify" in f or "signin" in f else ()))]
         print("%s: %d lines about fields, pickers, keys and sheets" % (f, len(lines)))
         for l in lines[:14]: print("    " + l[:220])
 
