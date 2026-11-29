@@ -2,13 +2,19 @@
 //   node dev/ui/sim.cjs | base64 | tr -d '\n'   ->   xcrun simctl launch <device> com.dabbir.app -dabbirEval <that>
 // It walks the same journey as ref.cjs. After each step the app waits while CI photographs the simulator
 // (WebAppView.swift, DEBUG only). It leaves three files for CI: info.txt (where the page runs), done.txt
-// (what each screen showed, and any page error) and, if the script itself broke, error.txt.
+// (what each screen showed, what the server answered, every message the app showed, and any page error)
+// and, if the script itself broke, error.txt. walk.cjs runs the same script in local Chromium.
 const steps = require('./steps.cjs');
-// The live server's AI answers in seconds, not at once: these steps wait for what they need instead of a fixed time.
+// Steps that wait for what they need instead of a fixed time.
 const patient = {
-  '21-review': `smartSubmit('شريت قهوة بـ18 وتغديت شاورما'); await until(() => Q('.sheet.on'), 25000); await W(700);`,
-  '22-after-save': `C('#sheetBody [data-save]'); await W(900); await until(() => Q('.sheet.on') && !Q('#sheetBody .spin'), 25000); await W(700);`,
+  // the "analysing" screen lasts about three seconds and a photo takes a second to arrive: ask for it at once
+  '06-analyzing': `C('#ob [data-ob=next]'); await W(250);`,
+  '07-plan': `await until(() => (Q('#ob h2') || {}).textContent === 'خطتك جاهزة', 9000); await W(700);`,
+  // the live server's AI answers in seconds, not at once
+  '21-review': `smartSubmit('شريت قهوة بـ18 وتغديت شاورما'); await until(() => Q('.sheet.on') || (calls.some(c => c.path === 'note') && !document.body.classList.contains('sorting')), 45000); await W(900);`,
+  '22-after-save': `if (Q('.sheet.on') && C('#sheetBody [data-save]')) { await W(900); await until(() => Q('.sheet.on') && !Q('#sheetBody .spin'), 45000); } await W(700);`,
 };
+const quick = ['06-analyzing']; // photographed straight away, before the screen moves on
 const body = `
 const native = m => window.webkit.messageHandlers.dabbir.postMessage(m);
 const W = ms => new Promise(r => setTimeout(r, ms)), Q = s => document.querySelector(s), C = s => { const e = Q(s); if (e) e.click(); return !!e; };
@@ -16,27 +22,43 @@ const until = async (f, ms) => { for (let t = 0; t < ms && !f(); t += 200) await
 const errs = [];
 window.addEventListener('error', e => errs.push(String(e.message)));
 window.addEventListener('unhandledrejection', e => errs.push('rejection: ' + String(e.reason && e.reason.message || e.reason)));
-const probe = document.createElement('div');
-probe.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
-document.body.appendChild(probe);
-const pad = getComputedStyle(probe), safe = [pad.paddingTop, pad.paddingRight, pad.paddingBottom, pad.paddingLeft];
-probe.remove();
+let step = 'start';
+// what the server answered, as the page got it
+const calls = [], pageFetch = window.fetch;
+window.fetch = async function (input, init) {
+  const url = typeof input === 'string' ? input : (input && input.url) || '', at = url.indexOf('/api/'), t0 = Date.now();
+  const res = await pageFetch.apply(this, arguments);
+  if (at >= 0 && url.slice(at + 5) !== 'health') { let text = ''; try { text = await res.clone().text(); } catch (e) {} calls.push({ step, path: url.slice(at + 5), status: res.status, ms: Date.now() - t0, body: text.slice(0, 240) }); }
+  return res;
+};
+// every message the app showed, even one that was gone before its photo
+const said = [], toastEl = Q('#toast');
+if (toastEl) new MutationObserver(() => { if (!toastEl.classList.contains('show')) return; const m = (Q('#toastMsg') || {}).textContent || '', last = said[said.length - 1]; if (!last || last[0] !== step || last[1] !== m) said.push([step, m]); })
+  .observe(toastEl, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true, characterData: true });
+// where the notch and the home bar are, as the page's own styles see them
+const safeNow = () => { const p = document.createElement('div');
+  p.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+  document.body.appendChild(p); const c = getComputedStyle(p), v = [c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft].map(x => Math.round(parseFloat(x) || 0)); p.remove(); return v; };
+await until(() => safeNow()[0] > 0, 3000); // the phone tells the page a moment after it loads
 await native({ op: 'write', name: 'info', text: JSON.stringify({
-  app: !!window.__APP, origin: location.origin, secure: isSecureContext, size: [innerWidth, innerHeight, devicePixelRatio], safe,
+  app: !!window.__APP, origin: location.origin, secure: isSecureContext, size: [innerWidth, innerHeight, devicePixelRatio], safe: safeNow(),
+  zone: Intl.DateTimeFormat().resolvedOptions().timeZone, utcOffsetMin: -new Date().getTimezoneOffset(), lang: navigator.language, digits: new Intl.NumberFormat().format(1234.5),
   store: (() => { try { localStorage.setItem('dabbir.t', '1'); return localStorage.getItem('dabbir.t') === '1'; } catch (e) { return String(e); } })(),
   fonts: document.fonts ? [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family + ' ' + f.weight).join(', ') : '',
   chart: typeof Chart, api: typeof DabbirAPI, share: 'share' in navigator, wakeLock: 'wakeLock' in navigator, ua: navigator.userAgent }) });
 await W(1200);
-const seen = {};
+const seen = {}, quick = ${JSON.stringify(quick)};
 const steps = [${steps.map(([name, js]) => `[${JSON.stringify(name)}, async () => { ${patient[name] || js} }]`).join(',\n')}];
 for (const [name, run] of steps) {
+  step = name;
   try { await run(); } catch (e) { errs.push(name + ': ' + (e && e.message)); }
-  await W(350);
+  if (!quick.includes(name)) await W(350);
   seen[name] = { ob: Q('#ob') && !Q('#ob').hidden ? ((Q('#ob h2') || {}).textContent || '') : null, sheet: Q('.sheet.on') ? ((Q('#sheetBody h3 span') || {}).textContent || '') : null,
-    view: location.hash, toast: Q('#toast.show') ? Q('#toastMsg').textContent : null };
+    view: location.hash, y: Math.round(scrollY), toast: Q('#toast.show') ? Q('#toastMsg').textContent : null };
   if (name === '21-review' || name === '22-after-save') seen[name].text = Q('.sheet.on') ? Q('#sheetBody').innerText.replace(/\\s+/g, ' ').slice(0, 260) : '';
   await native({ op: 'shot', name });
 }
-await native({ op: 'write', name: 'done', text: JSON.stringify({ steps: steps.length, errs, seen }) });
+if (Q('#fov') && !Q('#fov').hidden) C('#fov [data-fov=close]');
+await native({ op: 'write', name: 'done', text: JSON.stringify({ steps: steps.length, errs, seen, calls, said, safe: safeNow() }) });
 `;
 process.stdout.write(body);

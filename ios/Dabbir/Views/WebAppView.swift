@@ -151,7 +151,15 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
             let (data, response) = try await URLSession.shared.data(for: request)
             return ["status": (response as? HTTPURLResponse)?.statusCode ?? 502, "body": String(decoding: data, as: UTF8.self)]
         } catch {
-            return ["status": 503, "body": #"{"error":"ما فيه نت. جرّب بعد شوي"}"#]
+            #if DEBUG
+            // test builds only, for the simulator check's log: why the phone could not reach the server
+            let e = error as NSError
+            let out = ["error": "ما فيه نت. جرّب بعد شوي", "why": "\(e.domain) \(e.code): \(e.localizedDescription)"]
+            #else
+            let out = ["error": "ما فيه نت. جرّب بعد شوي"]
+            #endif
+            let body = (try? JSONSerialization.data(withJSONObject: out)).map { String(decoding: $0, as: UTF8.self) }
+            return ["status": 503, "body": body ?? #"{"error":"ما فيه نت. جرّب بعد شوي"}"#]
         }
     }
 

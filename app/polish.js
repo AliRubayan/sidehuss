@@ -1,6 +1,7 @@
 /* Phone behaviour that CSS alone can't give. Loaded last, after the app's own script and proto.js.
    1. A sheet follows the finger and closes when it is pulled down by its handle or title.
-   2. Inside the iPhone app, the phone gives a light tap where a native app would. */
+   2. Inside the iPhone app, the phone gives a light tap where a native app would.
+   3. A tap on the tab you are already on goes back to its top, as tab bars do on an iPhone. */
 (function () {
   "use strict";
 
@@ -40,4 +41,13 @@
     /* a change was saved (the toast that offers "undo"); a toast with another button is a refusal (the mic is off) */
     if (typeof toast === "function") { const show = toast; toast = function (msg, undo, label) { if (undo) window.__haptic(label ? "warn" : "ok"); return show.apply(this, arguments); }; }
   }
+
+  /* ---------- 3. the tab you are on: a tap goes to its top ---------- */
+  const tabs = document.querySelector("nav.tabs");
+  if (tabs) tabs.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest("a.on");
+    /* the same tab: no page change happens, so nothing else would move. The page's own scroll rule keeps it
+       smooth, and instant when the phone asks for less motion. */
+    if (a && (location.hash || "#today") === a.getAttribute("href")) { e.preventDefault(); window.scrollTo(0, 0); const sc = document.getElementById("scroller"); if (sc && sc.scrollTo) sc.scrollTo(0, 0); }
+  });
 })();

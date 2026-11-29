@@ -36,13 +36,21 @@
 #ob .oadv.lnk::after{inset:-4px 0}
 #ob.prem .ob-top{position:relative;z-index:1}     /* the back button's area reaches over the list under it */
 .fopts{row-gap:var(--s3)} .fopts .ftask::after{inset:-7px -10px -14px}   /* the task link doesn't eat the minutes above it */
-.chiprow.sc .chip::after{content:none}            /* a sideways scroller must not grow taller */
+/* a sideways scroller must not grow taller, or it starts to move up and down under the finger: it gets
+   4px of room of its own (taken back from the margins, so nothing moves) and the chips' tap areas stay inside it */
+.chiprow.sc{padding-block:4px;margin-top:-4px;margin-bottom:4px}
 /* where the box itself has to grow a little */
 .arrows{gap:var(--s2)} .arrows button{min-width:36px;height:36px}
 .ochips button{min-height:36px;min-width:44px}
-.seg.sm button{min-width:44px}
+.seg.sm button,.seg button[data-dur]{min-width:44px}
 .stepper button{width:44px;height:44px} .stepper input{height:44px}
 .label select{min-height:44px;margin-block:-4px}
+/* pickers look the same on every phone. Left to the system, an iPhone draws its own short box with a double
+   arrow and ignores the height above. So the arrow is ours: one small chevron in the colour of the text
+   (saffron on a card, white in a sheet), on the far side from the words. */
+:root select,:root .oex.ed select{-webkit-appearance:none;appearance:none;background-repeat:no-repeat;background-position:left 12px center;background-size:10px 6px;padding-inline-end:30px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23F5A524' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E")}
+:root .sheet select,:root .pex select,:root .oex.ed select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E")}
 
 /* ---------- 2. nothing is cut hard: lists fade under the bar and the main button ---------- */
 #ob.prem .ob-body{padding-bottom:28px;

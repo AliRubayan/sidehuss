@@ -24,4 +24,6 @@ node dev/ui/states.cjs out   # waiting, no network, notes used up, mic, long nam
 node dev/ui/crawl.cjs        # presses every button, reports page errors
 node dev/ui/walk.cjs out     # the simulator's own walk, in local Chromium, to compare screen by screen
 ```
-CI: `.github/workflows/ios.yml` builds every PR on a Mac. `.github/workflows/preview.yml` builds the test mode, walks all the screens in a simulator (`dev/ui/sim.cjs`, screenshots kept with the run) and only then uploads to Appetize.
+CI: `.github/workflows/ios.yml` builds every PR on a Mac. `.github/workflows/preview.yml` builds the test mode, walks all the screens in a simulator (`dev/ui/sim.cjs`, screenshots kept with the run) and only then uploads to Appetize. The walk's log also says what the live server answered and every message the app showed.
+
+Prayer times, meals and the day's plan are shown on the phone's own clock, so a test phone must be on Saudi time: the walk sets it, and the Appetize link carries `timezone=Asia%2FRiyadh` (with `language=ar&locale=ar_SA`, and the same iPhone and iOS the walk ran on).

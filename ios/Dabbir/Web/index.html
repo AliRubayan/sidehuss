@@ -1167,13 +1167,21 @@ html:root:not(.ds-off),html:root:not(.ds-off)[data-theme]{
 #ob .oadv.lnk::after{inset:-4px 0}
 #ob.prem .ob-top{position:relative;z-index:1}     /* the back button's area reaches over the list under it */
 .fopts{row-gap:var(--s3)} .fopts .ftask::after{inset:-7px -10px -14px}   /* the task link doesn't eat the minutes above it */
-.chiprow.sc .chip::after{content:none}            /* a sideways scroller must not grow taller */
+/* a sideways scroller must not grow taller, or it starts to move up and down under the finger: it gets
+   4px of room of its own (taken back from the margins, so nothing moves) and the chips' tap areas stay inside it */
+.chiprow.sc{padding-block:4px;margin-top:-4px;margin-bottom:4px}
 /* where the box itself has to grow a little */
 .arrows{gap:var(--s2)} .arrows button{min-width:36px;height:36px}
 .ochips button{min-height:36px;min-width:44px}
-.seg.sm button{min-width:44px}
+.seg.sm button,.seg button[data-dur]{min-width:44px}
 .stepper button{width:44px;height:44px} .stepper input{height:44px}
 .label select{min-height:44px;margin-block:-4px}
+/* pickers look the same on every phone. Left to the system, an iPhone draws its own short box with a double
+   arrow and ignores the height above. So the arrow is ours: one small chevron in the colour of the text
+   (saffron on a card, white in a sheet), on the far side from the words. */
+:root select,:root .oex.ed select{-webkit-appearance:none;appearance:none;background-repeat:no-repeat;background-position:left 12px center;background-size:10px 6px;padding-inline-end:30px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23F5A524' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E")}
+:root .sheet select,:root .pex select,:root .oex.ed select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E")}
 
 /* ---------- 2. nothing is cut hard: lists fade under the bar and the main button ---------- */
 #ob.prem .ob-body{padding-bottom:28px;
@@ -2778,7 +2786,7 @@ function renderMoney(){
 const charts={};
 function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
 function mk(id,cfg){ if(typeof Chart==="undefined") return; if(charts[id]) charts[id].destroy(); const ink=css("--muted"), line=css("--line");
-  const base={responsive:true,maintainAspectRatio:false,animation:{duration:400},plugins:{legend:{display:cfg.data.datasets.length>1,labels:{color:ink,boxWidth:8,usePointStyle:true,font:{size:12}}},tooltip:{intersect:false,mode:"index"}},
+  const base={locale:"en-US",responsive:true,maintainAspectRatio:false,animation:{duration:400},plugins:{legend:{display:cfg.data.datasets.length>1,labels:{color:ink,boxWidth:8,usePointStyle:true,font:{size:12}}},tooltip:{intersect:false,mode:"index"}},
     scales:{x:{reverse:true,ticks:{color:ink,font:{size:11},maxTicksLimit:7},grid:{display:false},border:{color:line}},y:{position:"right",ticks:{color:ink,font:{size:11}},grid:{color:line},border:{display:false}}}};
   cfg.options=Object.assign(base,cfg.options||{}); const el=document.getElementById(id); if(el) charts[id]=new Chart(el,cfg); }
 const METRICS={weight:["الوزن","كغ","--r1",1],kcal:["السعرات","سعرة","--r2",0],protein:["البروتين","غ","--r1",0],steps:["الخطوات","","--r3",0],sleep:["النوم","ساعة","--sleep",1]};
@@ -3439,7 +3447,7 @@ document.addEventListener("submit",e=>{ e.preventDefault(); if(e.target.id==="sa
   if(e.target.id==="taskForm"){ const q=$("#taskIn").value.trim(); if(!q) return; change(()=>{ A.tasks.push({id:nid(),title:q,cat:window._tc||"study",due:addDays(TODAY,+(window._td||0)),done:false}); },`أضفنا: ${q}`); } });
 $("#toastUndo").addEventListener("click",()=>{ const u=tUndo; tUndo=null; $("#toast").classList.remove("show"); if(u) u(); });
 document.addEventListener("visibilitychange",()=>{ if(document.hidden){ if(TOKEN&&A&&A._dirty){ clearTimeout(syncT); syncPush(); } return; } if(iso(new Date())!==TODAY){ location.reload(); return; } if(TOKEN) syncPull(); else claimLogin(); });
-window.addEventListener("hashchange",()=>{ const sc=$("#scroller"); if(sc) sc.scrollTop=0; route(); });
+window.addEventListener("hashchange",()=>{ const sc=$("#scroller"); if(sc) sc.scrollTop=0; window.scrollTo({top:0,behavior:"instant"}); route(); });
 function tick(){ const d=new Date(); $("#clock").textContent=(d.getHours()%12||12)+":"+pad(d.getMinutes()); }
 tick(); setInterval(()=>{ tick(); if(A&&view==="today"&&!$("#sheet").classList.contains("on")&&!document.activeElement.matches("input")) renderToday(); },60000);
 

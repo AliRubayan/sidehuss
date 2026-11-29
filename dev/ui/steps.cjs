@@ -16,7 +16,7 @@ module.exports = [
   ["10-notify", `C('#ob [data-ob=next]'); await W(700);`],
   ["11-today", `C('#ob [data-ob=next]'); await W(1500);`],
   ["12-today-scrolled", `window.scrollTo(0, 700); await W(500);`],
-  ["13-workout", `window.scrollTo(0, 0); C('nav.tabs [data-v=workout]'); await W(800);`],
+  ["13-workout", `C('nav.tabs [data-v=workout]'); await W(800);`],   // straight from the scrolled page: a tab opens at its top
   ["14-calendar", `C('nav.tabs [data-v=calendar]'); await W(800);`],
   ["15-focus", `C('nav.tabs [data-v=focus]'); await W(800);`],
   ["16-money-locked", `C('nav.tabs [data-v=money]'); await W(800);`],
@@ -30,4 +30,12 @@ module.exports = [
   ["22-after-save", `C('#sheetBody [data-save]'); await W(1800);`],
   ["23-profile", `if (Q('.sheet.on')) sheet(false); await W(400); openProfile(); await W(700);`],
   ["24-progress", `sheet(false); await W(300); location.hash = '#progress'; await W(800);`],
+  // the other sheets and the full-screen timer: this is where a phone draws fields its own way (time, date, search, pickers)
+  ["25-add-event", `C('nav.tabs [data-v=calendar]'); await W(700); C('#addEv'); await W(700);`],
+  ["26-exam", `sheet(false); await W(450); C('#examBtn'); await W(700);`],
+  ["27-task", `sheet(false); await W(450); C('nav.tabs [data-v=today]'); await W(600); smartSubmit('واجب فيزياء الخميس 8م'); await W(900);`],
+  ["28-swap", `sheet(false); await W(450); C('nav.tabs [data-v=workout]'); await W(700); C('.swapbtn'); await W(800);`],
+  ["29-helper", `sheet(false); await W(450); openSanad(); await W(800);`],
+  ["30-focus-on", `sheet(false); await W(450); C('nav.tabs [data-v=focus]'); await W(600); startFocus(25); await W(900);`],
+  ["31-focus-stopped", `C('#fov [data-fov=quit]'); await W(700);`],
 ];

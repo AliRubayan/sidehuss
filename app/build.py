@@ -176,6 +176,12 @@ rep('). الاسم: ${p.name||"-"}. الهدف:', '). الهدف:')
 rep('\nمهام مفتوحة: ${open}.\nالمصاريف حسب التصنيف: ${fin}.`;', '\nمهام مفتوحة: ${open}.`;')
 rep('if(/(سجل|سجّل).*(ماء|موية|مويه)|^ماء$/.test(q)||aiOff()){', 'if(/(سجل|سجّل).*(ماء|موية|مويه)|^ماء$/.test(q)||aiOff()||ASKS[2][3].test(q)){')
 rep('"سند يرسل ملخص أرقامك لـ DeepSeek عشان يرد، بدون اسمك الكامل أو تفاصيل حساباتك."', '"سند يرسل سؤالك وملخص أرقامك للذكاء الاصطناعي عشان يرد، بدون اسمك وبدون مصاريفك."')
+# a tab always opens at its top. On a phone the page itself scrolls (the inner scroller only exists in the
+# desktop frame), so the old reset did nothing there: a tab opened wherever the last one had been left.
+rep('window.addEventListener("hashchange",()=>{ const sc=$("#scroller"); if(sc) sc.scrollTop=0; route(); });',
+    'window.addEventListener("hashchange",()=>{ const sc=$("#scroller"); if(sc) sc.scrollTop=0; window.scrollTo({top:0,behavior:"instant"}); route(); });')
+# chart numbers use the same digits as every other number in the app (80, not ٨٠), whatever the phone's region
+rep('const base={responsive:true,maintainAspectRatio:false,', 'const base={locale:"en-US",responsive:true,maintainAspectRatio:false,')
 # codes are not words: no autocorrect, no spelling marks
 rep('<input id="jCode" placeholder="RTN-XXXX"', '<input id="jCode" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="RTN-XXXX"')
 rep('<input id="tgCode" placeholder="NKH-XXXX"', '<input id="tgCode" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="NKH-XXXX"')

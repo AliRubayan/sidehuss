@@ -36,6 +36,9 @@ jobs:
         if: env.TOKEN != ''
         run: |
           set -eo pipefail
+          # the app shows prayer times on the phone's own clock: put this Mac (and so the simulator) on Saudi time
+          sudo systemsetup -settimezone Asia/Riyadh > /dev/null 2>&1 || true
+          date
           UDID=$(xcrun simctl list devices available -j | python3 dev/ui/simcheck.py device)
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b > /dev/null
@@ -80,5 +83,6 @@ jobs:
           R=$(curl -sS -X POST "$URL" -H "X-API-KEY: $TOKEN" -F "file=@$RUNNER_TEMP/Dabbir.zip" -F "platform=ios" -F "note=${GITHUB_REF_NAME} ${GITHUB_SHA::7}")
           KEY=$(echo "$R" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("publicKey",""))')
           test -n "$KEY" || { echo "Appetize upload failed: $(echo "$R" | head -c 300)"; exit 1; }
-          echo "Try it: https://appetize.io/app/$KEY?device=iphone15pro&locale=ar" | tee -a $GITHUB_STEP_SUMMARY
+          # Saudi time and Arabic, on the same iPhone and system the walk above was photographed on
+          echo "Try it: https://appetize.io/app/$KEY?device=iphone17pro&osVersion=26&language=ar&locale=ar_SA&timezone=Asia%2FRiyadh" | tee -a $GITHUB_STEP_SUMMARY
           [ -n "$APP_KEY" ] || echo "Set repo variable APPETIZE_APP_KEY=$KEY to keep this link for later builds." >> $GITHUB_STEP_SUMMARY
