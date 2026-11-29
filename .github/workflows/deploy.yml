@@ -1,5 +1,5 @@
 # Deploys the app + API to Cloudflare Pages (and the email worker if MAIL_DOMAIN is set) on every push to main.
-# Needs repo secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, DEEPSEEK_API_KEY, ADMIN_KEY. Optional: MAIL_DOMAIN.
+# Needs repo secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, DEEPSEEK_API_KEY, ADMIN_KEY. Optional: MAIL_DOMAIN, AI_KEY (Groq).
 name: deploy
 on:
   push: { branches: [main] }
@@ -59,9 +59,14 @@ jobs:
       - name: Pages project (create once)
         run: npx wrangler pages project create routine --production-branch main || true
       - name: Secrets
+        env:
+          AI_KEY: ${{ secrets.AI_KEY }}
         run: |
           echo "${{ secrets.DEEPSEEK_API_KEY }}" | npx wrangler pages secret put DEEPSEEK_API_KEY --project-name routine
           echo "${{ secrets.ADMIN_KEY }}" | npx wrangler pages secret put ADMIN_KEY --project-name routine
+          # optional: the key of the provider that replaces DeepSeek (GroqCloud, model openai/gpt-oss-120b).
+          # Once it is set, the server uses it for every AI call (see aiProvider in functions/api/[[path]].js).
+          if [ -n "$AI_KEY" ]; then printf '%s' "$AI_KEY" | npx wrangler pages secret put AI_KEY --project-name routine; fi
       - name: Deploy app + API
         run: npx wrangler pages deploy ./public --project-name routine --branch main --commit-dirty=true
       - name: Deploy notifications worker

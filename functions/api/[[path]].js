@@ -9,7 +9,7 @@ import { planFor, quota, useNote, usedUpText } from "../../lib/plan.js";
 import { routePrompt, normalizeRouted, guessCat, EXPENSE_CATS } from "../../lib/route.js";
 import { CAT_PROMPT, merchantCat } from "../../lib/statement.js";
 import { gramsFromWords, nutritionRaw, nutritionFor, mealTotal } from "../../lib/portion.js";
-const VER = "0.12.2";
+const VER = "0.12.3";
 const LIMITS = { statement: 10, note: 80, demo: 300, demoDev: 40, ai: 150, feedback: 20, ch: 600, mail: 30, push: 300, auth: 120, log: 60 }; // per IP per day (soft)
 const MAX_BODY = 7 * 1024 * 1024;
 
@@ -361,7 +361,7 @@ async function aiFoodFresh(env, text) {
   const cands = foodCandidates(text);
   const out = await aiFor("aiFoodFresh", env, [
     { role: "system", content: `You log food described in Saudi Arabic. Split the text into separate food items. For each item:
-- If one of the CANDIDATES is the same food, return its "id" and the amount: either "units" (how many of its "unit") or "grams". Use the PORTIONS dictionary to turn words like صحن، ربع دجاج، رغيف، حبة into grams. If no amount is given assume one normal portion (a restaurant plate of rice dish ≈ 400 g).
+- If one of the CANDIDATES is the same food, return its "id" and the amount: either "units" (how many of its "unit") or "grams". Use the PORTIONS dictionary to turn words like صحن، ربع دجاج، رغيف، حبة into grams. If no amount is said, return "units":1 (one of the candidate's own "unit", e.g. one sandwich, one plate) and grams null. Only when the unit is grams (like "100 غ") and no amount is said, give grams for one normal portion (a restaurant plate of rice dish ≈ 400 g, a plate of ful ≈ 250 g).
 - Only if NO candidate is the same food, set "id":null and give your best estimate for the whole item in "est":{"kcal","p","c","f"} (shown to the user as an estimate).
 Never change the numbers of a candidate. Return JSON only:
 {"items":[{"said":"words for this item","id":"candidate id or null","units":number|null,"grams":number|null,"est":null|{"kcal":int,"p":int,"c":int,"f":int}}],"note":"one short Arabic sentence about what you assumed"}
@@ -398,7 +398,7 @@ PORTIONS: ${JSON.stringify(Object.fromEntries(Object.entries(PORTIONS).map(([k, 
 async function aiNote(env, b) {
   const text = clip(b && b.text, 600); if (!text) throw pub(400, "empty", "ما وصلنا كلام");
   const out = await aiFor("aiNote", env, [{ role: "system", content: routePrompt({ today: dateOk(b.today) || today(), weekday: clip(b.weekday, 12) }) }, { role: "user", content: text }], 700);
-  const items = normalizeRouted(out, text);
+  const items = normalizeRouted(out, text, dateOk(b.today) || today());
   // food is grounded in our checked food list (same as the web app), one cached lookup per dish
   await Promise.all(items.filter(i => i.kind === "food").slice(0, 4).map(async it => {
     try { const f = await aiFood(env, { text: it.what }); Object.assign(it, { kcal: f.kcal, protein: f.protein, carbs: f.carbs, fat: f.fat, est: f.parts.some(p => p.est), src: (f.parts[0] || {}).src || null }); }
@@ -527,9 +527,19 @@ async function chatJSON(P, messages, maxTokens) {
   try { return JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim()); } catch { throw pub(502, "ai_parse", "ما قدرنا نقرأ الرد، جرّب مرة ثانية"); }
 }
 const kv = env => { if (!env.KV) throw pub(503, "kv_off", "التخزين مو مفعّل"); return env.KV; };
+/* A count is kept under a keyed hash of who is counted, never under the address or the id itself: the table then
+   says nothing about who called, even to someone who reads it, and a row empties itself after 26 hours. The key is
+   a server secret (RATE_KEY if set, or ADMIN_KEY), so an address cannot be found again by trying them all. */
+async function rateKey(env, who, bucket) {
+  const enc = new TextEncoder(), day = today();
+  const key = await crypto.subtle.importKey("raw", enc.encode(env.RATE_KEY || env.ADMIN_KEY || "dabbir-rate"), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(`${bucket}:${day}:${who}`)));
+  return `${bucket}:${day}:` + [...mac.slice(0, 16)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
 async function limit(env, ip, bucket) {
+  const hashed = await rateKey(env, ip, bucket);
   if (env.DB) {
-    const k = `${bucket}:${today()}:${ip}`;
+    const k = hashed;
     try {
       const r = await env.DB.prepare("INSERT INTO rate (k, n, exp) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n").bind(k, Date.now() + 26 * 3600e3).first();
       if (Math.random() < .01) await env.DB.prepare("DELETE FROM rate WHERE exp < ?").bind(Date.now()).run();
@@ -537,7 +547,7 @@ async function limit(env, ip, bucket) {
     } catch (e) { console.log("rate", e.message); return true; }
   }
   if (!env.KV) return true;
-  const k = `rl:${bucket}:${today()}:${ip}`, n = +(await env.KV.get(k)) || 0;
+  const k = `rl:${hashed}`, n = +(await env.KV.get(k)) || 0;
   if (n >= LIMITS[bucket]) return false;
   await env.KV.put(k, String(n + 1), { expirationTtl: 60 * 60 * 26 });
   return true;
