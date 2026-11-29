@@ -136,7 +136,7 @@ jobs:
       - name: A new person's app (their own data, kept between launches)
         if: env.TOKEN != '' && !cancelled()
         continue-on-error: true   # the test link shows the example data; this is the app people will download
-        timeout-minutes: 8   # four walks, about two minutes together when all is well (each gives up after two and a half)
+        timeout-minutes: 9   # four walks, about two minutes together when all is well (each gives up after two and a half), and two photos of the widgets
         run: |
           # the same build, opened as a person's own app (-dabbirReal YES) on a phone that has never had it:
           # from the first screen to an empty first day, then closed and opened again, and once more with the
@@ -178,6 +178,18 @@ jobs:
           # in WebAppView.swift). The phone's real sheet is touched in the step above (test8Health).
           sleep 2
           walk health
+          # the widgets as they are drawn. A simulator cannot be told to put one on its home screen, so a test build
+          # shows the same drawings on a screen of its own (WidgetGallery.swift): once from the example, for their
+          # look, and once from the file the walks above left for them, which is this new person's own day
+          gallery() {   # $1: what to draw them from, $2: the photo's name
+            xcrun simctl launch "$UDID" com.dabbir.app -dabbirReal YES -dabbirWidgetGallery "$1" > /dev/null 2>&1 || true
+            sleep 6
+            xcrun simctl io "$UDID" screenshot --type=png "$OUT/$2.png" > /dev/null 2>&1 || true
+            xcrun simctl terminate "$UDID" com.dabbir.app > /dev/null 2>&1 || true
+            sleep 1
+          }
+          gallery example w1-widgets-example
+          gallery YES w2-widgets-own
           # both are judged and both lines are printed; the step fails if either does
           LINKED=0; python3 dev/ui/simcheck.py linked "$OUT" || LINKED=$?
           PERSON=0; python3 dev/ui/simcheck.py person "$OUT" || PERSON=$?

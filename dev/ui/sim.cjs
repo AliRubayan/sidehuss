@@ -3,8 +3,9 @@
 // It walks the same journey as ref.cjs. After each step the app waits while CI photographs the simulator
 // (WebAppView.swift, DEBUG only). It leaves three files for CI: info.txt (where the page runs), done.txt
 // (what each screen showed, what the server answered, every message the app showed, any page error, which of
-// the unfinished features the screens offered, whether the page was refused an address outside the app, and
-// what the app's own reader made of a bank statement in a PDF) and, if the script itself broke, error.txt.
+// the unfinished features the screens offered, whether the page was refused an address outside the app, what the
+// phone keeps for its widgets, and what the app's own reader made of a bank statement in a PDF) and, if the
+// script itself broke, error.txt.
 // walk.cjs runs the same script in local Chromium.
 //
 // Two more walks, for the app a person downloads (their own data, not the example data: `-dabbirReal YES`):
@@ -190,6 +191,11 @@ const person = () => { const has = k => { try { return localStorage.getItem(k) !
 // what the phone was asked to ring for (test builds answer { op: 'reminders' }; the page hands its week over a moment after it opens)
 let reminders = null;
 try { await until(() => window.__remindState, 3000); for (let i = 0; i < 12; i++) { reminders = await native({ op: 'reminders' }); if (!reminders || reminders.state !== 'on' || reminders.count > 0) break; await W(500); } } catch (e) { reminders = { error: String(e && e.message || e) }; }
+// what the widgets would read now (test builds answer { op: 'widgetFile' }): the page hands its day over as it opens, after
+// a save and as the app is left (app/widget.js), and the phone keeps it in the folder it shares with its widgets
+let widgets = null;
+try { if (window.__widget) { window.__widget.hand(); await W(500); const s = window.__widget.snap(); widgets = (await native({ op: 'widgetFile' })) || {};
+    widgets.page = { set: !!s.set, day: s.day || '', prayers: (s.prayers || []).length, lines: (s.now || []).length, first: s.now && s.now[0] ? s.now[0].t : '' }; } } catch (e) { widgets = { error: String(e && e.message || e) }; }
 // the rule is alive: an address outside the app (one that exists nowhere) must be refused by the page itself
 const during = refused.splice(0); let probe = 'answered';
 try { await pageFetch('https://outside.invalid/probe'); } catch (e) { probe = 'failed'; }
@@ -211,6 +217,6 @@ if (MODE === 'demo') {
   pdf.onPage = !!Q('script[src*="pdf.worker"]'); pdf.refused = refused.splice(0);
   try { pdf.origin = new URL(location.href).origin; } catch (e) { pdf.origin = 'unknown'; }
 }
-await native({ op: 'write', name: MODE === 'demo' ? 'done' : MODE + '-done', text: JSON.stringify({ steps: steps.filter(s => s[2]).length, errs, seen, calls, said, safe: safeNow(), person: MODE === 'demo' ? null : person(), reminders, offer, outside, pdf, store: MODE === 'store' ? store : undefined, health: MODE === 'health' ? store : undefined }) });
+await native({ op: 'write', name: MODE === 'demo' ? 'done' : MODE + '-done', text: JSON.stringify({ steps: steps.filter(s => s[2]).length, errs, seen, calls, said, safe: safeNow(), person: MODE === 'demo' ? null : person(), reminders, widgets, offer, outside, pdf, store: MODE === 'store' ? store : undefined, health: MODE === 'health' ? store : undefined }) });
 `;
 process.stdout.write(body);

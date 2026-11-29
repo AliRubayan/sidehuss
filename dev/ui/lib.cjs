@@ -40,7 +40,8 @@ const KEPT_KEYS = JSON.parse((fs.readFileSync(path.join(__dirname, '../../ios/Da
 //      available (true by default: the device has a Health app), on (the person linked it on an earlier launch), days ({ '2026-11-29':
 //      { steps, sleep, weight } }: what Health holds; change t.health.days to make it hold something else), answer: 'fail' -> the
 //      phone could not ask. t.health = { available, on, days, asked, reads }.
-// Returns { page, errs, calls, kept, remind, account, store, health, run, goto, again, close }. again({ lost }) closes the app and opens it again: a new page
+//      t.widget = { handed, last }: what the page handed the phone for its widgets (app/widget.js), and how many times.
+// Returns { page, errs, calls, kept, remind, account, store, health, widget, run, goto, again, close }. again({ lost }) closes the app and opens it again: a new page
 // that is given what the phone has kept by then. lost: the page's storage was emptied in between. Read the page from the
 // returned object afterwards (t.page), not from a copy taken before.
 // Chromium has no notch, so the safe areas are written into the page as it is served: env(safe-area-inset-top) -> 59px.
@@ -60,6 +61,8 @@ async function open(opt = {}) {
   let askedNow = 0;
   // the Health app (HealthLink.swift): the phone remembers whether the link is on, reads when asked, and keeps nothing
   const health = Object.assign({ available: true, on: false, days: {}, asked: 0, reads: 0 }, opt.health);
+  // the widgets' file (WidgetStore in Swift): the phone keeps what it is handed, and nothing more
+  const widget = { handed: 0, last: null };
   // the account (PhoneAccount.swift): the phone signs in and holds the session; the page never sees it
   const SERVER = 'http://localhost:8788';
   const account = { signedIn: false, asked: 0, session: null, sub: 'apple-ui-' + crypto.randomBytes(6).toString('hex'),
@@ -124,6 +127,12 @@ async function open(opt = {}) {
       if (m.plan !== 'plus' && m.plan !== 'pro') return { ok: false, code: 'failed' };
       return { ok: true, ...(await hold(m.plan, true)) }; // the page hears of the new plan, then the purchase is answered
     }
+    if (m.op === 'widget') { widget.handed++; widget.last = JSON.parse(JSON.stringify(m.snap)); return null; }
+    if (m.op === 'widgetFile') { const w = widget.last, r = w && w.rings; // as the test build answers (WebAppView.swift): what the widgets would read now
+      const next = w && (w.prayers || []).find(p => p.at > Date.now());
+      const clock = at => { const d = new Date(at), h = d.getHours(); return ((h % 12) || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + (h < 12 ? 'ص' : 'م'); };
+      return { shared: true, read: !!w, ready: !!(w && w.set), day: (w && w.day) || '', prayers: w && w.prayers ? w.prayers.length : 0, lines: w && w.now ? w.now.length : 0,
+        next: next ? next.n + ' ' + clock(next.at) : '', now: w && w.now && w.now[0] ? w.now[0].t : '', percent: r ? Math.round((r.gym + r.study + r.food) / 3 * 100) : -1 }; }
     if (/^health(State|Ask|Read|Off)$/.test(m.op)) {
       if (!opt.real || !health.available) return m.op === 'healthRead' ? { on: false, days: {} } : { available: false, on: false }; // the example data has its own numbers
       if (m.op === 'healthAsk') { health.asked++; health.on = health.answer !== 'fail'; }
@@ -155,7 +164,7 @@ async function open(opt = {}) {
   const run = async js => { try { await page.evaluate('(async()=>{' + js + '})()'); } catch (e) { errs.push(e.message.split('\n')[0]); } };
   // the journey up to a named step of steps.cjs (inclusive), without screenshots
   const goto = async name => { for (const [n, js] of require('./steps.cjs')) { await run(js); await page.waitForTimeout(250); if (n === name) return; } };
-  const t = { page, errs, calls, kept, remind, account, store, health, run, goto, close: async () => { await b.close(); srv.close(); },
+  const t = { page, errs, calls, kept, remind, account, store, health, widget, run, goto, close: async () => { await b.close(); srv.close(); },
     again: async (o = {}) => { await page.close(); if (o.lost) { await ctx.close(); ctx = await b.newContext(look); } t.page = await start(); return t.page; } };
   return t;
 }

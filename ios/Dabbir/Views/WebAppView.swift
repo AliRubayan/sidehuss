@@ -3,6 +3,7 @@ import SwiftUI
 import UIKit
 import UserNotifications
 import WebKit
+import WidgetKit
 
 /// The app's screens are the approved prototype: the files in `Web/` (built by `app/build.py`, the same files the
 /// artifact shows), drawn full screen. The phone gives them what a page can't have by itself: the live server for
@@ -316,9 +317,10 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
         NotificationCenter.default.addObserver(self, selector: #selector(leaving), name: UIApplication.willResignActiveNotification, object: nil)
     }
 
-    /// The app is leaving the screen: a save the page was about to hand over (`app/keep.js`) is handed over now.
+    /// The app is leaving the screen: a save the page was about to hand over (`app/keep.js`) is handed over now,
+    /// and so is what the widgets show (`app/widget.js`), since this is when they are looked at.
     @objc private func leaving() {
-        web?.evaluateJavaScript("window.__keepNow && window.__keepNow()", completionHandler: nil)
+        web?.evaluateJavaScript("window.__keepNow && window.__keepNow(); window.__widget && window.__widget.hand()", completionHandler: nil)
     }
 
     // MARK: the page asks
@@ -397,6 +399,14 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
             if AppMode.real, let key = m["key"] as? String, let at = m["at"] as? Double {
                 if let text = m["text"] as? String { Kept.keep(key: key, at: at, text: text) }
                 else if m["text"] is NSNull { Kept.keep(key: key, at: at, text: nil) }
+            }
+            replyHandler(nil, nil)
+        case "widget":
+            // what the widgets show, as the page worked it out (app/widget.js): kept where the widgets read it, and
+            // they are drawn again only when it says something new
+            if let snap = m["snap"], JSONSerialization.isValidJSONObject(snap),
+               let json = try? JSONSerialization.data(withJSONObject: snap, options: [.sortedKeys]), WidgetStore.write(json) {
+                WidgetCenter.shared.reloadAllTimelines()
             }
             replyHandler(nil, nil)
         default:
@@ -649,6 +659,21 @@ extension WebBridge {
             return true
         case "phone":
             reply(PhoneFormat.report, nil)
+            return true
+        case "widgetFile":
+            // what the widgets would read now: is there a folder shared with them on this build, and what the file in it says
+            let held = WidgetStore.read(), at = Date()
+            let look = held?.dayLook(at: at)
+            let ready: Bool = held?.ready ?? false
+            let day: String = held?.day ?? ""
+            let prayers: Int = held?.prayers?.count ?? 0
+            let lines: Int = held?.lines?.count ?? 0
+            let next: String = held?.prayer(at: at).map { "\($0.name) \(WidgetDay.clock($0.at))" } ?? ""
+            let title: String = look?.title ?? ""
+            let percent: Int = look?.percent ?? -1
+            let answer: [String: Any] = ["shared": WidgetStore.url != nil, "read": held != nil, "ready": ready, "day": day, "prayers": prayers,
+                                         "lines": lines, "next": next, "now": title, "percent": percent]
+            reply(answer, nil)
             return true
         case "barLeftOut":
             let under = web?.subviews.compactMap { $0 as? UnderKeyboard }.first

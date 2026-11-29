@@ -294,8 +294,17 @@ final class KeyboardShots: XCTestCase {
             try? host.debugDescription.write(to: Self.out.appendingPathComponent("tree-health-sheet.txt"), atomically: true, encoding: .utf8)
         }
         pause(0.8); photo("k88-health-switches-on")
-        let allow = host.buttons.matching(NSPredicate(format: "label IN %@", allowWords)).firstMatch
-        if allow.exists && allow.isEnabled { allow.tap() } else { print("KB: the Health sheet's \"allow\" could not be pressed (there: \(allow.exists), on: \(allow.exists && allow.isEnabled))") }
+        // "allow" as iOS 18 and 26 draw the sheet. iOS 27's says "continue" once a switch is on, and may ask once more.
+        let goWords = allowWords + ["متابعة", "Continue"]
+        var pressed = 0
+        for _ in 0..<3 {
+            if element("kblinked").exists { break }
+            let next = host.buttons.matching(NSPredicate(format: "label IN %@", goWords)).allElementsBoundByIndex.first(where: { $0.exists && $0.isEnabled && $0.isHittable })
+            guard let go = next else { break }
+            print("KB: pressed \"\(go.label)\" on the Health sheet")
+            go.tap(); pressed += 1; pause(1.5)
+        }
+        if pressed == 0 { print("KB: the Health sheet's \"allow\" could not be pressed: no button with one of its names is there, on and in reach") }
         // the page says the link is on, and marks the steps tile
         if !element("kblinked").waitForExistence(timeout: 20) { print("KB: the page did not take the link as on within 20 seconds") }
         pause(1.0); photo("k89-health-linked")

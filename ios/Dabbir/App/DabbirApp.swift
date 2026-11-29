@@ -12,13 +12,26 @@ struct DabbirApp: App {
 
     var body: some Scene {
         WindowGroup {
-            // The approved screens are the app: consent, sign-in, the tabs and the plans are all drawn by them
-            // (WebAppView). Arabic and right-to-left come from the screens themselves.
-            WebAppView()
-                .ignoresSafeArea()
-                .background(Color(uiColor: WebBridge.background).ignoresSafeArea())
-                .preferredColorScheme(.dark)
+            #if DEBUG
+            // a test build asked to show its widgets' drawings for a photograph (-dabbirWidgetGallery YES)
+            if WidgetGallery.asked { WidgetGallery() } else { screens }
+            #else
+            screens
+            #endif
         }
+    }
+
+    // The approved screens are the app: consent, sign-in, the tabs and the plans are all drawn by them
+    // (WebAppView). Arabic and right-to-left come from the screens themselves.
+    private var screens: some View {
+        WebAppView()
+            .ignoresSafeArea()
+            .background(Color(uiColor: WebBridge.background).ignoresSafeArea())
+            .preferredColorScheme(.dark)
+            // a widget was touched (dabbir://today): the app opens on the tab it names, as for a touched reminder
+            .onOpenURL { url in
+                if url.scheme == "dabbir", let tab = url.host(percentEncoded: false) { PageReminders.shared.open(tab) }
+            }
     }
 }
 

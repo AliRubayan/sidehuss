@@ -16,10 +16,19 @@ targets:
       - path: Dabbir/Web
         type: folder
         buildPhase: resources
+      # what the widgets show and how they are drawn, shared with the app: it writes the first (WidgetStore) and a
+      # test build shows the second on a screen of its own, to be photographed (Dabbir/Widgets/WidgetGallery.swift)
+      - path: DabbirWidgets/WidgetData.swift
+      - path: DabbirWidgets/WidgetViews.swift
+    dependencies:
+      # the widgets ride inside the app
+      - target: DabbirWidgets
     entitlements:
       path: Dabbir.entitlements
       properties:
         com.apple.developer.applesignin: [Default]
+        # the folder the app shares with its widgets: the app writes one small file there, they read it
+        com.apple.security.application-groups: [group.com.dabbir.app]
         # the Health app: steps, sleep and weight are read, nothing is written (Dabbir/Health/HealthLink.swift)
         com.apple.developer.healthkit: true
     info:
@@ -56,6 +65,38 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         ENABLE_PREVIEWS: YES
         DABBIR_DEMO: "NO"
+  # The home-screen and lock-screen widgets: «الصلاة الجاية» and «يومك». They read the one file the app keeps for them
+  # and nothing else. Same version numbers as the app: Apple compares them at upload.
+  DabbirWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: DabbirWidgets
+      # the app's own font, in the widgets too
+      - path: Dabbir/Fonts
+        excludes: ["OFL.txt"]
+    entitlements:
+      path: DabbirWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.dabbir.app]
+    info:
+      path: DabbirWidgets-Info.plist
+      properties:
+        CFBundleDisplayName: دبّر
+        CFBundleDevelopmentRegion: ar
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIAppFonts: [ReadexPro-Regular.ttf, ReadexPro-SemiBold.ttf, ReadexPro-Bold.ttf]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dabbir.app.widgets
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: 1
+        TARGETED_DEVICE_FAMILY: 1
+        SWIFT_VERSION: 5.0
+        SKIP_INSTALL: YES
   # Touches the app the way a finger does, to photograph the keyboard and the phone's pickers (CI only, see preview.yml).
   # Built only when tests are run; it is no part of the app.
   DabbirUITests:

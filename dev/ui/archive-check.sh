@@ -26,7 +26,7 @@ done
 # the page inside it is the one that reaches nothing outside the app (app/build.py, section 24)
 grep -q 'http-equiv="Content-Security-Policy"' "$APP/Web/index.html" || { echo "the page in the iPhone archive has lost its own rule"; exit 1; }
 # the hooks the simulator checks use are not compiled in
-if strings -a "$APP/Dabbir" | grep -E "dabbirRemindStandIn|dabbirHealthStandIn|name: 'error'|barLeftOut|BarLeftOut|dabbirNow"; then echo "test hooks are in the iPhone archive"; exit 1; fi
+if strings -a "$APP/Dabbir" | grep -E "dabbirRemindStandIn|dabbirHealthStandIn|dabbirWidgetGallery|name: 'error'|barLeftOut|BarLeftOut|dabbirNow"; then echo "test hooks are in the iPhone archive"; exit 1; fi
 # what the signature carries: Sign in with Apple and the link to Health have to be written in it
 ENT=$(codesign -d --entitlements - --xml "$APP" 2>/dev/null)
 [ -n "$ENT" ] || ENT=$(codesign -d --entitlements :- "$APP" 2>/dev/null)
@@ -43,4 +43,26 @@ esac
 # It only reads, so it must not carry the line for writing (a line for a thing the app never does is a question at review).
 [ -n "$(P NSHealthShareUsageDescription 2>/dev/null)" ] || { echo "the iPhone archive asks for Health and does not say why (NSHealthShareUsageDescription)"; exit 1; }
 if P NSHealthUpdateUsageDescription >/dev/null 2>&1; then echo "the iPhone archive says why it writes to Health, and the app never writes there"; exit 1; fi
-echo "iPhone archive: arm64, iOS $(P MinimumOSVersion) and later, version $(P CFBundleShortVersionString) ($(P CFBundleVersion)), made with Xcode $(P DTXcode) and the iOS $(P DTPlatformVersion) kit. $(du -sh "$APP" | cut -f1) before Apple's signature. Its own signature carries: $HAS"
+# the widgets ride inside the app: built for the same processor, the same system and the same version (Apple compares
+# them at upload), with the app's font, and both they and the app are signed into the one folder they share. Without
+# that group in both signatures the widgets could not read the file the app writes for them.
+WEX="$APP/PlugIns/DabbirWidgets.appex"
+[ -d "$WEX" ] || { echo "the iPhone archive has no widgets in it (PlugIns/DabbirWidgets.appex)"; ls "$APP/PlugIns" 2>&1; exit 1; }
+W() { /usr/libexec/PlistBuddy -c "Print :$1" "$WEX/Info.plist"; }
+must "the processor the widgets are built for" "$(lipo -archs "$WEX/DabbirWidgets")" arm64
+must "the widgets' id" "$(W CFBundleIdentifier)" com.dabbir.app.widgets
+must "the kind of extension the widgets are" "$(W NSExtension:NSExtensionPointIdentifier)" com.apple.widgetkit-extension
+must "the widgets' version" "$(W CFBundleShortVersionString) ($(W CFBundleVersion))" "$(P CFBundleShortVersionString) ($(P CFBundleVersion))"
+must "the oldest iOS the widgets open on" "$(W MinimumOSVersion)" "$(P MinimumOSVersion)"
+for f in ReadexPro-Regular.ttf ReadexPro-SemiBold.ttf ReadexPro-Bold.ttf; do
+  [ -s "$WEX/$f" ] || { echo "the widgets in the iPhone archive have no $f, so they would be drawn in the phone's font"; ls "$WEX"; exit 1; }
+done
+if strings -a "$WEX/DabbirWidgets" | grep -E "dabbirWidgetGallery|widgetFile"; then echo "test hooks are in the widgets of the iPhone archive"; exit 1; fi
+group() {   # $1: a signed bundle. The folder its signature says it shares
+  G=$(codesign -d --entitlements - --xml "$1" 2>/dev/null)
+  [ -n "$G" ] || G=$(codesign -d --entitlements :- "$1" 2>/dev/null)
+  printf '%s' "$G" | tr -d '\n\t ' | grep -o '<key>com.apple.security.application-groups</key><array><string>[^<]*</string>' | sed 's/.*<string>//; s/<.*//'
+}
+must "the folder the app is signed to share with its widgets" "$(group "$APP")" group.com.dabbir.app
+must "the folder the widgets are signed to share with the app" "$(group "$WEX")" group.com.dabbir.app
+echo "iPhone archive: arm64, iOS $(P MinimumOSVersion) and later, version $(P CFBundleShortVersionString) ($(P CFBundleVersion)), made with Xcode $(P DTXcode) and the iOS $(P DTPlatformVersion) kit. $(du -sh "$APP" | cut -f1) before Apple's signature. Its own signature carries: $HAS. The widgets are inside it ($(du -sh "$WEX" | cut -f1)) and share $(group "$WEX") with it."

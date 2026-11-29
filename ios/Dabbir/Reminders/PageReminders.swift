@@ -22,6 +22,11 @@ final class PageReminders: NSObject, UNUserNotificationCenterDelegate {
         if let tab = waiting { waiting = nil; hear(tab) }
     }
 
+    /// A widget was touched: the app opens on its tab, by the same path a touched reminder takes.
+    @MainActor func open(_ tab: String) {
+        if let hear { hear(tab) } else { waiting = tab }
+    }
+
     /// "on": the phone lets reminders through. "off": refused, at the question or later in Settings.
     /// "ask": the person has not been asked yet.
     func state() async -> String {

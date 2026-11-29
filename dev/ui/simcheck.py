@@ -134,6 +134,7 @@ def person(folder):
         print(label + ":", json.dumps(d.get("person"), ensure_ascii=False))
         rem = dict(d.get("reminders") or {}); ids = rem.pop("ids", None) or []
         print("  reminders:", json.dumps(rem, ensure_ascii=False), "first:", ", ".join(ids[:3]))
+        print("  widgets:", json.dumps(d.get("widgets"), ensure_ascii=False))
         for name, what in d.get("seen", {}).items():
             if not name.startswith("n0") and name != "n10-notify": print("  " + name.ljust(20), json.dumps(what, ensure_ascii=False))
         for step, msg in d.get("said", []): print("  said at %-18s %s" % (step, msg))
@@ -182,9 +183,22 @@ def person(folder):
         if not c.get("consent"): bad.append("with the storage emptied, the consent that was given is gone")
         if "باقي لك" not in (c.get("meter") or ""): bad.append("with the storage emptied, the first screen has no count of AI notes (%r)" % c.get("meter"))
         if lost.get("errs"): bad.append("page errors after the storage was emptied: " + " | ".join(lost["errs"][:5]))
+    # what the widgets read: the page hands its day over (app/widget.js) and the phone keeps it in the folder it shares
+    # with its widgets. A build with no such folder cannot show this, and the line says so instead of passing it.
+    wnote = ""
+    for label, d in (("on the first launch", new), ("opened again", back), ("with the storage emptied", lost)):
+        if not d: continue
+        w = d.get("widgets") or {}; pg = w.get("page") or {}
+        if not w or w.get("error"): bad.append("%s, the page did not hand its day to the widgets (%s)" % (label, w.get("error") or "nothing on the page to hand it over")); continue
+        if not pg.get("set") or pg.get("day") != (d.get("person") or {}).get("today") or (pg.get("prayers") or 0) < 5 or not pg.get("lines"):
+            bad.append("%s, what the page works out for the widgets is not this person's day (%s)" % (label, json.dumps(pg, ensure_ascii=False)[:200])); continue
+        if not w.get("shared"): wnote = " The folder the app shares with its widgets is not there on this build, so what the widgets would read was not checked here."; continue
+        same = w.get("read") and w.get("ready") and w.get("day") == pg.get("day") and w.get("prayers") == pg.get("prayers") and w.get("lines") == pg.get("lines") and w.get("now") == pg.get("first") and w.get("next")
+        if not same: bad.append("%s, the widgets do not read what the page handed over (%s)" % (label, json.dumps(w, ensure_ascii=False)[:300]))
+        elif d is new: wnote = " The widgets read the same day from the phone (next prayer: %s; now: «%s»; the day at %s%%)." % (w.get("next"), w.get("now"), w.get("percent"))
     for f in ("new-done-error.txt", "back-done-error.txt", "lost-done-error.txt"):
         if os.path.exists(os.path.join(folder, f)): bad.append("the walk script broke: " + open(os.path.join(folder, f), encoding="utf8").read()[:300])
-    line = "A new person's app: FAILED: " + "; ".join(bad) if bad else "A new person's app passed: it starts empty on their own data (version %s), the first day judges nothing, what they entered is there when the app is opened again, and it is still there after the web view's storage is emptied (the phone's own copy). The phone was asked about reminders once and handed %s for the week. It offers none of the six things that do not work on a phone yet, and its page reached nothing outside the app." % (a.get("ver"), (new.get("reminders") or {}).get("count"))
+    line = "A new person's app: FAILED: " + "; ".join(bad) if bad else "A new person's app passed: it starts empty on their own data (version %s), the first day judges nothing, what they entered is there when the app is opened again, and it is still there after the web view's storage is emptied (the phone's own copy). The phone was asked about reminders once and handed %s for the week. It offers none of the six things that do not work on a phone yet, and its page reached nothing outside the app.%s" % (a.get("ver"), (new.get("reminders") or {}).get("count"), wnote)
     print(line)
     if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n" + line + "\n")
     if bad: sys.exit(1)

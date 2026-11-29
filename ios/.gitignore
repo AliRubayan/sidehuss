@@ -3,3 +3,5 @@ Info.plist
 DabbirCore/.build/
 DerivedData/
 Dabbir.entitlements
+DabbirWidgets.entitlements
+DabbirWidgets-Info.plist

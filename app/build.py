@@ -567,11 +567,11 @@ rep('if(b.id==="openInt") openIntegrations(); if(b.id==="remindRow") remindPress
 
 # 8. دبّر's own layer, after the app's script
 i = s.rindex('</body>')
-s = s[:i] + '<script src="proto.js"></script>\n<script src="health.js"></script>\n<script src="polish.js"></script>\n' + s[i:]
+s = s[:i] + '<script src="proto.js"></script>\n<script src="health.js"></script>\n<script src="widget.js"></script>\n<script src="polish.js"></script>\n' + s[i:]
 os.makedirs(OUT, exist_ok=True)
 open(os.path.join(OUT, 'index.html'), 'w', encoding="utf8").write(s)
 # keep.js is for the iPhone app alone: the phone runs it before the page (Kept.swift), no page asks for it
-for f in ['shim.js', 'proto.js', 'health.js', 'motion.js', 'reminders.js', 'polish.js'] + ([] if CHART_CDN else ['keep.js']):
+for f in ['shim.js', 'proto.js', 'health.js', 'widget.js', 'motion.js', 'reminders.js', 'polish.js'] + ([] if CHART_CDN else ['keep.js']):
     shutil.copyfile(os.path.join(D, f), os.path.join(OUT, f))
 missing = [f for f in ['api.js', 'lib/chart.umd.min.js', 'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'fonts/readex-pro-arabic-400-normal.woff2', 'icons/icon-192.png'] if not os.path.exists(os.path.join(OUT, f)) and not (CHART_CDN and 'chart' in f)]
 if missing: raise SystemExit("missing in " + OUT + ": " + ", ".join(missing))
