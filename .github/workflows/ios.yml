@@ -4,7 +4,7 @@
 name: ios
 on:
   pull_request:
-    paths: ["ios/**", "app/**", "public/index.html", "lib/**", "functions/**", ".github/workflows/ios.yml"]
+    paths: ["ios/**", "app/**", "public/index.html", "lib/**", "functions/**", ".github/workflows/ios.yml", "dev/ui/xcode.sh"]
   workflow_dispatch:
 concurrency: { group: "ios-${{ github.ref }}", cancel-in-progress: true }
 jobs:
@@ -13,6 +13,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Use the Xcode that Apple accepts uploads from (26, not the machine's default)
+        run: sh dev/ui/xcode.sh >> "$GITHUB_ENV"
       - name: The app's screens are built from the current sources
         run: |
           npx --yes esbuild@0.24.0 app/entry.js --bundle --format=iife --global-name=DabbirAPI --outfile=ios/Dabbir/Web/api.js --log-level=warning
@@ -67,6 +69,8 @@ jobs:
           must "the app's id" "$(P CFBundleIdentifier)" com.dabbir.app
           must "the oldest iOS it opens on" "$(P MinimumOSVersion)" 17.0
           must "the answer to Apple's encryption question" "$(P ITSAppUsesNonExemptEncryption)" false
+          # Apple has refused uploads made with an Xcode older than 26 since 28 April 2026 (dev/ui/xcode.sh picks it)
+          [ "$(P DTXcode)" -ge 2600 ] || { echo "the iPhone archive was made with Xcode $(P DTXcode): Apple accepts 26 or later"; exit 1; }
           # what an upload is refused without: the icon, the privacy file, and the screens themselves
           plutil -p "$APP/Info.plist" | grep -q '"CFBundleIconName" => "AppIcon"' || { echo "the iPhone archive names no app icon"; plutil -p "$APP/Info.plist" | grep -i icon; exit 1; }
           for f in Assets.car PrivacyInfo.xcprivacy Web/index.html Web/api.js Web/lib/pdf.worker.min.js; do
