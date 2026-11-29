@@ -527,9 +527,19 @@ async function chatJSON(P, messages, maxTokens) {
   try { return JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim()); } catch { throw pub(502, "ai_parse", "ما قدرنا نقرأ الرد، جرّب مرة ثانية"); }
 }
 const kv = env => { if (!env.KV) throw pub(503, "kv_off", "التخزين مو مفعّل"); return env.KV; };
+/* A count is kept under a keyed hash of who is counted, never under the address or the id itself: the table then
+   says nothing about who called, even to someone who reads it, and a row empties itself after 26 hours. The key is
+   a server secret (RATE_KEY if set, or ADMIN_KEY), so an address cannot be found again by trying them all. */
+async function rateKey(env, who, bucket) {
+  const enc = new TextEncoder(), day = today();
+  const key = await crypto.subtle.importKey("raw", enc.encode(env.RATE_KEY || env.ADMIN_KEY || "dabbir-rate"), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(`${bucket}:${day}:${who}`)));
+  return `${bucket}:${day}:` + [...mac.slice(0, 16)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
 async function limit(env, ip, bucket) {
+  const hashed = await rateKey(env, ip, bucket);
   if (env.DB) {
-    const k = `${bucket}:${today()}:${ip}`;
+    const k = hashed;
     try {
       const r = await env.DB.prepare("INSERT INTO rate (k, n, exp) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n").bind(k, Date.now() + 26 * 3600e3).first();
       if (Math.random() < .01) await env.DB.prepare("DELETE FROM rate WHERE exp < ?").bind(Date.now()).run();
@@ -537,7 +547,7 @@ async function limit(env, ip, bucket) {
     } catch (e) { console.log("rate", e.message); return true; }
   }
   if (!env.KV) return true;
-  const k = `rl:${bucket}:${today()}:${ip}`, n = +(await env.KV.get(k)) || 0;
+  const k = `rl:${hashed}`, n = +(await env.KV.get(k)) || 0;
   if (n >= LIMITS[bucket]) return false;
   await env.KV.put(k, String(n + 1), { expirationTtl: 60 * 60 * 26 });
   return true;

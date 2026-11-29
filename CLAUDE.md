@@ -16,7 +16,7 @@ The simplest single app for a Saudi university student or employee to organize *
 - **Code:** this repo (`AliRubayan/sidehuss`) is the main copy. The app was started in `AliRubayan/testingMynewproject`; history is identical.
 - **Live app:** https://routine-87v.pages.dev — **open** (reopened 29 Nov 2026 with ali's OK). To close: set `CLOSED = "1"` in `wrangler.toml` and `crons = []` in `cron-worker/wrangler.toml`, push. (version in `APP_VER`, `public/index.html`, and `VER` in `functions/api/[[path]].js`; currently 0.12.3).
 - **Deploy:** a push to `main` runs `.github/workflows/deploy.yml`. It deploys only from `testingMynewproject`, until this repo has the same secrets in a GitHub environment named `CLOUDFLARE_API_TOKEN` **and** the repo variable `DEPLOY_FROM_HERE=true`. Until then, push every commit to both repos.
-- **Secrets (names only):** `CLOUDFLARE_API_TOKEN` (needs Pages, Workers, KV and D1 Edit), `CLOUDFLARE_ACCOUNT_ID`, `DEEPSEEK_API_KEY`, `ADMIN_KEY`, optional `MAIL_DOMAIN`, optional `AI_KEY` (a GroqCloud key: once set, the server uses Groq's `openai/gpt-oss-120b` instead of DeepSeek). Public IDs are fine in `wrangler.toml` (`GOOGLE_CLIENT_ID` is set; `APPLE_SERVICES_ID` is still empty).
+- **Secrets (names only):** `CLOUDFLARE_API_TOKEN` (needs Pages, Workers, KV and D1 Edit), `CLOUDFLARE_ACCOUNT_ID`, `DEEPSEEK_API_KEY`, `ADMIN_KEY`, optional `MAIL_DOMAIN`, optional `AI_KEY` (a GroqCloud key: once set, the server uses Groq's `openai/gpt-oss-120b` instead of DeepSeek). The daily counters are kept under a hash keyed with `ADMIN_KEY` (or an optional `RATE_KEY`), never under a caller's address. Public IDs are fine in `wrangler.toml` (`GOOGLE_CLIENT_ID` is set; `APPLE_SERVICES_ID` is still empty).
 
 ## Tech stack
 | Part | What it uses |
