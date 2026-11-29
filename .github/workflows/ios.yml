@@ -30,3 +30,21 @@ jobs:
           set -o pipefail
           xcodebuild -project Dabbir.xcodeproj -scheme Dabbir -configuration Debug \
             -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO DABBIR_DEMO=YES build-for-testing 2>&1 | grep -E "error:|warning:|BUILD" | sort -u | tail -80
+      - name: Build the app as people will get it (Release, not the test mode)
+        working-directory: ios
+        run: |
+          # everything above and in preview.yml is the test build. This is the other one: what goes to TestFlight, less the signing.
+          set -o pipefail
+          xcodebuild -project Dabbir.xcodeproj -scheme Dabbir -configuration Release -derivedDataPath "$RUNNER_TEMP/release" \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO DABBIR_DEMO=NO build 2>&1 | grep -E "error:|warning:|BUILD" | sort -u | tail -80
+          APP="$RUNNER_TEMP/release/Build/Products/Release-iphonesimulator/Dabbir.app"
+          # it is not in test mode
+          MODE=$(/usr/libexec/PlistBuddy -c 'Print :DabbirDemo' "$APP/Info.plist")
+          [ "$MODE" = "NO" ] || { echo "the Release build is in test mode (DabbirDemo is $MODE)"; exit 1; }
+          # it carries the privacy file Apple asks for with every upload, and the file is a well-formed list
+          [ -f "$APP/PrivacyInfo.xcprivacy" ] || { echo "the app has no PrivacyInfo.xcprivacy"; ls "$APP"; exit 1; }
+          plutil -lint "$APP/PrivacyInfo.xcprivacy"
+          /usr/libexec/PlistBuddy -c 'Print :NSPrivacyAccessedAPITypes' "$APP/PrivacyInfo.xcprivacy" | grep -q CA92.1 || { echo "the privacy file does not say why the app reads its own settings"; exit 1; }
+          # the hooks the simulator checks use (a script run in the page, stand-ins for the phone's answers) are not compiled in
+          if strings -a "$APP/Dabbir" | grep -E "dabbirRemindStandIn|name: 'error'"; then echo "test hooks are in the Release build"; exit 1; fi
+          echo "Release build: not test mode, privacy file in place, no test hooks. $(du -sh "$APP" | cut -f1) on a simulator."

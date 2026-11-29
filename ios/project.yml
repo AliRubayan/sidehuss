@@ -5,9 +5,6 @@ options:
   deploymentTarget:
     iOS: "17.0"
   developmentLanguage: ar
-packages:
-  DabbirCore:
-    path: DabbirCore
 targets:
   Dabbir:
     type: application
@@ -19,8 +16,6 @@ targets:
       - path: Dabbir/Web
         type: folder
         buildPhase: resources
-    dependencies:
-      - package: DabbirCore
     entitlements:
       path: Dabbir.entitlements
       properties:
@@ -39,7 +34,6 @@ targets:
         UIAppFonts: [ReadexPro-Regular.ttf, ReadexPro-SemiBold.ttf, ReadexPro-Bold.ttf]
         NSMicrophoneUsageDescription: دبّر يسمعك لما تضغط الزر عشان يسجّل كلامك. الصوت ما يطلع من جوالك.
         NSSpeechRecognitionUsageDescription: نحوّل كلامك لنص على جوالك نفسه، بدون ما نرسل الصوت لأي مكان.
-        NSLocationWhenInUseUsageDescription: نحسب أوقات الصلاة لمدينتك. موقعك ما يطلع من جوالك.
         NSCameraUsageDescription: عشان تصوّر جدولك أو وجبتك وتضيفها في دبّر.
         ITSAppUsesNonExemptEncryption: false
         DabbirAPIBase: https://routine-87v.pages.dev/api

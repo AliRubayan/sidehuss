@@ -39,3 +39,14 @@ enum AppMode {
     /// The version the App Store shows for this build. The screens show the same one in the profile.
     static let version = (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? ""
 }
+
+/// Test builds only: a random id per install, sent to the server so its limits for the test link count per phone.
+enum DemoInstall {
+    static var id: String {
+        let key = "dabbir.demo.install"
+        if let v = UserDefaults.standard.string(forKey: key) { return v }
+        let v = UUID().uuidString
+        UserDefaults.standard.set(v, forKey: key)
+        return v
+    }
+}
