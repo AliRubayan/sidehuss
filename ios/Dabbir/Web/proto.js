@@ -78,8 +78,18 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-docp
 if (window.__awake) { wakeOn = async function () { window.__awake(true); }; wakeOff = function () { window.__awake(false); }; }
 
 /* ---------- 3. the plans: meter under the box, and the paywall ---------- */
+/* Where the App Store sells the plans (window.__phoneStore, a build for people) the phone shows Apple's own sheet,
+   keeps the subscription and says which plan the person is on. In the artifact and on the test link a small sheet
+   stands in for Apple's, and nothing is paid. */
+const ST = window.__phoneStore;
 window.__meter = () => { const el = $("#aiMeter"); if (!el) return; const q = DAB.quota();
   el.textContent = q.paid ? `${q.name}: باقي لك ${q.left} من ${q.limit} ملاحظة ذكية هالشهر` : `باقي لك ${q.left} من ${q.limit} ملاحظات ذكية مجانية`; };
+/* The phone's word on the plan: as the app opens, after buying, and whenever Apple changes it (a renewal, an
+   upgrade, a refund, the end). The count under the box follows, and the money tab if it is the one showing. */
+const onPlan = p => { if (!p || !DAB.setPlan(p.tier, p.since)) return false;
+  window.__meter(); if (A && A.onboarded && $("#ob").hidden && view === "money") renderMoney(); return true; };
+if (ST) { window.__plan = onPlan; ST.plan().then(onPlan, () => {}); }
+let shopping = false; /* one question to the App Store at a time */
 /* why: "notes" (Free used up), "upgrade" (Plus used up, only Pro is offered), "money" (the money section) */
 function paywall(why, note, pick) {
   const q = DAB.quota(), shown = q.tier === "plus" ? ["pro"] : ["pro", "plus"];
@@ -93,20 +103,38 @@ function paywall(why, note, pick) {
     <p class="hint" style="text-align:center;margin-top:8px">الدفع عن طريق Apple. يتجدد كل شهر، وتلغيه متى ما تبي من إعدادات الجوال.</p>
     <div class="nlinks"><button type="button" class="lnk" data-restore>استرجع اشتراكي</button><button type="button" class="lnk" data-doc="terms">الشروط</button><button type="button" class="lnk" data-doc="privacy">الخصوصية</button></div>`; };
   draw();
+  const done = () => { sheet(false); route(); window.__meter(); window.__haptic("ok"); };
+  /* Apple's own sheet comes up over the app; what the phone answers comes back here */
+  const ask = async (b, what) => { if (shopping) return null; shopping = true; b.disabled = true;
+    try { return (await what()) || {}; } catch (e) { return {}; } finally { shopping = false; b.disabled = false; } };
+  const buy = async b => { const r = await ask(b, () => ST.buy(pick)); if (!r) return;
+    if (r.ok) { onPlan(r); done(); toast(`صرت ${DAB.quota().name || PLANS[pick].name}، حيّاك`); }
+    else if (r.code === "pending") toast("الدفع ينتظر الموافقة. نفعّل اشتراكك أول ما يتم");
+    else if (r.code === "unavailable") toast("الاشتراك مو متوفر الحين. جرّب بعد شوي");
+    else if (r.code !== "canceled") { window.__haptic("warn"); toast("ما تم الاشتراك. جرّب مرة ثانية"); } };
+  const restore = async b => { const was = DAB.quota().tier, r = await ask(b, () => ST.restore()); if (!r) return;
+    onPlan(r); const q = DAB.quota();
+    if (!q.paid) toast("ما لقينا اشتراك على حسابك في Apple");
+    else if (q.tier === was) toast(`اشتراكك ${q.name} شغّال`);
+    else { done(); toast(`رجّعنا اشتراكك ${q.name}، حيّاك`); } };
   $("#sheetBody").oninput = null;
   $("#sheetBody").onclick = e => { const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.close !== undefined) sheet(false);
     else if (b.dataset.plan) { pick = b.dataset.plan; window.__haptic("select"); draw(); }
     else if (b.dataset.doc) openDoc(b.dataset.doc, () => paywall(why, note, pick));
-    else if (b.dataset.restore !== undefined) toast("ما لقينا اشتراك على حسابك في Apple");
+    else if (b.dataset.restore !== undefined) { if (ST) restore(b); else toast("ما لقينا اشتراك على حسابك في Apple"); }
+    else if (b.dataset.buy !== undefined && ST) buy(b);
     else if (b.dataset.buy !== undefined) { $("#sheetBody").innerHTML = `<h3><span>App Store</span><button type="button" data-close>إلغاء</button></h3><div class="group"><div class="gr"><span>دبّر ${PLANS[pick].name} · شهري</span><b class="num">SAR ${PLANS[pick].price}</b></div></div><button type="button" class="tap primary block" data-paid>تأكيد</button><p class="hint" style="text-align:center;margin-top:8px">نموذج تجريبي، ما فيه دفع حقيقي.</p>`; }
     else if (b.dataset.paid !== undefined) { DAB.setTier(pick); sheet(false); route(); window.__meter(); window.__haptic("ok"); toast(`صرت ${PLANS[pick].name}، حيّاك`); } };
   sheet(true);
 }
 window.__paywall = paywall;
 /* the notes are used up. srvTier: the plan the server counted on, when it was the server that said so */
-window.__usedUp = srvTier => { const q = DAB.quota();
-  if (srvTier && srvTier !== q.tier) { toast("وضع التجربة: السيرفر يعدّ لك ملاحظات المجاني بس"); return; } /* a mock purchase adds nothing on the real server */
+window.__usedUp = async srvTier => { let q = DAB.quota();
+  if (srvTier && srvTier !== q.tier && !ST) { toast("وضع التجربة: السيرفر يعدّ لك ملاحظات المجاني بس"); return; } /* a stand-in purchase adds nothing on the real server */
+  if (srvTier && srvTier !== q.tier) { /* the server counted another plan than the page knows: the plan may have just changed, so the phone is asked again */
+    try { onPlan(await ST.plan()); } catch (e) {} q = DAB.quota();
+    if (srvTier !== q.tier) { toast("ما قدرنا نتأكد من اشتراكك الحين. جرّب بعد شوي"); return; } }
   if (q.tier === "pro") toast("خلصت ملاحظاتك لهالشهر، وترجع مع التجديد"); else paywall(q.tier === "plus" ? "upgrade" : "notes"); };
 document.addEventListener("click", e => { const b = e.target.closest("[data-pro]"); if (b) { e.preventDefault(); paywall("money"); } }, true);
 
@@ -281,9 +309,10 @@ if (window.__phoneAccount) {
   /* a person who signed in and closed the app before the end of setup is not asked twice */
   AC.state().then(a => { if (a && a.signedIn && !ME) { signed(""); if (!$("#ob").hidden && consented() && obStep === 0) drawOb(); } }, () => {});
   /* "احذف حسابي وكل بياناتي": the account goes first, on the server. Only then is the phone emptied, so a person who
-     is offline is not left with an account they cannot reach. Their consent goes with it. */
+     is offline is not left with an account they cannot reach. Their consent goes with it. A subscription is Apple's
+     to end, not ours: a person on Plus or Pro is told that deleting the account does not cancel it, and where to. */
   openWipe = function () {
-    confirmInline("نحذف حسابك عندنا، وكل شي ينمسح من هالجوال: التمارين، الأكل، الجدول، المال. ما نقدر نرجّعها بعدين. خذ نسخة احتياطية قبل إذا تبي.", async () => {
+    confirmInline("نحذف حسابك عندنا، وكل شي ينمسح من هالجوال: التمارين، الأكل، الجدول، المال. ما نقدر نرجّعها بعدين. خذ نسخة احتياطية قبل إذا تبي." + (ST && isPro() ? " واشتراكك ما ينلغي بحذف الحساب: الغِه من إعدادات الجوال." : ""), async () => {
       const b = $("#cfOk"); if (!b || b.disabled) return; b.disabled = true;
       try { await api("account", null, { method: "DELETE", timeout: 40000 }); }
       catch (e) { b.disabled = false; toast(e && e.code === "auth" ? "ادخل بحساب Apple أول، عشان نحذف حسابك" : "ما قدرنا نحذف حسابك. تأكد من النت وجرّب مرة ثانية"); return; }

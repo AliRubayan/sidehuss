@@ -29,7 +29,14 @@ const KEPT_KEYS = JSON.parse((fs.readFileSync(path.join(__dirname, '../../ios/Da
 //      session, as PhoneAccount.swift does, and sends no test-build header. signInAnswer(n) -> answer the n-th question yourself
 //      ({ ok: false, code: 'canceled' }); appleName: the name Apple offers ('علي'). t.account = { signedIn, asked, session,
 //      expire() }: expire() makes the server forget the session while the phone still holds it.
-// Returns { page, errs, calls, kept, remind, account, run, goto, again, close }. again({ lost }) closes the app and opens it again: a new page
+//      store: true -> the App Store sells the plans (window.__STORE, a build for people; without it the screens' own sheet stands
+//      in, as on the test link). The stand-in phone then holds the plan and Apple's signed record of it, made by the local server
+//      (/__mintsub), and sends that record with every note, as PhoneStore.swift does. storeHas: the plan the person's Apple account
+//      already holds as the app opens ('pro'); buyAnswer(n, plan) -> answer the n-th purchase yourself ({ ok: false, code:
+//      'canceled' }); restoreFinds: the plan a restore finds, or restoreFinds(n) to say so each time. t.store = { tier, since, proof, bought, restored, renew(), end(),
+//      set(tier), quietly(tier) }: renew(), end() and set() are Apple changing the plan while the app is open, and the page is
+//      told as the phone tells it; quietly() changes it without a word, as when the phone has not heard yet.
+// Returns { page, errs, calls, kept, remind, account, store, run, goto, again, close }. again({ lost }) closes the app and opens it again: a new page
 // that is given what the phone has kept by then. lost: the page's storage was emptied in between. Read the page from the
 // returned object afterwards (t.page), not from a copy taken before.
 // Chromium has no notch, so the safe areas are written into the page as it is served: env(safe-area-inset-top) -> 59px.
@@ -60,13 +67,25 @@ async function open(opt = {}) {
     account.session = j.token; account.signedIn = true;
     return { ok: true, name: opt.appleName === undefined ? 'علي' : opt.appleName };
   };
+  // the plans (PhoneStore.swift): the phone holds the plan and Apple's signed record of it; the page is only told the plan
+  const store = { tier: 'free', since: 0, proof: null, bought: 0, restored: 0, orig: 'ui' + crypto.randomBytes(5).toString('hex') };
+  const hold = async (tier, tell) => {
+    store.tier = tier === 'plus' || tier === 'pro' ? tier : 'free';
+    store.since = store.tier === 'free' ? 0 : Math.max(Date.now(), store.since + 1); // when Apple took the payment: a renewal is a new one
+    store.proof = store.tier === 'free' ? null : await (await fetch(SERVER + '/__mintsub?product=dabbir.' + store.tier + '.monthly&orig=' + store.orig + '&start=' + store.since)).text();
+    const plan = { tier: store.tier, since: store.since };
+    if (tell && page && !page.isClosed()) await page.evaluate(p => { window.__native && window.__native('plan', p); }, plan);
+    return plan;
+  };
+  Object.assign(store, { renew: () => hold(store.tier, true), end: () => hold('free', true), set: tier => hold(tier, true), quietly: tier => hold(tier, false) });
+  if (opt.store && opt.storeHas) await hold(opt.storeHas, false);
   const start = async () => {
   askedNow = 0;
   page = await ctx.newPage();
   page.on('pageerror', e => errs.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await page.exposeFunction('__nativeCall', async m => {
-    calls.push(m.op + (m.path ? ' ' + m.path : m.op === 'keep' ? ' ' + m.key + (m.text === null ? ' removed' : '') : ''));
+    calls.push(m.op + (m.path ? ' ' + m.path : m.op === 'keep' ? ' ' + m.key + (m.text === null ? ' removed' : '') : m.op === 'buy' ? ' ' + m.plan : ''));
     if (opt.op) { const r = await opt.op(m, page); if (r !== undefined) return r; } // answer any op yourself (walk.cjs: 'shot', 'write')
     if (m.op === 'keep') { if (opt.real && KEPT_KEYS.includes(m.key) && typeof m.at === 'number') kept[m.key] = m.text === null ? null : { at: m.at, text: String(m.text) }; return null; }
     if (m.op === 'api') {
@@ -77,7 +96,10 @@ async function open(opt = {}) {
       const headers = { 'content-type': 'application/json' }, session = account.session;
       if (!opt.signIn) headers['x-dabbir-demo'] = opt.install || 'ui-check';
       if (session) headers.authorization = 'Bearer ' + session;
-      try { const r = await fetch(SERVER + '/api/' + m.path, { method: deleting ? 'DELETE' : method === 'POST' ? 'POST' : 'GET', headers, body: method === 'POST' && m.body ? m.body : undefined });
+      // a note from a person on Plus or Pro carries Apple's signed record of the purchase, added by the phone
+      let body = method === 'POST' && m.body ? m.body : undefined;
+      if (opt.store && store.proof && m.path === 'note' && body) { try { body = JSON.stringify({ ...JSON.parse(body), sub: store.proof }); } catch (e) {} }
+      try { const r = await fetch(SERVER + '/api/' + m.path, { method: deleting ? 'DELETE' : method === 'POST' ? 'POST' : 'GET', headers, body });
         if (session && account.session === session && (r.status === 401 || (deleting && r.status === 200))) { account.session = null; account.signedIn = false; } // the server no longer knows it, or the account is gone
         return { status: r.status, body: await r.text() }; }
       catch (e) { return { status: 503, body: '{"error":"ما فيه نت. جرّب بعد شوي"}' }; }
@@ -86,6 +108,16 @@ async function open(opt = {}) {
       const said = opt.signInAnswer ? await opt.signInAnswer(account.asked) : undefined; if (said) return said;
       try { return await appleSignIn(); } catch (e) { return { ok: false, code: 'offline' }; } }
     if (m.op === 'account') return { signedIn: account.signedIn };
+    if (m.op === 'buy' || m.op === 'restore' || m.op === 'plan') {
+      if (!opt.store) return { ok: false, code: 'off' };
+      if (m.op === 'plan') return { tier: store.tier, since: store.since };
+      if (m.op === 'restore') { store.restored++; const found = store.tier === 'free' && (typeof opt.restoreFinds === 'function' ? opt.restoreFinds(store.restored) : opt.restoreFinds);
+        return found ? hold(found, true) : { tier: store.tier, since: store.since }; }
+      store.bought++;
+      const said = opt.buyAnswer ? await opt.buyAnswer(store.bought, m.plan) : undefined; if (said) return said;
+      if (m.plan !== 'plus' && m.plan !== 'pro') return { ok: false, code: 'failed' };
+      return { ok: true, ...(await hold(m.plan, true)) }; // the page hears of the new plan, then the purchase is answered
+    }
     // reminders (PageReminders.swift): the phone asks once, and holds the list only while it is allowed to ring
     if (m.op === 'remindState') return remind.state;
     if (m.op === 'remindAsk') { if (remind.state === 'ask') { remind.asked++; askedNow++; remind.state = opt.remindAnswer || 'on'; } return remind.state; }
@@ -98,7 +130,7 @@ async function open(opt = {}) {
   if (opt.now) await page.addInitScript(at => { const Real = Date, off = at - Real.now();
     window.Date = class extends Real { constructor(...a) { if (a.length) super(...a); else super(Real.now() + off); } static now() { return Real.now() + off; } }; }, new Date(opt.now).getTime());
   // what the phone tells the page before its first line runs (WebBridge.facts in WebAppView.swift)
-  if (!opt.artifact) await page.addInitScript(f => { window.__REAL = f.real; window.__VER = f.ver; window.__SIGNIN = f.signIn; }, { real: !!opt.real, ver: VERSION, signIn: !!opt.signIn });
+  if (!opt.artifact) await page.addInitScript(f => { window.__REAL = f.real; window.__VER = f.ver; window.__SIGNIN = f.signIn; window.__STORE = f.store; }, { real: !!opt.real, ver: VERSION, signIn: !!opt.signIn, store: !!opt.store });
   if (!opt.artifact) await page.addInitScript(() => { window.webkit = { messageHandlers: { dabbir: { postMessage: m => window.__nativeCall(m) } } }; });
   // a person's own app: the phone's copy as it is at this launch, then the page's side of it (Kept.script)
   if (!opt.artifact && opt.real) await page.addInitScript('window.__KEPT = ' + JSON.stringify(kept) + ';\n' + fs.readFileSync(path.join(root, 'keep.js'), 'utf8'));
@@ -110,7 +142,7 @@ async function open(opt = {}) {
   const run = async js => { try { await page.evaluate('(async()=>{' + js + '})()'); } catch (e) { errs.push(e.message.split('\n')[0]); } };
   // the journey up to a named step of steps.cjs (inclusive), without screenshots
   const goto = async name => { for (const [n, js] of require('./steps.cjs')) { await run(js); await page.waitForTimeout(250); if (n === name) return; } };
-  const t = { page, errs, calls, kept, remind, account, run, goto, close: async () => { await b.close(); srv.close(); },
+  const t = { page, errs, calls, kept, remind, account, store, run, goto, close: async () => { await b.close(); srv.close(); },
     again: async (o = {}) => { await page.close(); if (o.lost) { await ctx.close(); ctx = await b.newContext(look); } t.page = await start(); return t.page; } };
   return t;
 }

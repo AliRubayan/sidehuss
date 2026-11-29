@@ -7,6 +7,7 @@ struct DabbirApp: App {
         PhoneFormat.pin()
         PageReminders.shared.start() // before the app is up, so a reminder touched to open it is heard
         PhoneAccount.shared.start()
+        PhoneStore.shared.start()
     }
 
     var body: some Scene {

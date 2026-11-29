@@ -94,11 +94,12 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
     static let tint = UIColor(red: 245 / 255, green: 165 / 255, blue: 36 / 255, alpha: 1)
 
     /// Set in the page before any of its scripts: `__REAL` (the person's own data, not the example data), `__VER`
-    /// (this build's version, shown in the profile and sent with a note to us) and `__SIGNIN` (Sign in with Apple
-    /// is asked by the phone, not stood in for by the screens).
+    /// (this build's version, shown in the profile and sent with a note to us), `__SIGNIN` (Sign in with Apple
+    /// is asked by the phone, not stood in for by the screens) and `__STORE` (so are Plus and Pro: the App Store
+    /// sells them).
     static var facts: String {
         let version = AppMode.version.filter { $0.isNumber || $0 == "." }
-        return "window.__REAL = \(AppMode.real); window.__VER = \"\(version)\"; window.__SIGNIN = \(AppMode.signIn);"
+        return "window.__REAL = \(AppMode.real); window.__VER = \"\(version)\"; window.__SIGNIN = \(AppMode.signIn); window.__STORE = \(AppMode.store);"
     }
 
     weak var web: WKWebView?
@@ -173,6 +174,17 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
             Task { replyHandler(await PhoneAccount.shared.signIn(over: self.web?.window), nil) }
         case "account":
             replyHandler(["signedIn": PhoneAccount.shared.signedIn], nil)
+        case "buy", "restore", "plan":
+            // Plus and Pro: the App Store sells them, and the phone keeps what Apple answers (PhoneStore)
+            guard AppMode.store else { replyHandler(["ok": false, "code": "off"] as [String: Any], nil); return }
+            let wanted = (m["plan"] as? String) ?? ""
+            Task {
+                switch op {
+                case "buy": replyHandler(await PhoneStore.shared.buy(wanted), nil)
+                case "restore": replyHandler(await PhoneStore.shared.restore(), nil)
+                default: replyHandler(await PhoneStore.shared.now(), nil)
+                }
+            }
         case "keep":
             // a save the page made (or a key it removed: text is null), for the phone's own copy
             if AppMode.real, let key = m["key"] as? String, let at = m["at"] as? Double {
@@ -191,7 +203,8 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
     /// The only calls that leave the phone: a note's text to be sorted (note, ai/parse, ai/food), shop names for
     /// the money tab (merchants), a question to the helper, the weekly coach, and a note the person writes to us
     /// from their profile (feedback). Photos and statements never do. A person who is signed in can also have
-    /// their account deleted (DELETE account).
+    /// their account deleted (DELETE account). A note from a person on Plus or Pro carries Apple's signed record
+    /// of the purchase (`sub`), so the server counts it against the right plan.
     private static let serverPaths: Set<String> = ["note", "merchants", "ai/parse", "ai/food", "ai/chat", "ai/coach", "feedback"]
 
     private func api(_ m: [String: Any]) async -> [String: Any] {
@@ -210,7 +223,10 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
         // who is asking: the session the phone was given at sign-in. The page never sees it.
         let session = PhoneAccount.shared.session
         if let session { request.setValue("Bearer \(session)", forHTTPHeaderField: "authorization") }
-        if post, let body = m["body"] as? String { request.httpBody = Data(body.utf8) }
+        if post, var body = m["body"] as? String {
+            if path == "note", AppMode.store, let proof = await PhoneStore.shared.proof() { body = Self.adding(sub: proof, to: body) }
+            request.httpBody = Data(body.utf8)
+        }
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             let status = (response as? HTTPURLResponse)?.statusCode ?? 502
@@ -228,6 +244,14 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
             let body = (try? JSONSerialization.data(withJSONObject: out)).map { String(decoding: $0, as: UTF8.self) }
             return ["status": 503, "body": body ?? #"{"error":"ما فيه نت. جرّب بعد شوي"}"#]
         }
+    }
+
+    /// The note's own JSON with the signed purchase added. A body that is not a JSON object goes as it came.
+    private static func adding(sub proof: String, to body: String) -> String {
+        guard var json = (try? JSONSerialization.jsonObject(with: Data(body.utf8))) as? [String: Any] else { return body }
+        json["sub"] = proof
+        guard let data = try? JSONSerialization.data(withJSONObject: json) else { return body }
+        return String(decoding: data, as: UTF8.self)
     }
 
     private func voiceStart() async -> String {
@@ -287,6 +311,8 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
         UIView.animate(withDuration: 0.2) { webView.alpha = 1 }
         // a reminder that was touched opens the app on its tab, once the page is there to be told
         PageReminders.shared.listen { [weak self] tab in self?.tell("go", ["to": tab]) }
+        // and when Apple says the plan changed (a renewal, an upgrade, the end of a subscription), so is the page
+        if AppMode.store { PhoneStore.shared.listen { [weak self] plan in self?.tell("plan", plan) } }
         #if DEBUG
         runTestScript(in: webView)
         #endif

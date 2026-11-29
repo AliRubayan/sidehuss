@@ -202,6 +202,47 @@ final class KeyboardShots: XCTestCase {
         }
     }
 
+    /// Plus and Pro from the App Store, on a build that is told to use the real one (`-dabbirStore real`). The
+    /// simulator's App Store has no plans of ours to sell (they are made in App Store Connect, and a simulator has
+    /// no Apple account to pay with), so what can be seen here is that the phone says which plan the person is on,
+    /// that a touch on the plans' button reaches the phone, and that the page says what the phone answered.
+    /// Runs after `test8Notify`, on the app that test set up.
+    func test8Plans() {
+        let buy = open("plans", """
+            const store = window.__phoneStore;
+            note('the App Store sells the plans: ' + !!store);
+            if (store) {
+              const ask = store.buy;
+              store.buy = async plan => { note('the phone was asked to buy: ' + plan); const r = await ask(plan); note('the phone answered: ' + JSON.stringify(r)); mark('#sheetBody [data-close]', 'kbanswered');
+                setTimeout(() => note('then: plan ' + window.__dabbir.quota().tier + ', plans ' + (Q('.sheet.on') && Q('#sheetBody [data-buy]') ? 'open' : 'closed')), 700); return r; };
+              await Promise.race([store.plan().then(p => note('the plan as the app opened: ' + JSON.stringify(p)), e => note('the phone could not say the plan: ' + (e && e.message || e))), W(10000).then(() => note('ten seconds, and the phone has not said the plan'))]);
+            }
+            if (!(A && A.onboarded)) note('the app is not set up, so the plans cannot be opened');
+            await W(1200); if (Q('.sheet.on')) sheet(false); location.hash = '#money'; await W(900);
+            note('the money tab: ' + (Q('#mBody [data-pro]') ? 'locked' : 'open'));
+            if (!C('#mBody [data-pro]')) window.__paywall('money'); await W(900);
+            mark('#sheetBody [data-buy]');
+            """, extra: ["-dabbirStore", "real"])
+        guard found(buy, "plans") else { return }
+        photo("k89-plans-before")
+        buy.tap(); pause(2); photo("k89a-plans-asked")
+        // until the phone has answered the page, whatever it puts up over the app is described and closed
+        let answered = element("kbanswered")
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        var waited = 0
+        while !answered.exists && waited < 40 {
+            for (name, host) in [("app", app), ("phone", board)] where host.alerts.count > 0 || host.sheets.count > 0 {
+                try? host.debugDescription.write(to: Self.out.appendingPathComponent("tree-plans-\(name).txt"), atomically: true, encoding: .utf8)
+                photo("k89a-plans-\(name)-asks")
+                let close = host.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "إلغاء", "Close", "إغلاق", "Not Now", "ليس الآن", "OK", "موافق"])).firstMatch
+                if close.exists { close.tap() }
+            }
+            pause(1); waited += 1
+        }
+        if !answered.exists { print("KB: the phone had not answered the page after \(waited) seconds") }
+        pause(1.5); photo("k89b-plans-answer")
+    }
+
     /// Sign in with Apple, asked of the phone itself (`-dabbirSignIn real`; on the test link the button only stands in
     /// for it). A simulator has no Apple account, so nobody can be signed in here. What this sees is the rest: the
     /// press reaches the phone, the phone asks Apple, and when Apple cannot, the page says so plainly and stays on

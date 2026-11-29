@@ -7,7 +7,8 @@
       server, voice is the phone's own on-device dictation, and data stays between launches.
    Also here: the plans, as approved. Free: 10 AI notes in total. Plus: 100 a month. Pro: 300 a month.
    In the app the server is the judge (it counts every note); the count kept here is what the meter shows,
-   and it also covers the artifact, which has no server. Buying is a mock in both until StoreKit is wired. */
+   and it also covers the artifact, which has no server. Buying is a stand-in in the artifact and on the test
+   link; in a build for people the App Store sells the plans and the phone says which one the person is on. */
 window.DLOGO = '<svg viewBox="40 40 320 320" aria-hidden="true"><path d="M310.9 184.4A112 112 0 1 1 215.6 89.1" fill="none" stroke="var(--logo-ring,#f2e6cc)" stroke-width="24" stroke-linecap="round"/><circle cx="279.2" cy="120.8" r="50" fill="var(--logo-sun,#f5a524)"/><path d="M200 200V126M200 200L235.4 164.6" fill="none" stroke="var(--logo-ring,#f2e6cc)" stroke-width="20" stroke-linecap="round"/></svg>';
 /* the iPhone app: window.webkit.messageHandlers.dabbir.postMessage({op, ...}) answers with a promise */
 window.__APP = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.dabbir);
@@ -24,9 +25,12 @@ if (window.__APP) document.documentElement.classList.add("in-app");
   const month = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 7);
   let mem = {};
   // { tier, free: notes used on Free (ever), n: notes used this paid month, m: that month, srv: the server's last answer }
+  // A paid month is the calendar month where buying is a stand-in. Where the App Store sells the plans it starts
+  // when Apple takes the payment (setPlan), which is also when the server starts a new count.
   const Q = () => { let q = mem; try { q = JSON.parse(localStorage.getItem(QK)) || {}; } catch (e) {}
     q = { tier: PLANS[q.tier] ? q.tier : "free", free: q.free | 0, n: q.n | 0, m: q.m || month(), srv: q.srv || null };
-    if (q.m !== month()) { q.m = month(); q.n = 0; }
+    if (!window.__phoneStore && q.m !== month()) { q.m = month(); q.n = 0; }
+    if (q.srv && q.srv.until && Date.now() > q.srv.until) q.srv = null; /* the server counted a paid month that has ended */
     return q; };
   const setQ = q => { mem = q; try { localStorage.setItem(QK, JSON.stringify(q)); } catch (e) {} };
   /* what the screens show: { tier, paid, name, limit, left } */
@@ -37,6 +41,12 @@ if (window.__APP) document.documentElement.classList.add("in-app");
   const usedUp = () => new Response(JSON.stringify({ error: plan().paid ? "خلصت ملاحظاتك لهالشهر" : "خلصت ملاحظاتك المجانية", code: "limit" }), { status: 429, headers: { "content-type": "application/json" } });
   window.__dabbir = { PLANS, quota: plan,
     setTier(t) { const q = Q(); q.tier = PLANS[t] ? t : "free"; q.n = 0; q.m = month(); q.srv = null; setQ(q); },
+    /* the phone's word on the plan, where the App Store sells it: the plan, and when Apple last took the payment.
+       True when that is news: another plan, or the same plan paid for again (a new month of notes). */
+    setPlan(t, since) { const q = Q(), tier = PLANS[t] && t !== "free" ? t : "free", m = tier === "free" ? q.m : "s" + (+since || 0);
+      if (q.tier === tier && q.m === m) return false;
+      if (q.tier !== tier || tier !== "free") { q.n = 0; q.srv = null; }
+      q.tier = tier; q.m = m; setQ(q); return true; },
     resetNotes() { const q = Q(); q.free = 0; q.n = 0; q.srv = null; setQ(q); },
     setPro(on) { this.setTier(on ? "pro" : "free"); } /* the older name, still used by the calculation gate (loops/calc) */ };
 
@@ -63,11 +73,16 @@ if (window.__APP) document.documentElement.classList.add("in-app");
      Only where the phone says so (window.__SIGNIN, a build for people): the test link keeps the screens' stand-in, as
      a simulator has no Apple account. signIn answers { ok: true, name } or { ok: false, code }; state { signedIn }. */
   if (window.__APP && window.__SIGNIN) window.__phoneAccount = { signIn: () => native("signIn"), state: () => native("account") };
+  /* the plans: Plus and Pro are bought from the App Store and kept by the phone (proto.js, section 3). Only where
+     the phone says so (window.__STORE, a build for people): the test link keeps the screens' stand-in sheet.
+     buy answers { ok: true, tier, since } or { ok: false, code }; restore and plan answer { tier, since }. */
+  if (window.__APP && window.__STORE) window.__phoneStore = { buy: plan => native("buy", { plan }), restore: () => native("restore"), plan: () => native("plan") };
   if (window.__APP) {
     // the phone listens and writes the words itself (on the device); it tells us what it has heard so far
     const on = {}; let live = false;
     const finish = text => { if (!live) return; live = false; on.final && on.final({ text: text || "" }); on.state && on.state({ state: "idle" }); };
-    window.__native = (event, data) => { if (event === "go") { if (window.__go) window.__go(data && data.to); return; } if (!live) return; if (event === "voice") on.partial && on.partial({ text: (data && data.text) || "" }); else if (event === "voiceEnd") finish(data && data.text); };
+    window.__native = (event, data) => { if (event === "go") { if (window.__go) window.__go(data && data.to); return; }
+      if (event === "plan") { if (window.__plan) window.__plan(data); return; } if (!live) return; if (event === "voice") on.partial && on.partial({ text: (data && data.text) || "" }); else if (event === "voiceEnd") finish(data && data.text); };
     wireDictation({
       start: async () => { const r = await native("voiceStart"); if (r !== "listening") throw Object.assign(new Error(r), { code: r === "denied" ? "not_granted" : r }); live = true; },
       stop: async () => { finish(await native("voiceStop")); },
@@ -119,7 +134,7 @@ if (window.__APP) document.documentElement.classList.add("in-app");
       const res = new Response(r.body || "{}", { status: r.status, headers: { "content-type": "application/json" } });
       if (res.ok && AI_NOTES.test(u.pathname)) used();
       // the server's own count of this person's notes comes back with every note: remember it
-      if (path === "note") { try { const j = JSON.parse(r.body); if (j && j.quota) { const q = Q(); q.srv = { tier: j.quota.tier, left: j.quota.left | 0 }; setQ(q); window.__meter && window.__meter();
+      if (path === "note") { try { const j = JSON.parse(r.body); if (j && j.quota) { const q = Q(); q.srv = { tier: j.quota.tier, left: j.quota.left | 0, until: +j.quota.resets || 0 }; setQ(q); window.__meter && window.__meter();
         if (r.status === 429) setTimeout(() => window.__usedUp && window.__usedUp(j.quota.tier), 50); } } catch (e) {} }
       return res;
     }

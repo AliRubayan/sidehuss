@@ -182,6 +182,34 @@ def signin_seen(rows):
     print(line)
     if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n" + line + "\n")
 
+def plans_seen(rows):
+    """The touch test of the plans (KeyboardShots.test8Plans). The simulator's App Store has none of our plans to
+    sell, so the most that can be seen is that the phone says which plan the person is on, that the press reaches
+    the phone, and that the page says what the phone answered."""
+    said = [str(r.get("why") or "") for r in rows]
+    after = lambda start: next((w[len(start):] for w in said if w.startswith(start)), None)
+    def read(text):
+        try: return json.loads(text) if text else None
+        except Exception: return {"unreadable": text[:120]}
+    opened, answer = after("the plan as the app opened: "), after("the phone answered: ")
+    first, got, then = read(opened), read(answer), after("then: ") or ""
+    words = [w[6:] for w in said if w.startswith("said: ")]
+    bad = []
+    if "the App Store sells the plans: true" not in said: bad.append("the page was not told that the App Store sells the plans (window.__STORE)")
+    elif first is None: bad.append("the phone did not say which plan the person is on as the app opened (%s)" % (after("the phone could not say the plan: ") or "no answer in ten seconds"))
+    elif after("the phone was asked to buy: ") is None: bad.append("the press on the plans' button did not reach the phone")
+    elif got is None: bad.append("the phone never answered the page")
+    elif got.get("ok") is True: bad.append("the simulator sold a plan, which it cannot: " + answer[:160])
+    else:
+        if first.get("tier") != "free": bad.append("the phone said the person is on %s, on a simulator that has bought nothing" % first.get("tier"))
+        if "plan free" not in then or "plans open" not in then: bad.append("after the App Store could not sell, the page did not stay on the free plan with the plans open (%s)" % then)
+        if got.get("code") != "canceled" and not any("الاشتراك مو متوفر" in w or "ما تم الاشتراك" in w or "الدفع ينتظر" in w for w in words): bad.append("the page said nothing when the purchase did not happen (%s)" % " | ".join(words))
+    line = ("Plans on the simulator: FAILED: " + "; ".join(bad)) if bad else (
+        "Plans on the simulator passed: the phone says the plan as the app opens (%s), the press on the plans' button reached it (%s), the App Store had nothing to sell here (%s), and the page kept the plans open%s." % (
+            first.get("tier"), after("the phone was asked to buy: "), got.get("code"), " and said: " + words[-1] if words else ""))
+    print(line)
+    if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n" + line + "\n")
+
 def keyboard(folder):
     names = sorted(f for f in os.listdir(folder) if f.startswith("kb-") and f.endswith(".txt")) if os.path.isdir(folder) else []
     photos = sorted(f for f in os.listdir(folder) if f.startswith("k") and f.endswith(".png")) if os.path.isdir(folder) else []
@@ -207,9 +235,10 @@ def keyboard(folder):
             last = line[15:]
         if f == "kb-notify.txt": reminders_seen(rows)
         if f == "kb-signin.txt": signin_seen(rows)
+        if f == "kb-plans.txt": plans_seen(rows)
     # a field the test could not find: how the phone described the screen's text fields
     for f in sorted(x for x in os.listdir(folder) if x.startswith("tree-") and x.endswith(".txt")) if os.path.isdir(folder) else []:
-        lines = [l.strip() for l in open(os.path.join(folder, f), encoding="utf8", errors="replace") if any(k in l for k in ("TextField", "SearchField", "kbtarget", "kbnext", "Picker", "Key,", "Activity", "Sheet") + (("Alert", "Button", "Notification", "StaticText") if "notify" in f or "signin" in f else ()))]
+        lines = [l.strip() for l in open(os.path.join(folder, f), encoding="utf8", errors="replace") if any(k in l for k in ("TextField", "SearchField", "kbtarget", "kbnext", "Picker", "Key,", "Activity", "Sheet") + (("Alert", "Button", "Notification", "StaticText") if "notify" in f or "signin" in f or "plans" in f else ()))]
         print("%s: %d lines about fields, pickers, keys and sheets" % (f, len(lines)))
         for l in lines[:14]: print("    " + l[:220])
 

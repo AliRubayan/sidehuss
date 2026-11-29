@@ -26,6 +26,16 @@ enum AppMode {
         return !AppMode.demo
     }()
 
+    /// Plus and Pro are sold by the App Store (`PhoneStore`). The test link keeps the screens' stand-in sheet, where
+    /// "buying" costs nothing and the server goes on counting the free notes. A touch test can ask for the real
+    /// store with `-dabbirStore real`, to see what the phone does with it.
+    static let store: Bool = {
+        #if DEBUG
+        if let said = UserDefaults.standard.string(forKey: "dabbirStore") { return said == "real" }
+        #endif
+        return !AppMode.demo
+    }()
+
     /// The version the App Store shows for this build. The screens show the same one in the profile.
     static let version = (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? ""
 }
