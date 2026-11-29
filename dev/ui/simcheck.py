@@ -4,6 +4,9 @@
 #                                                   fails if the app did not come up as the approved screens
 #   python3 dev/ui/simcheck.py keyboard <folder> -> prints what the page saw while the keyboard photos were taken
 #                                                   (kb-*.txt, written by ios/DabbirUITests/KeyboardShots.swift). Never fails.
+#   python3 dev/ui/simcheck.py person <folder>   -> reads what the two walks of a person's own app left (new-done.txt,
+#                                                   back-done.txt): a new person starts empty, on their own data, and
+#                                                   finds it again when the app is opened the second time
 import json, os, sys
 
 def device():
@@ -64,6 +67,48 @@ def check(folder):
     print("\n".join(lines))
     if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n\n".join(lines) + "\n")
 
+def person(folder):
+    def read(name):
+        p = os.path.join(folder, name + ".txt")
+        try: return json.loads(open(p, encoding="utf8").read()) if os.path.exists(p) else None
+        except Exception as e: return {"errs": ["could not read %s: %s" % (name, e)], "seen": {}, "person": {}}
+    new, back = read("new-done"), read("back-done")
+    for label, d in (("first launch", new), ("opened again", back)):
+        if not d: continue
+        print(label + ":", json.dumps(d.get("person"), ensure_ascii=False))
+        for name, what in d.get("seen", {}).items():
+            if not name.startswith("n0") and name != "n10-notify": print("  " + name.ljust(20), json.dumps(what, ensure_ascii=False))
+        for step, msg in d.get("said", []): print("  said at %-18s %s" % (step, msg))
+    bad = []
+    if not new: bad.append("the first walk did not finish")
+    if not back: bad.append("the second walk did not finish")
+    a, b = (new or {}).get("person") or {}, (back or {}).get("person") or {}
+    if new:
+        if a.get("error"): bad.append("the page could not be read: " + a["error"])
+        if a.get("real") is not True: bad.append("the page was not told this is a person's own app (it shows the example data)")
+        if a.get("key") != "dabbir.v1" or not a.get("own") or a.get("example"): bad.append("the data is not kept under the person's own key (%s, own %s, example %s)" % (a.get("key"), a.get("own"), a.get("example")))
+        if not a.get("onboarded") or a.get("setupShown"): bad.append("the journey did not reach the first day")
+        if a.get("sets") != 0 or (a.get("daysWithData") or 0) > 1: bad.append("a new person does not start empty (%s sets, %s days with data)" % (a.get("sets"), a.get("daysWithData")))
+        if a.get("joined") != a.get("today"): bad.append("the day they joined was not kept (%s, today %s)" % (a.get("joined"), a.get("today")))
+        if not a.get("ver") or a.get("ver").startswith("0.12"): bad.append("the profile shows the web app's version, not the app's (%s)" % a.get("ver"))
+        week = (a.get("week") or "") + " " + json.dumps(new.get("seen", {}).get("n24a-week-plan", {}), ensure_ascii=False)
+        if "متأخر" in week or "%" in (a.get("week") or ""): bad.append("on the first day the week is already judged: " + (a.get("week") or "").replace("\n", " | "))
+        if a.get("water") != 0.5: bad.append("the glass of water was not logged (%s)" % a.get("water"))
+        if new.get("errs"): bad.append("page errors on the first launch: " + " | ".join(new["errs"][:5]))
+    if back:
+        if b.get("real") is not True: bad.append("opened again, the page shows the example data")
+        if not b.get("onboarded") or b.get("setupShown"): bad.append("opened again, the app asks to set up from the start: the data was not kept")
+        if b.get("water") != 0.5 or b.get("name") != a.get("name"): bad.append("opened again, what was entered is gone (water %s, name %s)" % (b.get("water"), b.get("name")))
+        # the first screen of a second launch is drawn before the plans' layer loads: it must be drawn again with it
+        if "باقي لك" not in (b.get("meter") or ""): bad.append("opened again, the first screen has no count of AI notes under the box (%r)" % b.get("meter"))
+        if back.get("errs"): bad.append("page errors when opened again: " + " | ".join(back["errs"][:5]))
+    for f in ("new-done-error.txt", "back-done-error.txt"):
+        if os.path.exists(os.path.join(folder, f)): bad.append("the walk script broke: " + open(os.path.join(folder, f), encoding="utf8").read()[:300])
+    line = "A new person's app: FAILED: " + "; ".join(bad) if bad else "A new person's app passed: it starts empty on their own data (version %s), the first day judges nothing, and what they entered is there when the app is opened again." % a.get("ver")
+    print(line)
+    if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n" + line + "\n")
+    if bad: sys.exit(1)
+
 def keyboard(folder):
     names = sorted(f for f in os.listdir(folder) if f.startswith("kb-") and f.endswith(".txt")) if os.path.isdir(folder) else []
     photos = sorted(f for f in os.listdir(folder) if f.startswith("k") and f.endswith(".png")) if os.path.isdir(folder) else []
@@ -94,4 +139,4 @@ def keyboard(folder):
         for l in lines[:14]: print("    " + l[:220])
 
 if __name__ == "__main__":
-    device() if sys.argv[1] == "device" else keyboard(sys.argv[2]) if sys.argv[1] == "keyboard" else check(sys.argv[2])
+    device() if sys.argv[1] == "device" else keyboard(sys.argv[2]) if sys.argv[1] == "keyboard" else person(sys.argv[2]) if sys.argv[1] == "person" else check(sys.argv[2])

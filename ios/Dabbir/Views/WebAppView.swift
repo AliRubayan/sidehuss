@@ -14,6 +14,8 @@ struct WebAppView: UIViewRepresentable {
         let config = WKWebViewConfiguration()
         config.setURLSchemeHandler(WebFiles(), forURLScheme: WebFiles.scheme)
         config.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: "dabbir")
+        // what the screens must know before their first line runs: whose data this is, and the app's version
+        config.userContentController.addUserScript(WKUserScript(source: WebBridge.facts, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.websiteDataStore = .default() // what the person logged stays between launches
         config.allowsInlineMediaPlayback = true
 
@@ -87,6 +89,13 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
     /// The app's saffron (`--primary` in the screens, `AccentColor` in the assets).
     static let tint = UIColor(red: 245 / 255, green: 165 / 255, blue: 36 / 255, alpha: 1)
 
+    /// Set in the page before any of its scripts: `__REAL` (the person's own data, not the example data) and
+    /// `__VER` (this build's version, shown in the profile and sent with a note to us).
+    static var facts: String {
+        let version = AppMode.version.filter { $0.isNumber || $0 == "." }
+        return "window.__REAL = \(AppMode.real); window.__VER = \"\(version)\";"
+    }
+
     weak var web: WKWebView?
     private let speech: SpeechListener
     private let select = UISelectionFeedbackGenerator()
@@ -136,8 +145,9 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
     }
 
     /// The only calls that leave the phone: a note's text to be sorted (note, ai/parse, ai/food), shop names for
-    /// the money tab (merchants), a question to the helper and the weekly coach. Photos and statements never do.
-    private static let serverPaths: Set<String> = ["note", "merchants", "ai/parse", "ai/food", "ai/chat", "ai/coach"]
+    /// the money tab (merchants), a question to the helper, the weekly coach, and a note the person writes to us
+    /// from their profile (feedback). Photos and statements never do.
+    private static let serverPaths: Set<String> = ["note", "merchants", "ai/parse", "ai/food", "ai/chat", "ai/coach", "feedback"]
 
     private func api(_ m: [String: Any]) async -> [String: Any] {
         guard let path = m["path"] as? String, Self.serverPaths.contains(path) else {
@@ -248,6 +258,7 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
 /// screen is drawn. From it, `postMessage({ op: "shot", name })` writes `Documents/shots/<name>.want` and answers
 /// when CI has taken the screenshot and removed that file; `{ op: "write", name, text }` leaves a text file there;
 /// `{ op: "phone" }` answers with the calendar and digits the phone's own pickers will use (`PhoneFormat.report`).
+/// With `-dabbirReal YES` the same build opens as a person's own app instead of on the example data (`AppMode.real`).
 extension WebBridge {
     private static var shots: URL {
         let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("shots", isDirectory: true)

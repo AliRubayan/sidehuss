@@ -114,10 +114,15 @@ final class KeyboardShots: XCTestCase {
             """)
         guard found(backup, "share") else { return }
         photo("k71-backup-before")
-        backup.tap(); pause(3.5); photo("k72-backup-share-sheet")
-        if !app.otherElements["ActivityListView"].exists { tree("share-sheet") }
-        // closed without saving anything: the row must not say a copy was taken
+        // The phone's share sheet can take several seconds to come up the first time, and it is in the phone's
+        // list of what is on screen before it is drawn: wait for it and for its own close button, then a moment more.
+        backup.tap()
         let close = app.buttons.matching(NSPredicate(format: "label IN %@ OR identifier IN %@", ["Close", "إغلاق"], ["Close", "close"])).firstMatch
+        let cameUp = app.otherElements["ActivityListView"].waitForExistence(timeout: 12)
+        _ = close.waitForExistence(timeout: 6)
+        pause(2.0); photo("k72-backup-share-sheet")
+        if !cameUp { tree("share-sheet") }
+        // closed without saving anything: the row must not say a copy was taken
         if close.exists { close.tap() } else { away() }
         pause(2.5); photo("k73-backup-closed")
 

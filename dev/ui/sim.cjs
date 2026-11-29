@@ -4,7 +4,13 @@
 // (WebAppView.swift, DEBUG only). It leaves three files for CI: info.txt (where the page runs), done.txt
 // (what each screen showed, what the server answered, every message the app showed, and any page error)
 // and, if the script itself broke, error.txt. walk.cjs runs the same script in local Chromium.
-const steps = require('./steps.cjs');
+//
+// Two more walks, for the app a person downloads (their own data, not the example data: `-dabbirReal YES`):
+//   node dev/ui/sim.cjs new    a new person, from the first screen to their first empty day, tab by tab
+//   node dev/ui/sim.cjs back   the same person opening the app again: what they entered must still be there
+// They leave new-done.txt and back-done.txt.
+const all = require('./steps.cjs');
+const mode = process.argv[2] || 'demo';
 // Steps that wait for what they need instead of a fixed time.
 const patient = {
   // the "analysing" screen moves on by itself after about three seconds, and a photo of the simulator takes
@@ -15,7 +21,19 @@ const patient = {
   '21-review': `smartSubmit('شريت قهوة بـ18 وتغديت شاورما'); await until(() => Q('.sheet.on') || (calls.some(c => c.path === 'note') && !document.body.classList.contains('sorting')), 45000); await W(900);`,
   '22-after-save': `if (Q('.sheet.on') && C('#sheetBody [data-save]')) { await W(900); await until(() => Q('.sheet.on') && !Q('#sheetBody .spin'), 45000); } await W(700);`,
 };
+// each step: its name, what it does in the page, and whether it is photographed
+const say = n => patient[n] || all.find(x => x[0] === n)[1];
+const journey = all.slice(0, all.findIndex(x => x[0] === '11-today')).map(x => x[0]);
+const steps = mode === 'demo' ? all.map(([n]) => [n, say(n), true])
+  : mode === 'new' ? [
+    ...journey.map(n => ['n' + n, say(n), false]),
+    ...['11-today', '12-today-scrolled', '13-workout', '14-calendar', '15-focus', '16-money-locked', '23-profile', '24-progress'].map(n => ['n' + n, say(n), true]),
+    ['n24a-week-plan', `C('#balBtn'); await W(800);`, true],
+    // one thing entered, to be found again when the app is opened the second time
+    ['n25-water', `sheet(false); await W(450); C('nav.tabs [data-v=today]'); await W(700); C('[data-water="0.5"]'); await W(1000);`, true]]
+  : [['n90-opened-again', `await W(1200);`, true]];
 const body = `
+const MODE = ${JSON.stringify(mode)};
 const native = m => window.webkit.messageHandlers.dabbir.postMessage(m);
 // The page's timers can be held still (hold = true) while a photo is taken; the walk's own waits never are.
 const realTimeout = window.setTimeout.bind(window), held = []; let hold = false;
@@ -44,7 +62,7 @@ const safeNow = () => { const p = document.createElement('div');
   p.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
   document.body.appendChild(p); const c = getComputedStyle(p), v = [c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft].map(x => Math.round(parseFloat(x) || 0)); p.remove(); return v; };
 await until(() => safeNow()[0] > 0, 3000); // the phone tells the page a moment after it loads
-await native({ op: 'write', name: 'info', text: JSON.stringify({
+if (MODE === 'demo') await native({ op: 'write', name: 'info', text: JSON.stringify({
   app: !!window.__APP, origin: location.origin, secure: isSecureContext, size: [innerWidth, innerHeight, devicePixelRatio], safe: safeNow(),
   zone: Intl.DateTimeFormat().resolvedOptions().timeZone, utcOffsetMin: -new Date().getTimezoneOffset(), lang: navigator.language, digits: new Intl.NumberFormat().format(1234.5),
   store: (() => { try { localStorage.setItem('dabbir.t', '1'); return localStorage.getItem('dabbir.t') === '1'; } catch (e) { return String(e); } })(),
@@ -54,8 +72,8 @@ await native({ op: 'write', name: 'info', text: JSON.stringify({
   phone: await native({ op: 'phone' }).catch(() => null) }) });
 await W(1200);
 const seen = {};
-const steps = [${steps.map(([name, js]) => `[${JSON.stringify(name)}, async () => { ${patient[name] || js} }]`).join(',\n')}];
-for (const [name, run] of steps) {
+const steps = [${steps.map(([name, js, photo]) => `[${JSON.stringify(name)}, async () => { ${js} }, ${!!photo}]`).join(',\n')}];
+for (const [name, run, photo] of steps) {
   step = name;
   try { await run(); } catch (e) { errs.push(name + ': ' + (e && e.message)); }
   await W(350);
@@ -68,10 +86,15 @@ for (const [name, run] of steps) {
       .map(x => (x[0].id ? '#' + x[0].id : x[0].tagName + '.' + String(x[0].className).slice(0, 24)) + ' ' + Math.round(x[1].bottom + scrollY));
     const a = document.activeElement;
     seen[name].page = { docH: de.scrollHeight, bodyH: document.body.scrollHeight, innerH: innerHeight, vvH: Math.round(visualViewport.height), plan: Math.round(Q('#t-plan').getBoundingClientRect().bottom + scrollY), low, focus: a === document.body ? 'body' : a.id || a.tagName }; }
-  await native({ op: 'shot', name });
+  if (photo) await native({ op: 'shot', name });
   if (hold) release();
 }
 if (Q('#fov') && !Q('#fov').hidden) C('#fov [data-fov=close]');
-await native({ op: 'write', name: 'done', text: JSON.stringify({ steps: steps.length, errs, seen, calls, said, safe: safeNow() }) });
+// whose data the page holds, for the two walks of a person's own app
+const person = () => { const has = k => { try { return localStorage.getItem(k) !== null; } catch (e) { return null; } };
+  try { return { real: !IS_DEMO, key: KEY, ver: APP_VER, own: has('dabbir.v1'), example: has('dabbir.proto.v1'), onboarded: !!(A && A.onboarded), setupShown: !Q('#ob').hidden,
+    joined: A ? A.createdAt || null : null, today: TODAY, name: A && A.profile ? A.profile.name : null, sets: A ? A.log.length : null, daysWithData: A ? Object.keys(A.days).length : null,
+    water: A && A.days[TODAY] ? A.days[TODAY].water || 0 : null, week: (Q('#t-bal') || {}).innerText || null, meter: (Q('#aiMeter') || {}).textContent || '' }; } catch (e) { return { error: String(e && e.message || e) }; } };
+await native({ op: 'write', name: MODE === 'demo' ? 'done' : MODE + '-done', text: JSON.stringify({ steps: steps.filter(s => s[2]).length, errs, seen, calls, said, safe: safeNow(), person: MODE === 'demo' ? null : person() }) });
 `;
 process.stdout.write(body);

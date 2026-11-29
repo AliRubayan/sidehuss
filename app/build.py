@@ -254,6 +254,74 @@ rep('weak.t+" متأخر هالأسبوع"', 'weak.t+(weak.k==="study"?" متأ�
 rep('(CSV أو PDF أو صورة)', '(CSV أو PDF)')
 rep('fail("نقبل CSV أو PDF أو صورة.")', 'fail("نقبل CSV أو PDF.")')
 
+# 18. a note to us is sent to us
+# The sheet promised "the note, the app version and your phone type, nothing of your data", and then sent the
+# person's name and the app's id for them with it. Now it sends what it says. And when it could not be sent, the
+# old page opened an email with nobody to send it to (and the sheet closed, so in a simulator nothing happened at
+# all): now the sheet stays open with the text in it and says why. The app sends it to the server (shim.js);
+# the artifact has no server, and says so.
+rep('try{ await api("feedback",{kind,text,name:P().name||"",uid:A.uid,ver:APP_VER,ua:navigator.userAgent.slice(0,160),view}); window._fbDraft=""; sheet(false); toast("وصلت ملاحظتك، شكراً"); }\n      catch(err){ const body=encodeURIComponent(`[دبّر ${APP_VER} · ${kind}]\\n${text}`); sheet(false); location.href=`mailto:?subject=${encodeURIComponent("ملاحظات دبّر")}&body=${body}`; } } };',
+    'try{ await api("feedback",{kind,text,ver:APP_VER,ua:navigator.userAgent.slice(0,160),view}); window._fbDraft=""; sheet(false); toast("وصلت ملاحظتك، شكراً"); }\n      catch(err){ b.disabled=false; b.textContent="أرسل"; const m=$("#fbErr"); if(m) m.textContent=window.__APP?netMsg(err):"هذا نموذج تجريبي وما يرسل. ملاحظاتك توصلنا من التطبيق نفسه."; } } };')
+
+# 19. the version a person sees (profile, a note to us, the backup file) is the app's own, the one the App Store
+# shows. The phone tells the page (window.__VER, WebAppView.swift); the artifact keeps the web app's number.
+s, k = re.subn(r'const APP_VER="([\d.]+)";', r'const APP_VER=window.__VER||"\1";', s, count=1)
+assert k == 1, "APP_VER not found"
+
+# 20. the week's balance says only what is true
+# It judged days that had not happened. On a Sunday morning, or on a new person's first day, it said "0%",
+# "study is late this week", "you missed 1 gym day" and "by today you were due 1 day of protein": nothing was due
+# yet, and for a new person the days before they joined were counted as missed. Now:
+#   - the week is counted from Sunday, or from the day the person joined if that is later;
+#   - a pillar is judged from the day something of it was due (a gym day that has passed, a day of food that has
+#     passed or today's once it is reached, study from the second day or the first minute). Until then it shows
+#     this week's plan, and it is left out of the score;
+#   - with nothing to judge yet, the card says "a new week" (or "your first day") instead of a score.
+# From the second day on, study and the gym read as they did. Food is counted up to yesterday until today's
+# protein is reached (it used to count today's share from the morning), and its sentence says so.
+rep('const p=P(), g=G(), wkS=addDays(TODAY,-D(TODAY).getDay()), n=D(TODAY).getDay()+1, days=[...Array(n)].map((_,i)=>addDays(wkS,i));\n  const nowM=',
+    'const p=P(), g=G(), wk0=addDays(TODAY,-D(TODAY).getDay()), wkS=A.createdAt&&A.createdAt>wk0&&A.createdAt<=TODAY?A.createdAt:wk0, n=Math.round((D(TODAY)-D(wkS))/864e5)+1, days=[...Array(n)].map((_,i)=>addDays(wkS,i)), dow=D(TODAY).getDay();\n  const hrs=h=>h===1?"ساعة":h===2?"ساعتين":h>=3&&h<=10?h+" ساعات":h+" ساعة", dys=k=>k===1?"يوم":k===2?"يومين":k+" أيام";\n  const nowM=')
+rep('gymPlan=Math.max(1,p.days.filter(d=>d<n-1).length+(wentToday&&p.days.includes(n-1)?1:0)),',
+    'gymBefore=days.slice(0,-1).filter(d=>p.days.includes(D(d).getDay())).length, gymPlan=gymBefore+(wentToday&&(p.days.includes(dow)||!gymBefore)?1:0),')
+rep('ولين اليوم المفروض ${foodTgt}. وصلت في ${foodOk}', 'ولين ${foodToday?"اليوم":"أمس"} المفروض ${foodTgt}. وصلت في ${foodOk}')
+rep('foodTgt=Math.max(1,Math.round((p.foodDays||5)*n/7));',
+    'foodToday=((A.days[TODAY]||{}).protein||0)>=g.protein*.9, foodTgt=Math.max(foodToday?1:0,Math.round((p.foodDays||5)*(foodToday?n:n-1)/7));')
+rep("""  P_.forEach(x=>x.p=Math.max(0,Math.min(1,x.p)));
+  return P_;""",
+    """  const on={study:n>1||studyM>0,gym:gymPlan>0,food:foodTgt>0}, next=[...Array(7)].map((_,i)=>(dow+i)%7).find(d=>p.days.includes(d));
+  const plan={study:[`${studyT/60}`,`هدفك ${hrs(studyT/60)} مذاكرة هالأسبوع`,`كل جلسة ٤٥ دقيقة ترفعها ${Math.round(45/studyT*100)}%`],
+    gym:[`${p.days.length}`,p.days.length?`خطتك ${dys(p.days.length)} نادي بالأسبوع: ${p.days.map(d=>DAYS[d]).join("، ")}`:"ما اخترت أيام للنادي",next==null?"اختر أيامك من ملفك":next===dow?"تمرين اليوم ينتظرك":`أول تمرين يوم ${DAYS[next]}`],
+    food:[`${p.foodDays||5}`,`هدفك ${dys(p.foodDays||5)} بالأسبوع توصل فيها ${g.protein} غ بروتين`,"سجّل أكلك اليوم ونبدأ نحسب"]};
+  P_.forEach(x=>{ x.on=on[x.k]; if(!x.on){ x.p=0; [x.v,x.src,x.up]=plan[x.k]; } x.p=Math.max(0,Math.min(1,x.p)); });
+  P_.from=wkS===wk0?"الأحد":"يوم بدأت";
+  return P_;""")
+# hours and days are counted as Arabic counts them: ساعة، ساعتين، 3 ساعات … 11 ساعة ("باقي 10 ساعة" was wrong),
+# and a single day with no food logged is "يوم واحد", not "1 يوم ما سجلت فيها"
+rep('ركّزت ${r1(studyM/60)} ساعة من هدفك ${studyT/60} ساعات هالأسبوع', 'ركّزت ${hrs(r1(studyM/60))} من هدفك ${hrs(studyT/60)} هالأسبوع')
+rep('`باقي ${r1((studyT-studyM)/60)} ساعة. كل جلسة', '`باقي ${hrs(r1((studyT-studyM)/60))}. كل جلسة')
+rep('${foodNone?`. ${foodNone} ${foodNone>2?"أيام":"يوم"} ما سجلت فيها أكل وانحسبت ما وصلت`:""}',
+    '${foodNone?`. ${foodNone===1?"يوم واحد ما سجلت فيه أكل وانحسب ما وصلت":foodNone===2?"يومين ما سجلت فيهم أكل وانحسبوا ما وصلت":foodNone+" أيام ما سجلت فيها أكل وانحسبت ما وصلت"}`:""}')
+# the card
+rep('const B=balanceData(), score=Math.round(B.reduce((a,x)=>a+x.p,0)/B.length*100), weak=[...B].sort((a,b)=>a.p-b.p)[0], R=26, L=2*Math.PI*R;',
+    'const B=balanceData(), M=B.filter(x=>x.on), score=M.length?Math.round(M.reduce((a,x)=>a+x.p,0)/M.length*100):null, weak=[...M].sort((a,b)=>a.p-b.p)[0], R=26, L=2*Math.PI*R;')
+rep('<button type="button" class="balbtn" id="balBtn" aria-label="ليش سكورك ${score}%؟">\n    <div class="label"><span>توازن أسبوعك</span><span class="bscore"><span class="num">${score}</span>%</span></div>',
+    '<button type="button" class="balbtn" id="balBtn" aria-label="${score==null?"خطة أسبوعك":`ليش سكورك ${score}%؟`}">\n    <div class="label"><span>توازن أسبوعك</span>${score==null?"":`<span class="bscore"><span class="num">${score}</span>%</span>`}</div>')
+rep('<circle cx="30" cy="30" r="${R}" stroke="${x.c}" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-x.p)}" transform="rotate(-90 30 30)"/><text x="30" y="35" text-anchor="middle" class="bpt">${Math.round(x.p*100)}</text>',
+    '${x.on&&x.p>0?`<circle cx="30" cy="30" r="${R}" stroke="${x.c}" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-x.p)}" transform="rotate(-90 30 30)"/>`:""}<text x="30" y="35" text-anchor="middle" class="bpt">${x.on?Math.round(x.p*100):"–"}</text>')
+rep('<span class="cdot" style="background:${weak.c}"></span><span><b>${weak.p>=.85?"أسبوعك متوازن":weak.t+(weak.k==="study"?" متأخرة":" متأخر")+" هالأسبوع"}</b><small>اضغط وشوف ليش سكورك ${score}%</small></span>',
+    '<span class="cdot" style="background:${weak?weak.c:"var(--tint)"}"></span><span><b>${!weak?(A.createdAt===TODAY?"أول يوم لك":"أسبوع جديد"):weak.p>=.85?"أسبوعك متوازن":weak.t+(weak.k==="study"?" متأخرة":" متأخر")+" هالأسبوع"}</b><small>${weak?`اضغط وشوف ليش سكورك ${score}%`:"اضغط وشوف خطة أسبوعك"}</small></span>')
+# the sheet behind it
+rep("""const B=balanceData(), score=Math.round(B.reduce((a,x)=>a+x.p,0)/B.length*100);
+  $("#sheetBody").innerHTML=`<h3><span>ليش سكورك ${score}%؟</span><button type="button" data-close>تم</button></h3>
+    <p class="hint" style="margin-top:-6px">متوسط ثلاث أشياء من الأحد لليوم: ${B.map(x=>`${x.t} <b class="num">${Math.round(x.p*100)}</b>`).join(" + ")} ÷ ٣</p>""",
+    """const B=balanceData(), M=B.filter(x=>x.on), score=M.length?Math.round(M.reduce((a,x)=>a+x.p,0)/M.length*100):null, sum=M.map(x=>`${x.t} <b class="num">${Math.round(x.p*100)}</b>`).join(" + ");
+  $("#sheetBody").innerHTML=`<h3><span>${score==null?"خطة أسبوعك":`ليش سكورك ${score}%؟`}</span><button type="button" data-close>تم</button></h3>
+    <p class="hint" style="margin-top:-6px">${score==null?"السكور يبدأ مع أول شي تسويه، أو مع أول يوم يعدّي من خطتك.":M.length===3?`متوسط ثلاث أشياء من ${B.from} لليوم: ${sum} ÷ ٣`:`محسوب من ${B.from} لليوم: ${sum}${M.length===2?" ÷ ٢":""}. والباقي يبدأ حسابه مع أول يوم له.`}</p>""")
+rep('<b class="num" style="color:${x.c};font-size:18px">${Math.round(x.p*100)}%</b></div>`).join("")}</div>\n    <p class="hint">كل الأرقام من بياناتك داخل التطبيق، ما فيه تخمين.</p>`;',
+    '<b class="num" style="color:${x.c};font-size:18px">${x.on?Math.round(x.p*100)+"%":"–"}</b></div>`).join("")}</div>\n    <p class="hint">كل الأرقام من بياناتك داخل التطبيق، ما فيه تخمين.</p>`;')
+# and what the helper is told about the week
+rep('const B2=balanceData().map(x=>`${x.t} ${Math.round(x.p*100)}%`).join("، "),', 'const B2=balanceData().filter(x=>x.on).map(x=>`${x.t} ${Math.round(x.p*100)}%`).join("، ")||"الأسبوع توّه بدأ",')
+
 # 8. دبّر's own layer, after the app's script
 i = s.rindex('</body>')
 s = s[:i] + '<script src="proto.js"></script>\n<script src="polish.js"></script>\n' + s[i:]

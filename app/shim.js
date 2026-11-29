@@ -98,7 +98,8 @@ if (window.__APP) document.documentElement.classList.add("in-app");
     if (window.__APP && path === "health") return new Response(JSON.stringify({ ok: true, ai: true, db: false, login: { apple: true } }), { headers: { "content-type": "application/json" } });
     if (path === "health") await sampleReady;
     if (path === "health") return new Response(JSON.stringify({ ok: true, ai: !!SAMPLE, db: false, login: { apple: true } }), { headers: { "content-type": "application/json" } });
-    if (!/^(ai\/|note|merchants)/.test(path)) return new Response(JSON.stringify({ error: "مو متوفر في النموذج التجريبي" }), { status: 503, headers: { "content-type": "application/json" } });
+    /* what has an answer behind it: the AI paths in both places, and in the app also a note the person writes to us */
+    if (!/^(ai\/|note|merchants)/.test(path) && !(window.__APP && path === "feedback")) return new Response(JSON.stringify({ error: "مو متوفر في النموذج التجريبي" }), { status: 503, headers: { "content-type": "application/json" } });
     if (AI_NOTES.test(u.pathname) && plan().left <= 0) { setTimeout(() => window.__usedUp && window.__usedUp(), 50); return usedUp(); }
     if (window.__APP) {
       // the app sends it to the live server (the same code as api.js, with the real AI model) and hands back the answer

@@ -1,7 +1,21 @@
 import Foundation
 
-/// Test mode (build setting DABBIR_DEMO=YES): no sign-in, no server, notes are sorted on the phone
-/// by simple rules. Used for the browser preview; never shipped to the App Store.
+/// Test mode (build setting DABBIR_DEMO=YES): no sign-in, and the server answers without one. Used for the
+/// browser preview; never shipped to the App Store.
 enum AppMode {
     static let demo = (Bundle.main.object(forInfoDictionaryKey: "DabbirDemo") as? String) == "YES"
+
+    /// Whose data the screens show. Test mode shows the approved prototype's example data, so every screen has
+    /// something on it to look at. Every other build is the person's own app: it starts empty and keeps what they
+    /// log (the screens read this as `window.__REAL`, see `WebAppView`). A test build can be opened either way
+    /// with `-dabbirReal YES` or `NO`, so the simulator check can walk a new person's screens too.
+    static let real: Bool = {
+        #if DEBUG
+        if let said = UserDefaults.standard.string(forKey: "dabbirReal") { return said == "YES" }
+        #endif
+        return !AppMode.demo
+    }()
+
+    /// The version the App Store shows for this build. The screens show the same one in the profile.
+    static let version = (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? ""
 }
