@@ -1,5 +1,5 @@
 // The states a happy-path walk never shows: waiting, no network, notes used up, the mic, a long name,
-// a small phone, reduced motion, pulling a sheet down, and a person's own first bank statement. One screenshot each, plus checks that must hold.
+// a small phone, reduced motion, pulling a sheet down, a person's own first bank statement, and what the helper answers from the phone. One screenshot each, plus checks that must hold.
 // node dev/ui/states.cjs [outDir]    (needs dev/server.mjs; Playwright via NODE_PATH=$(npm root -g))
 const fs = require('fs'), path = require('path'), { open, PHONES } = require('./lib.cjs');
 const out = process.argv[2] || path.join(__dirname, '../out/states');
@@ -8,6 +8,8 @@ const results = [];
 const check = (name, ok, note) => results.push((ok ? 'ok   ' : 'FAIL ') + name + (note ? '  ' + note : ''));
 const shot = (t, name) => t.page.screenshot({ path: path.join(out, name + '.png') });
 const say = `document.querySelector('#smartIn').value = 'شريت قهوة بـ18 وتغديت شاورما'; smartSubmit('شريت قهوة بـ18 وتغديت شاورما');`;
+// three months of the same four subscriptions: one of them dearer in the last month, two billed under one name
+const THREE_MONTHS = 'date,description,amount\n' + ['09', '10', '11'].map((m, i) => `2026-${m}-01,Salary ABC Co,9000\n2026-${m}-05,NETFLIX.COM,${i === 2 ? -49 : -45}\n2026-${m}-08,Spotify,-21.99\n2026-${m}-14,APPLE.COM/BILL,-3.99\n2026-${m}-20,APPLE.COM/BILL,-21.99\n2026-${m}-2${i + 1},${i === 1 ? 'Panda Hypermarket,-180' : 'KUDU,-35.5'}\n`).join('');
 
 const cases = {
   async waiting() {
@@ -139,6 +141,10 @@ const cases = {
     check('money: the three numbers are three equal boxes on one line', b.length === 3 && new Set(b.map(x => x.top)).size === 1 && Math.max(...b.map(x => x.w)) - Math.min(...b.map(x => x.w)) <= 1 && b[0].w > 90, JSON.stringify(b));
     check('money: each number sits under its label', b.every(x => Math.abs(x.label - x.number) <= 1), JSON.stringify(b));
     check('money: the title and the account beside it are one line each', await t.page.evaluate(() => { const l = document.querySelector('#mBody .card .label'); return [...l.children].every(c => c.getClientRects().length === 1); }));
+    // 4b. three months of the same subscriptions
+    text = await load(file('three-months.csv', THREE_MONTHS)); await shot(t, 'money-three-months');
+    check('money: a subscription renewed for three months is one subscription, at its latest price, named once', /عندك 4 اشتراكات بـ 97 ريال شهرياً\. راجعها: NETFLIX\.COM، Spotify، APPLE\.COM\/BILL\./.test(text), (text.match(/عندك[^|]{0,120}/) || [text.slice(0, 200)])[0]);
+    check('money: and three months of orders promise no saving "a month"', /في طلبين\. لو تقلّلها للنص توفّر 36 ريال\./.test(text), (text.match(/صرفت [0-9,]+ ريال على[^|]{0,120}/) || [''])[0]);
     // 5. the three example accounts: four numbers two by two, and the ring's longest word inside the ring
     await t.run(`A.finance = null; mAcc = 'all'; save(); renderMoney(); await W(300); C('#demoSt'); await W(1700);`); await shot(t, 'money-example-accounts');
     b = await boxes(); const tops = [...new Set(b.map(x => x.top))];
@@ -149,6 +155,46 @@ const cases = {
       return { word: w.textContent, width: Math.round(r.width), room: Math.round(2 * Math.sqrt(Math.max(0, hole * hole - dy * dy))) }; });
     check('money: the ring\'s word fits inside the ring', ring.word === 'سوبرماركت' && ring.width + 8 <= ring.room, JSON.stringify(ring));
     check('money: one subscription is «اشتراك واحد»', await t.page.evaluate(() => /عندك اشتراك واحد بـ/.test(document.querySelector('#mBody').innerText)));
+    await t.close(); return t;
+  },
+  // What the helper (سند) answers from the phone: when the AI cannot be reached, and always about money.
+  // Written against the example data; a person's own first days and first statement are what these lines hold (build.py, section 26).
+  async helper() {
+    const NOW = '2026-11-29T14:47:00+03:00', flat = h => h.replace(/<\/li><li>|<ul><li>|<\/li><\/ul>/g, ' · ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    // 1. the example data: both answers as approved
+    let t = await open({ phone: '16pro', now: NOW });
+    await t.goto('19a-money-accounts');
+    let a = await t.page.evaluate(() => ({ week: weekAnswer(), money: moneyAnswer() }));
+    check('helper: the example week reads as approved', /^أسبوعك باختصار:<ul><li>تمرّنت <b class="num">\d<\/b> أيام و<b class="num">\d\d<\/b> مجموعة صعبة \((أكثر|أقل) من اللي قبله بـ <span class="num">\d+<\/span>\)<\/li><li>متوسط البروتين <b class="num">\d+<\/b> غ من <span class="num">\d+<\/span><\/li><li>النوم <b class="num">[\d.]+<\/b> ساعة والخطوات <b class="num">[\d,]+<\/b><\/li><li>ركّزت <b class="num">[\d.]+<\/b> ساعة وسلسلتك <b class="num">\d+<\/b> أيام<\/li><\/ul>(نصيحتي: زد البروتين، أضف وجبة بعد التمرين\.|كمّل كذا، أداؤك ممتاز)$/.test(a.week), flat(a.week));
+    check('helper: the example saving answer reads as approved', /^أكبر فرص التوفير:<ul><li>المطاعم والتوصيل <b class="num">[\d,]+<\/b> ريال، طلبين أقل بالأسبوع يوفّر تقريباً <b class="num">[\d,]+<\/b><\/li><li><span class="num">5<\/span> اشتراكات بـ <b class="num">431<\/b> ريال، شيك إذا تستخدمها كلها<\/li><li>التسوق <b class="num">[\d,]+<\/b> ريال، جرّب قاعدة الـ ٤٨ ساعة قبل الشراء<\/li><\/ul>$/.test(a.money), flat(a.money));
+    await t.run(`sheet(false); C('nav.tabs [data-v=today]'); await W(500); chat = []; openSanad(); await W(600); C('#sheetBody [data-ask="money"]'); await W(1100);`); await shot(t, 'helper-example-saving');
+    const first = t; await t.close();
+    // 2. a new person's own app: a first day, then a little logged
+    t = await open({ real: true, signIn: true, store: true, storeHas: 'pro', phone: '16pro', now: NOW });
+    await t.goto('11-today'); await t.page.waitForTimeout(1500);
+    const week = async () => flat(await t.page.evaluate(() => weekAnswer()));
+    let w = await week();
+    check('helper: a first day\'s week is said as a first day, with no list of nothing', w === 'أسبوعك توّه بدأ، وما سجّلت فيه شي للحين. سجّل أكلك أو تمرينك وأعطيك ملخصه.', w);
+    await t.run(`A.days[TODAY] = Object.assign({}, A.days[TODAY], { protein: 40, sleep: 7 }); save();`); w = await week();
+    check('helper: only what was logged is in the week', /^أسبوعك باختصار: · متوسط البروتين 40 غ من \d+ · النوم 7 ساعة · نصيحتي: زد البروتين/.test(w) && !/تمرّنت|الخطوات|ركّزت|سلسلتك|–/.test(w), w);
+    await t.run(`A.log.push({ date: TODAY, session: 'علوي', ex: 'bench', w: 60, reps: 8, rpe: 8 }); save();`); w = await week();
+    check('helper: one day and one hard set read as one, with no week before to compare', /تمرّنت يوم واحد ومجموعة صعبة وحدة/.test(w) && !/اللي قبله/.test(w), w);
+    await t.run(`for (let i = 0; i < 2; i++) A.log.push({ date: TODAY, session: 'علوي', ex: 'bench', w: 60, reps: 8, rpe: 8 }); for (let i = 0; i < 3; i++) A.log.push({ date: addDays(TODAY, -8), session: 'علوي', ex: 'bench', w: 60, reps: 8, rpe: 8 }); save();`); w = await week();
+    check('helper: the same as the week before is said so', /تمرّنت يوم واحد و3 مجموعات صعبة \(مثل اللي قبله\)/.test(w), w);
+    await t.run(`A.log = A.log.filter(r => r.date < addDays(TODAY, -6)); save();`); w = await week();
+    check('helper: a week with no training after one with some says so', /ما تمرّنت هالأسبوع/.test(w) && !/تمرّنت \d|تمرّنت يوم/.test(w), w);
+    // 3. where to save, from a person's own statements
+    const file = (name, text) => { const f = path.join(out, name); fs.writeFileSync(f, text); return f; };
+    const saving = async f => { await t.run(`sheet(false); A.finance = null; mAcc = 'all'; save(); location.hash = '#money'; renderMoney(); await W(400);`); await t.page.setInputFiles('#stFile', f); await t.page.waitForTimeout(1700); return flat(await t.page.evaluate(() => moneyAnswer())); };
+    let m = await saving(file('helper-income-only.csv', 'date,description,amount\n2026-11-25,Salary ABC Co,9000\n'));
+    check('helper: a statement with nothing to save on says so, with no zeros', m === 'كشفك ما فيه صرف على مطاعم أو اشتراكات أو تسوق، فما عندي اقتراح توفير للحين.', m);
+    m = await saving(file('helper-one-purchase.csv', 'date,description,amount\n2026-11-25,KUDU,-35.5\n'));
+    check('helper: one order is not told to order two fewer a week', m === 'أكبر فرص التوفير: · المطاعم والتوصيل 36 ريال ·', m);
+    m = await saving(file('helper-three-months.csv', THREE_MONTHS));
+    check('helper: three months of a subscription are one subscription', /4 اشتراكات بـ 97 ريال، شيك إذا تستخدمها كلها/.test(m) && !/التسوق/.test(m), m);
+    await t.run(`sheet(false); C('nav.tabs [data-v=today]'); await W(500); chat = []; openSanad(); await W(600); C('#sheetBody [data-ask="money"]'); await W(1100);`); await shot(t, 'helper-own-saving');
+    await t.run(`A.log = []; A.days = {}; save(); chat = [{ me: true, html: 'كيف كان أسبوعي؟' }, { me: false, html: sanadReply('كيف كان أسبوعي؟') }]; openSanad(); await W(700);`); await shot(t, 'helper-own-first-week');
+    t.errs.push(...first.errs);
     await t.close(); return t;
   },
 };

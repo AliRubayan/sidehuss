@@ -448,7 +448,9 @@ rep('.mrow{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:6p
 # in a wide box the label and its number stood at opposite corners.)
 rep('.stat .v{font-family:var(--round);font-size:18px;font-weight:600}', '.stat .v{font-family:var(--round);font-size:18px;font-weight:600;text-align:right}')
 rep('function renderMoney(){\n  const B=$("#mBody");',
-    'const cnt=(n,one,two,few,many)=>n===1?one:n===2?two:`${n} ${n>=3&&n<=10?few:many}`, cntB=(n,one,two,few,many)=>n===1?`<b>${one}</b>`:n===2?`<b>${two}</b>`:`<b class="num">${n}</b> ${n>=3&&n<=10?few:many}`;\nfunction renderMoney(){\n  const B=$("#mBody");')
+    'const cnt=(n,one,two,few,many)=>n===1?one:n===2?two:`${n} ${n>=3&&n<=10?few:many}`, cntB=(n,one,two,few,many)=>n===1?`<b>${one}</b>`:n===2?`<b>${two}</b>`:`<b class="num">${n}</b> ${n>=3&&n<=10?few:many}`;\n'
+    'const subsOf=out=>{ const S=[]; out.map((t,i)=>[t,i]).filter(x=>x[0].cat==="subs").sort((a,b)=>a[0].date<b[0].date?-1:a[0].date>b[0].date?1:a[1]-b[1]).forEach(([t,i])=>{ const s=S.find(s=>s.desc===t.desc&&Math.abs(s.amount-t.amount)<=Math.abs(s.amount)*.15&&(D(t.date)-D(s.date))/864e5>=20); if(s){ s.date=t.date; s.amount=t.amount; } else S.push({desc:t.desc,amount:t.amount,date:t.date,i}); }); return S.sort((a,b)=>a.i-b.i); };\n'
+    'function renderMoney(){\n  const B=$("#mBody");')
 rep('const dates=[...new Set(tx.map(t=>t.date))].sort();',
     'const dates=[...new Set(tx.map(t=>t.date))].sort(), dowN=byDow.filter(v=>v>0).length, span=dates.length?Math.round((D(dates[dates.length-1])-D(dates[0]))/864e5)+1:0, monthly=span>=25&&span<=35;')
 rep('<span class="ab num">${unk?"~":""}${fmt(cash-owe)}</span><span class="ak">${accs.length} حسابات${owe?',
@@ -469,7 +471,12 @@ rep('<span>عندك <b class="num">${subs.length}</b> اشتراكات بـ <b c
     '<span>عندك ${cntB(subs.length,"اشتراك واحد","اشتراكين","اشتراكات","اشتراك")} بـ <b class="num">${fmt(subsT)}</b> ريال شهرياً. ${subs.length===1?"راجعه":"راجعها"}: ')
 # a statement's names are mostly in Latin letters: each is kept to itself, so the Arabic comma between two of
 # them stays between them ("شاهد VIP، Spotify" drew its comma on the wrong side of "VIP")
-rep(': ${subs.map(s=>esc(s.desc)).slice(0,4).join("، ")}.</span></div>`:""}', ': ${subs.map(s=>`<bdi>${esc(s.desc)}</bdi>`).slice(0,4).join("، ")}.</span></div>`:""}')
+rep(': ${subs.map(s=>esc(s.desc)).slice(0,4).join("، ")}.</span></div>`:""}', ': ${[...new Set(subs.map(s=>s.desc))].map(d=>`<bdi>${esc(d)}</bdi>`).slice(0,4).join("، ")}.</span></div>`:""}')
+# a statement of three months holds three lines of one subscription, and the tab said "3 اشتراكات" at three times
+# the price "شهرياً", naming it three times. A line is the renewal of an earlier one when it has the same name,
+# nearly the same amount, and comes twenty days or more after it; a subscription is counted once, at its latest
+# price. Two different amounts under one name (two plans billed by one company) stay two.
+rep('const subs=out.filter(t=>t.cat==="subs"), subsT=-subs.reduce((a,t)=>a+t.amount,0), food=byCat.food||0,', 'const subs=subsOf(out), subsT=-subs.reduce((a,t)=>a+t.amount,0), food=byCat.food||0,')
 rep('      <div class="insight">${ico("check","var(--good)")}<span>أكثر يوم تصرف فيه: <b>${DAYS[maxDow]}</b>. حط حد صرف لهذا اليوم.</span></div></div>',
     '      ${dowN>1?`<div class="insight">${ico("check","var(--good)")}<span>أكثر يوم تصرف فيه: <b>${DAYS[maxDow]}</b>. حط حد صرف لهذا اليوم.</span></div>`:""}</div>`:""}')
 rep('<p class="hint" style="margin:6px 0 0">اضغط أي مكان تغيّر تصنيفه، ونتذكره.</p></div>`\n  : `<div class="card">${[...tx].reverse()',
@@ -477,6 +484,31 @@ rep('<p class="hint" style="margin:6px 0 0">اضغط أي مكان تغيّر ت
 rep('backgroundColor:css("--r2"),borderRadius:4}]},options:{plugins:{legend:{display:false}}}});', 'backgroundColor:css("--r2"),borderRadius:4,maxBarThickness:28}]},options:{plugins:{legend:{display:false}}}});')
 rep('},file?`حلّلنا ${tx.length} عملية`:"حلّلنا ٣ حسابات"); };', '},file?`حلّلنا ${cnt(tx.length,"عملية وحدة","عمليتين","عمليات","عملية")}`:"حلّلنا ٣ حسابات"); };')
 rep('data-nk="${k}">${v[0].replace("حساب ","")}</button>', 'data-nk="${k}">${v[0].replace("حساب ","").replace(" ائتمانية","")}</button>')
+
+# 26. the helper's own answers, from a person's own data
+# سند answers from the phone when the AI cannot be reached, and always about money (spending is never sent).
+# Those answers were written against the example data. With a person's own:
+#   - "how was my week" on a first day was a list of nothing: "تمرّنت 0 أيام و0 مجموعة صعبة (أكثر من اللي قبله بـ 0)",
+#     averages of "–", and then the advice to eat more protein. Each line is now said only when there is
+#     something behind it, the comparison only when there was a week before (and "the same" when it is), the
+#     advice only from a protein figure, and a week with nothing in it says so in one line;
+#   - "where can I save" listed "0 اشتراكات بـ 0 ريال" and "التسوق 0 ريال". It lists what the statement has, says
+#     "two orders fewer a week" only to someone who orders that often, counts a subscription once (as the money
+#     tab does), and says plainly when the statement has none of the three.
+# With the example data both answers read exactly as approved.
+rep('const fh=r1(studyRange(s7,TODAY)/60), pr=avg("protein"), g=G();\n  return `أسبوعك باختصار:<ul><li>تمرّنت <b class="num">${gd}</b> أيام و<b class="num">${sets}</b> مجموعة صعبة (${sets>=prev?"أكثر":"أقل"} من اللي قبله بـ <span class="num">${Math.abs(sets-prev)}</span>)</li><li>متوسط البروتين <b class="num">${fmt(pr)}</b> غ من <span class="num">${g.protein}</span></li><li>النوم <b class="num">${fmt(avg("sleep"),1)}</b> ساعة والخطوات <b class="num">${fmt(avg("steps"))}</b></li><li>ركّزت <b class="num">${fh}</b> ساعة وسلسلتك <b class="num">${streakInfo().n}</b> أيام</li></ul>${pr<g.protein*.9?"نصيحتي: زد البروتين، أضف وجبة بعد التمرين.":"كمّل كذا، أداؤك ممتاز"}`;',
+    'const fh=r1(studyRange(s7,TODAY)/60), pr=avg("protein"), g=G(), sl=avg("sleep"), st=avg("steps"), sn=streakInfo().n;\n'
+    '  const li=[gd?`تمرّنت ${cntB(gd,"يوم واحد","يومين","أيام","يوم")}${sets?` و${cntB(sets,"مجموعة صعبة وحدة","مجموعتين صعبة","مجموعات صعبة","مجموعة صعبة")}`:""}${prev?` (${sets===prev?"مثل اللي قبله":`${sets>prev?"أكثر":"أقل"} من اللي قبله بـ <span class="num">${Math.abs(sets-prev)}</span>`})`:""}`:prev?"ما تمرّنت هالأسبوع":"",\n'
+    '    pr!=null?`متوسط البروتين <b class="num">${fmt(pr)}</b> غ من <span class="num">${g.protein}</span>`:"",\n'
+    '    [sl!=null?`النوم <b class="num">${fmt(sl,1)}</b> ساعة`:"",st!=null?`الخطوات <b class="num">${fmt(st)}</b>`:""].filter(Boolean).join(" و"),\n'
+    '    [fh?`ركّزت <b class="num">${fh}</b> ساعة`:"",sn?`سلسلتك ${cntB(sn,"يوم واحد","يومين","أيام","يوم")}`:""].filter(Boolean).join(" و")].filter(Boolean);\n'
+    '  return li.length?`أسبوعك باختصار:<ul>${li.map(x=>`<li>${x}</li>`).join("")}</ul>${pr==null?"":pr<g.protein*.9?"نصيحتي: زد البروتين، أضف وجبة بعد التمرين.":"كمّل كذا، أداؤك ممتاز"}`:"أسبوعك توّه بدأ، وما سجّلت فيه شي للحين. سجّل أكلك أو تمرينك وأعطيك ملخصه.";')
+rep('sum=c=>-out.filter(t=>t.cat===c).reduce((a,t)=>a+t.amount,0), subs=out.filter(t=>t.cat==="subs");\n  return `أكبر فرص التوفير:<ul><li>المطاعم والتوصيل <b class="num">${fmt(sum("food"))}</b> ريال، طلبين أقل بالأسبوع يوفّر تقريباً <b class="num">${fmt(sum("food")*.3)}</b></li><li><span class="num">${subs.length}</span> اشتراكات بـ <b class="num">${fmt(sum("subs"))}</b> ريال، شيك إذا تستخدمها كلها</li><li>التسوق <b class="num">${fmt(sum("shop"))}</b> ريال، جرّب قاعدة الـ ٤٨ ساعة قبل الشراء</li></ul>`;',
+    'sum=c=>-out.filter(t=>t.cat===c).reduce((a,t)=>a+t.amount,0), subs=subsOf(out), subsT=-subs.reduce((a,t)=>a+t.amount,0), foodN=out.filter(t=>t.cat==="food").length, ds=out.map(t=>t.date).sort(), weeks=ds.length?Math.max(1,(Math.round((D(ds[ds.length-1])-D(ds[0]))/864e5)+1)/7):1;\n'
+    '  const li=[sum("food")>0?`المطاعم والتوصيل <b class="num">${fmt(sum("food"))}</b> ريال${foodN/weeks>=2?`، طلبين أقل بالأسبوع يوفّر تقريباً <b class="num">${fmt(sum("food")*.3)}</b>`:""}`:"",\n'
+    '    subs.length?`${subs.length===1?"اشتراك واحد":subs.length===2?"اشتراكين":`<span class="num">${subs.length}</span> ${subs.length<=10?"اشتراكات":"اشتراك"}`} بـ <b class="num">${fmt(subsT)}</b> ريال، شيك إذا ${subs.length===1?"تستخدمه":"تستخدمها كلها"}`:"",\n'
+    '    sum("shop")>0?`التسوق <b class="num">${fmt(sum("shop"))}</b> ريال، جرّب قاعدة الـ ٤٨ ساعة قبل الشراء`:""].filter(Boolean);\n'
+    '  return li.length?`أكبر فرص التوفير:<ul>${li.map(x=>`<li>${x}</li>`).join("")}</ul>`:"كشفك ما فيه صرف على مطاعم أو اشتراكات أو تسوق، فما عندي اقتراح توفير للحين.";')
 
 # 8. دبّر's own layer, after the app's script
 i = s.rindex('</body>')
