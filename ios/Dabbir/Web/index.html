@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' dabbir: data: blob:; script-src 'self' dabbir: 'unsafe-inline'; style-src 'self' dabbir: 'unsafe-inline'; object-src 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1499,6 +1500,10 @@ function untilText(p){
 
 /* ================= storage (this browser only) ================= */
 const IS_DEMO=!window.__REAL, KEY=IS_DEMO?"dabbir.proto.v1":"dabbir.v1";
+/* what a person's own app leaves out until it works on a phone (build.py, section 23) */
+const LATER=window.__REAL?{scan:1,ttPhoto:1,together:1,challenges:1,mail:1,soon:1,stPhoto:1}:{};
+/* a statement is a file: the phone offers Files at once, not the camera and the photo library first */
+if(LATER.stPhoto) document.getElementById("stFile").accept=".csv,text/csv,application/pdf";
 function load(){ try{ const v=localStorage.getItem(KEY); return v?JSON.parse(v):null; }catch(e){ return null; } }
 const TOKEN_KEY="routine.token", RID_KEY="routine.rid";
 let TOKEN=(()=>{ try{ return localStorage.getItem(TOKEN_KEY); }catch(e){ return null; } })(), ME=null, syncT=null, syncBusy=false;
@@ -1658,7 +1663,7 @@ function fileToJpeg(file,max=1600,q=.82){ return new Promise((ok,no)=>{ const ur
 async function pdfToImages(file,maxPages=6){
   await loadScript("lib/pdf.min.js");
   pdfjsLib.GlobalWorkerOptions.workerSrc="lib/pdf.worker.min.js";
-  const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise, out=[]; let text="";
+  const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise, out=[]; let text="";
   for(let i=1;i<=Math.min(doc.numPages,maxPages);i++){ const pg=await doc.getPage(i), vp=pg.getViewport({scale:1}), k=1400/vp.width, v2=pg.getViewport({scale:k}), c=document.createElement("canvas");
     c.width=v2.width; c.height=v2.height; await pg.render({canvasContext:c.getContext("2d"),viewport:v2}).promise; out.push(c.toDataURL("image/jpeg",.8));
     try{ const tc=await pg.getTextContent(); text+=tc.items.map(x=>x.str).join(" ")+"\n"; }catch(e){} }
@@ -1938,12 +1943,17 @@ function importTimetable(file){
   if(!file||IS_DEMO) return importTimetableDemo();
   toast("نقرأ الجدول…"); readTimetable(file).then(r=>openCourseEditor(r.courses.length?r.courses:[{t:"",ds:[],st:"08:00",du:75}],r.err));
 }
+/* the lectures the editor shows: weekly ones, Sunday to Thursday */
+const uniWeekly=e=>e.cat==="uni"&&!e.date&&e.dow<5;
+function coursesNow(){ const m=new Map(); A.events.filter(uniWeekly).forEach(e=>{ const k=[e.title,e.start,e.dur||75].join("|"); if(!m.has(k)) m.set(k,{t:e.title,ds:[],st:e.start,du:e.dur||75}); m.get(k).ds.push(e.dow); });
+  const l=[...m.values()]; l.forEach(c=>c.ds.sort()); return l.length?l:[{t:"",ds:[],st:"08:00",du:75}]; }
+const coursesSaid=n=>n===0?"جدول الجامعة فاضي الحين":n===1?"حفظنا مادة وحدة":n===2?"حفظنا مادتين":n>10?`حفظنا ${n} مادة`:`حفظنا ${n} مواد`;
 function openCourseEditor(list,msg){
-  const draw=()=>{ $("#sheetBody").innerHTML=`<h3><span>راجع الجدول</span><button type="button" data-close>إلغاء</button></h3><p class="hint" style="margin-top:-6px;${msg?"color:var(--bad)":""}">${msg||"قرينا الصورة. صحّح أي مادة أو وقت غلط قبل الحفظ."}</p>${ceHTML(list)}<button type="button" class="tap primary block" id="ceSave" style="margin-top:12px">احفظ الجدول</button>`; };
+  const draw=()=>{ $("#sheetBody").innerHTML=`<h3><span>${LATER.ttPhoto?"جدول الجامعة":"راجع الجدول"}</span><button type="button" data-close>إلغاء</button></h3><p class="hint" style="margin-top:-6px;${msg?"color:var(--bad)":""}">${msg||(LATER.ttPhoto?"اكتب كل مادة، واختر أيامها ووقتها.":"قرينا الصورة. صحّح أي مادة أو وقت غلط قبل الحفظ.")}</p>${ceHTML(list)}<button type="button" class="tap primary block" id="ceSave" style="margin-top:12px">احفظ الجدول</button>`; };
   draw(); sheet(true); $("#sheetBody").onchange=null;
   $("#sheetBody").oninput=e=>ceInput(e.target,list);
   $("#sheetBody").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.close!==undefined){ sheet(false); return; } if(ceClick(b,list)){ msg=""; draw(); return; }
-    if(b.id==="ceSave"){ const ok=list.filter(c=>c.t.trim()&&c.ds.length); sheet(false); change(()=>{ A.events=A.events.filter(e=>!(e.cat==="uni")); ok.forEach(c=>c.ds.forEach(dow=>A.events.push({id:nid(),title:c.t.trim(),cat:"uni",dow,start:c.st,dur:c.du||75,fromPhoto:true}))); A.ttImported=true; P().courses=ok; },`حفظنا ${ok.length} مواد`); } };
+    if(b.id==="ceSave"){ const ok=list.filter(c=>c.t.trim()&&c.ds.length); sheet(false); change(()=>{ A.events=A.events.filter(e=>!uniWeekly(e)); ok.forEach(c=>c.ds.forEach(dow=>A.events.push({id:nid(),title:c.t.trim(),cat:"uni",dow,start:c.st,dur:c.du||75,fromPhoto:true}))); A.ttImported=ok.length>0; P().courses=ok; },coursesSaid(ok.length)); } };
 }
 function importTimetableDemo(){
   toast("جاري قراءة الجدول…");
@@ -2154,7 +2164,7 @@ function openBalance(){
 function openSteps(){
   const t=td(); let v=t.steps??0;
   const draw=()=>{ $("#sheetBody").innerHTML=`<h3><span>كم خطوة مشيت اليوم؟</span><button type="button" data-close>إلغاء</button></h3>
-    <p class="hint" style="margin-top:-6px">تلقاها في تطبيق «الصحة» بالآيفون. القراءة التلقائية جاية في تحديث قريب.</p>
+    <p class="hint" style="margin-top:-6px">تلقاها في تطبيق «الصحة» بالآيفون.${LATER.soon?"":" القراءة التلقائية جاية في تحديث قريب."}</p>
     <div class="slv"><button type="button" data-std="-500" aria-label="أقل">−</button><input id="stIn" class="num" inputmode="numeric" value="${v}" aria-label="الخطوات" style="width:140px;border:0;background:none;text-align:center;font-family:var(--round);font-size:40px;font-weight:700;color:inherit"><button type="button" data-std="500" aria-label="أكثر">+</button></div>
     <div class="chiprow" style="justify-content:center;margin:10px 0 14px">${[3000,5000,8000,10000,12000].map(h=>`<button type="button" class="chip" data-sth="${h}"><span class="num">${fmt(h)}</span></button>`).join("")}</div>
     <button type="button" class="tap primary block" id="stSave">احفظ</button>`; };
@@ -2170,7 +2180,7 @@ function openSleep(){
     <div class="slv"><button type="button" data-sd="-0.5" aria-label="أقل">−</button><b class="num">${fmt(v,1)}</b><span>ساعة</span><button type="button" data-sd="0.5" aria-label="أكثر">+</button></div>
     <div class="chiprow" style="justify-content:center;margin:10px 0 14px">${[5,6,7,8,9].map(h=>`<button type="button" class="chip ${v===h?"on":""}" data-sh="${h}"><span class="num">${h}</span> س</button>`).join("")}</div>
     <button type="button" class="tap primary block" id="sleepSave">احفظ</button>
-    <p class="hint" style="text-align:center">سجّله كل صباح بلمسة. القراءة التلقائية جاية في تحديث قريب.</p>`; };
+    <p class="hint" style="text-align:center">سجّله كل صباح بلمسة.${LATER.soon?"":" القراءة التلقائية جاية في تحديث قريب."}</p>`; };
   draw(); sheet(true); $("#sheetBody").onchange=null;
   $("#sheetBody").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.close!==undefined) sheet(false);
     if(b.dataset.sd){ v=Math.max(0,Math.min(14,v+ +b.dataset.sd)); draw(); } if(b.dataset.sh){ v=+b.dataset.sh; draw(); }
@@ -2239,11 +2249,11 @@ function renderToday(){
     ${top.length?top.map(x=>`<div class="task"><button type="button" class="ck" data-tk="${x.id}" aria-label="تم"></button><span class="tt">${esc(x.title)}<small>${dueText(x)}${x.est?` · ${x.est} د`:""}${x.repeat?" · يتكرر":""}${x.noFit?` · <b style="color:var(--bad)">ما يكفي الوقت</b>`:""}${x.note?` · وقفت عند: ${esc(x.note)}`:""}</small></span>${x.cat==="life"&&(x.est||0)<=15?"":x.due<TODAY?`<button type="button" class="focusbtn" data-tstart="${x.id}">ابدأ ٥ د</button>`:`<button type="button" class="focusbtn" data-tfocus="${x.id}">ركّز</button>`}</div>`).join("")
       :`<p class="hint" style="margin:6px 0 0">${A.tasks.some(x=>x.done&&x.doneAt===TODAY)?"خلّصت مهام اليوم":"ما عندك مهام اليوم. اكتبها فوق مثل: «واجب فيزياء الخميس»."}</p>`}
     ${more>0||(h>=18&&tt.length)?`<div class="pfoot">${more>0?`<button type="button" class="lnk" id="allTasks2">+${more} مهام ثانية</button>`:"<span></span>"}<button type="button" class="lnk" id="rollAll">انقل الباقي لبكرة</button></div>`:""}
-    <button type="button" class="lnk" id="bbSync" style="margin-top:10px">${A.mailCode?"اسحب واجبات الإيميل":"اربط إيميل الجامعة"} ‹</button>`;
+    ${LATER.mail?"":`<button type="button" class="lnk" id="bbSync" style="margin-top:10px">${A.mailCode?"اسحب واجبات الإيميل":"اربط إيميل الجامعة"} ‹</button>`}`;
 }
 function renderInput(){
   const gt=goToFoods(mealNow()).slice(0,2);
-  $("#t-input").innerHTML=`<form class="smart" id="smartForm"><label class="sr" for="smartIn">اكتب أو قول وش سويت</label><input id="smartIn" placeholder="اكتب أو قول وش سويت…" autocomplete="off" enterkeyhint="done"><button type="button" class="sbtn" id="micBtn" aria-label="قول بصوتك"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" class="sbtn" id="scanBtn" aria-label="امسح الباركود"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${IC.scan}</svg></button></form>
+  $("#t-input").innerHTML=`<form class="smart" id="smartForm"><label class="sr" for="smartIn">اكتب أو قول وش سويت</label><input id="smartIn" placeholder="اكتب أو قول وش سويت…" autocomplete="off" enterkeyhint="done"><button type="button" class="sbtn" id="micBtn" aria-label="قول بصوتك"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>${LATER.scan?"":`<button type="button" class="sbtn" id="scanBtn" aria-label="امسح الباركود"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${IC.scan}</svg></button>`}</form>
     <div class="chiprow qchips">${gt.map((f,i)=>`<button type="button" class="chip" data-gf="${i}">${esc(f.name)} <span class="num" style="opacity:.6">${f.kcal}</span></button>`).join("")}<button type="button" class="chip" data-water="0.5">+٥٠٠ ماء</button><button type="button" class="chip" data-cof="0">${COFFEES[0].name}</button><button type="button" class="chip" id="foodDay">أكلي اليوم ‹</button></div>
     <p class="hint" style="margin:8px 0 0">مثل: «تغديت كبسة بـ٣٥» · «واجب فيزياء الخميس ٨م» · «بنش ٣ جولات ٦٠ كيلو»</p><p class="hint" id="aiMeter" style="margin:4px 0 0"></p>`; setTimeout(()=>window.__meter&&window.__meter(),0);
 }
@@ -2383,7 +2393,7 @@ function renderCalendar(){
     <div class="tl">${items.length?items.map(x=>x.k==="pr"?`<div class="tl-pr ${calSel===TODAY&&x.n===np.name&&np.date===TODAY?"next":calSel===TODAY&&x.start<now?"past":""}"><span class="tm">${t12(x.start)}</span><i></i><span>${PR_AR[x.n]}</span></div>`
       :`<button type="button" class="tl-ev" data-ev="${x.id}" style="--c:${CATS[x.cat].c}"><span class="tm">${t12(x.start)}</span><span class="blk"><b>${esc(x.title)}${x.main?" · "+esc(gymSessionFor(calSel)):""}</b><small>${t12(x.start)} – ${t12(addMin(x.start,x.dur))}${x.auto==="exam"?" · مراجعة للاختبار":x.auto==="task"?" · حجزناه لمهمتك":""}</small></span></button>`).join("")
       :`<p class="hint" style="text-align:center;padding:16px 0">ما عندك شي هاليوم. اضغط + تضيف موعد.</p>`}</div>
-    <div class="ctools"><button type="button" class="chip" id="ttBtn">${A.ttImported?"عدّل جدول الجامعة":"صوّر جدول الجامعة"}</button>${A.examMode?"":`<button type="button" class="chip" id="examBtn">عندي اختبار</button>`}</div>`;
+    <div class="ctools"><button type="button" class="chip" id="ttBtn">${LATER.ttPhoto?(A.events.some(uniWeekly)?"عدّل جدول الجامعة":"أضف جدول الجامعة"):A.ttImported?"عدّل جدول الجامعة":"صوّر جدول الجامعة"}</button>${A.examMode?"":`<button type="button" class="chip" id="examBtn">عندي اختبار</button>`}</div>`;
 }
 function gymSessionFor(d){ const n=sessNames(); if(d<=TODAY){ const r=A.log.find(x=>x.date===d); if(r) return r.session; if(d===TODAY) return nextSession(); return "راحة"; }
   let idx=n.indexOf(nextSession()); if(A.log.some(r=>r.date===TODAY)) idx++; for(let x=addDays(TODAY,1);x<d;x=addDays(x,1)) if(eventsOn(x).some(e=>e.main)) idx++; return n[idx%n.length]; }
@@ -2469,8 +2479,8 @@ function renderFocus(){
     <div class="card"><div class="label"><span>تركيزك هالأسبوع</span><span class="r">سلسلة <span class="num">${st.n}</span> · اليوم <span class="num">${studyMin(TODAY)}</span> د</span></div>
       <div class="fbars">${wk.map((d,i)=>{ const t=mins[i]+hand[i]; return `<div class="fb ${d===TODAY?"today":""} ${d>TODAY?"fut":""}"><div class="fpl">${mins[i]?treeSVG(.15+.85*t/mx,false).replace("<svg ",`<svg style="width:${Math.round(95+75*t/mx)}%" `):hand[i]?treeSVG(.12,false):dead[i]?treeSVG(.35,true):`<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="89.5" rx="18" ry="3" fill="var(--fill)"/></svg>`}</div><span class="fd">${DAY1[D(d).getDay()]}${dead[i]?'<b class="dd" title="جلسة انقطعت"></b>':""}</span><span class="fv num">${t?t+" د":"–"}</span></div>`; }).join("")}</div>
       <p class="hint" style="margin:8px 0 0">الدائرة الصغيرة = مذاكرة سجلتها بنفسك.</p></div>
-    <button type="button" class="card chrow" id="openTg">${ico("users","var(--forest)")}<span><b>ذاكروا مع بعض</b><small>جلسة وحدة بكود، إذا واحد طلع تنقطع جلسة الكل</small></span><span class="go">‹</span></button>
-    <button type="button" class="card chrow" id="openCh">${ico("users","var(--study)")}<span><b>${friendsNow.n?`${friendsNow.n} من أصحابك يركّزون الحين`:"تحدّى أصحابك"}</b><small>${friendsNow.n?esc(friendsNow.names.slice(0,3).join("، ")):A.challenges.filter(c=>c.code).length?A.challenges.filter(c=>c.code).length+" تحديات شغّالة":"ساعات تركيز، نادي، خطوات، ماء"}</small></span><span class="go">‹</span></button>`;
+    ${LATER.together?"":`<button type="button" class="card chrow" id="openTg">${ico("users","var(--forest)")}<span><b>ذاكروا مع بعض</b><small>جلسة وحدة بكود، إذا واحد طلع تنقطع جلسة الكل</small></span><span class="go">‹</span></button>`}
+    ${LATER.challenges?"":`<button type="button" class="card chrow" id="openCh">${ico("users","var(--study)")}<span><b>${friendsNow.n?`${friendsNow.n} من أصحابك يركّزون الحين`:"تحدّى أصحابك"}</b><small>${friendsNow.n?esc(friendsNow.names.slice(0,3).join("، ")):A.challenges.filter(c=>c.code).length?A.challenges.filter(c=>c.code).length+" تحديات شغّالة":"ساعات تركيز، نادي، خطوات، ماء"}</small></span><span class="go">‹</span></button>`}`;
 }
 function chHTML(){ const list=A.challenges.filter(c=>c.code&&c.cache);
   return (list.length?list.map(c=>{ const ty=CH_TYPES[c.type]||CH_TYPES.focus, end=addDays(c.start,c.days), left=Math.max(0,Math.round((D(end)-D(TODAY))/864e5)), mine=A.uid.slice(-6);
@@ -2491,7 +2501,7 @@ function tasksHTML(){
     <div style="display:flex;gap:8px;margin-top:8px;align-items:center;justify-content:space-between"><div class="chiprow">${Object.entries(TASK_CATS).map(([k,c])=>`<button type="button" class="chip ${(window._tc||"study")===k?"on":""}" data-tc="${k}"><i style="background:${c.c}"></i>${c.n}</button>`).join("")}</div>
       <div class="seg" style="width:110px">${[["0","اليوم"],["1","بكرة"]].map(([k,n])=>`<button type="button" class="${(window._td||"0")===k?"on":""}" data-tdue="${k}">${n}</button>`).join("")}</div></div>
     ${grp("اليوم",open.filter(t=>t.due<=TODAY))}${grp("بعدين",open.filter(t=>t.due>TODAY).slice(0,5))}
-    <button type="button" class="lnk" id="bbSync" style="margin-top:8px">${A.mailCode?"اسحب واجبات الإيميل":"اربط إيميل الجامعة"} ‹</button>`; }
+    ${LATER.mail?"":`<button type="button" class="lnk" id="bbSync" style="margin-top:8px">${A.mailCode?"اسحب واجبات الإيميل":"اربط إيميل الجامعة"} ‹</button>`}`; }
 function dayValue(type,d){
   if(type==="focus") return r1(studyMin(d)/60);
   if(type==="gym") return A.log.some(r=>r.date===d)?1:0;
@@ -2777,7 +2787,7 @@ function loadStatement(file){
   },file?`حلّلنا ${tx.length} عملية`:"حلّلنا ٣ حسابات"); };
   if(!file){ if(IS_DEMO){ wait("نقرأ العمليات ونصنّفها"); setTimeout(()=>done(null,""),1100); } return; }
   const byCode=(text,label)=>{ wait(label); const st=DabbirAPI.parseStatement(text||""); if(!st.txs.length) return fail(window.__APP?"ما لقينا عمليات بتاريخ ومبلغ. جرّب كشف PDF من تطبيق البنك أو CSV.":"ما لقينا عمليات بتاريخ ومبلغ. لو الكشف صورة، التطبيق على الآيفون يقرأه بالجوال نفسه. هنا جرّب PDF من تطبيق البنك أو CSV."); setTimeout(()=>done(st.txs,file.name,{bank:st.bank}),400); };
-  const viaAI=async(payload,label)=>{ if(true) return fail(window.__APP?"قراءة صورة الكشف جاية في تحديث قريب. جرّب كشف PDF من تطبيق البنك أو CSV.":"الصور تنقرأ في تطبيق الآيفون بالجوال نفسه، بدون ما تطلع. هنا جرّب PDF من تطبيق البنك أو CSV.");
+  const viaAI=async(payload,label)=>{ if(true) return fail(LATER.stPhoto?"الكشف يكون ملف PDF من تطبيق البنك أو CSV، مو صورة.":window.__APP?"قراءة صورة الكشف جاية في تحديث قريب. جرّب كشف PDF من تطبيق البنك أو CSV.":"الصور تنقرأ في تطبيق الآيفون بالجوال نفسه، بدون ما تطلع. هنا جرّب PDF من تطبيق البنك أو CSV.");
     wait(label); try{ const r=await api("ai/statement",payload,{timeout:120000}); if(!r.txs||!r.txs.length) return fail("ما لقينا عمليات في الملف.");
       done(r.txs,file.name,{opening:r.opening,closing:r.closing,bank:r.bank}); }catch(x){ fail(netMsg(x)); } };
   if(/\.csv$|text\/csv/i.test(file.name+" "+file.type)){ wait("نقرأ العمليات ونصنّفها");
@@ -3007,7 +3017,7 @@ async function lookupBarcode(code){
   return {code,name:p.product_name_ar||p.product_name||"منتج",brand:(p.brands||"").split(",")[0],size:p.quantity||"",per100:{kcal:k(kcal100),protein:k(n.proteins_100g),carbs:k(n.carbohydrates_100g),fat:k(n.fat_100g)},grams:per};
 }
 function openScan(){
-  if(IS_DEMO) return openScanDemo();
+  if(IS_DEMO) return openScanDemo(); if(LATER.scan) return;
   let code="", pr=null, grams=100, form=null, typed="";
   const close=()=>{ stopScan(); sheet(false); };
   const showCam=(msg)=>{ $("#sheetBody").innerHTML=`<h3><span>امسح الباركود</span><button type="button" data-close>إلغاء</button></h3>
@@ -3126,15 +3136,19 @@ async function pullInbox(force){
     if(ids.length) api("inbox/ack",{code:A.mailCode,ids}).catch(()=>{});
     save(); if(n&&A.onboarded) render(); return n; }
   catch(e){ if(e.code==="no_code"){ delete A.mailCode; delete A.mailAddr; save(); } return 0; } }
+const remindLine=()=>({on:"شغّالة: الصلاة والنادي والمهام",off:"مقفلة. افتحها من إعدادات الجوال",ask:"اضغط وفعّلها"})[window.__remindState]||"الصلاة والنادي والمهام";
+const remindRow=line=>`<button type="button" class="conn" id="remindRow" style="width:100%;border:0;${line?"border-bottom:.5px solid var(--line);":""}background:none;text-align:start;color:inherit">${ico("bell","#FF8A7A")}<span class="tx" style="flex:1"><b>التنبيهات</b><span>${remindLine()}</span></span><span style="color:var(--faint)">‹</span></button>`;
+window.__remindShow=()=>{ const el=$("#remindRow .tx span"); if(el) el.textContent=remindLine(); };
+const remindPress=()=>{ if(window.__remindState==="ask") window.__remind.ask().then(window.__remindShow); else window.__settings(); };
 function openIntegrations(){
   const soon=[["health","صحة أبل","الخطوات والنوم تلقائياً","#FF8A7A","drop"],["cal","التقويم","مواعيدك من جوالك","#FF8A7A","cal"],["st","Screen Time","قفل التطبيقات وقت التركيز","#8FB3FF","lock"],["notif","التنبيهات","الصلاة والماء والتمرين","#FF8A7A","bell"],["claude","Claude","Claude يستخدم دبّر عنك","#FF8A7A","spark"]];
   $("#sheetBody").innerHTML=`<h3><span>الربط</span><button type="button" data-back>رجوع</button></h3>
     <div class="cgh">يشتغل الحين</div>
-    <div class="group">${window.__phoneRemind?(([k,n,d,c,ic])=>`<button type="button" class="conn" id="remindRow" style="width:100%;border:0;border-bottom:.5px solid var(--line);background:none;text-align:start;color:inherit">${ico(ic,c)}<span class="tx" style="flex:1"><b>${n}</b><span>${{on:"شغّالة: الصلاة والنادي والمهام",off:"مقفلة. افتحها من إعدادات الجوال",ask:"اضغط وفعّلها"}[window.__remindState]||"الصلاة والنادي والمهام"}</span></span><span style="color:var(--faint)">‹</span></button>`)(soon.find(x=>x[0]==="notif")):""}<button type="button" class="conn" id="mailSetup" style="width:100%;border:0;background:none;text-align:start;color:inherit">${ico("uni","#8FB3FF")}<span class="tx" style="flex:1"><b>إيميل الجامعة</b><span>${A.mailCode?"مربوط · الواجبات توصل تلقائياً":SRV.mail?"حوّل إيميلات بلاك بورد وتطلع مهام":"قريباً"}</span></span><span style="color:var(--faint)">‹</span></button></div>
+    <div class="group">${window.__phoneRemind?remindRow(true):""}<button type="button" class="conn" id="mailSetup" style="width:100%;border:0;background:none;text-align:start;color:inherit">${ico("uni","#8FB3FF")}<span class="tx" style="flex:1"><b>إيميل الجامعة</b><span>${A.mailCode?"مربوط · الواجبات توصل تلقائياً":SRV.mail?"حوّل إيميلات بلاك بورد وتطلع مهام":"قريباً"}</span></span><span style="color:var(--faint)">‹</span></button></div>
     <div class="cgh">قريباً</div>
     <div class="group">${soon.filter(x=>!(window.__phoneRemind&&x[0]==="notif")).map(([k,n,d,c,ic])=>`<div class="conn">${ico(ic,c)}<span class="tx" style="flex:1"><b>${n}</b><span>${d}</span></span><span class="badge">قريباً</span></div>`).join("")}</div>`;
   sheet(true); $("#sheetBody").onchange=null; $("#sheetBody").oninput=null;
-  $("#sheetBody").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.back!==undefined) openProfile(); if(b.id==="mailSetup") openMailSetup(); if(b.id==="remindRow"){ if(window.__remindState==="ask") window.__remind.ask().then(()=>{ if($("#remindRow")) openIntegrations(); }); else window.__settings(); } };
+  $("#sheetBody").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.back!==undefined) openProfile(); if(b.id==="mailSetup") openMailSetup(); if(b.id==="remindRow") remindPress(); };
 }
 function openLockPreview(){
   const np=nextPrayer(), t=td(), g=G(), now=new Date();
@@ -3210,7 +3224,7 @@ function openProfile(){
     <div class="cgh">جسمك وأهدافك</div>
     <div class="group">${(()=>{ const g=G(); return [["الوزن","weight",p.weight,"كغ",1],["الطول","height",p.height,"سم",1],["بروتين","protein",g.protein,"غ",5],["ماء","water",g.water,"لتر",.25],["خطوات","steps",g.steps,"",500]].map(([l,k,v,u,st])=>`<div class="gr"><span>${l}</span><div class="stepper"><button type="button" data-pg="${k}" data-d="-${st}" aria-label="أقل">−</button><input value="${k==="water"?fmt(v,2):v}" readonly aria-label="${l}"><span class="u">${u}</span><button type="button" data-pg="${k}" data-d="${st}" aria-label="أكثر">+</button></div></div>`).join(""); })()}</div>
     <div class="group">
-      <button type="button" class="conn" id="openInt" style="width:100%;border:0;background:none;text-align:start;color:inherit">${ico("ring","var(--tint)")}<span class="tx" style="flex:1"><b>الربط</b><span>${window.__phoneRemind?"التنبيهات · ":""}${A.mailCode?"إيميل الجامعة مربوط":"إيميل الجامعة"} · والباقي قريباً</span></span><span style="color:var(--faint)">‹</span></button></div>
+      ${LATER.soon?remindRow(false):`<button type="button" class="conn" id="openInt" style="width:100%;border:0;background:none;text-align:start;color:inherit">${ico("ring","var(--tint)")}<span class="tx" style="flex:1"><b>الربط</b><span>${window.__phoneRemind?"التنبيهات · ":""}${A.mailCode?"إيميل الجامعة مربوط":"إيميل الجامعة"} · والباقي قريباً</span></span><span style="color:var(--faint)">‹</span></button>`}</div>
     <div class="cgh">بياناتك</div>
     <div class="group">
       <button type="button" class="conn" id="backup" style="width:100%;border:0;background:none;text-align:start;color:inherit">${ico("drop","var(--good)")}<span class="tx" style="flex:1"><b>نسخة احتياطية</b><span>${A.lastBackup?"آخر نسخة "+nice(A.lastBackup):"ما أخذت نسخة للحين"}</span></span><span style="color:var(--faint)">‹</span></button>
@@ -3229,7 +3243,7 @@ function openProfile(){
     if(b.id==="logout"){ confirmInline("نطلعك من حسابك ونمسح بياناتك من هالجوال. بياناتك تبقى محفوظة في حسابك وترجع لما تدخل.",()=>doLogout()); return; }
     if(b.id==="delAcc"){ confirmInline("نحذف حسابك وكل بياناتك من السيرفر ومن هالجوال نهائياً. ما نقدر نرجّعها بعدين.",()=>doDeleteAccount(),true); return; }
     if(b.id==="snaps"){ openSnapshots(); return; }
-    if(b.id==="openInt") openIntegrations(); if(b.id==="backup") doBackup(); if(b.id==="restore") $("#restoreFile").click(); if(b.id==="feedback") openFeedback(); if(b.id==="wipe") openWipe();
+    if(b.id==="openInt") openIntegrations(); if(b.id==="remindRow") remindPress(); if(b.id==="backup") doBackup(); if(b.id==="restore") $("#restoreFile").click(); if(b.id==="feedback") openFeedback(); if(b.id==="wipe") openWipe();
     if(b.id==="pfSalah"){ p.salah=p.salah===false; save(); render(); openProfile(); }
     if(b.id==="replay"){ sheet(false); startOnboarding(); } };
   $("#sheetBody").onchange=e=>{ if(e.target.id==="pfCity"){ p.city=e.target.value; save(); render(); toast(`أوقات الصلاة لمدينة ${CITIES[p.city][0]}`); } };
@@ -3364,7 +3378,7 @@ function drawOb(){
         ${!stu?"":tt==="loading"?`<p class="ohint"><span class="spin" style="width:16px;height:16px"></span> نقرأ الجدول…</p>`
         :tt==="review"?`${p.ttMsg?`<p class="ohint" style="color:var(--bad)">${esc(p.ttMsg)}</p>`:""}${ceHTML(p.courses)}<button type="button" class="obtn" data-tt="ok">تمام</button>`
         :tt&&tt!=="none"?`<div class="ochips">${(p.courses||[]).map(c=>`<span>${esc(c.t)}</span>`).join("")}<button type="button" data-tt="edit">عدّل</button></div>`
-        :`<div class="orow2"><button type="button" class="obtn" data-tt="photo">صوّر جدولك</button><button type="button" class="obtn ghost" data-tt="manual">أدخله بنفسي</button></div>`}</div>
+        :LATER.ttPhoto?`<button type="button" class="obtn ghost" data-tt="manual">أدخل جدولك</button>`:`<div class="orow2"><button type="button" class="obtn" data-tt="photo">صوّر جدولك</button><button type="button" class="obtn ghost" data-tt="manual">أدخله بنفسي</button></div>`}</div>
       <div class="obox"><div class="obh"><span class="oi2"><svg viewBox="0 0 24 24">${IC.moon}</svg></span><b>الصلاة</b><button type="button" class="sw ${p.salah!==false?"on":""}" data-tg="salah" role="switch" aria-checked="${p.salah!==false}" aria-label="الصلاة"><i></i></button></div>
         ${p.salah!==false?`<label class="ocity"><span>المدينة</span><b>${CITIES[p.city||"riyadh"][0]}</b><select id="obCity" aria-label="المدينة">${Object.entries(CITIES).map(([k,c])=>`<option value="${k}" ${(p.city||"riyadh")===k?"selected":""}>${c[0]}</option>`).join("")}</select></label>
         <div class="olab" style="margin-top:12px">متى تروح النادي؟</div><div class="ochips">${[["Asr","بعد العصر"],["Maghrib","بعد المغرب"],["Isha","بعد العشاء"]].map(([k,n])=>`<button type="button" class="${(p.gymAfter||"Isha")===k?"on":""}" data-gaft="${k}">${n}</button>`).join("")}</div>
@@ -3458,7 +3472,7 @@ document.querySelector(".app").addEventListener("click",e=>{
   if(ds.mfb){ const [m,v]=ds.mfb.split("|"); musFeedback(m,v); } if(ds.sore!==undefined){ const l=exList(session||nextSession()); soreAnswer(ds.sore==="1",[...new Set(l.map(x=>primaryMus(x.ex)).filter(Boolean))]); } if(ds.coach){ const [i,y]=ds.coach.split("|"); coachDecide(+i,y==="1"); }
   if(ds.day){ calSel=ds.day; renderCalendar(); }
   if(ds.wk!==undefined){ calWeek=+ds.wk===0?0:calWeek+ +ds.wk; calSel=calWeek===0?TODAY:weekDates(addDays(TODAY,calWeek*7))[0]; renderCalendar(); }
-  if(ds.ev) openEvent(A.events.find(x=>x.id===+ds.ev)); if(t.id==="ttBtn") $("#ttFile").click(); if(t.id==="examBtn") openExam(); if(t.id==="examOff") toggleExam();
+  if(ds.ev) openEvent(A.events.find(x=>x.id===+ds.ev)); if(t.id==="ttBtn"){ if(LATER.ttPhoto) openCourseEditor(coursesNow()); else $("#ttFile").click(); } if(t.id==="examBtn") openExam(); if(t.id==="examOff") toggleExam();
   if(ds.tr){ trTab=ds.tr; renderTrends(); } if(ds.met){ trMetric=ds.met; renderTrends(); }
   if(ds.ft){ fTab=ds.ft; renderFocus(); } if(ds.fm){ focusMin=A.focusMin=+ds.fm; save(); renderFocus(); } if(t.id==="startFocus") startFocus(); if(t.id==="openTg") openTogether();
   if(ds.tc){ window._tc=ds.tc; render(); } if(ds.tdue){ window._td=ds.tdue; render(); }

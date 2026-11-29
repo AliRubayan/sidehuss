@@ -2,7 +2,8 @@
 //   node dev/ui/sim.cjs | base64 | tr -d '\n'   ->   xcrun simctl launch <device> com.dabbir.app -dabbirEval <that>
 // It walks the same journey as ref.cjs. After each step the app waits while CI photographs the simulator
 // (WebAppView.swift, DEBUG only). It leaves three files for CI: info.txt (where the page runs), done.txt
-// (what each screen showed, what the server answered, every message the app showed, and any page error)
+// (what each screen showed, what the server answered, every message the app showed, any page error, which of
+// the unfinished features the screens offered, and whether the page was refused an address outside the app)
 // and, if the script itself broke, error.txt. walk.cjs runs the same script in local Chromium.
 //
 // Two more walks, for the app a person downloads (their own data, not the example data: `-dabbirReal YES`):
@@ -47,6 +48,13 @@ const errs = [];
 window.addEventListener('error', e => errs.push(String(e.message)));
 window.addEventListener('unhandledrejection', e => errs.push('rejection: ' + String(e.reason && e.reason.message || e.reason)));
 let step = 'start';
+// what the page was refused: in the app it can reach nothing but its own files (build.py, section 24)
+const refused = [];
+document.addEventListener('securitypolicyviolation', e => refused.push(e.effectiveDirective + ' ' + e.blockedURI));
+// which of the six things a person's own app leaves out (build.py, section 23) the screens offered on the way
+const offer = { scan: false, mail: false, together: false, challenges: false, links: false, photo: false, chip: null };
+const offered = () => { for (const [k, sel] of [['scan', '#scanBtn'], ['mail', '#bbSync'], ['together', '#openTg'], ['challenges', '#openCh'], ['links', '#openInt'], ['photo', '#ob [data-tt="photo"]']]) if (Q(sel)) offer[k] = true;
+  if (Q('#ttBtn')) offer.chip = Q('#ttBtn').textContent; };
 // what the server answered, as the page got it
 const calls = [], pageFetch = window.fetch;
 window.fetch = async function (input, init) {
@@ -88,6 +96,7 @@ for (const [name, run, photo] of steps) {
       .map(x => (x[0].id ? '#' + x[0].id : x[0].tagName + '.' + String(x[0].className).slice(0, 24)) + ' ' + Math.round(x[1].bottom + scrollY));
     const a = document.activeElement;
     seen[name].page = { docH: de.scrollHeight, bodyH: document.body.scrollHeight, innerH: innerHeight, vvH: Math.round(visualViewport.height), plan: Math.round(Q('#t-plan').getBoundingClientRect().bottom + scrollY), low, focus: a === document.body ? 'body' : a.id || a.tagName }; }
+  offered();
   if (photo) await native({ op: 'shot', name });
   if (hold) release();
 }
@@ -101,6 +110,11 @@ const person = () => { const has = k => { try { return localStorage.getItem(k) !
 // what the phone was asked to ring for (test builds answer { op: 'reminders' }; the page hands its week over a moment after it opens)
 let reminders = null;
 try { await until(() => window.__remindState, 3000); for (let i = 0; i < 12; i++) { reminders = await native({ op: 'reminders' }); if (!reminders || reminders.state !== 'on' || reminders.count > 0) break; await W(500); } } catch (e) { reminders = { error: String(e && e.message || e) }; }
-await native({ op: 'write', name: MODE === 'demo' ? 'done' : MODE + '-done', text: JSON.stringify({ steps: steps.filter(s => s[2]).length, errs, seen, calls, said, safe: safeNow(), person: MODE === 'demo' ? null : person(), reminders }) });
+// the rule is alive: an address outside the app (one that exists nowhere) must be refused by the page itself
+const during = refused.splice(0); let probe = 'answered';
+try { await pageFetch('https://outside.invalid/probe'); } catch (e) { probe = 'failed'; }
+await W(300);
+const outside = { during, probe, refused: refused.slice() };
+await native({ op: 'write', name: MODE === 'demo' ? 'done' : MODE + '-done', text: JSON.stringify({ steps: steps.filter(s => s[2]).length, errs, seen, calls, said, safe: safeNow(), person: MODE === 'demo' ? null : person(), reminders, offer, outside }) });
 `;
 process.stdout.write(body);

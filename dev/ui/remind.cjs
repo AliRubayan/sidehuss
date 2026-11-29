@@ -84,23 +84,24 @@ const settle = (t, ms = 1700) => t.page.waitForTimeout(ms); // the page hands it
   await t.page.evaluate(() => { window.__native('go', { to: 'javascript:alert(1)' }); window.__native('go', { to: 'nowhere' }); window.__native('go', null); }); await t.page.waitForTimeout(300);
   ok('anything that is not a tab is ignored', (await t.page.evaluate(() => location.hash)) === '#workout');
 
-  // 7. the row in the profile's "الربط" sheet
-  const row = async () => t.page.evaluate(async () => { openProfile(); await W(500); const pr = (document.querySelector('#openInt .tx span') || {}).textContent; openIntegrations(); await W(500);
-    const groups = [...document.querySelectorAll('#sheetBody .cgh')].map(h => [h.textContent, [...h.nextElementSibling.querySelectorAll('.tx b')].map(b => b.textContent)]);
-    return { profile: pr, groups, line: (document.querySelector('#remindRow .tx span') || {}).textContent || null }; });
+  // 7. the row. In a person's own app it is in the profile itself ("الربط" held the university email and the
+  // list of "soon", which that app leaves out: build.py, section 23)
+  const line = () => t.page.evaluate(() => (document.querySelector('#remindRow .tx span') || {}).textContent || null);
+  const row = async () => t.page.evaluate(async () => { openProfile(); await W(500); const el = document.querySelector('#sheetBody #remindRow'); if (el) el.scrollIntoView({ block: 'center' }); await W(200);
+    return { links: !!document.querySelector('#openInt'), name: el ? el.querySelector('.tx b').textContent : null, line: el ? el.querySelector('.tx span').textContent : null, top: el ? Math.round(el.getBoundingClientRect().top) : null }; });
   let r = await row();
-  ok('"الربط": reminders work now, and say what they cover', r.groups[0][0] === 'يشتغل الحين' && r.groups[0][1][0] === 'التنبيهات' && r.groups[0][1].includes('إيميل الجامعة') && !r.groups[1][1].includes('التنبيهات') && r.line === 'شغّالة: الصلاة والنادي والمهام', r);
-  ok('the profile row names them', r.profile === 'التنبيهات · إيميل الجامعة · والباقي قريباً', r.profile);
+  ok('the profile has the reminders row, and it says what they cover', !r.links && r.name === 'التنبيهات' && r.line === 'شغّالة: الصلاة والنادي والمهام', r);
   n = t.calls.length;
   await t.page.evaluate(() => { document.querySelector('#remindRow').click(); }); await t.page.waitForTimeout(300);
   ok('pressing the row opens the phone\'s Settings for the app', calls(t, n, 'settings').length === 1, t.calls.slice(n));
   // switched off in Settings while the app was away: the row says so when the person is back
   t.remind.state = 'off';
   await t.page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); }); await t.page.waitForTimeout(500);
-  ok('switched off in Settings: the row says where to switch it back on', (await t.page.evaluate(() => (document.querySelector('#remindRow .tx span') || {}).textContent)) === 'مقفلة. افتحها من إعدادات الجوال');
+  s = { line: await line(), top: await t.page.evaluate(() => Math.round(document.querySelector('#remindRow').getBoundingClientRect().top)) };
+  ok('switched off in Settings: the row says where to switch it back on, and the profile has not moved', s.line === 'مقفلة. افتحها من إعدادات الجوال' && s.top === r.top, { ...s, was: r.top });
   t.remind.state = 'on';
   await t.page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); }); await settle(t, 2000);
-  ok('switched back on: the row says so, and the phone is given the list again', (await t.page.evaluate(() => (document.querySelector('#remindRow .tx span') || {}).textContent)) === 'شغّالة: الصلاة والنادي والمهام' && t.remind.list.length > 20, t.remind.list.length);
+  ok('switched back on: the row says so, and the phone is given the list again', (await line()) === 'شغّالة: الصلاة والنادي والمهام' && t.remind.list.length > 20, t.remind.list.length);
 
   // 8. opened again: not asked again, and the list is handed over as the app opens
   n = t.remind.sets;
@@ -112,7 +113,7 @@ const settle = (t, ms = 1700) => t.page.waitForTimeout(ms); // the page hands it
   // 9. the person says no: the first day opens all the same, the phone holds nothing, the row says where to change it
   t = await open({ real: true, now: NOW, remindAnswer: 'off' });
   await t.goto('11-today'); await settle(t, 2200);
-  s = await t.page.evaluate(async () => { const o = { setup: !document.querySelector('#ob').hidden, onboarded: !!(A && A.onboarded) }; openIntegrations(); await W(500); o.line = (document.querySelector('#remindRow .tx span') || {}).textContent; return o; });
+  s = await t.page.evaluate(async () => { const o = { setup: !document.querySelector('#ob').hidden, onboarded: !!(A && A.onboarded) }; openProfile(); await W(500); o.line = (document.querySelector('#remindRow .tx span') || {}).textContent; return o; });
   ok('refused: the first day opens all the same', !s.setup && s.onboarded && t.remind.asked === 1, s);
   ok('and the phone holds no reminders', t.remind.list.length === 0 && t.remind.sets === 0);
   ok('the row says where to switch them on', s.line === 'مقفلة. افتحها من إعدادات الجوال', s.line);
@@ -124,16 +125,30 @@ const settle = (t, ms = 1700) => t.page.waitForTimeout(ms); // the page hands it
   await t.goto('11-today'); await settle(t, 2200);
   t.remind.state = 'ask'; t.remind.asked = 0; t.remind.list = [];
   await t.again(); await settle(t, 2600);
-  s = await t.page.evaluate(async () => { openIntegrations(); await W(500); return (document.querySelector('#remindRow .tx span') || {}).textContent; });
+  s = await t.page.evaluate(async () => { openProfile(); await W(500); return (document.querySelector('#remindRow .tx span') || {}).textContent; });
   ok('never asked: opening the app does not ask', t.remind.asked === 0 && s === 'اضغط وفعّلها', { asked: t.remind.asked, line: s });
   await t.page.evaluate(() => { document.querySelector('#remindRow').click(); }); await settle(t, 1200);
-  ok('pressing the row asks, and the week is handed over', t.remind.asked === 1 && t.remind.list.length > 20 && (await t.page.evaluate(() => (document.querySelector('#remindRow .tx span') || {}).textContent)) === 'شغّالة: الصلاة والنادي والمهام', { asked: t.remind.asked, n: t.remind.list.length });
+  s = await t.page.evaluate(() => (document.querySelector('#remindRow .tx span') || {}).textContent);
+  ok('pressing the row asks, and the week is handed over', t.remind.asked === 1 && t.remind.list.length > 20 && s === 'شغّالة: الصلاة والنادي والمهام', { asked: t.remind.asked, n: t.remind.list.length, line: s });
   await t.close();
 
   // 11. the test link (example data) asks and plans the same way
   t = await open({ now: NOW });
   await t.goto('11-today'); await settle(t, 2200);
   ok('the test link: asked at the end of setup, the example week is handed over', t.remind.asked === 1 && t.remind.list.length > 20 && t.remind.list.some(r => r.id.startsWith('salah-')), t.remind.list.length);
+  // there the row is in the profile's "الربط" sheet, above the university email, and off the list of "soon"
+  s = await t.page.evaluate(async () => { openProfile(); await W(500); const pr = (document.querySelector('#openInt .tx span') || {}).textContent; openIntegrations(); await W(500);
+    const groups = [...document.querySelectorAll('#sheetBody .cgh')].map(h => [h.textContent, [...h.nextElementSibling.querySelectorAll('.tx b')].map(b => b.textContent)]);
+    return { profile: pr, groups, line: (document.querySelector('#remindRow .tx span') || {}).textContent || null }; });
+  ok('the test link: "الربط" says reminders work now, and what they cover', s.groups[0][0] === 'يشتغل الحين' && s.groups[0][1][0] === 'التنبيهات' && s.groups[0][1].includes('إيميل الجامعة') && !s.groups[1][1].includes('التنبيهات') && s.line === 'شغّالة: الصلاة والنادي والمهام', s);
+  ok('the test link: the profile row names them', s.profile === 'التنبيهات · إيميل الجامعة · والباقي قريباً', s.profile);
+  n = t.calls.length;
+  await t.page.evaluate(() => { document.querySelector('#remindRow').click(); }); await t.page.waitForTimeout(300);
+  ok('the test link: pressing the row opens the phone\'s Settings for the app', calls(t, n, 'settings').length === 1, t.calls.slice(n));
+  t.remind.state = 'off';
+  await t.page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); }); await t.page.waitForTimeout(500);
+  s = await t.page.evaluate(() => ({ line: (document.querySelector('#remindRow .tx span') || {}).textContent, sheet: (document.querySelector('#sheetBody h3 span') || {}).textContent }));
+  ok('the test link: switched off in Settings, the open sheet says so', s.line === 'مقفلة. افتحها من إعدادات الجوال' && s.sheet === 'الربط', s);
   ok('no page errors', t.errs.length === 0, t.errs.slice(0, 4));
   await t.close();
 

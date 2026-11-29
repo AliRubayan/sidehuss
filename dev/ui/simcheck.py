@@ -24,6 +24,20 @@ def device():
     sys.stderr.write("simulator: %s (%s)\n" % (best[2], best[3].split(".")[-1]))
     print(best[1])
 
+# The six things a person's own app leaves out until each works on a phone (app/build.py, section 23), as the
+# walk script names them (dev/ui/sim.cjs), and what each is called here.
+SIX = (("scan", "the barcode"), ("photo", "the timetable photo"), ("together", "study together"), ("challenges", "challenges"), ("mail", "the university email"), ("links", 'the list of "soon"'))
+
+def outside(done, when):
+    """The page must reach nothing but its own files (app/build.py, section 24): nothing refused on the way, and
+    the address the walk asks for at its end refused by the page's own rule."""
+    out, bad = done.get("outside") or {}, []
+    if out.get("during"): bad.append("%s the page asked for something outside the app: %s" % (when, " | ".join(out["during"][:4])))
+    # the rule's name for it differs between web views ("connect-src", or "default-src" where that is the line that applied)
+    if out.get("probe") != "failed" or not any("outside.invalid" in x for x in out.get("refused") or []):
+        bad.append("%s the page's own rule did not refuse an address outside the app (%s)" % (when, json.dumps(out, ensure_ascii=False)))
+    return bad
+
 def check(folder):
     def read(name):
         p = os.path.join(folder, name + ".txt")
@@ -50,6 +64,11 @@ def check(folder):
     if not safe or float(str(safe[0]).replace("px", "") or 0) < 20: bad.append("the page does not know where the status bar is (%s)" % safe)
     if seen.get("13-workout", {}).get("y", 0) != 0: bad.append("a tab opened part-way down (%s px) after the last one was scrolled" % seen["13-workout"]["y"])
     if done["errs"]: bad.append("page errors: " + " | ".join(done["errs"][:5]))
+    # the test link shows everything the approved screens do
+    offer = done.get("offer") or {}
+    gone = [name for key, name in SIX if not offer.get(key)]
+    if gone: bad.append("the test link no longer offers " + ", ".join(gone))
+    bad += outside(done, "on the test link")
     shots = len([f for f in os.listdir(folder) if f.endswith(".png")])
     if shots < done["steps"]: bad.append("only %d of %d screenshots" % (shots, done["steps"]))
     if bad: sys.exit("Simulator check failed: " + "; ".join(bad))
@@ -61,6 +80,7 @@ def check(folder):
     lines = ["Simulator check passed: %d screens, no page errors." % shots,
              "Live AI note: " + ("answered. " + note.get("text", "")[:160] if note.get("sheet") == "تأكد منها" else "NO ANSWER (%s)" % server("note")),
              "Live AI food: " + ("answered. " + food.get("text", "")[:160] if food.get("sheet") == "راجع الحسبة" else "NO ANSWER (%s)" % server("ai/food"))]
+    lines.append("The test link offers all the approved screens do (%s), and its page reached nothing outside the app: an outside address was refused by the page's own rule." % ", ".join(name for key, name in SIX))
     rem = done.get("reminders") or {}
     if rem: lines.append("Reminders: the phone was asked %s time(s) at the end of setup, says %s, and was handed %s for the week (in a walk the phone's question is a stand-in)." % (rem.get("asked"), rem.get("state"), rem.get("count")))
     phone = info.get("phone") or {}
@@ -104,6 +124,12 @@ def person(folder):
         if ra.get("asked") != 1 or ra.get("state") != "on": bad.append("setup did not ask the phone about reminders exactly once (%s)" % json.dumps({k: ra.get(k) for k in ("asked", "state", "error")}))
         elif (ra.get("count") or 0) < 10 or not any(i.startswith("salah-") for i in ra.get("ids") or []) or not any(i.startswith("gym-") for i in ra.get("ids") or []): bad.append("after setup the phone was not handed the week's reminders (%s)" % ra.get("count"))
         if new.get("errs"): bad.append("page errors on the first launch: " + " | ".join(new["errs"][:5]))
+        # nothing is offered that has nothing behind it on a phone yet, and the timetable is typed in
+        offer = new.get("offer") or {}
+        there = [name for key, name in SIX if offer.get(key)]
+        if there: bad.append("a person's own app offers what does not work yet: " + ", ".join(there))
+        if offer.get("chip") != "أضف جدول الجامعة": bad.append("the calendar does not offer to type the timetable in (%s)" % offer.get("chip"))
+        bad += outside(new, "on the first launch")
     if back:
         if b.get("real") is not True: bad.append("opened again, the page shows the example data")
         if not b.get("onboarded") or b.get("setupShown"): bad.append("opened again, the app asks to set up from the start: the data was not kept")
@@ -124,7 +150,7 @@ def person(folder):
         if lost.get("errs"): bad.append("page errors after the storage was emptied: " + " | ".join(lost["errs"][:5]))
     for f in ("new-done-error.txt", "back-done-error.txt", "lost-done-error.txt"):
         if os.path.exists(os.path.join(folder, f)): bad.append("the walk script broke: " + open(os.path.join(folder, f), encoding="utf8").read()[:300])
-    line = "A new person's app: FAILED: " + "; ".join(bad) if bad else "A new person's app passed: it starts empty on their own data (version %s), the first day judges nothing, what they entered is there when the app is opened again, and it is still there after the web view's storage is emptied (the phone's own copy). The phone was asked about reminders once and handed %s for the week." % (a.get("ver"), (new.get("reminders") or {}).get("count"))
+    line = "A new person's app: FAILED: " + "; ".join(bad) if bad else "A new person's app passed: it starts empty on their own data (version %s), the first day judges nothing, what they entered is there when the app is opened again, and it is still there after the web view's storage is emptied (the phone's own copy). The phone was asked about reminders once and handed %s for the week. It offers none of the six things that do not work on a phone yet, and its page reached nothing outside the app." % (a.get("ver"), (new.get("reminders") or {}).get("count"))
     print(line)
     if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n" + line + "\n")
     if bad: sys.exit(1)

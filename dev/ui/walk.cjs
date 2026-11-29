@@ -15,11 +15,13 @@ const script = mode => execFileSync('node', [path.join(__dirname, 'sim.cjs'), mo
     if (m.op === 'shot') { await page.screenshot({ path: path.join(out, m.name + '.png') }); return true; }
     if (m.op === 'write') { files[m.name] = m.text; fs.writeFileSync(path.join(out, m.name + '.txt'), m.text); return null; }
   } });
+  // the walk ends by asking for an address outside the app, to see it refused: that refusal is not a page error
+  const pageErrs = () => [...new Set(t.errs)].filter(e => !/outside\.invalid/.test(e)).slice(0, 8);
   const run = mode => t.page.evaluate('(async () => {\n' + script(mode) + '\n})()').catch(e => { files.error = e.message; });
   if (!person) {
     await run('demo');
     const done = files.done ? JSON.parse(files.done) : null;
-    console.log(JSON.stringify({ info: files.info ? JSON.parse(files.info) : null, steps: done && done.steps, errs: done ? done.errs : [files.error], pageErrs: [...new Set(t.errs)].slice(0, 8) }, null, 1));
+    console.log(JSON.stringify({ info: files.info ? JSON.parse(files.info) : null, steps: done && done.steps, errs: done ? done.errs : [files.error], pageErrs: pageErrs() }, null, 1));
     if (done) for (const [k, v] of Object.entries(done.seen)) console.log(k.padEnd(20), JSON.stringify(v));
   } else {
     await run('new');
@@ -29,7 +31,7 @@ const script = mode => execFileSync('node', [path.join(__dirname, 'sim.cjs'), mo
     // and again with the page's storage emptied: all it has is what the phone kept (Kept.swift)
     await t.again({ lost: true });
     await run('lost');
-    console.log(JSON.stringify({ error: files.error || null, pageErrs: [...new Set(t.errs)].slice(0, 8) }));
+    console.log(JSON.stringify({ error: files.error || null, pageErrs: pageErrs() }));
   }
   await t.close();
 })();

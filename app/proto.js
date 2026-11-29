@@ -281,10 +281,10 @@ if (window.__phoneRemind) {
   pushCancel = () => { setTimeout(hand, 0); }; /* after the page has finished what it was doing (a session ended, a set logged) */
   /* leaving: nothing waits. Back: plan again, and if the person changed the permission in Settings the row says so */
   document.addEventListener("visibilitychange", () => { if (document.hidden) { if (timer) hand(); return; }
-    soon(); window.__phoneRemind.state().then(r => { const was = window.__remindState; window.__remindState = r; if (r !== was) { sent = ""; if ($("#remindRow")) openIntegrations(); } }, () => {}); });
+    soon(); window.__phoneRemind.state().then(r => { const was = window.__remindState; window.__remindState = r; if (r !== was) { sent = ""; window.__remindShow(); } }, () => {}); });
   /* a reminder was touched: the app opens on its tab */
   window.__go = to => { if (!A || !A.onboarded || !TABS.includes(to) || !$("#ob").hidden || F) return; if ($(".sheet.on")) sheet(false); location.hash = "#" + to; };
-  window.__phoneRemind.state().then(r => { window.__remindState = r; }, () => {});
+  window.__phoneRemind.state().then(r => { window.__remindState = r; window.__remindShow(); }, () => {});
   if (A && A.onboarded) soon();
 }
 

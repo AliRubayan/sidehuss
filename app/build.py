@@ -327,10 +327,16 @@ rep('const B2=balanceData().map(x=>`${x.t} ${Math.round(x.p*100)}%`).join("، ")
 # 21. reminders are real in the iPhone app (the phone rings, see proto.js section 8): their row moves up from
 # "soon" to "works now", says whether the phone lets them through, and one press asks for them or opens the
 # phone's Settings. In the artifact the sheet stays as it is.
+rep('function openIntegrations(){',
+    '''const remindLine=()=>({on:"شغّالة: الصلاة والنادي والمهام",off:"مقفلة. افتحها من إعدادات الجوال",ask:"اضغط وفعّلها"})[window.__remindState]||"الصلاة والنادي والمهام";
+const remindRow=line=>`<button type="button" class="conn" id="remindRow" style="width:100%;border:0;${line?"border-bottom:.5px solid var(--line);":""}background:none;text-align:start;color:inherit">${ico("bell","#FF8A7A")}<span class="tx" style="flex:1"><b>التنبيهات</b><span>${remindLine()}</span></span><span style="color:var(--faint)">‹</span></button>`;
+window.__remindShow=()=>{ const el=$("#remindRow .tx span"); if(el) el.textContent=remindLine(); };
+const remindPress=()=>{ if(window.__remindState==="ask") window.__remind.ask().then(window.__remindShow); else window.__settings(); };
+function openIntegrations(){''')
 rep('<div class="group"><button type="button" class="conn" id="mailSetup" style="width:100%;border:0;',
-    '<div class="group">${window.__phoneRemind?(([k,n,d,c,ic])=>`<button type="button" class="conn" id="remindRow" style="width:100%;border:0;border-bottom:.5px solid var(--line);background:none;text-align:start;color:inherit">${ico(ic,c)}<span class="tx" style="flex:1"><b>${n}</b><span>${{on:"شغّالة: الصلاة والنادي والمهام",off:"مقفلة. افتحها من إعدادات الجوال",ask:"اضغط وفعّلها"}[window.__remindState]||"الصلاة والنادي والمهام"}</span></span><span style="color:var(--faint)">‹</span></button>`)(soon.find(x=>x[0]==="notif")):""}<button type="button" class="conn" id="mailSetup" style="width:100%;border:0;')
+    '<div class="group">${window.__phoneRemind?remindRow(true):""}<button type="button" class="conn" id="mailSetup" style="width:100%;border:0;')
 rep('<div class="group">${soon.map(([k,n,d,c,ic])=>', '<div class="group">${soon.filter(x=>!(window.__phoneRemind&&x[0]==="notif")).map(([k,n,d,c,ic])=>')
-rep('if(b.id==="mailSetup") openMailSetup(); };', 'if(b.id==="mailSetup") openMailSetup(); if(b.id==="remindRow"){ if(window.__remindState==="ask") window.__remind.ask().then(()=>{ if($("#remindRow")) openIntegrations(); }); else window.__settings(); } };')
+rep('if(b.id==="mailSetup") openMailSetup(); };', 'if(b.id==="mailSetup") openMailSetup(); if(b.id==="remindRow") remindPress(); };')
 rep('<b>الربط</b><span>${A.mailCode?"إيميل الجامعة مربوط":"إيميل الجامعة"} · والباقي قريباً</span>', '<b>الربط</b><span>${window.__phoneRemind?"التنبيهات · ":""}${A.mailCode?"إيميل الجامعة مربوط":"إيميل الجامعة"} · والباقي قريباً</span>')
 
 # 22. the account in the profile. Sign-in is the first step of setup, so the profile has no "save your data in an
@@ -341,6 +347,77 @@ rep(':(L.apple||L.google)&&!IS_DEMO?`<div class="card" style="margin-bottom:12px
     ':window.__phoneAccount&&!ME?`<div class="card" style="margin-bottom:12px"><b>ادخل بحساب Apple</b><p class="hint" style="margin:4px 0 10px">عشان تكمل ملاحظاتك الذكية واشتراكك.</p>${loginButtons()}</div>`:""}')
 rep('id="wipe" style="margin-top:8px;background:transparent;color:var(--bad)">احذف كل بياناتي</button>',
     'id="wipe" style="margin-top:8px;background:transparent;color:var(--bad)">${window.__phoneAccount?"احذف حسابي وكل بياناتي":"احذف كل بياناتي"}</button>')
+
+# 23. a person's own app offers only what works on a phone. Six things the screens offer have nothing behind
+# them there yet: the barcode (a web view has no scanner, and the lookup went to an outside service), the
+# timetable photo (photos never leave the phone), study together and challenges (the server keeps no shared
+# state for the app), the university email, and the list of "soon" connections. Apple's review asks that
+# everything shown works (guideline 2.1), so a person's own app (window.__REAL) leaves them out until each is
+# built; LATER names them one by one, so each comes back by taking its name out. The test link and the artifact
+# show all of it, as approved.
+rep('const IS_DEMO=!window.__REAL, KEY=IS_DEMO?"dabbir.proto.v1":"dabbir.v1";',
+    'const IS_DEMO=!window.__REAL, KEY=IS_DEMO?"dabbir.proto.v1":"dabbir.v1";\n'
+    '/* what a person\'s own app leaves out until it works on a phone (build.py, section 23) */\n'
+    'const LATER=window.__REAL?{scan:1,ttPhoto:1,together:1,challenges:1,mail:1,soon:1,stPhoto:1}:{};\n'
+    '/* a statement is a file: the phone offers Files at once, not the camera and the photo library first */\n'
+    'if(LATER.stPhoto) document.getElementById("stFile").accept=".csv,text/csv,application/pdf";')
+
+def unless(cond, start, end):
+    """The piece of a template from `start` to the first `end` after it is drawn only where `cond` is not set."""
+    global s
+    if s.count(start) != 1:
+        raise SystemExit("patch not found once: " + start[:80])
+    i = s.index(start); j = s.index(end, i) + len(end)
+    s = s[:i] + '${' + cond + '?"":`' + s[i:j] + '`}' + s[j:]
+
+# the barcode button beside the mic
+unless('LATER.scan', '<button type="button" class="sbtn" id="scanBtn"', '</button>')
+rep('function openScan(){\n  if(IS_DEMO) return openScanDemo();', 'function openScan(){\n  if(IS_DEMO) return openScanDemo(); if(LATER.scan) return;')
+# study together and challenges, under the focus tab
+unless('LATER.together', '<button type="button" class="card chrow" id="openTg">', '<span class="go">‹</span></button>')
+unless('LATER.challenges', '<button type="button" class="card chrow" id="openCh">', '<span class="go">‹</span></button>')
+# the university email: under today's tasks and under the task list
+unless('LATER.mail', '<button type="button" class="lnk" id="bbSync" style="margin-top:10px">', '</button>')
+unless('LATER.mail', '<button type="button" class="lnk" id="bbSync" style="margin-top:8px">', '</button>')
+# the timetable is typed in: the chip on the calendar opens the lectures as the calendar holds them, and setup
+# has the one button, drawn as the quiet one it was (the step's own "التالي" stays the only filled button).
+# Saving replaces the weekly lectures the editor showed and nothing else (it also removed a lecture added for
+# one date), and says how many in Arabic's own plurals.
+rep('<button type="button" class="chip" id="ttBtn">${A.ttImported?"عدّل جدول الجامعة":"صوّر جدول الجامعة"}</button>',
+    '<button type="button" class="chip" id="ttBtn">${LATER.ttPhoto?(A.events.some(uniWeekly)?"عدّل جدول الجامعة":"أضف جدول الجامعة"):A.ttImported?"عدّل جدول الجامعة":"صوّر جدول الجامعة"}</button>')
+rep('if(t.id==="ttBtn") $("#ttFile").click();', 'if(t.id==="ttBtn"){ if(LATER.ttPhoto) openCourseEditor(coursesNow()); else $("#ttFile").click(); }')
+rep('function openCourseEditor(list,msg){',
+    """/* the lectures the editor shows: weekly ones, Sunday to Thursday */
+const uniWeekly=e=>e.cat==="uni"&&!e.date&&e.dow<5;
+function coursesNow(){ const m=new Map(); A.events.filter(uniWeekly).forEach(e=>{ const k=[e.title,e.start,e.dur||75].join("|"); if(!m.has(k)) m.set(k,{t:e.title,ds:[],st:e.start,du:e.dur||75}); m.get(k).ds.push(e.dow); });
+  const l=[...m.values()]; l.forEach(c=>c.ds.sort()); return l.length?l:[{t:"",ds:[],st:"08:00",du:75}]; }
+const coursesSaid=n=>n===0?"جدول الجامعة فاضي الحين":n===1?"حفظنا مادة وحدة":n===2?"حفظنا مادتين":n>10?`حفظنا ${n} مادة`:`حفظنا ${n} مواد`;
+function openCourseEditor(list,msg){""")
+rep('<h3><span>راجع الجدول</span><button type="button" data-close>إلغاء</button></h3><p class="hint" style="margin-top:-6px;${msg?"color:var(--bad)":""}">${msg||"قرينا الصورة. صحّح أي مادة أو وقت غلط قبل الحفظ."}</p>',
+    '<h3><span>${LATER.ttPhoto?"جدول الجامعة":"راجع الجدول"}</span><button type="button" data-close>إلغاء</button></h3><p class="hint" style="margin-top:-6px;${msg?"color:var(--bad)":""}">${msg||(LATER.ttPhoto?"اكتب كل مادة، واختر أيامها ووقتها.":"قرينا الصورة. صحّح أي مادة أو وقت غلط قبل الحفظ.")}</p>')
+rep('change(()=>{ A.events=A.events.filter(e=>!(e.cat==="uni")); ok.forEach(c=>c.ds.forEach(dow=>A.events.push({id:nid(),title:c.t.trim(),cat:"uni",dow,start:c.st,dur:c.du||75,fromPhoto:true}))); A.ttImported=true; P().courses=ok; },`حفظنا ${ok.length} مواد`); } };',
+    'change(()=>{ A.events=A.events.filter(e=>!uniWeekly(e)); ok.forEach(c=>c.ds.forEach(dow=>A.events.push({id:nid(),title:c.t.trim(),cat:"uni",dow,start:c.st,dur:c.du||75,fromPhoto:true}))); A.ttImported=ok.length>0; P().courses=ok; },coursesSaid(ok.length)); } };')
+rep(':`<div class="orow2"><button type="button" class="obtn" data-tt="photo">صوّر جدولك</button><button type="button" class="obtn ghost" data-tt="manual">أدخله بنفسي</button></div>`}</div>',
+    ':LATER.ttPhoto?`<button type="button" class="obtn ghost" data-tt="manual">أدخل جدولك</button>`:`<div class="orow2"><button type="button" class="obtn" data-tt="photo">صوّر جدولك</button><button type="button" class="obtn ghost" data-tt="manual">أدخله بنفسي</button></div>`}</div>')
+# "الربط" held the reminders, the university email and the "soon" list. With the last two left out, the
+# profile's row is the reminders row itself: one press fewer
+unless('LATER.soon', '<button type="button" class="conn" id="openInt"', '</button>')
+rep('${LATER.soon?"":`<button type="button" class="conn" id="openInt"', '${LATER.soon?remindRow(false):`<button type="button" class="conn" id="openInt"')
+rep('if(b.id==="openInt") openIntegrations();', 'if(b.id==="openInt") openIntegrations(); if(b.id==="remindRow") remindPress();')
+# and no line promises a later update: steps and sleep are typed in, a statement is a PDF or a CSV file
+rep('تلقاها في تطبيق «الصحة» بالآيفون. القراءة التلقائية جاية في تحديث قريب.', 'تلقاها في تطبيق «الصحة» بالآيفون.${LATER.soon?"":" القراءة التلقائية جاية في تحديث قريب."}')
+rep('سجّله كل صباح بلمسة. القراءة التلقائية جاية في تحديث قريب.', 'سجّله كل صباح بلمسة.${LATER.soon?"":" القراءة التلقائية جاية في تحديث قريب."}')
+rep('return fail(window.__APP?"قراءة صورة الكشف جاية في تحديث قريب. جرّب كشف PDF من تطبيق البنك أو CSV."', 'return fail(LATER.stPhoto?"الكشف يكون ملف PDF من تطبيق البنك أو CSV، مو صورة.":window.__APP?"قراءة صورة الكشف جاية في تحديث قريب. جرّب كشف PDF من تطبيق البنك أو CSV."')
+
+# 24. in the iPhone app the page can reach nothing but its own files. What leaves the phone goes through the
+# phone (the list of server paths in WebAppView.swift); the page has no business with any other address, and
+# this line makes the web view refuse them, so no line of the page (the barcode's lookup, a script from a CDN)
+# can call out. The artifact is a page in a browser that loads Chart.js from its CDN, so it gets no such line.
+# The PDF reader would try `new Function` to see if it may (for drawing fonts, which reading a statement's text
+# never does); told not to, it asks for nothing the rule refuses.
+rep('pdfjsLib.getDocument({data:await file.arrayBuffer()})', 'pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false})')
+if not CHART_CDN:
+    rep('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src \'self\' dabbir: data: blob:; script-src \'self\' dabbir: \'unsafe-inline\'; style-src \'self\' dabbir: \'unsafe-inline\'; object-src \'none\'; frame-src \'none\'">')
 
 # 8. دبّر's own layer, after the app's script
 i = s.rindex('</body>')
