@@ -56,7 +56,7 @@ jobs:
           xcrun simctl shutdown "$UDID"
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b > /dev/null
-          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState discharging --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
           xcrun simctl install "$UDID" ios/build/Build/Products/Debug-iphonesimulator/Dabbir.app
           # the first photo after a start is slow: take one now, so the first screen's photo is of the first screen
           xcrun simctl io "$UDID" screenshot --type=png "$RUNNER_TEMP/warm-up.png" > /dev/null 2>&1 || true

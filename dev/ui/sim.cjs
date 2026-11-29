@@ -44,9 +44,20 @@ const steps = mode === 'demo' ? all.map(([n]) => [n, say(n), true])
   : mode === 'store' ? [
     ...journey.map(n => ['x' + n, say(n), false]),
     ['x11-today', say('11-today'), false],
-    // four weeks of the example person's days as a person's own (the same numbers the test link shows), with the
-    // example lectures as if typed in, and without what a person's own app does not have: no challenge with friends
+    // four weeks of the example person's days as a person's own (the numbers the test link shows), with the example
+    // lectures as if typed in, and without what a person's own app does not have: no challenge with friends.
+    // The week so far is a good one, as a shop window shows: the planned gym day the example skips is trained (the
+    // session that was due, as it went the time before), protein is reached on as many of the days behind as the
+    // week asks for, and there is a study session before today's first lecture
     ['x12-sample', `{ const p = Object.assign({}, A.profile, { name: 'فيصل', tt: 'typed', courses: courseCopy() }), ex = buildDemo(p); ex.challenges = [];
+      const dow = D(TODAY).getDay(), behind = [...Array(dow)].map((_, i) => addDays(TODAY, i - dow)), kinds = Object.keys(SPLITS[p.split].sessions);
+      behind.filter(d => p.days.includes(D(d).getDay()) && !ex.log.some(r => r.date === d)).forEach(d => {
+        const before = ex.log.filter(r => r.date < d), last = before[before.length - 1]; if (!last) return;
+        const due = kinds[(kinds.indexOf(last.session) + 1) % kinds.length], was = [...before].reverse().find(r => r.session === due); if (!was) return;
+        ex.log = [...before, ...before.filter(r => r.date === was.date).map(r => Object.assign({}, r, { date: d })), ...ex.log.filter(r => r.date > d)]; });
+      const need = Math.ceil(goals(p).protein * .9); let short = Math.round((p.foodDays || 5) * behind.length / 7) - behind.filter(d => ex.days[d].protein >= need).length;
+      behind.forEach((d, i) => { if (short > 0 && ex.days[d].protein < need) { ex.days[d].protein = need + 3 + i * 4; short--; } });
+      ex.focus.push({ date: TODAY, min: 45, ok: true });
       A = Object.assign(ex, { uid: A.uid, _owner: A._owner, createdAt: addDays(TODAY, -27) }); planAll(true); save(); render(); await W(1500); await quiet(); }`, false],
     ['s1-today', `window.scrollTo({ top: 0, behavior: 'instant' }); await W(600); await quiet();`, true],
     // a note sorted by the AI: photographed only if the AI answered with something to review (the live AI may be off)
