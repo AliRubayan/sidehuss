@@ -144,7 +144,7 @@ jobs:
           ls "$OUT"/k[0-9]*.png > /dev/null 2>&1 || xcrun xcresulttool export attachments --path "$RUNNER_TEMP/kb.xcresult" --output-path "$OUT" > /dev/null 2>&1
           SHOTS="$(xcrun simctl get_app_container "$UDID" com.dabbir.app data)/Documents/shots"
           cp "$SHOTS"/kb-*.txt "$OUT"/ 2>/dev/null
-          python3 dev/ui/simcheck.py keyboard "$OUT"
+          python3 dev/ui/simcheck.py keyboard "$OUT" "$RUNNER_TEMP/kb-test.log"
           exit 0
       - name: A new person's app (their own data, kept between launches)
         if: env.TOKEN != '' && !cancelled()

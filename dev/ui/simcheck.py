@@ -2,8 +2,10 @@
 #   xcrun simctl list devices available -j | python3 dev/ui/simcheck.py device   -> the simulator to use (its id)
 #   python3 dev/ui/simcheck.py check <folder>   -> reads what the walk left (info.txt, done.txt, *.png) and
 #                                                   fails if the app did not come up as the approved screens
-#   python3 dev/ui/simcheck.py keyboard <folder> -> prints what the page saw while the keyboard photos were taken
-#                                                   (kb-*.txt, written by ios/DabbirUITests/KeyboardShots.swift). Never fails.
+#   python3 dev/ui/simcheck.py keyboard <folder> [the test runner's log]
+#                                                -> prints what the page saw while the keyboard photos were taken
+#                                                   (kb-*.txt, written by ios/DabbirUITests/KeyboardShots.swift), and,
+#                                                   given the runner's log, how the touch tests themselves ended. Never fails.
 #   python3 dev/ui/simcheck.py person <folder>   -> reads what the two walks of a person's own app left (new-done.txt,
 #                                                   back-done.txt): a new person starts empty, on their own data, and
 #                                                   finds it again when the app is opened the second time
@@ -14,7 +16,7 @@
 #                                                   left (store-done.txt, s*.png): a person's own app, nothing of the
 #                                                   six left-out things on it, no passing message in a photo, each
 #                                                   photo of exactly the size Apple asks for (.github/workflows/store-shots.yml)
-import json, os, struct, sys
+import json, os, re, struct, sys
 
 def device(system=None, kind="phone", named=None):
     """The simulator a pass runs on. `system` is the iOS it must have ("18", "26", "27"); without it, the newest.
@@ -429,7 +431,29 @@ def store(folder, size):
     if bad: sys.exit("Store screenshots failed: " + "; ".join(bad))
     print("Store screenshots passed: %d photos of %d x %d from a person's own app with sample data, none of the six left-out things on any screen, and no passing message in any photo. With them, %d photos of the plans page for the subscriptions' reviewer. %s The money tab read: %s" % (len(taken), want[0], want[1], len(plans), note, (found.get("money") or "")[:160]))
 
-def keyboard(folder):
+def tests_seen(log):
+    """How the touch tests themselves ended, from the test runner's own log, in one line of plain words. The step that
+    runs them never fails the job, so a test that failed (a touch that could not be made, a field that never showed)
+    would otherwise be one line of the runner's among hundreds, under a green job. A test that started and has no end
+    in the log is told too: the step ran out of time on it."""
+    try: text = open(log, encoding="utf8", errors="replace").read()
+    except Exception: return
+    started = []
+    for n in re.findall(r"^Test Case '-\[\S+ (\w+)\]' started", text, re.M):
+        if n not in started: started.append(n)
+    if not started: return   # no test started: said below, as DID NOT RUN
+    ended = dict(re.findall(r"^Test Case '-\[\S+ (\w+)\]' (passed|failed) \(", text, re.M))
+    why = {}
+    for n, words in re.findall(r"error: -\[\S+ (\w+)\] : ([^\n]*)", text): why.setdefault(n, words.strip()[:220])
+    bad = ["%s (%s)" % (n, why.get(n, "the runner gave no reason")) for n in started if ended.get(n) == "failed"]
+    bad += ["%s (started, and the log has no end for it)" % n for n in started if n not in ended]
+    line = ("Touch tests on the simulator: FAILED: %d of %d did not run to a good end: %s" % (len(bad), len(started), "; ".join(bad))) if bad else (
+        "Touch tests on the simulator: all %d ran to their end with no failure of their own. What each found is said below." % len(started))
+    print(line)
+    if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n" + line + "\n")
+
+def keyboard(folder, log=None):
+    if log: tests_seen(log)
     names = sorted(f for f in os.listdir(folder) if f.startswith("kb-") and f.endswith(".txt")) if os.path.isdir(folder) else []
     photos = sorted(f for f in os.listdir(folder) if f.startswith("k") and f.endswith(".png")) if os.path.isdir(folder) else []
     print("keyboard photos: %d (%s)" % (len(photos), ", ".join(p[:-4] for p in photos)))
@@ -535,4 +559,4 @@ def files_seen(path):
     for l in out[:60]: print("    " + l[:200])
 
 if __name__ == "__main__":
-    device(sys.argv[2] if len(sys.argv) > 2 else None, sys.argv[3] if len(sys.argv) > 3 else "phone", sys.argv[4] if len(sys.argv) > 4 else None) if sys.argv[1] == "device" else store(sys.argv[2], sys.argv[3]) if sys.argv[1] == "store" else keyboard(sys.argv[2]) if sys.argv[1] == "keyboard" else person(sys.argv[2]) if sys.argv[1] == "person" else linked(sys.argv[2]) if sys.argv[1] == "linked" else check(sys.argv[2])
+    device(sys.argv[2] if len(sys.argv) > 2 else None, sys.argv[3] if len(sys.argv) > 3 else "phone", sys.argv[4] if len(sys.argv) > 4 else None) if sys.argv[1] == "device" else store(sys.argv[2], sys.argv[3]) if sys.argv[1] == "store" else keyboard(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None) if sys.argv[1] == "keyboard" else person(sys.argv[2]) if sys.argv[1] == "person" else linked(sys.argv[2]) if sys.argv[1] == "linked" else check(sys.argv[2])

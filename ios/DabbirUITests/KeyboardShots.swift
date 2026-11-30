@@ -26,7 +26,7 @@ final class KeyboardShots: XCTestCase {
         let box = open("note", Self.toToday + "mark('#smartIn');")
         guard found(box, "note") else { return }
         photo("k10-note-before")
-        box.tap(); keyboardUp(); photo("k11-note-keyboard")
+        box.tap(); keyboardUp(after: box); photo("k11-note-keyboard")
         app.typeText("واجب رياضيات بكرة 5م"); pause(0.8); photo("k12-note-typed")
         app.typeText("\n"); pause(2.2); photo("k13-note-done") // the keyboard goes and the review sheet comes up
     }
@@ -51,7 +51,7 @@ final class KeyboardShots: XCTestCase {
             """
         let box = open("barout", script)
         guard found(box, "barout") else { return }
-        box.tap(); keyboardUp()
+        box.tap(); keyboardUp(after: box)
         if !element("kbsaid").waitForExistence(timeout: 30) { print("KB: the page did not say within 30 seconds that the keyboard's size was said again") }
         pause(0.8); photo("k14-note-bar-left-out")
         app.typeText("ماء"); pause(0.8); photo("k15-note-bar-left-out-typed") // typing makes the keyboard speak for itself again
@@ -61,7 +61,7 @@ final class KeyboardShots: XCTestCase {
     func test2Helper() {
         let box = open("helper", Self.toToday + "openSanad(); await W(1000); mark('#sanadIn');")
         guard found(box, "helper") else { return }
-        box.tap(); keyboardUp(); photo("k21-helper-keyboard")
+        box.tap(); keyboardUp(after: box); photo("k21-helper-keyboard")
         app.typeText("كم باقي لي اليوم"); pause(0.8); photo("k22-helper-typed")
         app.typeText("\n"); pause(5); photo("k23-helper-answer") // the box is empty again, the answer shows above the keyboard
         // the helper's own send button: the same, and the keyboard stays
@@ -74,7 +74,7 @@ final class KeyboardShots: XCTestCase {
     func test3Event() {
         let title = open("event", Self.toToday + "location.hash = '#calendar'; await W(1000); C('#addEv'); await W(1000); mark('#evTitle'); mark('#evStart', 'kbnext');")
         guard found(title, "event") else { return }
-        title.tap(); keyboardUp(); photo("k31-event-keyboard")
+        title.tap(); keyboardUp(after: title); photo("k31-event-keyboard")
         app.typeText("محاضرة الفيزياء"); pause(0.8); photo("k32-event-typed")
         app.typeText("\n"); pause(1.5); photo("k33-event-done") // the whole sheet again, the title kept
         let time = element("kbnext")
@@ -104,7 +104,7 @@ final class KeyboardShots: XCTestCase {
         let box = open("weight", Self.toToday + "location.hash = '#workout'; await W(1500); mark(() => [...document.querySelectorAll('#wBody input[inputmode=decimal]')].find(i => i.getBoundingClientRect().height > 0));")
         guard found(box, "weight") else { return }
         photo("k50-weight-before")
-        box.tap(); keyboardUp(); photo("k51-weight-keyboard") // the whole number is picked: typing replaces it
+        box.tap(); keyboardUp(after: box); photo("k51-weight-keyboard") // the whole number is picked: typing replaces it
         // the pad's own keys, as a finger presses them. The app's pad shows 1 2 3 (PhoneFormat); an Arabic pad's ٦٢٫٥ is read too.
         if !press(oneOf: ["6", "٦"]) || !press(oneOf: ["2", "٢"]) || !press(oneOf: [".", "٫", ","]) || !press(oneOf: ["5", "٥"]) {
             print("KB: number pad keys are \(app.keyboards.keys.allElementsBoundByIndex.map(\.label))")
@@ -120,12 +120,12 @@ final class KeyboardShots: XCTestCase {
     func test6Swap() {
         let search = open("swap", Self.toToday + "location.hash = '#workout'; await W(1500); C('.swapbtn'); await W(1000); mark('#swQ'); mark('#swNew', 'kbnext');")
         guard found(search, "swap") else { return }
-        search.tap(); keyboardUp(); photo("k61-swap-search-keyboard")
+        search.tap(); keyboardUp(after: search); photo("k61-swap-search-keyboard")
         app.typeText("سكوات"); pause(1); photo("k62-swap-search-typed")
         app.typeText("\n"); pause(1.5); photo("k63-swap-search-done")
         let new = element("kbnext")
         guard new.waitForExistence(timeout: 5) else { tree("swap-new"); return }
-        new.tap(); keyboardUp(); photo("k64-swap-new-keyboard")
+        new.tap(); keyboardUp(after: new); photo("k64-swap-new-keyboard")
     }
 
     /// What the page asks the phone itself to do: its share sheet (the backup file) and its clipboard (a copy
@@ -273,9 +273,10 @@ final class KeyboardShots: XCTestCase {
                                                   ("the home screen", XCUIApplication(bundleIdentifier: "com.apple.springboard"))]
         var host: XCUIApplication?
         // The phone gives its sheet about ten seconds to come up, and if it has not, answers that it could not link
-        // (a simulator's Health service is sometimes that slow: on iOS 27 it was in one pass of four). The page then
-        // says to try again, and its offer, off while the phone is asked, is on again. So an offer that was seen off
-        // and is on again, with no sheet, is pressed again as a person would, up to two more times.
+        // ("com.apple.healthkit 100: Authorization session timed out"; a simulator's Health service is sometimes
+        // that slow: on iOS 27 it was in two passes of seven). The page then says to try again, and its offer, off
+        // while the phone is asked, is on again. So an offer that was seen off and is on again, with no sheet, is
+        // pressed again as a person would, up to two more times. The second press brought the sheet up.
         var presses = 1, wasOff = false
         var until = Date().addingTimeInterval(40)
         search: while Date() < until {
@@ -348,8 +349,10 @@ final class KeyboardShots: XCTestCase {
         // The phone's own description of the screen, a part a line, as in the tree files this test keeps: a part's
         // kind, its place, and the rest of its line (its words, and "Disabled" when it is off). The second step is
         // read this way too, beside asking the phone for its parts one kind at a time. A reading of the whole screen
-        // in one go did not have the step's "allow" button in it in pass 36, and this description, written a minute
-        // later in the same pass, did: so what each of the three sees is said once in the log.
+        // in one go did not have the step's "allow" button in it in pass 36, where the sheet was reached through the
+        // app, and this description, written a minute later in the same pass, did. In pass 37 the sheet was reached
+        // through its own program and all three had the button. So what each of the three sees is said once in the
+        // log, and the two that have not failed are the ones the test goes by.
         struct Part { let kind: String; let frame: CGRect; let rest: String }
         func described() -> [Part] {
             guard let form = try? NSRegularExpression(pattern: #"^\s*→?(\w+)[^,]*, 0x[0-9a-fA-F]+, \{\{(-?[0-9.]+), (-?[0-9.]+)\}, \{(-?[0-9.]+), (-?[0-9.]+)\}\}(.*)$"#) else { return [] }
@@ -670,7 +673,7 @@ final class KeyboardShots: XCTestCase {
         let name = open("name", "await W(1200); C('[data-cons=\"1\"]'); C('[data-cons=\"2\"]'); await W(400); C('[data-consok]'); await W(1000); C('#ob [data-login=\"apple\"]'); await W(1200); mark('#obName');")
         guard found(name, "name") else { return }
         photo("k91-name-before")
-        name.tap(); keyboardUp(); photo("k92-name-keyboard")
+        name.tap(); keyboardUp(after: name); photo("k92-name-keyboard")
         app.typeText("علي"); pause(0.8); photo("k93-name-typed")
         app.typeText("\n"); pause(1.5); photo("k94-name-done") // the keyboard goes, the button to go on is in reach again
     }
@@ -763,8 +766,16 @@ final class KeyboardShots: XCTestCase {
         return false
     }
 
-    private func keyboardUp() {
-        let up = app.keyboards.firstMatch.waitForExistence(timeout: 8)
+    /// Waits for the keyboard after a touch on `field`. A touch that brings no keyboard is made once more, as a
+    /// person does it, and said in the log: in one pass of some twenty the first touch on a sheet's field did not
+    /// reach it on iOS 26 (the page saw no focus, and the photo shows the sheet up and the field untouched).
+    private func keyboardUp(after field: XCUIElement) {
+        var up = app.keyboards.firstMatch.waitForExistence(timeout: 8)
+        if !up && field.exists {
+            print("KB: the touch on the field brought no keyboard in 8 seconds; the field is touched once more")
+            field.tap()
+            up = app.keyboards.firstMatch.waitForExistence(timeout: 8)
+        }
         // a new simulator may explain its keyboard first
         for label in ["Continue", "متابعة"] where app.buttons[label].exists { app.buttons[label].tap() }
         if !up { print("KB: no keyboard came up") }
