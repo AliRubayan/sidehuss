@@ -1,14 +1,17 @@
 import Foundation
 import Security
 
-/// The session token, kept in the Keychain.
+/// What the phone keeps in the Keychain: the session token, and Apple's signed record of the purchase behind the
+/// person's plan (`PhoneStore`). One item each, told apart by its account name.
 enum Keychain {
-    private static let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
-                                               kSecAttrService as String: "com.dabbir.app",
-                                               kSecAttrAccount as String: "session"]
+    private static func query(_ item: String) -> [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword,
+         kSecAttrService as String: "com.dabbir.app",
+         kSecAttrAccount as String: item]
+    }
 
-    static func read() -> String? {
-        var q = query
+    static func read(_ item: String = "session") -> String? {
+        var q = query(item)
         q[kSecReturnData as String] = true
         q[kSecMatchLimit as String] = kSecMatchLimitOne
         var out: AnyObject?
@@ -16,13 +19,13 @@ enum Keychain {
         return String(data: d, encoding: .utf8)
     }
 
-    static func save(_ token: String) {
-        delete()
-        var q = query
+    static func save(_ token: String, as item: String = "session") {
+        delete(item)
+        var q = query(item)
         q[kSecValueData as String] = Data(token.utf8)
         q[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
         SecItemAdd(q as CFDictionary, nil)
     }
 
-    static func delete() { SecItemDelete(query as CFDictionary) }
+    static func delete(_ item: String = "session") { SecItemDelete(query(item) as CFDictionary) }
 }

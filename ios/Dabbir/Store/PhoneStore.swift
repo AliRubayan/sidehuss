@@ -21,6 +21,14 @@ final class PhoneStore: @unchecked Sendable {
     private var offered: [String: Product] = [:]
     private var updates: Task<Void, Never>?
     private var hear: (([String: Any]) -> Void)?
+    /// Apple has answered at least once since the app opened.
+    private var answered = false
+    /// The Keychain item for the signed purchase and the end of its month: "seconds, a space, the signed record".
+    /// Apple can be slow to say what the person holds as the app opens (ten seconds and more, on a simulator), and
+    /// a note does not wait for it. Until Apple has answered, a note carries the purchase Apple last signed, if its
+    /// month has not ended; the server checks the signature and the dates as it does for any other. Apple's answer
+    /// replaces it, and "nothing paid" removes it.
+    static let keptAs = "purchase"
 
     /// What the page is told: the plan, and when its paid month started.
     @MainActor private var plan: [String: Any] { ["tier": tier, "since": since] }
@@ -49,6 +57,10 @@ final class PhoneStore: @unchecked Sendable {
     /// The signed purchase behind the plan, for the server. Asked for again once its month has ended.
     @MainActor func proof() async -> String? {
         if let ends, ends < Date() { await refresh() }
+        if signed == nil, !answered, let kept = Keychain.read(Self.keptAs) {
+            let parts = kept.split(separator: " ", maxSplits: 1)
+            if parts.count == 2, let until = Double(parts[0]), Date(timeIntervalSince1970: until) > Date() { return String(parts[1]) }
+        }
         return signed
     }
 
@@ -105,6 +117,14 @@ final class PhoneStore: @unchecked Sendable {
         self.since = since
         self.ends = ends
         self.signed = signed
+        answered = true
+        // kept for the next time the app opens (see `keptAs`); written only when it says something new
+        if let signed, let ends {
+            let text = "\(Int(ends.timeIntervalSince1970)) \(signed)"
+            if Keychain.read(Self.keptAs) != text { Keychain.save(text, as: Self.keptAs) }
+        } else if Keychain.read(Self.keptAs) != nil {
+            Keychain.delete(Self.keptAs)
+        }
         if changed { hear?(plan) }
     }
 

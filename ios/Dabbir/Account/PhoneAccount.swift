@@ -33,6 +33,7 @@ final class PhoneAccount: NSObject, ASAuthorizationControllerDelegate, ASAuthori
         let defaults = UserDefaults.standard
         if !defaults.bool(forKey: Self.ranKey) {
             Keychain.delete()
+            Keychain.delete(PhoneStore.keptAs) // and the purchase the store kept for the note sent before Apple answers
             defaults.set(true, forKey: Self.ranKey)
         }
         session = Keychain.read()
