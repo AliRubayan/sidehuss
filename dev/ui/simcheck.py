@@ -314,9 +314,17 @@ def health_seen(rows):
     """The touch test of the link to Health (KeyboardShots.test8Health). A simulator's Health app holds nothing, so the
     most that can be seen is that the phone's own sheet of switches comes up when the offer is touched (it only does
     for an app that carries Apple's permission to read Health and says why), and that the page then takes the link
-    as on, with nothing to show yet."""
+    as on, with nothing to show yet. The phone gives its sheet about ten seconds to come up and then answers that it
+    could not link; the test presses the offer again when that happens, as the page says to. So the answer that counts
+    is the last one, and the ones before it are told beside the verdict."""
     said = [str(r.get("why") or "") for r in rows]
-    answer = next((w[len("the phone answered: "):] for w in said if w.startswith("the phone answered: ")), None)
+    answers = [w[len("the phone answered: "):] for w in said if w.startswith("the phone answered: ")]
+    asked = said.count("the page asked the phone to link")
+    # the answer to the last press is the one that counts; a last press with no answer after it has none
+    answer = answers[asked - 1] if asked and len(answers) >= asked else None
+    earlier = answers[:asked - 1] if asked > 1 else []
+    again = "the offer was pressed %d times, and at the first%s the phone answered without showing its sheet (%s)" % (
+        asked, "" if len(earlier) == 1 else " %d" % len(earlier), "; ".join(sorted(set(a[:90] for a in earlier)))) if earlier else ""
     try: got = json.loads(answer) if answer else None
     except Exception: got = {"unreadable": answer[:120]}
     then = next((w for w in said if w.startswith("then: ")), "")
@@ -326,12 +334,12 @@ def health_seen(rows):
         bad.append("the app was not opened as a person's own and set up, with the link in the page (%s)" % next((w for w in said if w.startswith("a person's own app")), "nothing said"))
     elif "the phone has a Health app: true, linked: false" not in said: bad.append("the page did not hear from the phone that there is a Health app, not linked yet (%s)" % next((w for w in said if w.startswith("the phone has")), "nothing said"))
     elif "the page asked the phone to link" not in said: bad.append("the touch on the offer did not reach the phone")
-    elif got is None: bad.append("the phone never answered the page: its sheet of switches did not come up, or was not answered")
-    elif not got.get("on"): bad.append("the phone could not link (%s)%s" % (answer[:160], ", and the page said: " + words[-1] if words else ""))
+    elif got is None: bad.append("the phone never answered the page: its sheet of switches did not come up, or was not answered" + ("; " + again if again else ""))
+    elif not got.get("on"): bad.append("the phone could not link (%s)%s%s" % (answer[:160], ", and the page said: " + words[-1] if words else "", "; " + again if again else ""))
     elif "linked true" not in then: bad.append("the page did not take the link as on (%s)" % (then or "nothing said after the answer"))
     line = ("Health on the simulator: FAILED: " + "; ".join(bad)) if bad else (
-        "Health on the simulator passed: the offer was touched, the phone's own sheet was answered, and the page took the link as on (%s)%s." % (
-            then[6:], ", saying: " + words[-1] if words else ""))
+        "Health on the simulator passed: the offer was touched, the phone's own sheet was answered, and the page took the link as on (%s)%s.%s" % (
+            then[6:], ", saying: " + words[-1] if words else "", " " + again[0].upper() + again[1:] + "." if again else ""))
     print(line)
     if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n" + line + "\n")
 

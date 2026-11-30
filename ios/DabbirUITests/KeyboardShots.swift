@@ -267,10 +267,26 @@ final class KeyboardShots: XCTestCase {
         let hosts: [(String, XCUIApplication)] = [("the app", app), ("the Health sheet's own program", XCUIApplication(bundleIdentifier: "com.apple.HealthPrivacyService")),
                                                   ("the home screen", XCUIApplication(bundleIdentifier: "com.apple.springboard"))]
         var host: XCUIApplication?
-        let until = Date().addingTimeInterval(25)
+        // The phone gives its sheet about ten seconds to come up, and if it has not, answers that it could not link
+        // (a simulator's Health service is sometimes that slow: on iOS 27 it was in one pass of four). The page then
+        // says to try again, and its offer, off while the phone is asked, is on again. So an offer that was seen off
+        // and is on again, with no sheet, is pressed again as a person would, up to two more times.
+        var presses = 1, wasOff = false
+        var until = Date().addingTimeInterval(25)
         search: while Date() < until {
             for (name, one) in hosts where one.state != .notRunning && one.state != .unknown {
-                if one.buttons.matching(NSPredicate(format: "label IN %@", allowWords)).firstMatch.exists { host = one; print("KB: the Health sheet is drawn by \(name)"); break search }
+                if one.buttons.matching(NSPredicate(format: "label IN %@", allowWords)).firstMatch.exists {
+                    let at = presses > 1 ? ", at press \(presses) on the offer" : ""
+                    host = one; print("KB: the Health sheet is drawn by \(name)\(at)"); break search
+                }
+            }
+            if offer.exists {
+                if !offer.isEnabled { wasOff = true }
+                else if wasOff && presses < 3 {
+                    presses += 1; wasOff = false
+                    print("KB: the phone answered without showing its Health sheet, and the offer is on again: it is pressed again (press \(presses))")
+                    pause(2.0); offer.tap(); until = Date().addingTimeInterval(25)
+                }
             }
             pause(0.5)
         }
@@ -279,7 +295,7 @@ final class KeyboardShots: XCTestCase {
             for (name, one) in hosts.dropFirst() where one.state != .notRunning && one.state != .unknown {
                 try? one.debugDescription.write(to: Self.out.appendingPathComponent("tree-health-\(name.hasSuffix("screen") ? "board" : "service").txt"), atomically: true, encoding: .utf8)
             }
-            print("KB: the phone's Health sheet was not found: no \"allow\" button in the app, in the sheet's own program or on the home screen")
+            print("KB: the phone's Health sheet was not found after \(presses) press(es) on the offer: no \"allow\" button in the app, in the sheet's own program or on the home screen")
             return
         }
         pause(1.0); photo("k87-health-sheet")

@@ -40,9 +40,10 @@ final class HealthLink {
         guard let store else { return ["available": false, "on": false] }
         do { try await store.requestAuthorization(toShare: [], read: HealthReads.types) }
         catch {
-            // "why" is for a test's report only: the page says one sentence whatever the reason was
+            // "why" is for a test's report only, in the phone's own words: the page says one sentence whatever the
+            // reason was
             let e = error as NSError
-            return ["available": true, "on": false, "why": "\(e.domain) \(e.code)"]
+            return ["available": true, "on": false, "why": "\(e.domain) \(e.code): \(e.localizedDescription)"]
         }
         on = true
         return ["available": true, "on": true]
