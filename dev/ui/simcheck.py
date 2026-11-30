@@ -461,7 +461,9 @@ def keyboard(folder):
         if "files" in f: files_seen(os.path.join(folder, f)); continue
         lines = [l.strip() for l in open(os.path.join(folder, f), encoding="utf8", errors="replace") if any(k in l for k in ("TextField", "SearchField", "kbtarget", "kbnext", "Picker", "Key,", "Activity", "Sheet") + (("Alert", "Button", "Notification", "StaticText", "Switch", "Cell") if "notify" in f or "signin" in f or "plans" in f or "health" in f else ()))]
         print("%s: %d lines about fields, pickers, keys and sheets" % (f, len(lines)))
-        for l in lines[:14]: print("    " + l[:220])
+        # the first lines are enough to see a field. The second step of the Health sheet is the exception: what is
+        # looked for there is at the end, after the page's own lines
+        for l in (lines if "how-much" in f else lines[:14]): print("    " + l[:220])
 
 def under_seen(path):
     """What the keyboard covers is plain (UnderKeyboard in WebAppView.swift): a piece of the app's background from the

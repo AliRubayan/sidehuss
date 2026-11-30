@@ -297,17 +297,27 @@ final class KeyboardShots: XCTestCase {
         // "allow" as iOS 18 and 26 draw the sheet. iOS 27's says "continue" once a switch is on, then asks how much
         // to share (the last 30 days, or everything) and keeps its "allow" off until one is chosen. The last 30 days
         // is the smaller share, and more than the app reads. That choice is looked for only after a "continue" was
-        // pressed, by its number and the word beside it apart (the phone may keep the two together with a space
-        // that does not break), and for a while: the second step slides in after the press.
+        // pressed, and for a while: the second step slides in after the press. It is known by its number and the
+        // word beside it, each by itself (the phone may write the number in either kind of digits, and keep the two
+        // together with a space that does not break): a button or a cell of the sheet first, then a line of text
+        // no taller than a row, so that the page's own long texts stay out of it. It is touched at its middle,
+        // whether or not the phone reckons it in reach (the first try found none that it did).
         let goWords = allowWords + ["متابعة", "Continue"], onWords = ["متابعة", "Continue"]
-        let lessWords = NSPredicate(format: "(label CONTAINS %@ AND label CONTAINS %@) OR (label CONTAINS %@ AND label CONTAINS[c] %@)", "٣٠", "يوم", "30", "day")
+        let lessWords = NSPredicate(format: "(label CONTAINS %@ OR label CONTAINS %@) AND (label CONTAINS %@ OR label CONTAINS[c] %@)", "٣٠", "30", "يوم", "day")
+        func less() -> XCUIElement? {
+            for kind in [host.buttons, host.cells, host.staticTexts] {
+                if let one = kind.matching(lessWords).allElementsBoundByIndex.first(where: { $0.exists && $0.frame.height > 0 && $0.frame.height < 160 }) { return one }
+            }
+            return nil
+        }
         var pressed = 0, continued = false, chose = false
         let end = Date().addingTimeInterval(30)
         while Date() < end && pressed < 4 {
             if element("kblinked").exists { break }
-            if continued, !chose, let less = host.descendants(matching: .any).matching(lessWords).allElementsBoundByIndex.first(where: { $0.exists && $0.isHittable }) {
-                print("KB: chose \"\(less.label.prefix(60))\" on the Health sheet")
-                less.tap(); chose = true; pause(0.8); photo("k88a-health-how-much")
+            if continued, !chose, let one = less() {
+                print("KB: chose \"\(one.label.prefix(60))\" on the Health sheet (kind \(one.elementType.rawValue), in reach: \(one.isHittable))")
+                if one.isHittable { one.tap() } else { one.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+                chose = true; pause(0.8); photo("k88a-health-how-much")
             }
             if let go = host.buttons.matching(NSPredicate(format: "label IN %@", goWords)).allElementsBoundByIndex.first(where: { $0.exists && $0.isEnabled && $0.isHittable }) {
                 print("KB: pressed \"\(go.label)\" on the Health sheet")
@@ -316,13 +326,16 @@ final class KeyboardShots: XCTestCase {
             } else { pause(0.7) }
         }
         if continued && !chose {
-            // how the phone describes that step is kept, for the words of its two choices
-            print("KB: the Health sheet asked how much to share, and no choice with 30 days in it was found in reach")
-            try? host.debugDescription.write(to: Self.out.appendingPathComponent("tree-health-how-much.txt"), atomically: true, encoding: .utf8)
+            print("KB: the Health sheet asked how much to share, and no choice with 30 days in it was found")
+            photo("k88a-health-how-much-not-found")
         }
         if pressed == 0 { print("KB: the Health sheet's \"allow\" could not be pressed: no button with one of its names is there, on and in reach") }
         // the page says the link is on, and marks the steps tile
-        if !element("kblinked").waitForExistence(timeout: 20) { print("KB: the page did not take the link as on within 20 seconds") }
+        if !element("kblinked").waitForExistence(timeout: 20) {
+            print("KB: the page did not take the link as on within 20 seconds")
+            // how the phone describes the second step is kept, for the words of its two choices
+            if continued { try? host.debugDescription.write(to: Self.out.appendingPathComponent("tree-health-how-much.txt"), atomically: true, encoding: .utf8) }
+        }
         pause(1.0); photo("k89-health-linked")
     }
 
