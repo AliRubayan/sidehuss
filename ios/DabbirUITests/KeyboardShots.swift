@@ -262,8 +262,13 @@ final class KeyboardShots: XCTestCase {
         photo("k86-health-offer")
         offer.tap()
         // The phone's own sheet. Which program draws it is the phone's business: it is looked for in the app, in the
-        // Health sheet's own program and on the home screen, by its "allow" button.
+        // Health sheet's own program and on the home screen. It is known by its "allow" button, or by any part that
+        // carries one of Apple's own names for the parts of this sheet (they begin "UIA.Health."). The button alone
+        // is not enough: on iOS 27 the sheet's buttons are at the end of its list, past the screen's edge, and are
+        // only sometimes there to be found before the list is pushed up (three passes found one; the fourth looked
+        // for 25 seconds and found none, and its photo at the end shows the sheet on the screen).
         let allowWords = ["Allow", "السماح", "سماح"], allOnWords = ["Turn On All", "Turn All On", "تشغيل الكل", "تشغيل الجميع"]
+        let sheetMark = NSPredicate(format: "label IN %@ OR identifier BEGINSWITH %@", allowWords, "UIA.Health.")
         let hosts: [(String, XCUIApplication)] = [("the app", app), ("the Health sheet's own program", XCUIApplication(bundleIdentifier: "com.apple.HealthPrivacyService")),
                                                   ("the home screen", XCUIApplication(bundleIdentifier: "com.apple.springboard"))]
         var host: XCUIApplication?
@@ -272,10 +277,10 @@ final class KeyboardShots: XCTestCase {
         // says to try again, and its offer, off while the phone is asked, is on again. So an offer that was seen off
         // and is on again, with no sheet, is pressed again as a person would, up to two more times.
         var presses = 1, wasOff = false
-        var until = Date().addingTimeInterval(25)
+        var until = Date().addingTimeInterval(40)
         search: while Date() < until {
             for (name, one) in hosts where one.state != .notRunning && one.state != .unknown {
-                if one.buttons.matching(NSPredicate(format: "label IN %@", allowWords)).firstMatch.exists {
+                if one.descendants(matching: .any).matching(sheetMark).firstMatch.exists {
                     let at = presses > 1 ? ", at press \(presses) on the offer" : ""
                     host = one; print("KB: the Health sheet is drawn by \(name)\(at)"); break search
                 }
@@ -285,7 +290,7 @@ final class KeyboardShots: XCTestCase {
                 else if wasOff && presses < 3 {
                     presses += 1; wasOff = false
                     print("KB: the phone answered without showing its Health sheet, and the offer is on again: it is pressed again (press \(presses))")
-                    pause(2.0); offer.tap(); until = Date().addingTimeInterval(25)
+                    pause(2.0); offer.tap(); until = Date().addingTimeInterval(40)
                 }
             }
             pause(0.5)
@@ -295,20 +300,31 @@ final class KeyboardShots: XCTestCase {
             for (name, one) in hosts.dropFirst() where one.state != .notRunning && one.state != .unknown {
                 try? one.debugDescription.write(to: Self.out.appendingPathComponent("tree-health-\(name.hasSuffix("screen") ? "board" : "service").txt"), atomically: true, encoding: .utf8)
             }
-            print("KB: the phone's Health sheet was not found after \(presses) press(es) on the offer: no \"allow\" button in the app, in the sheet's own program or on the home screen")
+            print("KB: the phone's Health sheet was not found after \(presses) press(es) on the offer: no \"allow\" button and no part with one of Apple's names for it, in the app, in the sheet's own program or on the home screen")
             return
         }
         pause(1.0); photo("k87-health-sheet")
-        let allOn = host.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", allOnWords)).firstMatch
-        if allOn.exists { allOn.tap(); print("KB: every Health switch was turned on by the sheet's own row for that") }
-        else {
-            // not the words expected: each switch that is off is turned on, and how the phone describes the sheet is kept
-            let switches = host.switches.allElementsBoundByIndex
-            var turned = 0
-            for one in switches where one.exists && (one.value as? String) == "0" { one.tap(); turned += 1; pause(0.2) }
-            print("KB: no row that turns every Health switch on was found; \(turned) of \(switches.count) switches were turned on one by one")
-            try? host.debugDescription.write(to: Self.out.appendingPathComponent("tree-health-sheet.txt"), atomically: true, encoding: .utf8)
+        // The sheet's own row that turns every switch on: by its words on iOS 18 and 26, by Apple's name for it on
+        // iOS 27, where its words count the switches («تحديد كل الموضوعات الـ ٣»). Whatever that row did, a switch
+        // that is still off is turned on by itself.
+        let allOn = host.descendants(matching: .any).matching(NSPredicate(format: "label IN %@ OR identifier == %@", allOnWords, "UIA.Health.AuthSheet.AllCategoryButton")).firstMatch
+        let rowThere = allOn.exists
+        if rowThere {
+            allOn.tap()
+            // a switch is read once it has settled, for up to three seconds: a touch on one that is on turns it off
+            for _ in 0..<6 {
+                pause(0.5)
+                if !host.switches.allElementsBoundByIndex.contains(where: { $0.exists && ($0.value as? String) == "0" }) { break }
+            }
         }
+        let switches = host.switches.allElementsBoundByIndex
+        var turned = 0
+        for one in switches where one.exists && (one.value as? String) == "0" { one.tap(); turned += 1; pause(0.2) }
+        if rowThere && turned == 0 { print("KB: every Health switch was turned on by the sheet's own row for that") }
+        else if rowThere { print("KB: the sheet's own row for every Health switch was touched, and \(turned) of \(switches.count) switches were still off and were turned on one by one") }
+        else { print("KB: no row that turns every Health switch on was found; \(turned) of \(switches.count) switches were turned on one by one") }
+        // how the phone describes the sheet is kept when its row was not the whole of it
+        if !rowThere || turned > 0 { try? host.debugDescription.write(to: Self.out.appendingPathComponent("tree-health-sheet.txt"), atomically: true, encoding: .utf8) }
         pause(0.8); photo("k88-health-switches-on")
         // "allow" as iOS 18 and 26 draw the sheet. iOS 27's says "continue" once a switch is on, then asks how much
         // to share (the last 30 days, or everything) and keeps its "allow" off until one is chosen. The last 30 days
@@ -362,8 +378,8 @@ final class KeyboardShots: XCTestCase {
             if out.isEmpty { print("KB: the Health sheet's second step is up, and no card was found among \(above.count) things above its \"allow\"") }
             return out
         }
-        var pressed = 0, continued = false, chose = false, tried = 0
-        let end = Date().addingTimeInterval(45)
+        var pressed = 0, continued = false, chose = false, tried = 0, allowed = false, pushes = 0
+        let end = Date().addingTimeInterval(60), bottom = host.frame.maxY
         while Date() < end && pressed < 4 {
             if element("kblinked").exists { break }
             if continued, !chose {
@@ -380,10 +396,29 @@ final class KeyboardShots: XCTestCase {
                     else { print("KB: that touch did not turn the sheet's \"allow\" on") }
                 }
             }
-            if let go = host.buttons.matching(NSPredicate(format: "label IN %@", goWords)).allElementsBoundByIndex.first(where: { $0.exists && $0.isEnabled && $0.isHittable }) {
+            let goes = host.buttons.matching(NSPredicate(format: "label IN %@", goWords)).allElementsBoundByIndex.filter { $0.exists }
+            if let go = goes.first(where: { $0.isEnabled && $0.isHittable }) {
                 print("KB: pressed \"\(go.label)\" on the Health sheet")
-                if onWords.contains(go.label) { continued = true }
+                if onWords.contains(go.label) { continued = true } else { allowed = true }
                 go.tap(); pressed += 1; pause(1.5)
+            } else if !continued, !allowed, pushes < 4, !goes.contains(where: { $0.frame.height > 0 && $0.frame.midY < bottom }),
+                      host.descendants(matching: .any).matching(sheetMark).firstMatch.exists {
+                // The first step of iOS 27's sheet has its buttons at the end of its list, past the screen's edge:
+                // none is there to be found, or one is and its place is below the screen. The list is pushed up as a
+                // thumb does it, from the middle of the screen (the switches are at a row's end). Only on the first
+                // step, and only while the sheet is up: the second step's buttons are on the screen and do not
+                // move, and the page under the sheet is not to be dragged.
+                pushes += 1
+                if pushes == 1 {
+                    print("KB: no button of the Health sheet is in reach (\(goes.isEmpty ? "none is there to be found" : "one is there, past the screen's edge")); its list is pushed up")
+                    try? host.debugDescription.write(to: Self.out.appendingPathComponent("tree-health-sheet.txt"), atomically: true, encoding: .utf8)
+                }
+                host.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).press(forDuration: 0.05, thenDragTo: host.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)))
+                pause(0.8)
+                if pushes == 1 {
+                    photo("k88b-health-pushed-up")
+                    try? host.debugDescription.write(to: Self.out.appendingPathComponent("tree-health-sheet-pushed.txt"), atomically: true, encoding: .utf8)
+                }
             } else { pause(0.7) }
         }
         if pressed == 0 { print("KB: the Health sheet's \"allow\" could not be pressed: no button with one of its names is there, on and in reach") }
