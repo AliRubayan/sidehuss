@@ -1,0 +1,237 @@
+/* =====================================================================================
+   دبّر · polish layer, loaded after dabbir-ds.css · 29 Nov 2026
+   Every screen was walked with dev/ui/audit.cjs and read against the Vercel Web Interface Guidelines,
+   Emil Kowalski's design-engineering notes and the anti-slop checks. The approved look stays as it is:
+   this layer makes small things easier to tap, stops content being cut, and makes the page behave like
+   an app on a phone. Rules that only apply inside the iPhone app start with html.in-app.
+   ===================================================================================== */
+
+/* ---------- 1. tap areas: 44px at least, and nothing looks different ----------
+   A small control keeps its size; an invisible ::after around it takes the tap. */
+.lnk,.switch,.ftask,.sheet h3 button,.label .r a,.hint a,.ck,.focusbtn,.sw,.k[data-k],#toastUndo,.hbtn,.avatar,.ob-back,
+.arrows button,.seg button,.pseg button,.chip,.opick,.odays button,.ochips button,.tap.small,.mbtn,.task .del,.gr .del{position:relative}
+.lnk::after,.switch::after,.ftask::after,.sheet h3 button::after,.label .r a::after,.hint a::after,.ck::after,.focusbtn::after,.sw::after,
+.k[data-k]::after,#toastUndo::after,.hbtn::after,.avatar::after,.ob-back::after,.arrows button::after,.seg button::after,.pseg button::after,
+.chip::after,.opick::after,.odays button::after,.ochips button::after,.tap.small::after,.mbtn::after,.task .del::after,.gr .del::after{content:"";position:absolute;inset:0}
+/* (an inset is measured from inside the border, so a control with a 1px border gets 1px more) */
+.lnk::after,.switch::after,.ftask::after{inset:-12px -10px}
+.label .r a::after,.hint a::after{inset:-13px -10px}
+.sheet h3 button::after{inset:-9px -10px}
+.sw::after{inset:-11px -1px}
+.ck::after{inset:-12px}
+.focusbtn::after{inset:-9px -4px}
+.k[data-k]::after{inset:-11px -6px}
+#toastUndo::after{inset:-7px -4px}
+.hbtn::after,.arrows button::after{inset:-4px}
+.avatar::after{inset:-5px}
+.ob-back::after{inset:-6px}
+.ochips button::after{inset:-4px 0}
+.seg button::after,.tap.small::after{inset:-5px 0}
+.seg.sm button::after{inset:-9px 0}
+.pseg button::after{inset:-7px 0}
+.chip::after{inset:-4px 0}
+.opick::after{inset:-3px 0}
+.odays button::after,.mbtn::after{inset:-2px 0}
+.task .del::after,.gr .del::after{inset:-8px}
+#ob .oadv.lnk::after{inset:-4px 0}
+#ob.prem .ob-top{position:relative;z-index:1}     /* the back button's area reaches over the list under it */
+.fopts{row-gap:var(--s3)} .fopts .ftask::after{inset:-7px -10px -14px}   /* the task link doesn't eat the minutes above it */
+/* a sideways scroller must not grow taller, or it starts to move up and down under the finger: it gets
+   4px of room of its own (taken back from the margins, so nothing moves) and the chips' tap areas stay inside it */
+.chiprow.sc{padding-block:4px;margin-top:-4px;margin-bottom:4px}
+/* where the box itself has to grow a little */
+.arrows{gap:var(--s2)} .arrows button{min-width:36px;height:36px}
+.ochips button{min-height:36px;min-width:44px}
+.seg.sm button,.seg button[data-dur]{min-width:44px}
+.stepper button{width:44px;height:44px} .stepper input{height:44px}
+/* the profile's number rows: a step goal (8,000, 12,000) is four or five figures wide, and the field cut the last one off */
+#sheetBody .gr .stepper input{width:68px;padding:0 4px}
+.label select{min-height:44px;margin-block:-4px}
+/* pickers look the same on every phone. Left to the system, an iPhone draws its own short box with a double
+   arrow and ignores the height above. So the arrow is ours: one small chevron in the colour of the text
+   (saffron on a card, white in a sheet), on the far side from the words. */
+:root select,:root .oex.ed select{-webkit-appearance:none;appearance:none;background-repeat:no-repeat;background-position:left 12px center;background-size:10px 6px;padding-inline-end:30px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23F5A524' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E")}
+:root .sheet select,:root .pex select,:root .oex.ed select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23FAFAFA' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E")}
+/* date and time fields: the same story. An iPhone shrinks them to its own small capsule and centres the
+   value; here they are the same box as every other field. A tap still opens the phone's wheel or calendar.
+   The value reads in its own direction ("8:00 PM" left to right, "8:00 م" right to left). */
+:root input[type=date],:root input[type=time]{-webkit-appearance:none;appearance:none}
+:root input[type=date]{min-width:8em} :root input[type=time]{min-width:6em}   /* an empty one keeps its shape */
+input::-webkit-date-and-time-value{text-align:start;unicode-bidi:plaintext;margin:0}
+/* in the iPhone app the words in these fields are ours (polish.js sets data-show): the same months and digits as
+   every other date in the app, whatever calendar the phone is set to. The phone's own text is put away, its
+   picker still opens on a tap. An empty one says what it is for, quietly. */
+html.in-app input[data-show]{display:inline-flex;align-items:center;direction:rtl}
+html.in-app input[data-show]::-webkit-date-and-time-value{display:none}
+/* our words are Arabic: they read right to left and start on the right, like every other field
+   (the margin says "right" outright, because some browsers keep these fields left to right whatever they are told) */
+html.in-app input[data-show]::before{content:attr(data-show);white-space:nowrap;direction:rtl;unicode-bidi:isolate;margin-left:auto}
+html.in-app input[data-show=""]::before{content:attr(aria-label);color:var(--muted)}
+/* (the same in the desktop stand-in the checks run in, where the browser's own text has other names) */
+html.in-app input[data-show]{position:relative}
+html.in-app input[data-show]::-webkit-datetime-edit{display:none}
+html.in-app input[data-show]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;opacity:0}
+
+/* ---------- 2. nothing is cut hard: lists fade under the bar and the main button ---------- */
+#ob.prem .ob-body{padding-bottom:28px;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 28px),transparent 100%);
+          mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 28px),transparent 100%)}
+h1,h2,h3,h4,.now .nt,.ocons b{text-wrap:balance}
+p,.hint,.lead,.ohint,.ocons small,.osplit span{text-wrap:pretty}
+
+/* ---------- 3. small text and contrast ---------- */
+.opick.on small{color:rgba(23,23,23,.8)!important}          /* 4.1:1 -> 6:1 on saffron */
+.oinst b{color:var(--primary-foreground);font-weight:600}   /* the 1 2 3 badges: dark on saffron, like every other badge */
+.oweek i{font-size:11px!important} .omac span,.bp>span,.mv small{font-size:11px}   /* nothing under 11px */
+
+/* the name on "about you" is a line, not a box, so no ring goes round it: a square ring round a field with no
+   corners looked broken. Its line takes the ring's colour and doubles, which is how it says "typing here". */
+#ob .oname{transition:border-color var(--t-ui) ease,box-shadow var(--t-ui) ease}
+#ob .oname:focus,#ob .oname:focus-visible{box-shadow:0 1px 0 0 var(--ring)!important}
+
+/* ---------- 4. every press answers ---------- */
+.lnk,.switch,.ftask,.sheet h3 button,.label .r a{transition:opacity var(--t-ui) ease}
+.lnk:active,.switch:active,.ftask:active,.sheet h3 button:active,.label .r a:active{opacity:.55;transition-duration:var(--t-press)}
+.ck,.hbtn,.avatar,.ob-back,.sbtn,.arrows button,.focusbtn,.wd .wd-d{transition:transform var(--t-release) var(--ease-out),background-color var(--t-ui) ease,border-color var(--t-ui) ease}
+.ck:active,.hbtn:active,.avatar:active,.ob-back:active,.sbtn:active,.arrows button:active,.focusbtn:active{transform:scale(.94);transition-duration:var(--t-press)}
+nav.tabs a svg{transition:transform var(--t-release) var(--ease-out)} nav.tabs a:active svg{transition-duration:var(--t-press)}
+/* the row on the summary that opens "تقدمك" */
+.plink{transition:transform var(--t-release) var(--ease-out)}
+.plink:active{transform:scale(var(--press-scale));transition-duration:var(--t-press)}
+/* the toast comes in quickly and leaves quicker */
+.toast{transition:transform 260ms var(--ease-out),opacity var(--t-ui) ease!important}
+.toast:not(.show){transition-duration:180ms,120ms!important}
+
+/* a toast that says how to fix something is never cut: it takes a second line */
+.toast{padding:9px var(--s4);text-align:start;width:max-content}   /* as wide as its words, up to the screen (it is centred from left:50%, which would otherwise cap it at half) */
+.toast:has(#toastUndo:not([hidden])){padding-inline-end:var(--s2)}
+.toast:not(:has(#toastUndo:not([hidden]))) span{text-align:center}   /* two lines with no button sit in the middle */
+.toast span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.45;text-wrap:balance}
+/* a note is with the AI: the box holds still and the mic turns into a spinner until the answer comes */
+body.sorting .smart{pointer-events:none}
+body.sorting .smart input{color:var(--muted-foreground)}
+body.sorting #micBtn{position:relative}
+body.sorting #micBtn svg{visibility:hidden}
+body.sorting #micBtn::before{content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;border:2px solid currentColor;border-inline-start-color:transparent;border-radius:50%;animation:ds-spin .7s linear infinite}
+
+/* ---------- 5. behaves like an app ---------- */
+a,button,img,svg,label{-webkit-touch-callout:none}
+.sheet,#ob.prem .ob-body,.ob{overscroll-behavior:contain}
+.scrim{touch-action:none}
+body.obon .scrim{z-index:51} body.obon .sheet{z-index:52}    /* a sheet opened from onboarding sits above it */
+body:has(.sheet.on) .scroller,body.obon .scroller{overflow:hidden}
+@media (pointer:coarse){body:has(.sheet.on),body.obon{overflow:hidden}}   /* the page behind a sheet stays still */
+.sheet.drag{transition:none!important}                        /* following the finger */
+.grab,.sheet h3{touch-action:none}                             /* a pull on the handle or the title moves the sheet */
+html{touch-action:manipulation}                               /* a quick double tap never zooms; pinch still does */
+/* inside the iPhone app: labels are not selectable text (what you typed still is), and what scrolls under
+   the clock and battery gets the same material as the tab bar. That strip also takes the tap, so a tap on the
+   clock (the phone's "back to the top") never presses a button hidden under it. */
+html.in-app body{-webkit-user-select:none;user-select:none}
+html.in-app input,html.in-app textarea,html.in-app .doc{-webkit-user-select:text;user-select:text}
+html.in-app body::before{content:"";position:fixed;z-index:30;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);
+  background:var(--bar);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transform:translateY(var(--slid,0px))}
+/* With the keyboard up the phone slides the page up by --slid (polish.js keeps it), and the strip and a message
+   come back down by the same. A tall sheet can slide under the clock too, so there the strip goes over it. */
+html.in-app.slid body::before{z-index:58}
+html.in-app .toast{top:calc(env(safe-area-inset-top,0px) + 10px + var(--slid,0px))}
+/* The tab bar is pinned to the bottom of the page, so when the page slides up it sits on top of the keyboard and
+   takes a fifth of what little room is left. While the keyboard is up (html.keys, kept by polish.js) it is put
+   away, as the keyboard covers the tab bar in any iPhone app. It leaves at once and comes back softly. */
+html.in-app nav.tabs{transition:opacity var(--t-ui) ease,visibility 0s}
+html.in-app.keys nav.tabs{opacity:0;visibility:hidden;pointer-events:none;transition:opacity 80ms ease,visibility 0s linear 80ms}
+/* the cursor in a field is the app's saffron, not the phone's blue. (In the iPhone app the handles of a selection
+   get the same colour from WebAppView.swift, and "تم" above the keyboard from the app's accent colour.) */
+input,textarea{caret-color:var(--primary)}
+/* The iPhone draws the cursor itself, pinned to the nearest layer around the field, and only moves it when the
+   cursor moves within the text. In a sheet that layer is the whole sheet: each answer from the helper made the
+   sheet taller above its field, and the cursor went up with the sheet's top edge and blinked over the buttons
+   above the field. A field that is being typed in is a layer of its own, so its cursor goes where the field goes. */
+html.in-app input:focus,html.in-app textarea:focus{will-change:transform}
+
+/* ---------- 6. reduced motion: no movement, but fades, colour and the spinner stay ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-property:opacity,color,background-color,border-color,box-shadow!important;transition-duration:150ms!important}
+  .sheet{opacity:0} .sheet.on{opacity:1}
+  .spin,.ds-spin,body.sorting #micBtn::before{animation:ds-spin .7s linear infinite!important}
+}
+
+/* ---------- 7. new pieces, in the system's own parts ---------- */
+/* consent: the two documents, one quiet line under the ticks */
+.olinks{display:flex;justify-content:center;gap:var(--s6);margin-top:var(--s4)}
+#ob .olinks .lnk{color:var(--muted-foreground);font-size:var(--text-sm);font-weight:500}
+/* The first page fits every iPhone without scrolling. With the clock and the home bar taken off, an iPhone 15
+   has 35px less than the page needs at full size, so the page is a column in which only the logo gives way:
+   190px where there is room (the big phones), down to 72px. Nothing else changes size. */
+#ob.prem .ob-body.cons{display:flex;flex-direction:column}
+#ob.prem .ob-body.cons>*{flex:none}
+#ob.prem .ob-body.cons>.opalm{flex:0 1 190px;min-height:72px;height:auto;margin-top:var(--s6)}
+#ob.prem .ob-body.cons>.owel{padding-top:0;min-height:0}
+#ob.prem .ob-body.cons>.olinks{margin-top:var(--s2)}   /* 16px under the second tick, as before (margins don't fold together in a column) */
+@media (max-height:700px){   /* an iPhone SE: the same page, a little tighter */
+  #ob.prem .ob-body.cons{padding-top:14px}
+  #ob.prem .ob-body.cons>.opalm{margin-top:0}
+  #ob.prem .ob-body.cons .owel h2{margin-bottom:var(--s2)}
+  #ob.prem .ob-body.cons .lead{margin-bottom:var(--s3)}
+  #ob.prem .ob-body.cons .ocons{padding:var(--s3) var(--s4)}
+}
+/* the terms and the privacy text */
+.doc h4{margin:var(--s5) 0 var(--s1);font-size:var(--text-base);font-weight:600}
+.doc h4:first-child{margin-top:0}
+.doc p{margin:0 0 var(--s2);font-size:var(--text-sm);line-height:1.7;color:var(--muted-foreground)}
+/* the plans on the paywall: two rows, one is picked */
+.plans{display:grid;gap:var(--s2);margin:var(--s3) 0}
+.opt.plan{margin:0;min-height:64px;padding:var(--s3) var(--s4);gap:var(--s3)}
+.opt.plan .okc{margin:0}
+.opt.plan .pn{flex:1;min-width:0;display:flex;flex-direction:column}
+.opt.plan .pn b{font-size:var(--text-base);font-weight:600;color:var(--foreground)}
+.opt.plan .pn span,.opt.plan .pp span{font-size:var(--text-xs);color:var(--muted-foreground)}
+.opt.plan .pp{flex:none;display:flex;flex-direction:column;align-items:flex-end}
+.opt.plan .pp b{font-size:var(--text-lg);font-weight:700;color:var(--foreground);transition:color var(--t-ui) ease}
+.opt.plan.on .pp b{color:var(--primary)}
+/* A number and its unit stay on one line. On a fresh launch the label under a ring ("0/86 د") was sometimes
+   measured a moment before its font arrived, and the unit then dropped to a line of its own. The label takes
+   the ring's full width, so there is nothing to measure, and it never breaks (as .bp>span already does). */
+.tr>span{align-self:stretch;text-align:center;white-space:nowrap}
+/* صحة أبل (the Health app): the offer inside the steps and sleep sheets (hkOffer, build.py section 28). An outline pill, as the one
+   other quiet action of this size is drawn (.oadv in setup), so it reads as something to press and not as a line of text. */
+.hkoffer,.quietbtn{display:flex;align-items:center;justify-content:center;width:auto;margin:var(--s1) auto var(--s3);min-height:38px;padding:0 var(--s4);border:1px solid var(--input);border-radius:var(--radius-full);background:transparent;color:var(--foreground);font:inherit;font-size:var(--text-sm);font-weight:500;position:relative;transition:transform var(--t-release) var(--ease-out),opacity var(--t-ui) ease}
+.hkoffer::after,.quietbtn::after{content:"";position:absolute;inset:-4px 0}
+.hkoffer:active,.quietbtn:active{transform:scale(var(--press-scale));transition-duration:var(--t-press)}
+.hkoffer:disabled{opacity:.55}
+/* The month's money (app/month.js): the step that sets a budget at the start of a month, the guide to getting a
+   statement out of a bank's app, and the budget's card on the money tab. Built from what the money tab already
+   has (.card, .group > .gr, .stepper, .bar, .notice): only what those do not give is here. */
+.mstep>b{display:block;font-size:var(--text-base);font-weight:600;color:var(--foreground)}
+.mstep>p{margin:var(--s1) 0 var(--s4);font-size:var(--text-sm);line-height:1.6;color:var(--muted-foreground)}
+.mstep .quietbtn{margin:var(--s3) auto var(--s1)}
+/* a row of the budget: the kind of spending and what went on it last month, and its limit at the row's far end.
+   (A stepper is as wide as its sheet everywhere else: here it sits beside a name.) */
+.mbud .gr>span:first-child,.mbud .gr>b:first-child{flex:1;min-width:0}
+.mbud .stepper{flex:none;width:auto}
+.mbud .stepper button{width:40px}
+.mbud .stepper input{flex:none;width:58px;font-size:var(--text-base)}
+.mbud .stepper input[readonly]{width:40px}
+/* the save button rides the sheet's bottom edge: with six or eight kinds of spending the list is taller than the
+   sheet, and what is suggested should be one touch to accept. A sheet that has it gives its own bottom padding to
+   the bar (the phone's home bar and 18px, or 34px inside the desktop's phone frame, as the page's own .sheet rule
+   says), so the bar sits on the sheet's edge wherever the list is scrolled to. */
+.sheet:has(.msave){padding-bottom:0}
+.msave{position:sticky;bottom:0;z-index:1;margin:var(--s3) calc(-1*var(--s4)) 0;padding:var(--s3) var(--s4) calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(to top,var(--background) 74%,transparent)}
+@media (min-width:700px) and (min-height:640px){.msave{padding-bottom:34px}}
+.bsub{display:block;margin-top:2px;font-size:var(--text-xs);font-weight:400;color:var(--muted-foreground)}
+/* the guide's steps: a number in a disc, and the step's words beside it */
+.how .gr{align-items:flex-start}
+.how .gr>span{flex:1;min-width:0;line-height:1.6}
+.hown{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:var(--radius-full);background:var(--secondary);color:var(--foreground);font-size:var(--text-xs);font-weight:600}
+/* the budget's card: one line and one bar for each kind of spending */
+.buds{display:flex;flex-direction:column;gap:var(--s3);margin:var(--s4) 0 var(--s3)}
+.budh{display:flex;justify-content:space-between;gap:var(--s2);margin-bottom:6px;font-size:var(--text-sm)}
+.budh>.num{flex:none;color:var(--muted-foreground)}
+.bud .bar{flex:none}
+.bud .bar>span{transition:none}
+#mBudget .quietbtn{margin:0 auto}
+/* ---- a question on the summary's card (ask.js): its two answers side by side, the first one filled ---- */
+.now .nans{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:12px}
+.now .nans .tap{width:100%;min-height:52px;padding:0 var(--s2);font-size:var(--text-base);font-weight:600;border-radius:var(--radius-full)}
