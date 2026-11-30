@@ -329,11 +329,11 @@ final class KeyboardShots: XCTestCase {
         // "allow" as iOS 18 and 26 draw the sheet. iOS 27's says "continue" once a switch is on, then asks how much
         // to share (the last 30 days, or everything) and keeps its "allow" off until one is chosen. The last 30 days
         // is the smaller share, and more than the app reads. That choice is looked for only after a "continue" was
-        // pressed, in one reading of everything on the screen, and in two ways, the second only if the first touch
-        // did not turn "allow" on: the line of text with the number 30 in it (in either kind of digits) that lies on
-        // one of the sheet's cards, then the first card itself. The touch goes to the middle of what was found, at
-        // its place on the screen. A line counts only on a card because the page under the sheet is read with it,
-        // and the page writes today's date, which on the 30th has the same number in it, near the sheet's way back.
+        // pressed: the line of text with the number 30 in it (in either kind of digits) that lies on one of the
+        // sheet's cards, then the first card itself, each tried only if the touch before it did not turn "allow" on.
+        // The touch goes to the middle of what was found, at its place on the screen. A line counts only on a card
+        // because the page under the sheet is read with it, and the page writes today's date, which on the 30th
+        // has the same number in it, near the sheet's way back.
         let goWords = allowWords + ["متابعة", "Continue"], onWords = ["متابعة", "Continue"]
         // A word is looked for sign by sign. The tries before this one asked for the number and the word «يوم» with
         // a search by letters, and found no choice with it in front of them. The phone writes «آخر ٣٠ يومًا»: the
@@ -345,53 +345,95 @@ final class KeyboardShots: XCTestCase {
             return (0...(a.count - b.count)).contains { a[$0..<($0 + b.count)].elementsEqual(b) }
         }
         func allow() -> XCUIElement? { host.buttons.matching(NSPredicate(format: "label IN %@", allowWords)).allElementsBoundByIndex.first(where: { $0.exists }) }
-        // Where to touch for the first choice: one place for each way of finding it. Empty unless the second step is
-        // up, which is known by an "allow" that is there and off.
-        var said = false, told = false
+        // The phone's own description of the screen, a part a line, as in the tree files this test keeps: a part's
+        // kind, its place, and the rest of its line (its words, and "Disabled" when it is off). The second step is
+        // read this way too, beside asking the phone for its parts one kind at a time. A reading of the whole screen
+        // in one go did not have the step's "allow" button in it in pass 36, and this description, written a minute
+        // later in the same pass, did: so what each of the three sees is said once in the log.
+        struct Part { let kind: String; let frame: CGRect; let rest: String }
+        func described() -> [Part] {
+            guard let form = try? NSRegularExpression(pattern: #"^\s*→?(\w+)[^,]*, 0x[0-9a-fA-F]+, \{\{(-?[0-9.]+), (-?[0-9.]+)\}, \{(-?[0-9.]+), (-?[0-9.]+)\}\}(.*)$"#) else { return [] }
+            var parts: [Part] = []
+            for piece in host.debugDescription.split(separator: "\n") {
+                let line = String(piece) as NSString
+                guard let m = form.firstMatch(in: line as String, range: NSRange(location: 0, length: line.length)) else { continue }
+                func number(_ i: Int) -> CGFloat { CGFloat(Double(line.substring(with: m.range(at: i))) ?? 0) }
+                parts.append(Part(kind: line.substring(with: m.range(at: 1)), frame: CGRect(x: number(2), y: number(3), width: number(4), height: number(5)), rest: line.substring(with: m.range(at: 6))))
+            }
+            return parts
+        }
+        func named(_ part: Part) -> Bool { part.kind == "Button" && allowWords.contains(where: { has(part.rest, "label: '\($0)'") }) }
+        func middle(_ r: CGRect) -> CGPoint { CGPoint(x: r.midX, y: r.midY) }
+        func touchAt(_ at: CGPoint) {
+            let screen = host.frame
+            host.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: at.x - screen.minX, dy: at.y - screen.minY)).tap()
+        }
+        func allowIsOn() -> Bool {
+            if let asked = allow() { return asked.isEnabled }
+            return described().contains(where: { named($0) && !has($0.rest, "Disabled") })
+        }
+        // Where to touch for the first choice: one place for each way of finding it, asked of the phone first and
+        // then taken from its description. Empty unless the second step is up, known by an "allow" that is off.
+        var told = false, looks = 0
         func places() -> [(how: String, at: CGPoint)] {
-            guard let top = try? host.snapshot() else {
-                // no reading in one go: the cards are asked for one by one, which is slower and has no line of text to go by
-                if !said { said = true; print("KB: the Health sheet could not be read in one go: its cards are asked for one by one") }
-                guard let button = allow(), !button.isEnabled else { return [] }
-                let edge = button.frame.minY   // the button's upper edge: a card is above it
-                let cells = host.cells.allElementsBoundByIndex.filter { $0.exists && $0.frame.height >= 60 && $0.frame.maxY <= edge }.sorted { $0.frame.minY < $1.frame.minY }
-                guard let card = cells.first else { return [] }
-                return [(how: "the first of \(cells.count) cards above its \"allow\", asked for by itself", at: CGPoint(x: card.frame.midX, y: card.frame.midY))]
+            looks += 1
+            let asked = allow()
+            if let asked, asked.isEnabled { return [] }
+            var cards: [CGRect] = [], line: CGRect?
+            if let asked {
+                let edge = asked.frame.minY
+                cards = host.cells.allElementsBoundByIndex.filter { $0.exists }.map { $0.frame }.filter { $0.height >= 60 && $0.maxY <= edge }.sorted { $0.minY < $1.minY }
+                let lines = host.staticTexts.matching(NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", "٣٠", "30")).allElementsBoundByIndex.filter { $0.exists }.map { $0.frame }
+                line = lines.first(where: { l in cards.contains(where: { $0.contains(middle(l)) }) })
             }
-            var all: [any XCUIElementSnapshot] = []
-            func walk(_ one: any XCUIElementSnapshot) { all.append(one); for child in one.children { walk(child) } }
-            walk(top)
-            guard let button = all.first(where: { $0.elementType == .button && allowWords.contains($0.label) }), !button.isEnabled else { return [] }
-            let above = all.filter { $0.frame.height > 0 && $0.frame.maxY <= button.frame.minY }
-            let cards = above.filter { $0.elementType == .cell && $0.frame.height >= 60 }.sorted { $0.frame.minY < $1.frame.minY }
-            func onCard(_ r: CGRect) -> Bool { cards.contains { $0.frame.contains(CGPoint(x: r.midX, y: r.midY)) } }
+            let parts = described(), button = parts.first(where: named)
+            var cards2: [CGRect] = [], line2: CGRect?
+            if let button, has(button.rest, "Disabled") {
+                cards2 = parts.filter { $0.kind == "Cell" && $0.frame.height >= 60 && $0.frame.maxY <= button.frame.minY }.map { $0.frame }.sorted { $0.minY < $1.minY }
+                line2 = parts.first(where: { p in p.kind == "StaticText" && (has(p.rest, "٣٠") || has(p.rest, "30")) && cards2.contains(where: { $0.contains(middle(p.frame)) }) })?.frame
+            }
+            // what each way of reading the screen sees, said once: when the step is up, or at the third look
+            if !told, asked != nil || button != nil || looks >= 3 {
+                told = true
+                var things = 0, deep = 0, buttons = 0, cells = 0, its = "not in it"
+                if let top = try? host.snapshot() {
+                    func walk(_ one: any XCUIElementSnapshot, _ depth: Int) {
+                        things += 1; deep = max(deep, depth)
+                        if one.elementType == .cell { cells += 1 }
+                        if one.elementType == .button { buttons += 1; if allowWords.contains(one.label) { its = one.isEnabled ? "in it, on" : "in it, off" } }
+                        for child in one.children { walk(child, depth + 1) }
+                    }
+                    walk(top, 0)
+                } else { its = "unknown: the screen could not be read in one go" }
+                var askedSays = "no \"allow\" button"
+                if asked != nil { askedSays = "an \"allow\" button that is off, \(cards.count) cards above it, and \(line == nil ? "no line" : "a line") with 30 in it on one" }
+                var describedSays = "no \"allow\" button"
+                if let button { describedSays = "an \"allow\" button that is \(has(button.rest, "Disabled") ? "off" : "on"), \(cards2.count) cards above it, and \(line2 == nil ? "no line" : "a line") with 30 in it on one" }
+                print("KB: the second step of the Health sheet, at look \(looks). Asked of the phone: \(askedSays). In its description of the screen (\(parts.count) parts): \(describedSays). In one reading of the screen (\(things) things, \(deep) deep, \(buttons) buttons, \(cells) cells) its \"allow\" button is \(its)")
+                let word = "\u{064A}\u{0648}\u{0645}", written = "\u{0622}\u{062E}\u{0631} \u{0663}\u{0660} \u{064A}\u{0648}\u{0645}\u{064B}\u{0627}"
+                let byLetters = NSPredicate(format: "label CONTAINS %@", word).evaluate(with: ["label": written])
+                print("KB: a search by letters for «\(word)» in «\(written)» \(byLetters ? "finds it" : "does not find it")")
+            }
             var out: [(how: String, at: CGPoint)] = []
-            if let line = above.first(where: { $0.elementType == .staticText && (has($0.label, "٣٠") || has($0.label, "30")) && onCard($0.frame) }) {
-                out.append((how: "its line «\(line.label.prefix(44))»", at: CGPoint(x: line.frame.midX, y: line.frame.midY)))
-                if !told {
-                    told = true
-                    let byLetters = NSPredicate(format: "label CONTAINS %@", "يوم").evaluate(with: ["label": line.label])
-                    print("KB: a search by letters for «يوم» in that line \(byLetters ? "finds it" : "does not find it")")
-                }
-            }
-            if let card = cards.first { out.append((how: "the first of \(cards.count) cards above its \"allow\"", at: CGPoint(x: card.frame.midX, y: card.frame.midY))) }
-            if out.isEmpty { print("KB: the Health sheet's second step is up, and no card was found among \(above.count) things above its \"allow\"") }
+            if let line { out.append((how: "its line with 30 in it, asked of the phone", at: middle(line))) }
+            if let card = cards.first { out.append((how: "the first of \(cards.count) cards, asked of the phone", at: middle(card))) }
+            if line == nil, let line2 { out.append((how: "its line with 30 in it, in the phone's description of the screen", at: middle(line2))) }
+            if cards.isEmpty, let card = cards2.first { out.append((how: "the first of \(cards2.count) cards in the phone's description of the screen", at: middle(card))) }
             return out
         }
         var pressed = 0, continued = false, chose = false, tried = 0, allowed = false, pushes = 0
-        let end = Date().addingTimeInterval(60), bottom = host.frame.maxY
+        let end = Date().addingTimeInterval(75), bottom = host.frame.maxY
         while Date() < end && pressed < 4 {
             if element("kblinked").exists { break }
             if continued, !chose {
                 let found = places()
                 if tried < found.count {
                     let (how, at) = found[tried]; tried += 1
-                    let screen = host.frame
                     print("KB: touched the first choice on the Health sheet, found by \(how), at \(Int(at.x)), \(Int(at.y)) (way \(tried) of \(found.count))")
-                    host.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: at.x - screen.minX, dy: at.y - screen.minY)).tap()
+                    touchAt(at)
                     // the button comes on a moment after the touch: it is given three seconds before the next way is tried
                     var on = false
-                    for _ in 0..<6 where !on { pause(0.5); on = allow()?.isEnabled ?? false }
+                    for _ in 0..<6 where !on { pause(0.5); on = allowIsOn() }
                     if on { chose = true; print("KB: that touch turned the sheet's \"allow\" on"); photo("k88a-health-how-much") }
                     else { print("KB: that touch did not turn the sheet's \"allow\" on") }
                 }
@@ -401,6 +443,11 @@ final class KeyboardShots: XCTestCase {
                 print("KB: pressed \"\(go.label)\" on the Health sheet")
                 if onWords.contains(go.label) { continued = true } else { allowed = true }
                 go.tap(); pressed += 1; pause(1.5)
+            } else if continued, chose, !allowed, let button = described().first(where: { named($0) && !has($0.rest, "Disabled") }) {
+                // The phone was asked for an "allow" that can be pressed and gave none, and its description of the
+                // screen has one that is on: it is touched at its place there.
+                print("KB: pressed the sheet's \"allow\" at its place in the phone's description of the screen, \(Int(button.frame.midX)), \(Int(button.frame.midY))")
+                touchAt(middle(button.frame)); allowed = true; pressed += 1; pause(1.5)
             } else if !continued, !allowed, pushes < 4, !goes.contains(where: { $0.frame.height > 0 && $0.frame.midY < bottom }),
                       host.descendants(matching: .any).matching(sheetMark).firstMatch.exists {
                 // The first step of iOS 27's sheet has its buttons at the end of its list, past the screen's edge:
