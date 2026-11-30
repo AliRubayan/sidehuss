@@ -297,27 +297,72 @@ final class KeyboardShots: XCTestCase {
         // "allow" as iOS 18 and 26 draw the sheet. iOS 27's says "continue" once a switch is on, then asks how much
         // to share (the last 30 days, or everything) and keeps its "allow" off until one is chosen. The last 30 days
         // is the smaller share, and more than the app reads. That choice is looked for only after a "continue" was
-        // pressed, and for a while: the second step slides in after the press. It is known by its number and the
-        // word beside it, each by itself (the phone may write the number in either kind of digits, and keep the two
-        // together with a space that does not break): a button or a cell of the sheet first, then a line of text
-        // no taller than a row, so that the page's own long texts stay out of it. It is touched at its middle,
-        // whether or not the phone reckons it in reach (the first try found none that it did).
+        // pressed, in one reading of everything on the screen, and in two ways, the second only if the first touch
+        // did not turn "allow" on: the line of text with the number 30 in it (in either kind of digits) that lies on
+        // one of the sheet's cards, then the first card itself. The touch goes to the middle of what was found, at
+        // its place on the screen. A line counts only on a card because the page under the sheet is read with it,
+        // and the page writes today's date, which on the 30th has the same number in it, near the sheet's way back.
         let goWords = allowWords + ["متابعة", "Continue"], onWords = ["متابعة", "Continue"]
-        let lessWords = NSPredicate(format: "(label CONTAINS %@ OR label CONTAINS %@) AND (label CONTAINS %@ OR label CONTAINS[c] %@)", "٣٠", "30", "يوم", "day")
-        func less() -> XCUIElement? {
-            for kind in [host.buttons, host.cells, host.staticTexts] {
-                if let one = kind.matching(lessWords).allElementsBoundByIndex.first(where: { $0.exists && $0.frame.height > 0 && $0.frame.height < 160 }) { return one }
-            }
-            return nil
+        // A word is looked for sign by sign. The tries before this one asked for the number and the word «يوم» with
+        // a search by letters, and found no choice with it in front of them. The phone writes «آخر ٣٠ يومًا»: the
+        // last letter of «يوم» carries a mark there, and a search by letters takes a letter and its mark as one
+        // letter, which is not «م». The test says in its log whether that search finds the word in the line.
+        func has(_ text: String, _ word: String) -> Bool {
+            let a = Array(text.unicodeScalars), b = Array(word.unicodeScalars)
+            guard !b.isEmpty, a.count >= b.count else { return false }
+            return (0...(a.count - b.count)).contains { a[$0..<($0 + b.count)].elementsEqual(b) }
         }
-        var pressed = 0, continued = false, chose = false
-        let end = Date().addingTimeInterval(30)
+        func allow() -> XCUIElement? { host.buttons.matching(NSPredicate(format: "label IN %@", allowWords)).allElementsBoundByIndex.first(where: { $0.exists }) }
+        // Where to touch for the first choice: one place for each way of finding it. Empty unless the second step is
+        // up, which is known by an "allow" that is there and off.
+        var said = false, told = false
+        func places() -> [(how: String, at: CGPoint)] {
+            guard let top = try? host.snapshot() else {
+                // no reading in one go: the cards are asked for one by one, which is slower and has no line of text to go by
+                if !said { said = true; print("KB: the Health sheet could not be read in one go: its cards are asked for one by one") }
+                guard let button = allow(), !button.isEnabled else { return [] }
+                let edge = button.frame.minY   // the button's upper edge: a card is above it
+                let cells = host.cells.allElementsBoundByIndex.filter { $0.exists && $0.frame.height >= 60 && $0.frame.maxY <= edge }.sorted { $0.frame.minY < $1.frame.minY }
+                guard let card = cells.first else { return [] }
+                return [(how: "the first of \(cells.count) cards above its \"allow\", asked for by itself", at: CGPoint(x: card.frame.midX, y: card.frame.midY))]
+            }
+            var all: [any XCUIElementSnapshot] = []
+            func walk(_ one: any XCUIElementSnapshot) { all.append(one); for child in one.children { walk(child) } }
+            walk(top)
+            guard let button = all.first(where: { $0.elementType == .button && allowWords.contains($0.label) }), !button.isEnabled else { return [] }
+            let above = all.filter { $0.frame.height > 0 && $0.frame.maxY <= button.frame.minY }
+            let cards = above.filter { $0.elementType == .cell && $0.frame.height >= 60 }.sorted { $0.frame.minY < $1.frame.minY }
+            func onCard(_ r: CGRect) -> Bool { cards.contains { $0.frame.contains(CGPoint(x: r.midX, y: r.midY)) } }
+            var out: [(how: String, at: CGPoint)] = []
+            if let line = above.first(where: { $0.elementType == .staticText && (has($0.label, "٣٠") || has($0.label, "30")) && onCard($0.frame) }) {
+                out.append((how: "its line «\(line.label.prefix(44))»", at: CGPoint(x: line.frame.midX, y: line.frame.midY)))
+                if !told {
+                    told = true
+                    let byLetters = NSPredicate(format: "label CONTAINS %@", "يوم").evaluate(with: ["label": line.label])
+                    print("KB: a search by letters for «يوم» in that line \(byLetters ? "finds it" : "does not find it")")
+                }
+            }
+            if let card = cards.first { out.append((how: "the first of \(cards.count) cards above its \"allow\"", at: CGPoint(x: card.frame.midX, y: card.frame.midY))) }
+            if out.isEmpty { print("KB: the Health sheet's second step is up, and no card was found among \(above.count) things above its \"allow\"") }
+            return out
+        }
+        var pressed = 0, continued = false, chose = false, tried = 0
+        let end = Date().addingTimeInterval(45)
         while Date() < end && pressed < 4 {
             if element("kblinked").exists { break }
-            if continued, !chose, let one = less() {
-                print("KB: chose \"\(one.label.prefix(60))\" on the Health sheet (kind \(one.elementType.rawValue), in reach: \(one.isHittable))")
-                if one.isHittable { one.tap() } else { one.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
-                chose = true; pause(0.8); photo("k88a-health-how-much")
+            if continued, !chose {
+                let found = places()
+                if tried < found.count {
+                    let (how, at) = found[tried]; tried += 1
+                    let screen = host.frame
+                    print("KB: touched the first choice on the Health sheet, found by \(how), at \(Int(at.x)), \(Int(at.y)) (way \(tried) of \(found.count))")
+                    host.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: at.x - screen.minX, dy: at.y - screen.minY)).tap()
+                    // the button comes on a moment after the touch: it is given three seconds before the next way is tried
+                    var on = false
+                    for _ in 0..<6 where !on { pause(0.5); on = allow()?.isEnabled ?? false }
+                    if on { chose = true; print("KB: that touch turned the sheet's \"allow\" on"); photo("k88a-health-how-much") }
+                    else { print("KB: that touch did not turn the sheet's \"allow\" on") }
+                }
             }
             if let go = host.buttons.matching(NSPredicate(format: "label IN %@", goWords)).allElementsBoundByIndex.first(where: { $0.exists && $0.isEnabled && $0.isHittable }) {
                 print("KB: pressed \"\(go.label)\" on the Health sheet")
@@ -325,14 +370,15 @@ final class KeyboardShots: XCTestCase {
                 go.tap(); pressed += 1; pause(1.5)
             } else { pause(0.7) }
         }
-        if continued && !chose {
-            print("KB: the Health sheet asked how much to share, and no choice with 30 days in it was found")
-            photo("k88a-health-how-much-not-found")
-        }
         if pressed == 0 { print("KB: the Health sheet's \"allow\" could not be pressed: no button with one of its names is there, on and in reach") }
         // the page says the link is on, and marks the steps tile
         if !element("kblinked").waitForExistence(timeout: 20) {
             print("KB: the page did not take the link as on within 20 seconds")
+            if continued && !chose {
+                let why = tried == 0 ? "its first choice was not found" : "none of \(tried) touches turned its \"allow\" on"
+                print("KB: the Health sheet asked how much to share, and \(why)")
+                photo("k88a-health-how-much-not-found")
+            }
             // how the phone describes the second step is kept, for the words of its two choices
             if continued { try? host.debugDescription.write(to: Self.out.appendingPathComponent("tree-health-how-much.txt"), atomically: true, encoding: .utf8) }
         }
