@@ -1,0 +1,62 @@
+{
+  "id": "w2-13",
+  "day": "السبت",
+  "date": "2026-12-26",
+  "slot": "20:30",
+  "title": "بكرة",
+  "pillar": "العدّ التنازلي",
+  "needs_app": false,
+  "hook": "بكرة.",
+  "vo": "بكرة أول يوم بالترم، وأول يوم لدبّر. كل اللي وريناكم إياه هالأسبوعين، بكرة بين يديكم على الآيفون. فعّل التنبيه، ونشوفكم بكرة.",
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 night sky over Najd desert with first hint of dawn on the horizon, slow time-lapse, calm, no people, no text"
+    }
+  ],
+  "clips": [],
+  "caption": "بكرة.\n\nنبني دبّر: تقول يومك بصوتك، وهو يرتّبه. نطلق ٢٧ ديسمبر على الآيفون، تابعنا.\n#دبّر #بكرة #السعودية",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2026-12-26T20:30:00+03:00",
+  "hf": [
+    {
+      "type": "chapter",
+      "chap": "العدّ",
+      "kicker": "باقي",
+      "num": "١",
+      "from": 7,
+      "to": 1,
+      "word": "يوم"
+    },
+    {
+      "type": "list",
+      "chap": "بكرة",
+      "items": [
+        "أول يوم بالترم",
+        "وأول يوم [لدبّر]"
+      ],
+      "size": 130
+    },
+    {
+      "type": "headline",
+      "chap": "بين يديكم",
+      "lines": [
+        "بكرة بين يديكم",
+        "[على الآيفون]"
+      ],
+      "size": 110
+    },
+    {
+      "type": "headline",
+      "chap": "نشوفكم",
+      "lines": [
+        "نشوفكم",
+        "[بكرة]"
+      ],
+      "size": 180
+    }
+  ]
+}
