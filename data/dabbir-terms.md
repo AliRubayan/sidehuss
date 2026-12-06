@@ -15,6 +15,9 @@
 ## مو نصيحة طبية
 دبّر ما يغني عن الطبيب أو أخصائي التغذية. لو عندك حالة صحية أو إصابة أو حمل، استشر مختص قبل تغيّر أكلك أو تمرينك. ووقّف أي تمرين يسبب لك ألم.
 
+## الذكاء الاصطناعي ومواقيت الصلاة
+الذكاء الاصطناعي اختياري وممكن يخطئ، فراجع اللي يطلع لك قبل ما تحفظه. مواقيت الصلاة محسوبة حسب تقويم أم القرى، وتقدر تتأكد منها من مسجد حيّك.
+
 ## المال
 دبّر يرتب مصاريفك من الكشف اللي ترفعه أنت. ما يربط حسابك البنكي، وما يعطي نصايح استثمار.
 
@@ -31,6 +34,12 @@
 
 ## التغييرات
 ممكن نحدّث التطبيق أو هذي الشروط، ولو التغيير كبير نعلمك داخل التطبيق.
+
+## المسؤولية
+نقدم دبّر كما هو، ونسعى إنه يكون دقيق وشغّال دائماً. في حدود ما يسمح به النظام، ما نكون مسؤولين عن قرارات صحية أو مالية تاخذها بناءً على أرقام التطبيق.
+
+## النظام المطبق
+تخضع هذه الشروط لأنظمة المملكة العربية السعودية، وأي خلاف تختص به المحاكم المختصة في المملكة.
 
 ## الترخيص
 استخدامك للتطبيق على جهازك حسب اتفاقية Apple القياسية لترخيص التطبيقات: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -54,6 +63,9 @@ Calories, protein, water, sets and weights are estimates based on documented foo
 ## Not medical advice
 Dabbir does not replace a doctor or a dietitian. If you have a health condition, an injury or a pregnancy, ask a specialist before you change what you eat or how you train. Stop any exercise that causes you pain.
 
+## AI and prayer times
+The AI is optional and can make mistakes, so check what it shows you before you save it. Prayer times are calculated by the Umm al-Qura calendar; you can confirm them with your local mosque.
+
 ## Money
 Dabbir sorts your spending from the statement you upload yourself. It does not link your bank account and does not give investment advice.
 
@@ -70,6 +82,12 @@ Dabbir is for people aged 18 or over, or with a guardian's consent.
 
 ## Changes
 We may update the app or these terms. If a change is a big one, we tell you inside the app.
+
+## Responsibility
+We provide Dabbir as it is and work to keep it accurate and running. To the extent the law allows, we are not responsible for health or money decisions you make based on the app's numbers.
+
+## Governing law
+These terms are governed by the laws of the Kingdom of Saudi Arabia, and any dispute falls under the competent courts in the Kingdom.
 
 ## Licence
 Your use of the app on your device is under Apple's standard licence agreement for apps: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

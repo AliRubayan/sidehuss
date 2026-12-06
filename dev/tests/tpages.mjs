@@ -39,7 +39,9 @@ const support = readFileSync(join(root, "public/dabbir/support.html"), "utf8");
 for (const w of ["إلغاء الاشتراك", "استرجع اشتراكي", "reportaproblem.apple.com", "آخر زر فيه", "أرسل ملاحظاتك", "Cancel Subscription"]) assert.ok(support.includes(w), "support says: " + w);
 // the terms say what the app's own terms sheet says about the plans, and no price that could go out of date
 const terms = readFileSync(join(root, "public/dabbir/terms.html"), "utf8");
-for (const w of ["١٠ ملاحظات ذكية", "١٠٠ ملاحظة ذكية", "٣٠٠ ملاحظة ذكية", "10 smart notes in total", "stdeula"]) assert.ok(terms.includes(w), "terms say: " + w);
+for (const w of ["١٠ ملاحظات ذكية", "١٠٠ ملاحظة ذكية", "٣٠٠ ملاحظة ذكية", "10 smart notes in total", "stdeula",
+  // the three sections legal added on 6 Dec: the AI and prayer times, responsibility, governing law
+  "أم القرى", "Umm al-Qura", "ممكن يخطئ", "can make mistakes", "في حدود ما يسمح به النظام", "To the extent the law allows", "المحاكم المختصة في المملكة", "competent courts in the Kingdom"]) assert.ok(terms.includes(w), "terms say: " + w);
 assert.ok(!/ريال|SAR|9\.99|14\.99|٩٫٩٩|١٤٫٩٩/.test(terms), "no price on the terms page");
 execFileSync("rm", ["-rf", tmp]);
 console.log("tpages ok");
