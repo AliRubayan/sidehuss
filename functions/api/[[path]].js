@@ -6,6 +6,7 @@
 import { FOODS, PORTIONS } from "../../lib/foods.js";
 import { authRoutes, currentUser, gz, gunz } from "../../lib/auth.js";
 import { planFor, quota, useNote, usedUpText, keepFreeCount } from "../../lib/plan.js";
+import { appleRevoke } from "../../lib/applerevoke.js";
 import { routePrompt, normalizeRouted, guessCat, EXPENSE_CATS } from "../../lib/route.js";
 import { CAT_PROMPT, merchantCat } from "../../lib/statement.js";
 import { gramsFromWords, nutritionRaw, nutritionFor, mealTotal } from "../../lib/portion.js";
@@ -47,7 +48,12 @@ export async function onRequest(ctx) {
         // the sign-in with no name, so that deleting the account and making it again does not give the free notes twice.
         await db.batch([...["DELETE FROM docs WHERE user_id = ?", "DELETE FROM doc_snapshots WHERE user_id = ?", "DELETE FROM sessions WHERE user_id = ?", "DELETE FROM users WHERE id = ?"].map(q => db.prepare(q).bind(uid)),
           await keepFreeCount(env, me)]);
-        return json({ ok: true });
+        // Sign in with Apple: Apple is told to forget the sign-in as the account goes (lib/applerevoke.js). The phone
+        // sends a code Apple gave it a moment ago; nothing of Apple's is kept here, before or after. The account is
+        // gone by now whatever Apple answers, and `revoked` tells the app whether to show the by-hand way.
+        const code = me.provider === "apple" ? (request.headers.get("x-apple-code") || "").trim() : "";
+        const revoked = /^[A-Za-z0-9._-]{10,1024}$/.test(code) ? await appleRevoke(env, code, me.sub) : false;
+        return json({ ok: true, revoked });
       }
       if (path === "sync" && method === "GET") {
         const have = +new URL(request.url).searchParams.get("rev") || 0, d = await db.prepare("SELECT rev, data, updated FROM docs WHERE user_id = ?").bind(uid).first();
