@@ -58,7 +58,7 @@ if (!$("#ob").hidden) drawOb();
    server's branch). The contact line is added when the support email exists. */
 const DOCS = {
   privacy: ["سياسة الخصوصية", [
-    ["وش نجمع", ["حسابك: سيرفرنا يحفظ معرّف دخولك من Apple وتاريخ آخر دخول وعدد ملاحظاتك الذكية، ورقم اشتراكك إذا اشتركت. اسمك إذا شاركته يبقى على جوالك، وما نطلب إيميلك ولا نستلم كلمة سرّك.", "اللي تدخله: الأكل، التمارين، الوزن، المهام، جدولك، جلسات التركيز وأهدافك. ينحفظ على جوالك.", "صوتك: الجوال يحوّله لنص على جهازك، والصوت نفسه ما يطلع من الجوال.", "المال: كشف حسابك يُقرأ على جوالك، والملف وعملياته ما تطلع منه. وميزانيتك اللي تحطها تبقى على جوالك.", "الصلاة والتنبيهات: المواقيت والتنبيهات تنحسب على جوالك، وما تمر على سيرفرنا. وجوابك على سؤال من التنبيه نفسه ينحفظ على جوالك، وإذا كتبت فيه أكلة أو مبلغ يترتب مثل أي ملاحظة لما تفتح التطبيق.", "صحة أبل: إذا ربطتها، دبّر يقرأ خطواتك ونومك ووزنك من جوالك ويعرضها لك، وما يكتب فيها شي. ما نحفظها عندنا، وما نرسلها لأحد ولا للذكاء الاصطناعي. واللي يحسبه التطبيق منها (مثل هدف سعراتك) يبقى على جوالك. وتفصلها من ملفك متى ما بغيت.", "الويدجت: يعرض الصلاة الجاية وتقدّم يومك على شاشة جوالك، بدون فلوسك ولا وزنك ولا أرقام صحة أبل.", "اشتراكك: حالته من Apple. ما نشوف بطاقتك.", "ملاحظاتك لنا: لو أرسلت لنا ملاحظة من ملفك، توصلنا هي ونسخة التطبيق ونوع جوالك والشاشة اللي كنت فيها، بدون اسمك ولا حسابك. نحفظها سنة."]],
+    ["وش نجمع", ["حسابك: تحتاجه بس إذا شغّلت الذكاء الاصطناعي، وتدخل له بحساب Apple. وقتها سيرفرنا يحفظ معرّف دخولك من Apple وتاريخ آخر دخول وعدد ملاحظاتك الذكية، ورقم اشتراكك إذا اشتركت. اسمك إذا شاركته يبقى على جوالك، وما نطلب إيميلك ولا نستلم كلمة سرّك.", "اللي تدخله: الأكل، التمارين، الوزن، المهام، جدولك، جلسات التركيز وأهدافك. ينحفظ على جوالك.", "صوتك: الجوال يحوّله لنص على جهازك، والصوت نفسه ما يطلع من الجوال.", "المال: كشف حسابك يُقرأ على جوالك، والملف وعملياته ما تطلع منه. وميزانيتك اللي تحطها تبقى على جوالك.", "الصلاة والتنبيهات: المواقيت والتنبيهات تنحسب على جوالك، وما تمر على سيرفرنا. وجوابك على سؤال من التنبيه نفسه ينحفظ على جوالك، وإذا كتبت فيه أكلة أو مبلغ يترتب مثل أي ملاحظة لما تفتح التطبيق.", "صحة أبل: إذا ربطتها، دبّر يقرأ خطواتك ونومك ووزنك من جوالك ويعرضها لك، وما يكتب فيها شي. ما نحفظها عندنا، وما نرسلها لأحد ولا للذكاء الاصطناعي. واللي يحسبه التطبيق منها (مثل هدف سعراتك) يبقى على جوالك. وتفصلها من ملفك متى ما بغيت.", "الويدجت: يعرض الصلاة الجاية وتقدّم يومك على شاشة جوالك، بدون فلوسك ولا وزنك ولا أرقام صحة أبل.", "اشتراكك: حالته من Apple. ما نشوف بطاقتك.", "ملاحظاتك لنا: لو أرسلت لنا ملاحظة من ملفك، توصلنا هي ونسخة التطبيق ونوع جوالك والشاشة اللي كنت فيها، بدون اسمك ولا حسابك. نحفظها سنة."]],
     ["الذكاء الاصطناعي", [`لما تكتب أو تقول ملاحظة، نرسل نصها بس لمزوّد ذكاء اصطناعي (${AI_VENDOR}) عشان يرتبها: أكل، نادي، مهمة أو فلوس. ما نرسل معها اسمك ولا حسابك، والمعالجة ممكن تكون خارج المملكة.`, "الملاحظة ممكن يكون فيها معلومات صحية أو مالية، وعشان كذا نطلب موافقتك قبل. الذكاء اختياري: دبّر يشتغل بدونه، وتوقفه أو تشغّله من ملفك متى ما تبي.", "ولما تسأل سند، نرسل سؤالك مع ملخص أرقامك (أكلك، تمرينك، مهامك وجدول يومك)، بدون اسمك وبدون مصاريفك. ومدربك الأسبوعي يرسل ملخص تمارينك، ومعه إصاباتك وإحساسك بعد التمرين إذا سجلتها، عشان يقترح عليك. ولو كتبت مهام كثيرة مرة وحدة نرسل معها أسماء موادك.", "سيرفرنا ما يحفظ ملاحظاتك. نحفظ جواب الأكلة (مثل «كبسة دجاج») 30 يوم بدون أي شي يدل عليك، عشان يطلع أسرع."]],
     ["وش ما نسوي", ["ما نبيع بياناتك، وما نستخدمها للإعلانات."]],
     ["حقوقك", ["تقدر تشوف بياناتك وتصححها وتصدّرها وتحذفها، وتسحب موافقتك، من ملفك في التطبيق في أي وقت.", "ولك حق تشتكي للهيئة السعودية للبيانات والذكاء الاصطناعي (سدايا)."]],
@@ -89,12 +89,22 @@ function openDoc(kind, back) {
 window.__doc = openDoc;
 /* The AI is the person's own choice, after the first screen too: one row in the profile, under «بياناتك», says
    whether it is on, stops it, and starts it again with the first screen's own words. Stopped, nothing of a note or
-   a question leaves the phone (aiOff, build.py section 31), and the notes box says so. */
+   a question leaves the phone (aiOff, build.py section 31), and the notes box says so.
+   Starting it is also the moment an account is needed: smart notes are counted by account, and nothing else of the
+   app needs one (build.py section 3). So a person who went on without the AI is asked for Apple here, the question
+   says so before they answer, and the AI starts only once they are in. In the artifact and on the test link one
+   line stands in for Apple, as the first step's button does. */
 window.__aiRow = () => `<button type="button" class="conn" id="aiRow" style="width:100%;border:0;background:none;text-align:start;color:inherit">${ico("check", "var(--tint)")}<span class="tx" style="flex:1"><b>الذكاء الاصطناعي</b><span>${aiYes() ? `شغّال: يرتّب ملاحظاتك عند ${AI_VENDOR}` : "موقّف: ما يطلع شي من ملاحظاتك"}</span></span><span style="color:var(--faint)">‹</span></button>`;
 const aiSet = v => { setCons(v); window.__meter(); openProfile(); };
+const signedFor = async () => { if (ME) return true;
+  if (window.__appleSignIn) return !!(await window.__appleSignIn());
+  ME = { id: "apple", name: "", email: "" }; toast("دخلت بحساب Apple"); return true; };
 document.addEventListener("click", e => { const b = e.target.closest("#aiRow"); if (!b) return; e.preventDefault(); e.stopPropagation();
   if (aiYes()) confirmInline("توقف الذكاء الاصطناعي؟ ما عاد يطلع شي من ملاحظاتك ولا أسئلتك، ودبّر يكمل معك وتسجّل بنفسك. تقدر تشغّله مرة ثانية متى ما تبي.", () => aiSet("noai"));
-  else confirmInline(`تشغّل الذكاء الاصطناعي؟ ${AI_SENT}`, () => aiSet("1")); }, true);
+  else confirmInline(`تشغّل الذكاء الاصطناعي؟ ${AI_SENT}${ME ? "" : " وتدخل بحساب Apple، عشان نعدّ ملاحظاتك الذكية."}`, async () => {
+    const ok = $("#cfOk"); if (!ok || ok.disabled) return; ok.disabled = true; /* one question to Apple at a time */
+    const inNow = await signedFor(); if ($("#cfOk") === ok) ok.disabled = false;
+    if (inNow) aiSet("1"); }); }, true);
 /* the same two documents from the bottom of the profile sheet; "رجوع" goes back to it */
 document.addEventListener("click", e => { const b = e.target.closest("[data-docp]"); if (b) { e.preventDefault(); e.stopPropagation(); openDoc(b.dataset.docp, () => openProfile()); } }, true);
 /* in the app the phone itself keeps the screen on while a focus session runs */
@@ -366,13 +376,19 @@ if (window.__phoneAccount) {
      Apple is told to forget the sign-in as well: the phone asks Apple once more as the request goes (its own sheet,
      PhoneAccount.codeForDeleting), and the server answers whether Apple confirmed (`revoked`). When it did not (the
      person closed Apple's sheet, or Apple could not be reached) the account and the data are gone all the same, and
-     the person is shown the by-hand way, in the words of Apple's own page. */
+     the person is shown the by-hand way, in the words of Apple's own page.
+     A person who went on without the AI and never signed in has no account with us: for them the button empties
+     the phone, their consent with it, and nothing is asked of the server or of Apple. */
   const byHand = () => new Promise(done => {
     $("#sheetBody").innerHTML = `<h3><span>انحذف حسابك</span></h3><p style="font-size:15px;line-height:24px">بقيت خطوة وحدة عندك: دبّر للحين مربوط بحسابك في Apple. تشيله من الإعدادات ← اسمك ← «تسجيل الدخول باستخدام Apple» ← دبّر ← حذف.</p><button type="button" class="tap block" id="byHandOk" style="background:var(--tint);color:#fff">تمام</button>`;
     const end = () => { clearInterval(seen); done(); }, seen = setInterval(() => { if (!$(".sheet.on") || !$("#byHandOk")) end(); }, 300); /* a sheet closed another way ends it too */
     $("#byHandOk").addEventListener("click", end, { once: true });
   });
   openWipe = function () {
+    if (!ME && !aiYes()) return confirmInline("كل شي ينمسح من هالجوال: التمارين، الأكل، الجدول، المال. ما نقدر نرجّعها بعدين. خذ نسخة احتياطية قبل إذا تبي." + (ST && isPro() ? " واشتراكك ما ينلغي بمسح بياناتك: الغِه من إعدادات الجوال." : ""), () => {
+      try { localStorage.removeItem(KEY); localStorage.removeItem(CK); } catch (x) {}
+      location.replace(location.pathname);
+    }, true);
     confirmInline("نحذف حسابك عندنا، وكل شي ينمسح من هالجوال: التمارين، الأكل، الجدول، المال. ما نقدر نرجّعها بعدين. خذ نسخة احتياطية قبل إذا تبي. وبيسألك Apple مرة، عشان يفصل دبّر عن حسابك فيه." + (ST && isPro() ? " واشتراكك ما ينلغي بحذف الحساب: الغِه من إعدادات الجوال." : ""), async () => {
       const b = $("#cfOk"); if (!b || b.disabled) return; b.disabled = true;
       let r = null;

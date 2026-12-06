@@ -1,6 +1,8 @@
 // The account (app/proto.js section 9, PhoneAccount.swift), checked in local Chromium with a stand-in for the phone
 // that signs in at the local server (dev/server.mjs) the way the phone does: Apple's signed answer for a session,
-// which the phone keeps and the page never sees.
+// which the phone keeps and the page never sees. The account comes with the AI (app/build.py section 3): the last
+// two parts are a person who goes on without it, who is asked nothing until the day they start the AI from the
+// profile, and who has no account to delete before that.
 // node dev/ui/account.cjs        Needs Playwright and dev/server.mjs. Exits 1 if any line fails.
 const { open } = require('./lib.cjs');
 let bad = 0;
@@ -174,6 +176,69 @@ const until = async (f, ms = 8000) => { for (let i = 0; i < ms / 100; i++) { if 
   await t.goto('03-about');
   s = await t.page.evaluate(() => ({ account: typeof window.__phoneAccount, apple: typeof window.__appleSignIn, step: obStep, me: !!ME }));
   ok('the artifact: its button stands in for Apple, as approved', s.account === 'undefined' && s.apple === 'undefined' && s.step === 1 && s.me, s);
+  await t.close();
+
+  // 15. the account comes with the AI. A person who leaves the AI tick off is not asked to sign in, at the first
+  //     step or anywhere else, and the profile says nothing of an account
+  const noAi = async o => { const x = await open({ real: true, signIn: true, ...o }); await x.goto('00-consent');
+    await x.run(`C('[data-cons="1"]'); await W(250); C('[data-consok]'); await W(700);`); return x; };
+  const cons = x => x.page.evaluate(() => localStorage.getItem('dabbir.proto.consent'));
+  const asks = {};
+  t = await noAi({ signInAnswer: n => asks[n] });
+  s = await state(t);
+  const start = await t.page.evaluate(() => { const b = document.querySelector('#ob [data-ob=next]'); return b ? { label: b.textContent.trim(), off: b.disabled } : null; });
+  ok('without the AI: the first step has no Apple button, "ابدأ" is open, and the phone has asked nothing', s.setup && s.step === 0 && !s.login && !s.me && start && start.label === 'ابدأ' && !start.off && t.account.asked === 0 && count(t, 'signIn') === 0, { step: s.step, login: s.login, start, calls: t.calls });
+  await t.run(`C('#ob [data-ob=next]'); await W(700);`);
+  await t.goto('11-today'); // (the journey's steps up to the name find nothing to press: this person is past them)
+  s = await state(t); p = await profile(t);
+  ok('setup ends on the first day with nobody signed in and nothing asked of Apple', s.onboarded && !s.setup && !s.me && !t.account.signedIn && t.account.asked === 0, { onboarded: s.onboarded, me: s.me, asked: t.account.asked });
+  ok('the profile offers no sign-in, and its last button only empties the phone', !p.card && p.wipe === 'احذف كل بياناتي', p);
+  //     the day they start the AI, from the profile: the question says an account comes with it, and Apple is asked
+  //     after the yes. The first time the person closes Apple's sheet: nothing changes.
+  asks[1] = { ok: false, code: 'canceled' };
+  await t.page.evaluate(() => { document.querySelector('#toast').classList.remove('show'); C('#aiRow'); }); await t.page.waitForTimeout(500);
+  const q15 = await t.page.evaluate(() => (document.querySelector('#sheetBody p') || {}).textContent || '');
+  ok('starting the AI asks first, and says it comes with signing in with Apple', /^تشغّل الذكاء الاصطناعي؟/.test(q15) && /وتدخل بحساب Apple، عشان نعدّ ملاحظاتك الذكية\.$/.test(q15) && t.account.asked === 0, q15);
+  await t.page.evaluate(() => { C('#cfOk'); }); await until(() => t.account.asked === 1); await t.page.waitForTimeout(500);
+  s = await state(t);
+  let again15 = await t.page.evaluate(() => { const b = document.querySelector('#cfOk'); return b ? { off: b.disabled } : null; });
+  ok('Apple\'s sheet closed: the AI stays stopped, nobody is signed in, nothing is said, and the yes can be pressed again', await cons(t) === 'noai' && !s.me && !t.account.signedIn && s.said === '' && again15 && !again15.off, { cons: await cons(t), me: s.me, said: s.said, again15 });
+  from = t.calls.length;
+  await t.page.evaluate(() => { C('#cfOk'); }); await until(() => t.account.signedIn); await t.page.waitForTimeout(700);
+  s = await state(t);
+  const row15 = await t.page.evaluate(() => { const r = document.querySelector('#aiRow'); return { line: r ? r.querySelector('.tx span').textContent : null, wipe: (document.querySelector('#wipe') || {}).textContent || '', card: !!document.querySelector('#sheetBody [data-login="apple"]') }; });
+  ok('the second yes: the phone asks Apple, the person is signed in, and only then is the AI on', t.account.asked === 2 && s.me && await cons(t) === '1' && /^شغّال/.test(row15.line || ''), { asked: t.account.asked, me: s.me, cons: await cons(t), row15 });
+  ok('no text went anywhere while the person was being asked', !t.calls.slice(from).some(c => /^api (note|ai\/|merchants)/.test(c)), t.calls.slice(from));
+  ok('now there is an account, and the last button deletes it with the data', row15.wipe === 'احذف حسابي وكل بياناتي' && !row15.card, row15);
+  ok('the session is with the phone, not in the page', !!t.account.session && !(await t.page.evaluate(() => document.documentElement.outerHTML + JSON.stringify(localStorage) + JSON.stringify(sessionStorage) + String(TOKEN) + JSON.stringify(ME))).includes(t.account.session));
+  from = t.calls.length;
+  await note(t, 'شريت قهوة بـ18'); await until(async () => count(t, 'api note', from) === 1 && (await state(t)).meter.includes('9'));
+  s = await state(t);
+  ok('a note is sorted and counted on the new account (9 of 10 left)', count(t, 'api note', from) === 1 && /باقي لك 9 من 10/.test(s.meter), s.meter);
+  //     stopping the AI later does not take the account away: the button still deletes it
+  await t.run(`if (Q('.sheet.on')) { sheet(false); await W(450); } openProfile(); await W(600); C('#aiRow'); await W(500); C('#cfOk'); await W(700);`);
+  p = await profile(t);
+  ok('the AI stopped again: still signed in, and the last button still deletes the account', await cons(t) === 'noai' && t.account.signedIn && p.wipe === 'احذف حسابي وكل بياناتي' && !p.card && t.account.asked === 2, { cons: await cons(t), p, asked: t.account.asked });
+  ok('no page errors', t.errs.length === 0, t.errs);
+  await t.close();
+
+  // 16. a person with no account deletes their data: the phone is emptied, their consent with it, and nothing is
+  //     asked of the server or of Apple
+  t = await noAi({});
+  await t.run(`C('#ob [data-ob=next]'); await W(700);`); await t.goto('11-today');
+  await t.page.waitForTimeout(600);
+  const had = !!t.kept['dabbir.v1'] && !!t.kept['dabbir.proto.consent'];
+  await t.run(`openProfile(); await W(700); C('#wipe'); await W(400);`);
+  const q16 = await t.page.evaluate(() => (document.querySelector('#sheetBody p') || {}).textContent || '');
+  ok('with no account the question is about the phone only, and says it cannot be undone', q16.startsWith('كل شي ينمسح من هالجوال') && q16.includes('ما نقدر نرجّعها') && !q16.includes('حسابك') && !q16.includes('Apple'), q16);
+  from = t.calls.length;
+  await Promise.all([t.page.waitForNavigation({ timeout: 15000 }).catch(() => {}), t.page.evaluate(() => { setTimeout(() => C('#cfOk'), 50); })]);
+  await t.page.waitForTimeout(1800);
+  s = await state(t);
+  ok('yes: nothing is asked of the server or of Apple', count(t, 'api account', from) === 0 && t.account.deleteAsked === 0 && t.account.asked === 0 && count(t, 'signIn') === 0, { calls: t.calls.slice(from), deleteAsked: t.account.deleteAsked });
+  ok('the phone holds no copy of the data or of the consent', had && t.kept['dabbir.v1'] === null && t.kept['dabbir.proto.consent'] === null, { had, kept: Object.keys(t.kept).filter(k => t.kept[k]) });
+  ok('and the app starts over at the consent page', s.setup && s.consent && !s.onboarded && !s.me && !/dabbir\.v1"|proto\.consent"/.test(s.stored), { setup: s.setup, consent: s.consent, stored: s.stored.slice(0, 200) });
+  ok('no page errors', t.errs.length === 0, t.errs);
   await t.close();
 
   console.log(bad ? bad + ' FAILED' : 'all ok');

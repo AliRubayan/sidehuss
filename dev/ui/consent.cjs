@@ -2,15 +2,20 @@
 // Chromium. What it has to hold: the terms are a must and the AI is not; the AI tick's line says who gets the text,
 // what goes, that it may hold health or money details, that it is a choice and where to stop it; with no yes,
 // nothing of a note or a question leaves the phone, whatever the person does; the profile's row stops the AI and
-// starts it again with the same words; and the phone's second copy remembers a no as well as a yes.
+// starts it again with the same words; and the phone's second copy remembers a no as well as a yes. And the account
+// comes with the AI (build.py section 3): a person who goes on without it is not asked to sign in, and is asked the
+// day they start the AI from the profile.
 // node dev/ui/consent.cjs       Needs Playwright and dev/server.mjs. Exits 1 if any line fails.
 const { open } = require('./lib.cjs');
 const STEPS = require('./steps.cjs');
 const CONS = 'dabbir.proto.consent', NOW = '2026-12-06T09:30:00+03:00';
 let bad = 0;
 const ok = (what, pass, more) => { console.log((pass ? 'ok   ' : 'FAIL ') + what + (pass || more === undefined ? '' : '  ' + JSON.stringify(more))); if (!pass) bad++; };
-// the journey's own steps, with the first screen answered as this person answers it: ai false leaves the second tick off
-const walk = async (t, to, ai) => { for (const [n, js] of STEPS) { await t.run(n === '01-consent-ticked' && !ai ? `sheet(false); await W(450); C('[data-cons="1"]'); await W(250);` : js); await t.page.waitForTimeout(250); if (n === to) return; } };
+// the journey's own steps, with the first screen answered as this person answers it: ai false leaves the second tick
+// off, and then the first step has no Apple button to press: "ابدأ" is open and leads on
+const NO_AI = { '01-consent-ticked': `sheet(false); await W(450); C('[data-cons="1"]'); await W(250);`, '03-about': `C('#ob [data-ob=next]'); await W(700); const n = Q('#obName'); if (n) { n.value = 'علي'; }` };
+const walk = async (t, to, ai, after) => { let go = !after; for (const [n, js] of STEPS) { if (!go) { go = n === after; continue; } await t.run(!ai && NO_AI[n] ? NO_AI[n] : js); await t.page.waitForTimeout(250); if (n === to) return; } };
+const welcome = t => t.page.evaluate(() => { const go = Q('#ob [data-ob=next]'); return { step: obStep, apple: !!Q('#ob [data-login="apple"]'), lines: [...document.querySelectorAll('#ob .ohint')].map(e => e.textContent).join(' | '), go: go ? { label: go.textContent.trim(), off: go.disabled } : null, me: !!ME }; });
 // every call to the AI the page makes is answered here and written down: none of them reaches a server
 const stub = sent => m => { if (/^(note|ai\/|merchants)/.test(m.path)) { sent.push(m.path);
   return { status: 200, body: JSON.stringify(m.path === 'note' ? { items: [{ kind: 'money', amount: 35, what: 'غدا', said: 'تغديت بـ35' }] } : m.path === 'ai/chat' ? { reply: 'تمام' } : m.path === 'ai/parse' ? { actions: [] } : {}) }; } };
@@ -76,9 +81,13 @@ const everything = async t => {
   // 2. a person who left the AI tick off: nothing is sent, whatever they do (the example data, which has a training log)
   let sent = [];
   t = await open({ now: NOW, api: stub(sent) });
-  await walk(t, '11-today', false);
+  await walk(t, '02-welcome', false);
+  let w = await welcome(t);
+  ok('without the AI the first step asks for no account: no Apple button and no line about one', w.step === 0 && !w.apple && w.lines === '' && !w.me, w);
+  ok('and "ابدأ" is open', w.go && w.go.label === 'ابدأ' && w.go.off === false, w.go);
+  await walk(t, '11-today', false, '02-welcome');
   s = await state(t);
-  ok('without the AI: setup ends on the first day as usual', s.cons === 'noai' && !s.ob, s);
+  ok('without the AI: setup ends on the first day as usual, with nobody signed in', s.cons === 'noai' && !s.ob && !(await t.page.evaluate(() => !!ME)), s);
   ok('the line under the notes box says the AI is stopped, and where to start it', s.meter === 'الذكاء الاصطناعي موقّف. تشغّله من ملفك.', s.meter);
   let did = await everything(t);
   ok('the check has what the coach needs (three days of training in a fortnight)', did.trained >= 3, did);
@@ -95,11 +104,14 @@ const everything = async t => {
   await t.run(`C('#aiRow'); await W(600);`);
   let ask = await t.page.evaluate(() => ({ text: (Q('#sheetBody p') || {}).textContent || '', yes: !!Q('#cfOk') }));
   ok('pressing it asks first, in the first screen\'s own words', ask.yes && /^تشغّل الذكاء الاصطناعي؟/.test(ask.text) && /Groq/.test(ask.text) && /بدون اسمك ولا أي معرّف/.test(ask.text) && /صحتك أو فلوسك/.test(ask.text), ask);
+  ok('and says that it comes with signing in with Apple, and why', /وتدخل بحساب Apple، عشان نعدّ ملاحظاتك الذكية\.$/.test(ask.text), ask.text);
   s = await state(t);
-  ok('and nothing has changed until the person says yes', s.cons === 'noai' && s.off, s);
-  await t.run(`C('#cfOk'); await W(700);`);
+  ok('and nothing has changed until the person says yes', s.cons === 'noai' && s.off && !(await t.page.evaluate(() => !!ME)), s);
+  await t.run(`Q('#toast').classList.remove('show'); C('#cfOk'); await W(700);`);
   s = await state(t); r = await t.page.evaluate(() => { const x = Q('#aiRow'); return x ? x.querySelector('.tx span').textContent : null; });
-  ok('yes: the AI is on, and the row says so', s.cons === '1' && s.off === false && /^شغّال/.test(r || '') && /Groq/.test(r || ''), { s, r });
+  const inNow = await t.page.evaluate(() => ({ me: !!ME, said: Q('#toast').classList.contains('show') ? Q('#toastMsg').textContent : '' }));
+  ok('yes: the person is signed in first (here the stand-in for Apple), and it says so', inNow.me && inNow.said === 'دخلت بحساب Apple', inNow);
+  ok('and the AI is on, and the row says so', s.cons === '1' && s.off === false && /^شغّال/.test(r || '') && /Groq/.test(r || ''), { s, r });
   ok('the line under the notes box counts the free notes again', /ملاحظات ذكية مجانية/.test(s.meter), s.meter);
   await t.run(`sheet(false); await W(450); location.hash = '#today'; await W(300); smartSubmit('تغديت كبسة بـ35'); await W(1200);`);
   ok('and now a note with money in it goes to be sorted, once', sent.join() === 'note', sent);
@@ -112,13 +124,19 @@ const everything = async t => {
   sent.length = 0; const before = t.calls.length;
   did = await everything(t);
   ok('stopped: again not one call to the AI', sent.length === 0 && !t.calls.slice(before).some(c => /^api (note|ai\/|merchants)/.test(c)), { sent, calls: t.calls.slice(before).filter(c => /^api /.test(c)) });
+  await t.run(`if (Q('.sheet.on')) { sheet(false); await W(450); } openProfile(); await W(600); C('#aiRow'); await W(600);`);
+  ask = await t.page.evaluate(() => ({ text: (Q('#sheetBody p') || {}).textContent || '', me: !!ME }));
+  ok('starting it once more: the person has an account by now, so the question says nothing of Apple', ask.me && /^تشغّل الذكاء الاصطناعي؟/.test(ask.text) && !/Apple/.test(ask.text), ask);
   ok('no page errors', t.errs.length === 0, t.errs);
   await t.close();
 
   // 4. a person who said yes to both: the same things do reach the AI (so the checks above are not passing on a page that never calls it)
   sent = [];
   t = await open({ now: NOW, api: stub(sent) });
-  await walk(t, '11-today', true);
+  await walk(t, '02-welcome', true);
+  w = await welcome(t);
+  ok('both ticks: the first step asks for Apple, says what the account holds, and "ابدأ" waits for it', w.step === 0 && w.apple && /حسابك يحفظ عدد ملاحظاتك الذكية واشتراكك بس/.test(w.lines) && w.go && w.go.off === true, w);
+  await walk(t, '11-today', true, '02-welcome');
   s = await state(t);
   ok('both ticks: remembered as a yes', s.cons === '1' && s.off === false, s);
   did = await everything(t);

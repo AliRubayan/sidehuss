@@ -31,11 +31,14 @@ rep('const KEY=new URLSearchParams(location.search).has("demo")?"routine.demo.v3
 rep('await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");', 'await loadScript("lib/pdf.min.js");')
 rep('pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";', 'pdfjsLib.GlobalWorkerOptions.workerSrc="lib/pdf.worker.min.js";')
 
-# 3. sign-in is required: Apple only, no "start without an account"
-rep('any=(L.apple||L.google)&&!IS_DEMO&&!TOKEN;', 'any=!ME;')
+# 3. sign-in: Apple only, and asked only of a person who said yes to the AI. The account holds the count of smart
+# notes and the subscription's record for them, and nothing else, so a person who goes on without the AI needs none
+# (Apple's review rule 5.1.1(v)): their first step has no Apple button and "ابدأ" is open. They are asked the day
+# they turn the AI on, from the profile (proto.js, section 2).
+rep('any=(L.apple||L.google)&&!IS_DEMO&&!TOKEN;', 'any=!ME&&(!window.__aiYes||window.__aiYes());')
 rep('${TOKEN&&ME?`<p class="ohint" style="text-align:center">دخلت باسم ${esc(ME.email||ME.name||"حسابك")} ✓</p>`:""}',
     '${ME?`<p class="ohint" style="text-align:center">دخلت بحساب Apple ✓</p>`:""}')
-rep('cta=any?"ابدأ بدون حساب":"ابدأ"; }', 'cta="ابدأ"; ok=!!ME; }')
+rep('cta=any?"ابدأ بدون حساب":"ابدأ"; }', 'cta="ابدأ"; ok=!any; }')
 # The old web app keeps a person's entries in their account. دبّر keeps them on the phone: its account holds a count of
 # smart notes and the subscription and nothing else (the privacy text says the same), so the line under the button says that.
 rep('بياناتك تنحفظ في حسابك وترجع لك لو غيّرت جوالك.', 'حسابك يحفظ عدد ملاحظاتك الذكية واشتراكك بس.')
@@ -361,14 +364,15 @@ rep('<div class="group">${soon.map(([k,n,d,c,ic])=>', '<div class="group">${soon
 rep('if(b.id==="mailSetup") openMailSetup(); };', 'if(b.id==="mailSetup") openMailSetup(); if(b.id==="remindRow") remindPress(); };')
 rep('<b>الربط</b><span>${A.mailCode?"إيميل الجامعة مربوط":"إيميل الجامعة"} · والباقي قريباً</span>', '<b>الربط</b><span>${window.__phoneRemind?"التنبيهات · ":""}${A.mailCode?"إيميل الجامعة مربوط":"إيميل الجامعة"} · والباقي قريباً</span>')
 
-# 22. the account in the profile. Sign-in is the first step of setup, so the profile has no "save your data in an
-# account" card: the phone holds the session (PhoneAccount.swift) and the page holds none. Only a person whose
-# session the phone has lost is offered the button again. And where sign-in is real, the button that deletes the
-# data deletes the account with it (proto.js section 9), and says so.
+# 22. the account in the profile. Sign-in comes with the AI (section 3), so the profile has no "save your data in an
+# account" card: the phone holds the session (PhoneAccount.swift) and the page holds none. Only a person who uses
+# the AI and whose session the phone has lost is offered the button again. And where sign-in is real, the button
+# that deletes the data deletes the account with it (proto.js section 9), and says so; a person who never signed in
+# has no account, and for them it stays "احذف كل بياناتي".
 rep(':(L.apple||L.google)&&!IS_DEMO?`<div class="card" style="margin-bottom:12px"><b>احفظ بياناتك في حساب</b><p class="hint" style="margin:4px 0 10px">عشان ما تضيع لو غيّرت جوالك، وتقدر تفتحها من أي جهاز.</p>${loginButtons()}</div>`:""}',
-    ':window.__phoneAccount&&!ME?`<div class="card" style="margin-bottom:12px"><b>ادخل بحساب Apple</b><p class="hint" style="margin:4px 0 10px">عشان تكمل ملاحظاتك الذكية واشتراكك.</p>${loginButtons()}</div>`:""}')
+    ':window.__phoneAccount&&!ME&&window.__aiYes()?`<div class="card" style="margin-bottom:12px"><b>ادخل بحساب Apple</b><p class="hint" style="margin:4px 0 10px">عشان تكمل ملاحظاتك الذكية واشتراكك.</p>${loginButtons()}</div>`:""}')
 rep('id="wipe" style="margin-top:8px;background:transparent;color:var(--bad)">احذف كل بياناتي</button>',
-    'id="wipe" style="margin-top:8px;background:transparent;color:var(--bad)">${window.__phoneAccount?"احذف حسابي وكل بياناتي":"احذف كل بياناتي"}</button>')
+    'id="wipe" style="margin-top:8px;background:transparent;color:var(--bad)">${window.__phoneAccount&&(ME||window.__aiYes())?"احذف حسابي وكل بياناتي":"احذف كل بياناتي"}</button>')
 
 # 23. a person's own app offers only what works on a phone. Six things the screens offer have nothing behind
 # them there yet: the barcode (a web view has no scanner, and the lookup went to an outside service), the
