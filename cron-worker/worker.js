@@ -1,9 +1,18 @@
 // Every minute: read the notification buckets for the last few minutes from KV and send them.
 // Pushes carry no payload (no encryption needed); the app's service worker fetches the text from /api/push/msg.
 export default {
-  async scheduled(_event, env, ctx) { ctx.waitUntil(run(env)); },
+  async scheduled(event, env, ctx) { ctx.waitUntil(Promise.all([run(env), tidy(env, event && event.scheduledTime)])); },
   async fetch() { return new Response("routine-cron ok"); }
 };
+
+// Once a day (00:07 UTC): counters whose time has passed are deleted. Each one has an end the privacy policy names:
+// a deleted account's free-notes count after 12 months, a paid month's count after the month, a daily count in a day.
+// (The API also clears them now and then as it counts, which depends on people calling it; this does not.)
+async function tidy(env, at) {
+  const d = new Date(at || Date.now());
+  if (!env.DB || d.getUTCHours() !== 0 || d.getUTCMinutes() !== 7) return;
+  try { await env.DB.prepare("DELETE FROM rate WHERE exp < ?").bind(Date.now()).run(); } catch (e) { console.log("tidy", e.message); }
+}
 
 async function run(env) {
   const v = await env.KV.get("vapid", "json"); if (!v) return;

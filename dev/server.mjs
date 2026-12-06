@@ -26,7 +26,7 @@ function mintSub(q){ const now=Date.now(), h=b64u(Buffer.from(JSON.stringify({al
   p=b64u(Buffer.from(JSON.stringify({bundleId:"com.dabbir.app",productId:q.get("product")||"dabbir.plus.monthly",originalTransactionId:q.get("orig")||"1000",transactionId:"t"+now,
     purchaseDate:+(q.get("start")||now-864e5),expiresDate:+(q.get("exp")||now+29*864e5),signedDate:now})));
   return h+"."+p+"."+b64u(nodeSign("sha256",Buffer.from(h+"."+p),{key:createPrivateKey(readFileSync(new URL("leaf.p8",FIX))),dsaEncoding:"ieee-p1363"})); }
-const env={ KV, DB, GOOGLE_CLIENT_ID:"test-client", DEEPSEEK_API_KEY:"test", DEEPSEEK_BASE:"http://127.0.0.1:8799", MAIL_DOMAIN:"routine.test", ADMIN_KEY:"adm", DEMO_OPEN:"1", DEV:"1", APPLE_ROOT_SHA256:createHash("sha256").update(fixDer("root.pem")).digest("hex"), ...(process.env.DEV_AI_FIXED ? { AI_KEY:"test", AI_BASE:"http://127.0.0.1:8799", AI_MODEL:"openai/gpt-oss-120b" } : {}) };
+const env={ KV, DB, GOOGLE_CLIENT_ID:"test-client", DEEPSEEK_API_KEY:"test", DEEPSEEK_BASE:"http://127.0.0.1:8799", AI_VENDOR:"groq" /* the local stand-in plays the provider the Dabbir app names */, MAIL_DOMAIN:"routine.test", ADMIN_KEY:"adm", DEMO_OPEN:"1", DEV:"1", APPLE_ROOT_SHA256:createHash("sha256").update(fixDer("root.pem")).digest("hex"), ...(process.env.DEV_AI_FIXED ? { AI_KEY:"test", AI_BASE:"http://127.0.0.1:8799", AI_MODEL:"openai/gpt-oss-120b" } : {}) };
 // fake DeepSeek
 http.createServer(async (req,res)=>{ let b=""; for await (const c of req) b+=c; const j=JSON.parse(b), sys=j.messages[0].content, u=j.messages[j.messages.length-1].content;
   const hasImg=JSON.stringify(j.messages).includes("image_url");

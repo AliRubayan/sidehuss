@@ -17,6 +17,7 @@ The simplest single app for a Saudi university student or employee to organize *
 - **Live app:** https://routine-87v.pages.dev — **open** (reopened 29 Nov 2026 with ali's OK). To close: set `CLOSED = "1"` in `wrangler.toml` and `crons = []` in `cron-worker/wrangler.toml`, push. (version in `APP_VER`, `public/index.html`, and `VER` in `functions/api/[[path]].js`; currently 0.12.3).
 - **Deploy:** a push to `main` runs `.github/workflows/deploy.yml`. It deploys only from `testingMynewproject`, until this repo has the same secrets in a GitHub environment named `CLOUDFLARE_API_TOKEN` **and** the repo variable `DEPLOY_FROM_HERE=true`. Until then, push every commit to both repos.
 - **Secrets (names only):** `CLOUDFLARE_API_TOKEN` (needs Pages, Workers, KV and D1 Edit), `CLOUDFLARE_ACCOUNT_ID`, `DEEPSEEK_API_KEY`, `ADMIN_KEY`, optional `MAIL_DOMAIN`, optional `AI_KEY` (a GroqCloud key: once set, the server uses Groq's `openai/gpt-oss-120b` instead of DeepSeek). The daily counters are kept under a hash keyed with `ADMIN_KEY` (or an optional `RATE_KEY`), never under a caller's address. Public IDs are fine in `wrangler.toml` (`GOOGLE_CLIENT_ID` is set; `APPLE_SERVICES_ID` is still empty).
+- **Dabbir (the iPhone app) and this server:** the app names the AI provider its person agreed to (`ai: "groq"`) with every text for the AI, and the server passes the text to that provider or to no one (503 `ai_vendor`). Groq and DeepSeek are known by their address; for any other address set the variable `AI_VENDOR`. A deleted account leaves one thing: the count of free notes under a hash, for 12 months (`lib/plan.js`; the scheduled worker clears it daily). Dabbir's privacy page is `public/dabbir/privacy.html`, built from `data/dabbir-privacy.md` by `scripts/build-dabbir-privacy.py`; it stops if a blank is left unfilled, except the two it lists as waiting.
 
 ## Tech stack
 | Part | What it uses |
@@ -71,6 +72,7 @@ node dev/tests/t13.cjs        # login, two-phone sync, logout, delete account
 node dev/tests/crawl3.cjs     # clicks every button, reports JS errors (crawl3d.cjs = demo mode)
 node dev/tests/t10.cjs        # training/parsing; tob.cjs onboarding screenshots
 node dev/tests/tcron.mjs     # push signature; tcron2.mjs batched sending against D1
+node dev/tests/tnote.mjs     # Dabbir notes and plans (needs dev/server.mjs); tvendor, tkept, trate, troute, tappstore, tportion need no server
 ```
 Needs Node 22+ and Playwright (`npm i -g playwright`, then run with `NODE_PATH=$(npm root -g)`). `?demo=1` opens the app with demo data.
 

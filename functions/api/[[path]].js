@@ -5,7 +5,7 @@
 
 import { FOODS, PORTIONS } from "../../lib/foods.js";
 import { authRoutes, currentUser, gz, gunz } from "../../lib/auth.js";
-import { planFor, quota, useNote, usedUpText } from "../../lib/plan.js";
+import { planFor, quota, useNote, usedUpText, keepFreeCount } from "../../lib/plan.js";
 import { routePrompt, normalizeRouted, guessCat, EXPENSE_CATS } from "../../lib/route.js";
 import { CAT_PROMPT, merchantCat } from "../../lib/statement.js";
 import { gramsFromWords, nutritionRaw, nutritionFor, mealTotal } from "../../lib/portion.js";
@@ -20,7 +20,7 @@ export async function onRequest(ctx) {
   if (method === "OPTIONS") return new Response(null, { status: 204 });
   try {
     if (method === "GET" && path === "health")
-      return json({ ok: true, ver: VER, ai: !!env.DEEPSEEK_API_KEY, mail: env.MAIL_DOMAIN && env.MAIL_DOMAIN !== "__MAIL_DOMAIN__" ? env.MAIL_DOMAIN : null, db: !!env.DB,
+      return json({ ok: true, ver: VER, ai: !!(env.DEEPSEEK_API_KEY || env.AI_KEY), mail: env.MAIL_DOMAIN && env.MAIL_DOMAIN !== "__MAIL_DOMAIN__" ? env.MAIL_DOMAIN : null, db: !!env.DB,
         login: { google: !!(env.DB && env.GOOGLE_CLIENT_ID), apple: !!(env.DB && env.APPLE_SERVICES_ID) } });
 
     // ---------- sign in ----------
@@ -43,7 +43,10 @@ export async function onRequest(ctx) {
       if (path === "me" && method === "GET") { const d = await db.prepare("SELECT rev, updated, size FROM docs WHERE user_id = ?").bind(uid).first(); return json({ user: { id: uid, email: me.email, name: me.name, provider: me.provider }, doc: d || null }); }
       if (path === "auth/logout" && method === "POST") { await db.prepare("DELETE FROM sessions WHERE hash = ?").bind(me.tokenHash).run(); return json({ ok: true }); }
       if (path === "account" && method === "DELETE") {
-        await db.batch(["DELETE FROM docs WHERE user_id = ?", "DELETE FROM doc_snapshots WHERE user_id = ?", "DELETE FROM sessions WHERE user_id = ?", "DELETE FROM users WHERE id = ?"].map(q => db.prepare(q).bind(uid)));
+        // Everything of the person's goes now. One thing stays, for 12 months: the count of free notes, under a hash of
+        // the sign-in with no name, so that deleting the account and making it again does not give the free notes twice.
+        await db.batch([...["DELETE FROM docs WHERE user_id = ?", "DELETE FROM doc_snapshots WHERE user_id = ?", "DELETE FROM sessions WHERE user_id = ?", "DELETE FROM users WHERE id = ?"].map(q => db.prepare(q).bind(uid)),
+          await keepFreeCount(env, me)]);
         return json({ ok: true });
       }
       if (path === "sync" && method === "GET") {
@@ -89,6 +92,7 @@ export async function onRequest(ctx) {
     // The phone does speech-to-text on the device; only the note's text arrives here. Needs sign-in; the daily limit is per account.
     if (method === "POST" && path === "note") {
       if (!env.DEEPSEEK_API_KEY && !env.AI_KEY) return err(503, "ai_off", "الذكاء الاصطناعي مو مفعّل بعد");
+      if (!agreedTo(env, body, ["aiNote", "aiFoodFresh"])) return err(503, "ai_vendor", AI_VENDOR_MSG);
       const me = await currentUser(request, env);
       if (!me) {
         // Test builds before launch (DEMO_OPEN = "1" in wrangler.toml): no sign-in, a small shared daily cap
@@ -113,6 +117,7 @@ export async function onRequest(ctx) {
     // account or card numbers (digits are stripped), no customer name. Nothing is stored.
     if (method === "POST" && path === "merchants") {
       if (!env.DEEPSEEK_API_KEY && !env.AI_KEY) return err(503, "ai_off", "الذكاء الاصطناعي مو مفعّل بعد");
+      if (!agreedTo(env, body, ["aiMerchants"])) return err(503, "ai_vendor", AI_VENDOR_MSG);
       const me = await currentUser(request, env), dev = clip(request.headers.get("x-dabbir-demo"), 64).replace(/[^\w-]/g, "");
       if (!me && !(env.DEMO_OPEN === "1" && dev)) return err(401, "auth", "سجّل دخولك مرة ثانية");
       if (!(await limit(env, me ? "u:" + me.id : "d:" + dev, "statement"))) return err(429, "limit", "وصلت حد اليوم، جرّب بكرة");
@@ -125,9 +130,10 @@ export async function onRequest(ctx) {
 
     // ---------- AI ----------
     if (method === "POST" && path.startsWith("ai/")) {
-      if (!env.DEEPSEEK_API_KEY) return err(503, "ai_off", "الذكاء الاصطناعي مو مفعّل بعد");
-      if (!(await limit(env, ip, "ai"))) return err(429, "limit", "وصلت حد اليوم، جرّب بكرة");
+      if (!env.DEEPSEEK_API_KEY && !env.AI_KEY) return err(503, "ai_off", "الذكاء الاصطناعي مو مفعّل بعد");
       const kind = path.slice(3);
+      if (!agreedTo(env, body, AI_TASKS[kind] || [])) return err(503, "ai_vendor", AI_VENDOR_MSG);
+      if (!(await limit(env, ip, "ai"))) return err(429, "limit", "وصلت حد اليوم، جرّب بكرة");
       if (kind === "timetable") return json(await aiTimetable(env, body));
       if (kind === "statement") return json(await aiStatement(env, body));
       if (kind === "food") return json(await aiFood(env, body));
@@ -492,6 +498,22 @@ function aiProvider(env, task) {
   if (k("KEY") || k("MODEL")) return { base: (k("BASE") || env.AI_BASE || "https://api.groq.com/openai/v1").replace(/\/$/, ""), key: k("KEY") || env.AI_KEY || env.DEEPSEEK_API_KEY, model: k("MODEL") || env.AI_MODEL || "openai/gpt-oss-120b", fixed: true };
   if (env.AI_KEY) return { base: (env.AI_BASE || "https://api.groq.com/openai/v1").replace(/\/$/, ""), key: env.AI_KEY, model: env.AI_MODEL || "openai/gpt-oss-120b", fixed: true };
   return { base: (env.DEEPSEEK_BASE || "https://api.deepseek.com").replace(/\/$/, ""), key: env.DEEPSEEK_API_KEY, model: null, fixed: false };
+}
+/* The Dabbir app sends, with every text meant for the AI, the name of the provider its person agreed to on the
+   first screen (`ai`: "groq"). The text goes to that provider or to no one: a server that is set up to use another
+   one for the task answers 503 and calls nothing. A caller that names no provider (the older web app, whose own
+   privacy page names the provider it uses) is served as before. */
+const AI_TASKS = { food: ["aiFoodFresh"], chat: ["aiChat"], coach: ["aiCoach"], parse: ["aiParse"], timetable: ["aiTimetable"], statement: ["aiStatement"] };
+const AI_VENDOR_MSG = "الذكاء الاصطناعي مو متوفر الحين";
+// Who gets the text for a task: by the host it is sent to. A host this cannot name by itself (a provider's regional
+// address, a test stand-in) is whose the server is told it is (AI_VENDOR: "groq"), and nobody's without that.
+function aiVendor(env, task) {
+  let h = ""; try { h = new URL(aiProvider(env, task).base).hostname.toLowerCase(); } catch (e) {}
+  return /(^|\.)groq\.com$/.test(h) ? "groq" : /(^|\.)deepseek\.com$/.test(h) ? "deepseek" : String(env.AI_VENDOR || h || "unknown").trim().toLowerCase();
+}
+function agreedTo(env, body, tasks) {
+  const want = body && typeof body.ai === "string" ? body.ai.trim().toLowerCase() : "";
+  return !want || tasks.every(t => aiVendor(env, t) === want);
 }
 const aiFor = (task, env, messages, maxTokens) => deepseek(env, messages, maxTokens, undefined, task);
 async function deepseek(env, messages, maxTokens, retry, task) {

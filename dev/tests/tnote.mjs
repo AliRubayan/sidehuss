@@ -7,8 +7,16 @@ let r = await post("/api/note", { text: "شريت قهوة بـ18" }); assert.eq
 const tok = await (await fetch(`${B}/__mint?apple=1&sub=apple-001&nonce=${hashed}&email=a@privaterelay.appleid.com`)).text();
 r = await post("/api/auth/apple-app", { token: tok, nonce: "wrong" }); assert.equal(r.status, 401, "wrong nonce refused");
 r = await post("/api/auth/apple-app", { token: tok, nonce: raw, name: "علي" }); assert.equal(r.status, 200); const { token, user } = await r.json();
-assert.ok(token && user.id); assert.equal(user.name, "علي");
-r = await post("/api/note", { text: "شريت قهوة بـ18 وتغديت شاورما", today: "2026-11-28", weekday: "Saturday" }, { authorization: "Bearer " + token });
+assert.ok(token && user.id);
+// the token carried an email and the caller sent a name: the account made by the app holds neither
+assert.equal(user.name, undefined, "no name comes back");
+r = await fetch(B + "/api/me", { headers: { authorization: "Bearer " + token } }); const kept = (await r.json()).user;
+assert.equal(kept.email, null, "no email is kept"); assert.equal(kept.name, null, "no name is kept");
+// the app names the provider its person agreed to. The local stand-in is declared as Groq (AI_VENDOR in dev/server.mjs):
+// a note for another provider is refused and costs nothing, a note for Groq is sorted
+r = await post("/api/note", { text: "شريت قهوة بـ18", ai: "another" }, { authorization: "Bearer " + token });
+assert.equal(r.status, 503); assert.equal((await r.json()).code, "ai_vendor", "text is not passed to a provider the person did not agree to");
+r = await post("/api/note", { text: "شريت قهوة بـ18 وتغديت شاورما", today: "2026-11-28", weekday: "Saturday", ai: "groq" }, { authorization: "Bearer " + token });
 assert.equal(r.status, 200); const { items } = await r.json();
 assert.equal(items[0].kind, "expense"); assert.equal(items[0].amount, 18);
 r = await post("/api/auth/apple-app", { token: tok, nonce: raw }); assert.equal((await r.json()).user.id, user.id, "same account on second sign-in");
