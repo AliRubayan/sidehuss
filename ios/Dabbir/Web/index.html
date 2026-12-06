@@ -1295,7 +1295,9 @@ html.in-app input:focus,html.in-app textarea:focus{will-change:transform}
 #ob .olinks .lnk{color:var(--muted-foreground);font-size:var(--text-sm);font-weight:500}
 /* The first page fits every iPhone without scrolling. With the clock and the home bar taken off, an iPhone 15
    has 35px less than the page needs at full size, so the page is a column in which only the logo gives way:
-   190px where there is room (the big phones), down to 72px. Nothing else changes size. */
+   190px where there is room (the big phones), down to 72px. Nothing else changes size. The second tick's line
+   says what goes to the AI and that it is a choice, which is four lines on the narrowest phones: on an iPhone SE
+   the logo gives 8px more for it. */
 #ob.prem .ob-body.cons{display:flex;flex-direction:column}
 #ob.prem .ob-body.cons>*{flex:none}
 #ob.prem .ob-body.cons>.opalm{flex:0 1 190px;min-height:72px;height:auto;margin-top:var(--s6)}
@@ -1303,7 +1305,7 @@ html.in-app input:focus,html.in-app textarea:focus{will-change:transform}
 #ob.prem .ob-body.cons>.olinks{margin-top:var(--s2)}   /* 16px under the second tick, as before (margins don't fold together in a column) */
 @media (max-height:700px){   /* an iPhone SE: the same page, a little tighter */
   #ob.prem .ob-body.cons{padding-top:14px}
-  #ob.prem .ob-body.cons>.opalm{margin-top:0}
+  #ob.prem .ob-body.cons>.opalm{margin-top:0;min-height:64px}
   #ob.prem .ob-body.cons .owel h2{margin-bottom:var(--s2)}
   #ob.prem .ob-body.cons .lead{margin-bottom:var(--s3)}
   #ob.prem .ob-body.cons .ocons{padding:var(--s3) var(--s4)}
@@ -1698,7 +1700,7 @@ function planPushes(){ if(!A||!A.onboarded||!SRV.ok||!("Notification" in window)
   const at=hm=>{ const d=D(TODAY), [h,m]=hm.split(":").map(Number); d.setHours(h,m,0,0); return d.getTime(); };
   if(p.days.includes(D(TODAY).getDay())&&!A.log.some(r=>r.date===TODAY)&&!A.pushIds["gym-"+TODAY]) pushAt("gym-"+TODAY,at(gymTimeToday()),{t:"وقت النادي",b:`تمرين ${nextSession()} ينتظرك`,url:"./?a=workout"});
   if(p.studyAfter&&p.salah!==false&&!A.pushIds["study-"+TODAY]&&studyMin(TODAY)<(p.studyH||10)*60/7) pushAt("study-"+TODAY,at(minToHm(hmToMin(prayerTimes(TODAY,p.city||"riyadh")[p.studyAfter])+15))+Math.floor(Math.random()*5)*60000,{t:"وقت المذاكرة",b:`بعد ${PR_AR[p.studyAfter]}: ركّز ٢٥ دقيقة`,url:"./?a=focus"}); }
-const aiOff=()=>!SRV.ai;
+const aiOff=()=>!SRV.ai||!window.__aiYes||!window.__aiYes();
 const netMsg=e=>e&&(e.code==="ai_balance"||e.code==="ai_off")?"الترتيب الذكي واقف الحين. جرّب بعد شوي.":e&&(e.name==="AbortError"||e.message==="Failed to fetch"||/NetworkError|Load failed/.test(e.message))?"تحتاج نت لهالشي":(e&&e.message)||"صار خطأ";
 const _scripts={};
 function loadScript(src){ return _scripts[src]||(_scripts[src]=new Promise((ok,no)=>{ const el=document.createElement("script"); el.src=src; el.onload=ok; el.onerror=()=>{ delete _scripts[src]; no(new Error("ما قدرنا نحمّل أداة القراءة")); }; document.head.appendChild(el); })); }
@@ -2370,7 +2372,7 @@ function coachData(){ const p=P(), since=addDays(TODAY,-21), lg=A.log.filter(r=>
     sessions:Object.fromEntries(sessNames().map(s=>[s,exList(s).map(x=>x.ex)])),
     lifts:Object.entries(ex).map(([k,v])=>({ex:k,muscle:muscleOf(k),sessions:Object.entries(v).sort().slice(-4).map(([d,t])=>`${d}: ${t.w}x${t.reps}@${t.rpe}`)})),
     library:EXDB.map(x=>x.n)}; }
-let coachWait=0; function maybeCoach(){ const wk=weekStart(TODAY); if(coachBusy||!SRV.ai||Date.now()<coachWait||(A.coach&&A.coach.week===wk)) return;
+let coachWait=0; function maybeCoach(){ const wk=weekStart(TODAY); if(coachBusy||aiOff()||Date.now()<coachWait||(A.coach&&A.coach.week===wk)) return;
   if(new Set(A.log.filter(r=>r.date>=addDays(TODAY,-14)).map(r=>r.date)).size<3) return;
   coachBusy=true; api("ai/coach",{data:coachData()},{timeout:40000}).then(r=>{ A.coach={week:wk,items:(r.items||[]).slice(0,3),dec:{}}; save(); if(view==="workout") renderWorkout(); }).catch(()=>{ coachWait=Date.now()+30*60000; }).finally(()=>{ coachBusy=false; }); }
 function coachHTML(){ const c=A.coach; if(!c||c.week!==weekStart(TODAY)||!c.items||!c.items.length) return "";
@@ -3292,7 +3294,7 @@ function openProfile(){
       ${LATER.soon?remindRow(hkCan())+healthRow():`<button type="button" class="conn" id="openInt" style="width:100%;border:0;background:none;text-align:start;color:inherit">${ico("ring","var(--tint)")}<span class="tx" style="flex:1"><b>الربط</b><span>${window.__phoneRemind?"التنبيهات · ":""}${A.mailCode?"إيميل الجامعة مربوط":"إيميل الجامعة"} · والباقي قريباً</span></span><span style="color:var(--faint)">‹</span></button>`}</div>
     <div class="cgh">بياناتك</div>
     <div class="group">
-      <button type="button" class="conn" id="backup" style="width:100%;border:0;background:none;text-align:start;color:inherit">${ico("drop","var(--good)")}<span class="tx" style="flex:1"><b>نسخة احتياطية</b><span>${A.lastBackup?"آخر نسخة "+nice(A.lastBackup):"ما أخذت نسخة للحين"}</span></span><span style="color:var(--faint)">‹</span></button>
+      ${window.__aiRow?window.__aiRow():""}<button type="button" class="conn" id="backup" style="width:100%;border:0;background:none;text-align:start;color:inherit">${ico("drop","var(--good)")}<span class="tx" style="flex:1"><b>نسخة احتياطية</b><span>${A.lastBackup?"آخر نسخة "+nice(A.lastBackup):"ما أخذت نسخة للحين"}</span></span><span style="color:var(--faint)">‹</span></button>
       <button type="button" class="conn" id="restore" style="width:100%;border:0;background:none;text-align:start;color:inherit">${ico("scan","var(--uni)")}<span class="tx" style="flex:1"><b>استرجع نسخة</b><span>من ملف حفظته قبل</span></span><span style="color:var(--faint)">‹</span></button>
       <button type="button" class="conn" id="feedback" style="width:100%;border:0;background:none;text-align:start;color:inherit">${ico("spark","var(--flame)")}<span class="tx" style="flex:1"><b>أرسل ملاحظاتك</b><span>وش عجبك، وش ضايقك، وش ناقص</span></span><span style="color:var(--faint)">‹</span></button></div>
     <button type="button" class="tap block tinted" id="replay">عدّل إعداداتك من البداية</button>
@@ -3375,7 +3377,7 @@ function drawOb(){
   const top=obStep===0?"":`<div class="ob-top"><button type="button" class="ob-back" data-ob="back" aria-label="رجوع">›</button><div class="obbar"><i style="width:${obStep/(OB_STEPS-1)*100}%"></i></div></div>`;
   if(obStep===0){ const L=SRV.login||{}, any=!ME;
     body=`<div class="owel"><div class="opalm">${DLOGO}</div><div class="obrand">دبّر</div><h2>يومك كله<br>في مكان واحد</h2><p class="lead">النادي، المذاكرة، الأكل، والصلاة.</p>
-      ${any?`<div class="ologin">${loginButtons()}<p class="ohint" style="text-align:center">بياناتك تنحفظ في حسابك وترجع لك لو غيّرت جوالك.</p></div>`:""}${ME?`<p class="ohint" style="text-align:center">دخلت بحساب Apple ✓</p>`:""}</div>`;
+      ${any?`<div class="ologin">${loginButtons()}<p class="ohint" style="text-align:center">حسابك يحفظ عدد ملاحظاتك الذكية واشتراكك بس.</p></div>`:""}${ME?`<p class="ohint" style="text-align:center">دخلت بحساب Apple ✓</p>`:""}</div>`;
     cta="ابدأ"; ok=!!ME; }
   if(obStep===1){ body=`<h2>عرّفنا عليك</h2>
       <input type="text" id="obName" class="oname" autocorrect="off" spellcheck="false" placeholder="اسمك" value="${esc(p.name)}" aria-label="الاسم" autocomplete="given-name">

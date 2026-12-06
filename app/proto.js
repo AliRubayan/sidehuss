@@ -5,7 +5,19 @@
 const DAB = window.__dabbir, PLANS = DAB.PLANS;
 const isPro = () => DAB.quota().paid; /* money comes with Plus and Pro */
 const CK = "dabbir.proto.consent";
-const consented = () => { try { return localStorage.getItem(CK) === "1"; } catch (e) { return !!window.__cons; } };
+/* What the person agreed to, in one word: "1" the terms and the AI, "noai" the terms alone (the AI tick left off on
+   the first screen, or the AI stopped later from the profile). One key, so the two can never fall out of step: the
+   phone's second copy (keep.js) and "احذف حسابي" each treat it as one thing. */
+const consVal = () => { let v = null; try { v = localStorage.getItem(CK); } catch (e) {} return v || window.__cons || null; };
+const consented = () => { const v = consVal(); return v === "1" || v === "noai"; };
+const aiYes = () => consVal() === "1";
+/* the phone is told at once (keep.js), not after its usual wait: a yes or a no to the AI is not a save to batch */
+const setCons = v => { try { localStorage.setItem(CK, v); } catch (x) { window.__cons = v; } if (window.__keepNow) window.__keepNow(); };
+window.__aiYes = aiYes; /* the page asks this before every call to the AI (aiOff, build.py section 31) */
+/* Who the server sends text to, and what is sent, in the words the person agrees to. The first screen, the profile's
+   row and the privacy text all say it from here: change the name in the same change that switches the server's model. */
+const AI_VENDOR = "Groq";
+const AI_SENT = `يروح لـ ${AI_VENDOR} نص ملاحظاتك وملخص أرقامك بس، بدون اسمك ولا أي معرّف. ممكن يكون فيها شي عن صحتك أو فلوسك.`;
 let c1 = false, c2 = false;
 
 /* ---------- 1. consent, before the welcome screen ---------- */
@@ -14,9 +26,9 @@ function drawConsent() {
   /* .cons: the page is a column where only the logo gives way, so both ticks and the two links fit every iPhone (ds/polish.css) */
   $("#ob").innerHTML = `<div class="ob-body cons"><div class="opalm">${DLOGO}</div><div class="owel"><div class="obrand">دبّر</div><h2>قبل نبدأ</h2><p class="lead">دقيقة وحدة، وبعدها يومك كله في مكان واحد.</p></div>
     ${row(1, c1, "قرأت الشروط وسياسة الخصوصية وأوافق عليها", "بياناتك لك. ما نبيعها لأحد، وتقدر تحذف حسابك متى ما تبي.")}
-    ${row(2, c2, "أوافق إن ملاحظاتي تنرسل لذكاء اصطناعي يرتبها", "الجوال يحوّل صوتك لنص على جهازك، ويطلع النص بس. كشف حسابك ما يطلع من جوالك.")}
+    ${row(2, c2, "أوافق إن ملاحظاتي تنرسل لذكاء اصطناعي يرتبها", `${AI_SENT} اختياري، وتوقفه من ملفك.`)}
     <div class="olinks"><button type="button" class="lnk" data-doc="terms">الشروط</button><button type="button" class="lnk" data-doc="privacy">سياسة الخصوصية</button></div></div>
-    <div class="foot"><button type="button" class="obnext" data-consok ${c1 && c2 ? "" : "disabled"}>أوافق وأكمل</button></div>`;
+    <div class="foot"><button type="button" class="obnext" data-consok ${c1 ? "" : "disabled"}>${c1 && !c2 ? "أكمل بدون الذكاء" : "أوافق وأكمل"}</button></div>`;
   $("#ob").classList.add("prem"); document.body.classList.add("obon");
 }
 const _drawOb = drawOb;
@@ -31,7 +43,7 @@ $("#ob").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.doc) { e.stopImmediatePropagation(); openDoc(b.dataset.doc); }
   else if (b.dataset.cons) { e.stopImmediatePropagation(); if (b.dataset.cons === "1") c1 = !c1; else c2 = !c2; window.__haptic("select"); drawConsent(); }
-  else if (b.dataset.consok !== undefined) { e.stopImmediatePropagation(); try { localStorage.setItem(CK, "1"); } catch (x) { window.__cons = 1; } obStep = 0; drawOb(); }
+  else if (b.dataset.consok !== undefined) { e.stopImmediatePropagation(); if (!c1) return; setCons(c2 ? "1" : "noai"); obStep = 0; drawOb(); }
   /* "خلّنا نذكّرك": the phone asks its own question at "يلا نبدأ", and the first day opens once it is answered (section 8) */
   else if (b.dataset.ob === "next" && obStep === 7 && consented() && window.__phoneRemind && !b.dataset.asked) {
     e.stopImmediatePropagation(); b.dataset.asked = "1"; b.disabled = true;
@@ -42,16 +54,15 @@ $("#ob").addEventListener("click", e => {
 if (!$("#ob").hidden) drawOb();
 
 /* ---------- 2. the terms and the privacy text, inside the app ---------- */
-/* Short and in plain words. AI_VENDOR is who the server sends note text to today: change it here in the same
-   change that switches the server's model. The contact line is added when the support email exists. */
-const AI_VENDOR = "DeepSeek";
+/* Short and in plain words, and the same facts as the policy on the web (public/dabbir/privacy.html on the
+   server's branch). The contact line is added when the support email exists. */
 const DOCS = {
   privacy: ["سياسة الخصوصية", [
-    ["وش نجمع", ["حسابك: معرّف تسجيل الدخول من Apple، واسمك إذا شاركته. ما نستلم كلمة سرّك.", "اللي تدخله: الأكل، التمارين، الوزن، المهام، جدولك، جلسات التركيز وأهدافك. ينحفظ على جوالك.", "صوتك: الجوال يحوّله لنص على جهازك، والصوت نفسه ما يطلع من الجوال.", "المال: كشف حسابك يُقرأ على جوالك، والملف وعملياته ما تطلع منه. وميزانيتك اللي تحطها تبقى على جوالك.", "الصلاة والتنبيهات: المواقيت والتنبيهات تنحسب على جوالك، وما تمر على سيرفرنا. وجوابك على سؤال من التنبيه نفسه ينحفظ على جوالك، وإذا كتبت فيه أكلة أو مبلغ يترتب مثل أي ملاحظة لما تفتح التطبيق.", "صحة أبل: إذا ربطتها، دبّر يقرأ خطواتك ونومك ووزنك من جوالك ويعرضها لك، وما يكتب فيها شي. ما نحفظها عندنا، وما نرسلها لأحد ولا للذكاء الاصطناعي. واللي يحسبه التطبيق منها (مثل هدف سعراتك) يبقى على جوالك. وتفصلها من ملفك متى ما بغيت.", "الويدجت: يعرض الصلاة الجاية وتقدّم يومك على شاشة جوالك، بدون فلوسك ولا وزنك ولا أرقام صحة أبل.", "اشتراكك: حالته من Apple. ما نشوف بطاقتك.", "ملاحظاتك لنا: لو أرسلت لنا ملاحظة من ملفك، توصلنا هي ونسخة التطبيق ونوع جوالك، بدون اسمك."]],
-    ["الذكاء الاصطناعي", [`لما تكتب أو تقول ملاحظة، نرسل نصها بس لمزوّد ذكاء اصطناعي (${AI_VENDOR}) عشان يرتبها: أكل، نادي، مهمة أو فلوس. ما نرسل معها اسمك ولا حسابك، والمعالجة ممكن تكون خارج المملكة.`, "الملاحظة ممكن يكون فيها معلومات صحية أو مالية، وعشان كذا نطلب موافقتك قبل.", "ولما تسأل سند، نرسل سؤالك مع ملخص أرقامك (أكلك، تمرينك، مهامك)، بدون اسمك وبدون مصاريفك. ومدربك الأسبوعي يرسل ملخص تمارينك عشان يقترح عليك.", "سيرفرنا ما يحفظ ملاحظاتك. نحفظ جواب الأكلة (مثل «كبسة دجاج») 30 يوم بدون أي شي يدل عليك، عشان يطلع أسرع."]],
+    ["وش نجمع", ["حسابك: سيرفرنا يحفظ معرّف دخولك من Apple وتاريخ آخر دخول وعدد ملاحظاتك الذكية، ورقم اشتراكك إذا اشتركت. اسمك إذا شاركته يبقى على جوالك، وما نطلب إيميلك ولا نستلم كلمة سرّك.", "اللي تدخله: الأكل، التمارين، الوزن، المهام، جدولك، جلسات التركيز وأهدافك. ينحفظ على جوالك.", "صوتك: الجوال يحوّله لنص على جهازك، والصوت نفسه ما يطلع من الجوال.", "المال: كشف حسابك يُقرأ على جوالك، والملف وعملياته ما تطلع منه. وميزانيتك اللي تحطها تبقى على جوالك.", "الصلاة والتنبيهات: المواقيت والتنبيهات تنحسب على جوالك، وما تمر على سيرفرنا. وجوابك على سؤال من التنبيه نفسه ينحفظ على جوالك، وإذا كتبت فيه أكلة أو مبلغ يترتب مثل أي ملاحظة لما تفتح التطبيق.", "صحة أبل: إذا ربطتها، دبّر يقرأ خطواتك ونومك ووزنك من جوالك ويعرضها لك، وما يكتب فيها شي. ما نحفظها عندنا، وما نرسلها لأحد ولا للذكاء الاصطناعي. واللي يحسبه التطبيق منها (مثل هدف سعراتك) يبقى على جوالك. وتفصلها من ملفك متى ما بغيت.", "الويدجت: يعرض الصلاة الجاية وتقدّم يومك على شاشة جوالك، بدون فلوسك ولا وزنك ولا أرقام صحة أبل.", "اشتراكك: حالته من Apple. ما نشوف بطاقتك.", "ملاحظاتك لنا: لو أرسلت لنا ملاحظة من ملفك، توصلنا هي ونسخة التطبيق ونوع جوالك والشاشة اللي كنت فيها، بدون اسمك ولا حسابك. نحفظها سنة."]],
+    ["الذكاء الاصطناعي", [`لما تكتب أو تقول ملاحظة، نرسل نصها بس لمزوّد ذكاء اصطناعي (${AI_VENDOR}) عشان يرتبها: أكل، نادي، مهمة أو فلوس. ما نرسل معها اسمك ولا حسابك، والمعالجة ممكن تكون خارج المملكة.`, "الملاحظة ممكن يكون فيها معلومات صحية أو مالية، وعشان كذا نطلب موافقتك قبل. الذكاء اختياري: دبّر يشتغل بدونه، وتوقفه أو تشغّله من ملفك متى ما تبي.", "ولما تسأل سند، نرسل سؤالك مع ملخص أرقامك (أكلك، تمرينك، مهامك وجدول يومك)، بدون اسمك وبدون مصاريفك. ومدربك الأسبوعي يرسل ملخص تمارينك، ومعه إصاباتك وإحساسك بعد التمرين إذا سجلتها، عشان يقترح عليك. ولو كتبت مهام كثيرة مرة وحدة نرسل معها أسماء موادك.", "سيرفرنا ما يحفظ ملاحظاتك. نحفظ جواب الأكلة (مثل «كبسة دجاج») 30 يوم بدون أي شي يدل عليك، عشان يطلع أسرع."]],
     ["وش ما نسوي", ["ما نبيع بياناتك، وما نستخدمها للإعلانات."]],
     ["حقوقك", ["تقدر تشوف بياناتك وتصححها وتصدّرها وتحذفها، وتسحب موافقتك، من ملفك في التطبيق في أي وقت.", "ولك حق تشتكي للهيئة السعودية للبيانات والذكاء الاصطناعي (سدايا)."]],
-    ["الحفظ والأمان", ["بياناتك تبقى لين تحذفها أو تحذف حسابك.", "البيانات مشفّرة وهي تنتقل. لو صار تسريب نبلّغ سدايا خلال 72 ساعة، ونبلّغك إذا فيه ضرر محتمل."]],
+    ["الحفظ والأمان", ["بياناتك تبقى لين تحذفها أو تحذف حسابك.", "لو حذفت حسابك نحذفه من سيرفرنا. يبقى عندنا عدد ملاحظاتك المجانية بس، 12 شهر وبعدها ينحذف، تحت بصمة ما تنقرأ، عشان المجانية ما تنحسب مرتين.", "البيانات مشفّرة وهي تنتقل. لو صار تسريب نبلّغ سدايا خلال 72 ساعة، ونبلّغك إذا فيه ضرر محتمل."]],
     ["العمر", ["دبّر لمن عمره 18 سنة أو أكثر، أو بموافقة ولي الأمر."]],
     ["التغييرات", ["أي تغيير نعلنه داخل التطبيق قبل ما يبدأ."]]]],
   terms: ["الشروط", [
@@ -66,12 +77,20 @@ const DOCS = {
 function openDoc(kind, back) {
   const [title, parts] = DOCS[kind];
   $("#sheetBody").innerHTML = `<h3><span>${title}</span><button type="button" data-close>${back ? "رجوع" : "تم"}</button></h3>
-    <div class="doc">${parts.map(([h, ps]) => `<h4>${h}</h4>${ps.map(t => `<p>${esc(t)}</p>`).join("")}`).join("")}<p class="hint">آخر تحديث: 29 نوفمبر 2026</p></div>`;
+    <div class="doc">${parts.map(([h, ps]) => `<h4>${h}</h4>${ps.map(t => `<p>${esc(t)}</p>`).join("")}`).join("")}<p class="hint">آخر تحديث: 6 ديسمبر 2026</p></div>`;
   $("#sheetBody").oninput = null;
   $("#sheetBody").onclick = e => { const b = e.target.closest("button"); if (b && b.dataset.close !== undefined) { if (back) back(); else sheet(false); } };
   $("#sheet").scrollTop = 0; sheet(true);
 }
 window.__doc = openDoc;
+/* The AI is the person's own choice, after the first screen too: one row in the profile, under «بياناتك», says
+   whether it is on, stops it, and starts it again with the first screen's own words. Stopped, nothing of a note or
+   a question leaves the phone (aiOff, build.py section 31), and the notes box says so. */
+window.__aiRow = () => `<button type="button" class="conn" id="aiRow" style="width:100%;border:0;background:none;text-align:start;color:inherit">${ico("check", "var(--tint)")}<span class="tx" style="flex:1"><b>الذكاء الاصطناعي</b><span>${aiYes() ? `شغّال: يرتّب ملاحظاتك عند ${AI_VENDOR}` : "موقّف: ما يطلع شي من ملاحظاتك"}</span></span><span style="color:var(--faint)">‹</span></button>`;
+const aiSet = v => { setCons(v); window.__meter(); openProfile(); };
+document.addEventListener("click", e => { const b = e.target.closest("#aiRow"); if (!b) return; e.preventDefault(); e.stopPropagation();
+  if (aiYes()) confirmInline("توقف الذكاء الاصطناعي؟ ما عاد يطلع شي من ملاحظاتك ولا أسئلتك، ودبّر يكمل معك وتسجّل بنفسك. تقدر تشغّله مرة ثانية متى ما تبي.", () => aiSet("noai"));
+  else confirmInline(`تشغّل الذكاء الاصطناعي؟ ${AI_SENT}`, () => aiSet("1")); }, true);
 /* the same two documents from the bottom of the profile sheet; "رجوع" goes back to it */
 document.addEventListener("click", e => { const b = e.target.closest("[data-docp]"); if (b) { e.preventDefault(); e.stopPropagation(); openDoc(b.dataset.docp, () => openProfile()); } }, true);
 /* in the app the phone itself keeps the screen on while a focus session runs */
@@ -83,7 +102,7 @@ if (window.__awake) { wakeOn = async function () { window.__awake(true); }; wake
    stands in for Apple's, and nothing is paid. */
 const ST = window.__phoneStore;
 window.__meter = () => { const el = $("#aiMeter"); if (!el) return; const q = DAB.quota();
-  el.textContent = q.paid ? `${q.name}: باقي لك ${q.left} من ${q.limit} ملاحظة ذكية هالشهر` : `باقي لك ${q.left} من ${q.limit} ملاحظات ذكية مجانية`; };
+  el.textContent = !aiYes() ? "الذكاء الاصطناعي موقّف. تشغّله من ملفك." : q.paid ? `${q.name}: باقي لك ${q.left} من ${q.limit} ملاحظة ذكية هالشهر` : `باقي لك ${q.left} من ${q.limit} ملاحظات ذكية مجانية`; };
 /* The phone's word on the plan: as the app opens, after buying, and whenever Apple changes it (a renewal, an
    upgrade, a refund, the end). The count under the box follows, and the money tab if it is the one showing. */
 const onPlan = p => { if (!p || !DAB.setPlan(p.tier, p.since)) return false;
@@ -195,6 +214,13 @@ window.__review = review;
 let busy = 0;
 const _api = api;
 api = function (path, body, opt) {
+  /* Every call to the AI passes here. With no yes from the person it goes nowhere, whoever asked for it: the
+     screens already ask aiOff() first, and this is the one door behind them. A call that does go carries the name
+     of the provider the person agreed to, and the server passes the text to no other (functions/api, "ai_vendor"). */
+  if (/^(note|ai\/)/.test(path)) {
+    if (!aiYes()) return Promise.reject(Object.assign(new Error("الذكاء الاصطناعي موقّف"), { status: 403, code: "ai_off" }));
+    if (body && typeof body === "object") body = { ...body, ai: AI_VENDOR.toLowerCase() };
+  }
   if (!/^(note|ai\/parse)$/.test(path)) return _api(path, body, opt);
   busy++; const cl = document.body.classList, t = setTimeout(() => cl.add("sorting"), 150);
   return _api(path, body, opt).finally(() => { clearTimeout(t); if (!--busy) cl.remove("sorting"); });

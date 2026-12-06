@@ -163,7 +163,9 @@ html.in-app input:focus,html.in-app textarea:focus{will-change:transform}
 #ob .olinks .lnk{color:var(--muted-foreground);font-size:var(--text-sm);font-weight:500}
 /* The first page fits every iPhone without scrolling. With the clock and the home bar taken off, an iPhone 15
    has 35px less than the page needs at full size, so the page is a column in which only the logo gives way:
-   190px where there is room (the big phones), down to 72px. Nothing else changes size. */
+   190px where there is room (the big phones), down to 72px. Nothing else changes size. The second tick's line
+   says what goes to the AI and that it is a choice, which is four lines on the narrowest phones: on an iPhone SE
+   the logo gives 8px more for it. */
 #ob.prem .ob-body.cons{display:flex;flex-direction:column}
 #ob.prem .ob-body.cons>*{flex:none}
 #ob.prem .ob-body.cons>.opalm{flex:0 1 190px;min-height:72px;height:auto;margin-top:var(--s6)}
@@ -171,7 +173,7 @@ html.in-app input:focus,html.in-app textarea:focus{will-change:transform}
 #ob.prem .ob-body.cons>.olinks{margin-top:var(--s2)}   /* 16px under the second tick, as before (margins don't fold together in a column) */
 @media (max-height:700px){   /* an iPhone SE: the same page, a little tighter */
   #ob.prem .ob-body.cons{padding-top:14px}
-  #ob.prem .ob-body.cons>.opalm{margin-top:0}
+  #ob.prem .ob-body.cons>.opalm{margin-top:0;min-height:64px}
   #ob.prem .ob-body.cons .owel h2{margin-bottom:var(--s2)}
   #ob.prem .ob-body.cons .lead{margin-bottom:var(--s3)}
   #ob.prem .ob-body.cons .ocons{padding:var(--s3) var(--s4)}

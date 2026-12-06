@@ -64,13 +64,15 @@ const cases = {
     check('long name: nothing leaves the screen', await t.page.evaluate(() => [...document.querySelectorAll('header.top *, #t-head *')].every(e => { const r = e.getBoundingClientRect(); return r.right <= innerWidth + 1 && r.left >= -1; })));
     await t.close(); return t;
   },
-  // the first page: both ticks, the two links and the button are on screen on every iPhone, with nothing to scroll
+  // the first page: both ticks, the two links and the button are on screen on every iPhone, with nothing to scroll.
+  // The logo gives way to them and is never under 64 points (polish.css): the AI tick's line says who gets the
+  // text and what goes, in four lines, and on an iPhone SE the logo is what makes the room.
   async firstPage() {
     for (const phone of Object.keys(PHONES)) {
       const t = await open({ phone });
       const r = await t.page.evaluate(() => { const b = document.querySelector('#ob .ob-body'), l = document.querySelector('#ob .olinks').getBoundingClientRect(), f = document.querySelector('#ob .foot').getBoundingClientRect(), n = document.querySelector('[data-consok]').getBoundingClientRect(), g = document.querySelector('#ob .opalm').getBoundingClientRect();
         return { over: b.scrollHeight - b.clientHeight, links: l.bottom <= f.top, button: n.bottom <= innerHeight && n.top > 0, logo: Math.round(g.height) }; });
-      check('first page fits: ' + phone, r.over <= 0 && r.links && r.button && r.logo >= 72, 'logo ' + r.logo + 'px');
+      check('first page fits: ' + phone, r.over <= 0 && r.links && r.button && r.logo >= 64, 'logo ' + r.logo + 'px');
       if (t.errs.length) check('first page ' + phone + ': no page errors', false, t.errs[0]);
       await t.close();
     }

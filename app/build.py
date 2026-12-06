@@ -36,6 +36,9 @@ rep('any=(L.apple||L.google)&&!IS_DEMO&&!TOKEN;', 'any=!ME;')
 rep('${TOKEN&&ME?`<p class="ohint" style="text-align:center">دخلت باسم ${esc(ME.email||ME.name||"حسابك")} ✓</p>`:""}',
     '${ME?`<p class="ohint" style="text-align:center">دخلت بحساب Apple ✓</p>`:""}')
 rep('cta=any?"ابدأ بدون حساب":"ابدأ"; }', 'cta="ابدأ"; ok=!!ME; }')
+# The old web app keeps a person's entries in their account. دبّر keeps them on the phone: its account holds a count of
+# smart notes and the subscription and nothing else (the privacy text says the same), so the line under the button says that.
+rep('بياناتك تنحفظ في حسابك وترجع لك لو غيّرت جوالك.', 'حسابك يحفظ عدد ملاحظاتك الذكية واشتراكك بس.')
 # In a build for people the phone asks Apple (window.__appleSignIn, proto.js section 9). Here and on the test link the
 # button stands in for it.
 rep('function signIn(p){', 'function signIn(p){ if(window.__appleSignIn){ window.__appleSignIn(); return; } ME={id:"apple",name:"",email:""}; toast("دخلت بحساب Apple"); obStep=Math.max(obStep,1); drawOb(); return;')
@@ -625,6 +628,16 @@ rep('<div><b>٣</b><span>بمهامك، قبل موعدها</span></div></div>',
 # the «الحين» card: a question with two answers shows both, the first one filled (c.two, from ask.js)
 rep(':`<button type="button" class="tap block primary nbtn" data-now>${c.btn}</button>`}',
     ':c.two?`<div class="nans">${c.two.map(([a,n],i)=>`<button type="button" class="tap ${i?"":"primary"}" data-nans="${a}" data-nk="${c.k}">${n}</button>`).join("")}</div>`:`<button type="button" class="tap block primary nbtn" data-now>${c.btn}</button>`}')
+
+# 31. the AI is the person's own choice (proto.js, sections 1 and 2)
+# aiOff() is what the page asks before every call to the AI. Until here it knew only whether the server has one;
+# now it also asks whether the person said yes, on the first screen or in their profile. The weekly coach asked
+# the server's state by itself, so it asks aiOff() too. With no yes, a note is sorted by the page's own rules, the
+# helper answers from the phone, and nothing is sent.
+rep('const aiOff=()=>!SRV.ai;', 'const aiOff=()=>!SRV.ai||!window.__aiYes||!window.__aiYes();')
+rep('if(coachBusy||!SRV.ai||Date.now()<coachWait', 'if(coachBusy||aiOff()||Date.now()<coachWait')
+# the profile's row, the first one under «بياناتك»
+rep('<button type="button" class="conn" id="backup"', '${window.__aiRow?window.__aiRow():""}<button type="button" class="conn" id="backup"')
 
 # 8. دبّر's own layer, after the app's script
 i = s.rindex('</body>')
