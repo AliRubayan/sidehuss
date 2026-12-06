@@ -51,6 +51,8 @@ const everything = async t => {
   ok('the terms have the sections the web page has, in its order', terms.heads.join(' | ') === 'وش هو دبّر | الأرقام تقديرات | مو نصيحة طبية | الذكاء الاصطناعي ومواقيت الصلاة | المال | الاشتراك | حسابك | التغييرات | المسؤولية | النظام المطبق', terms.heads);
   ok('and say what the legal review added: the AI can be wrong, Umm al-Qura, the limit of responsibility, Saudi law',
     /ممكن يخطئ، فراجع اللي يطلع لك قبل ما تحفظه/.test(terms.text) && /تقويم أم القرى/.test(terms.text) && /في حدود ما يسمح به النظام/.test(terms.text) && /المحاكم المختصة في المملكة/.test(terms.text), terms.text.slice(0, 120));
+  // the free plan's notes are ten in all, not ten a month, and the sheet carries the date the pages on the web carry
+  ok('the terms say the free notes are ten in total, and carry the web pages\' date', /المجاني فيه 10 ملاحظات ذكية بالمجموع/.test(terms.text) && /آخر تحديث: 16 ديسمبر 2026/.test(terms.text), terms.text.slice(-60));
   await t.run(`C('#sheetBody [data-close]'); await W(500);`);
   ok('closing the terms leaves the first screen as it was', (await first(t)).ticks.join() === 'false,false' && !(await t.page.evaluate(() => !!Q('.sheet.on'))));
   await t.run(`C('[data-cons="2"]'); await W(300);`); f = await first(t);

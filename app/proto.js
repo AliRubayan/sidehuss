@@ -71,7 +71,7 @@ const DOCS = {
     ["مو نصيحة طبية", ["دبّر ما يغني عن الطبيب أو أخصائي التغذية. لو عندك حالة صحية أو إصابة أو حمل، استشر مختص قبل تغيّر أكلك أو تمرينك. ووقّف أي تمرين يسبب لك ألم."]],
     ["الذكاء الاصطناعي ومواقيت الصلاة", ["الذكاء الاصطناعي اختياري وممكن يخطئ، فراجع اللي يطلع لك قبل ما تحفظه. مواقيت الصلاة محسوبة حسب تقويم أم القرى، وتقدر تتأكد منها من مسجد حيّك."]],
     ["المال", ["دبّر يرتب مصاريفك من الكشف اللي ترفعه أنت. ما يربط حسابك البنكي، وما يعطي نصايح استثمار."]],
-    ["الاشتراك", [`المجاني فيه ${PLANS.free.notes} ملاحظات ذكية. Plus بـ ${PLANS.plus.price} ريال بالشهر وفيه ${PLANS.plus.notes} ملاحظة ذكية بالشهر. Pro بـ ${PLANS.pro.price} ريال بالشهر وفيه ${PLANS.pro.notes} ملاحظة ذكية بالشهر. المال مع Plus و Pro.`, "الدفع عن طريق Apple. الاشتراك يتجدد كل شهر تلقائياً لين تلغيه من إعدادات حسابك في Apple، قبل التجديد بيوم على الأقل."]],
+    ["الاشتراك", [`المجاني فيه ${PLANS.free.notes} ملاحظات ذكية بالمجموع. Plus بـ ${PLANS.plus.price} ريال بالشهر وفيه ${PLANS.plus.notes} ملاحظة ذكية بالشهر. Pro بـ ${PLANS.pro.price} ريال بالشهر وفيه ${PLANS.pro.notes} ملاحظة ذكية بالشهر. المال مع Plus و Pro.`, "الدفع عن طريق Apple. الاشتراك يتجدد كل شهر تلقائياً لين تلغيه من إعدادات حسابك في Apple، قبل التجديد بيوم على الأقل."]],
     ["حسابك", ["أنت مسؤول عن حسابك. لا تستخدم التطبيق بشكل يضر غيرك أو يضر الخدمة.", "دبّر لمن عمره 18 سنة أو أكثر، أو بموافقة ولي الأمر."]],
     ["التغييرات", ["ممكن نحدّث التطبيق أو هذي الشروط، ولو التغيير كبير نعلمك داخل التطبيق."]],
     /* the three sections the legal review added on 6 Dec, word for word as on the web page (data/dabbir-terms.md on the server's branch) */
@@ -81,7 +81,7 @@ const DOCS = {
 function openDoc(kind, back) {
   const [title, parts] = DOCS[kind];
   $("#sheetBody").innerHTML = `<h3><span>${title}</span><button type="button" data-close>${back ? "رجوع" : "تم"}</button></h3>
-    <div class="doc">${parts.map(([h, ps]) => `<h4>${h}</h4>${ps.map(t => `<p>${esc(t)}</p>`).join("")}`).join("")}<p class="hint">آخر تحديث: 6 ديسمبر 2026</p></div>`;
+    <div class="doc">${parts.map(([h, ps]) => `<h4>${h}</h4>${ps.map(t => `<p>${esc(t)}</p>`).join("")}`).join("")}<p class="hint">آخر تحديث: 16 ديسمبر 2026</p></div>`;
   $("#sheetBody").oninput = null;
   $("#sheetBody").onclick = e => { const b = e.target.closest("button"); if (b && b.dataset.close !== undefined) { if (back) back(); else sheet(false); } };
   $("#sheet").scrollTop = 0; sheet(true);
