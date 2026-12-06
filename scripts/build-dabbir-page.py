@@ -1,35 +1,48 @@
-# Builds Dabbir's privacy page for the web from the policy's own text.
-#   python3 scripts/build-dabbir-privacy.py data/dabbir-privacy.md public/dabbir/privacy.html
-# The policy (Arabic, then English under a line of ---) is the legal text, kept as the legal work wrote it. This only
-# lays it out: one page, Arabic first, no scripts, no fonts or pictures from anywhere else, so opening it tells
-# nobody anything. Cloudflare Pages serves it at /dabbir/privacy.
+# Builds one of Dabbir's pages for the web from its own text: the privacy policy, the terms, and the support page.
+#   for p in privacy terms support; do python3 scripts/build-dabbir-page.py data/dabbir-$p.md public/dabbir/$p.html; done
+# Each text is Arabic, then English under a line of ---. The policy is the legal text, kept as the legal work wrote
+# it; the terms say what the app's own terms sheet says; the support page is where the App Store's support link
+# leads. This only lays them out: one page each, Arabic first, no scripts, no fonts or pictures from anywhere else,
+# so opening one tells nobody anything. Cloudflare Pages serves them at /dabbir/privacy, /dabbir/terms and
+# /dabbir/support, and each page's foot links the other two.
 #
-# Two of the policy's lines wait for facts: the commercial registration number and the contact address, written
-# ____ until they are known. A page is not published with blanks in it, so until each is filled in, its line says
-# what is true today (DRAFT below). Any other blank stops the build.
-import html, re, sys
+# Some lines wait for facts: the commercial registration number and the contact address, written ____ until they
+# are known. A page is not published with blanks in it, so until each is filled in, its line says what is true
+# today, or is left out (DRAFT below). Any other blank stops the build.
+import html, os, re, sys
 
 src, out = sys.argv[1], sys.argv[2]
 text = open(src, encoding="utf8").read()
+PAGES = {"privacy": ("الخصوصية", "Privacy", "سياسة الخصوصية"), "terms": ("الشروط", "Terms", "الشروط"), "support": ("الدعم", "Support", "الدعم")}
+name = os.path.splitext(os.path.basename(out))[0]
+if name not in PAGES: raise SystemExit("a page this script does not know: " + name)
 
 DRAFT = {
     "دبّر، مؤسسة فردية، سجل تجاري رقم ____، المملكة العربية السعودية.": "دبّر، المملكة العربية السعودية.",
     "للتواصل وطلبات البيانات: ____": "للتواصل وطلبات البيانات: من ملفك في التطبيق، «أرسل ملاحظاتك»، واكتب فيها طريقة نرد عليك بها.",
     "Dabbir, a sole establishment, CR no. ____, Kingdom of Saudi Arabia.": "Dabbir, Kingdom of Saudi Arabia.",
     "Contact and data requests: ____": "Contact and data requests: in the app, open your profile, choose «أرسل ملاحظاتك» (send us a note), and write how we can reply to you.",
+    "للتواصل: ____": "للتواصل: من ملفك في التطبيق، «أرسل ملاحظاتك»، واكتب فيها طريقة نرد عليك بها.",
+    "Contact: ____": "Contact: in the app, open your profile, choose «أرسل ملاحظاتك» (send us a note), and write how we can reply to you.",
+    # the support page says the in-app way on its next line, so its email line is left out until there is an email
+    "للتواصل بالإيميل: ____": None,
+    "Contact by email: ____": None,
 }
 waiting = []
 lines = []
 for line in text.split("\n"):
     if line.strip() in DRAFT:
         waiting.append(line.strip()); line = DRAFT[line.strip()]
+        if line is None: continue
     lines.append(line)
 if any("____" in l for l in lines):
     raise SystemExit("a blank this script does not know: " + next(l for l in lines if "____" in l))
 
 MAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+LINK = re.compile(r"https://[\w./?=&%#-]*[\w/]")
 def inline(t):
     t = html.escape(t, quote=False)
+    t = LINK.sub(lambda m: f'<a href="{m.group(0)}" dir="ltr">{m.group(0)[8:].rstrip("/")}</a>', t)
     return MAIL.sub(lambda m: f'<a href="mailto:{m.group(0)}">{m.group(0)}</a>', t)
 
 def cells(row):
@@ -62,7 +75,7 @@ def body(md):
     return "\n".join(o)
 
 parts = re.split(r"\n---\n", "\n".join(lines))
-if len(parts) != 2: raise SystemExit("the policy should be Arabic, a line of ---, then English")
+if len(parts) != 2: raise SystemExit("the text should be Arabic, a line of ---, then English")
 ar, en = body(parts[0]), body(parts[1])
 if ar.count("<h2>") != en.count("<h2>"): raise SystemExit(f"the two languages do not have the same sections: {ar.count('<h2>')} and {en.count('<h2>')}")
 
@@ -87,6 +100,8 @@ th,td{padding:10px 12px;text-align:start;vertical-align:top;border-bottom:1px so
 th{color:#A1A1A1;font-weight:600;white-space:nowrap}
 tr:last-child td{border-bottom:0}
 hr{border:0;border-top:1px solid rgba(255,255,255,.10);margin:56px 0 28px}
+footer{margin-top:56px;padding-top:20px;border-top:1px solid rgba(255,255,255,.10);font-size:15px;color:#A1A1A1;display:flex;gap:18px;flex-wrap:wrap}
+footer a{color:#FAFAFA;text-decoration:none}
 section[lang=en]{line-height:1.7}
 @media (max-width:640px){
   body{font-size:16px}
@@ -100,13 +115,15 @@ section[lang=en]{line-height:1.7}
   td:first-child::before{display:none}
 }
 """
+# the other two pages, by the names a person in either language reads (the page is served without its .html)
+foot = "".join(f'<a href="{k}">{ar_name} <span lang="en" dir="ltr">· {en_name}</span></a>' for k, (ar_name, en_name, _) in PAGES.items() if k != name)
 page = f"""<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>سياسة الخصوصية · دبّر</title>
+<title>{PAGES[name][2]} · دبّر</title>
 <style>{CSS}</style>
 </head>
 <body>
@@ -119,11 +136,11 @@ page = f"""<!doctype html>
 <section id="en" lang="en" dir="ltr">
 {en}
 </section>
+<footer>{foot}</footer>
 </div>
 </body>
 </html>
 """
-import os
 os.makedirs(os.path.dirname(out), exist_ok=True)
 open(out, "w", encoding="utf8").write(page)
 print("ok", out, len(page), "bytes")
