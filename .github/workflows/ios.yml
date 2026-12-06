@@ -1,8 +1,10 @@
-# Builds the Dabbir iPhone app and runs its tests on every PR that touches ios/. No signing, no upload.
+# Builds the Dabbir iPhone app and runs its tests on every PR that touches ios/ or the screens' sources.
+# No signing, no upload. Also checks that the screens in the app (ios/Dabbir/Web) are built from the current sources,
+# and ends by archiving the app for a real iPhone, which is everything Xcode does before it signs and uploads.
 name: ios
 on:
   pull_request:
-    paths: ["ios/**", ".github/workflows/ios.yml"]
+    paths: ["ios/**", "app/**", "public/index.html", "lib/**", "functions/**", ".github/workflows/ios.yml", ".github/workflows/testflight.yml", "dev/ui/xcode.sh", "dev/ui/archive-check.sh"]
   workflow_dispatch:
 concurrency: { group: "ios-${{ github.ref }}", cancel-in-progress: true }
 jobs:
@@ -11,15 +13,56 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Use the Xcode that Apple accepts uploads from (26, not the machine's default)
+        run: sh dev/ui/xcode.sh >> "$GITHUB_ENV"
+      - name: The app's screens are built from the current sources
+        run: |
+          npx --yes esbuild@0.24.0 app/entry.js --bundle --format=iife --global-name=DabbirAPI --outfile=ios/Dabbir/Web/api.js --log-level=warning
+          python3 app/build.py public/index.html ios/Dabbir/Web
+          git diff --exit-code --stat -- ios/Dabbir/Web || { echo "ios/Dabbir/Web is out of date. Run the two commands at the top of app/build.py and commit the result."; exit 1; }
       - name: Core tests (routing, prayer times)
         working-directory: ios/DabbirCore
         run: swift test
       - name: Generate Xcode project
         working-directory: ios
         run: brew install xcodegen && xcodegen
-      - name: Build app for the simulator
+      - name: Build the app and its touch tests for the simulator
         working-directory: ios
         run: |
+          # the touch tests (ios/DabbirUITests) only run in preview.yml, twenty minutes long; a mistake in them shows here in two
           set -o pipefail
           xcodebuild -project Dabbir.xcodeproj -scheme Dabbir -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E "error:|warning:|BUILD" | sort -u | tail -80
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO DABBIR_DEMO=YES build-for-testing 2>&1 | grep -E "error:|warning:|BUILD" | sort -u | tail -80
+      - name: Build the app as people will get it (Release, not the test mode)
+        working-directory: ios
+        run: |
+          # everything above and in preview.yml is the test build. This is the other one: what goes to TestFlight, less the signing.
+          set -o pipefail
+          xcodebuild -project Dabbir.xcodeproj -scheme Dabbir -configuration Release -derivedDataPath "$RUNNER_TEMP/release" \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO DABBIR_DEMO=NO build 2>&1 | grep -E "error:|warning:|BUILD" | sort -u | tail -80
+          APP="$RUNNER_TEMP/release/Build/Products/Release-iphonesimulator/Dabbir.app"
+          # it is not in test mode
+          MODE=$(/usr/libexec/PlistBuddy -c 'Print :DabbirDemo' "$APP/Info.plist")
+          [ "$MODE" = "NO" ] || { echo "the Release build is in test mode (DabbirDemo is $MODE)"; exit 1; }
+          # it carries the privacy file Apple asks for with every upload, and the file is a well-formed list
+          [ -f "$APP/PrivacyInfo.xcprivacy" ] || { echo "the app has no PrivacyInfo.xcprivacy"; ls "$APP"; exit 1; }
+          plutil -lint "$APP/PrivacyInfo.xcprivacy"
+          /usr/libexec/PlistBuddy -c 'Print :NSPrivacyAccessedAPITypes' "$APP/PrivacyInfo.xcprivacy" | grep -q CA92.1 || { echo "the privacy file does not say why the app reads its own settings"; exit 1; }
+          # the hooks the simulator checks use (a script run in the page, stand-ins for the phone's answers) are not compiled in
+          if strings -a "$APP/Dabbir" | grep -E "dabbirRemindStandIn|dabbirHealthStandIn|dabbirWidgetGallery|name: 'error'"; then echo "test hooks are in the Release build"; exit 1; fi
+          echo "Release build: not test mode, privacy file in place, no test hooks. $(du -sh "$APP" | cut -f1) on a simulator."
+      - name: Archive it for a real iPhone (the last step before Apple's signature)
+        working-directory: ios
+        run: |
+          # every build above is for the simulator, which runs on the Mac's own processor. This one is for the phone itself,
+          # made exactly as testflight.yml makes the one it sends: signed "to run locally", which needs no Apple account
+          # (the team here is a stand-in) and writes the app's entitlements into the archive. The export for TestFlight
+          # signs for Apple with what it finds written there, so all of it but that last signature can be checked today.
+          set -o pipefail
+          xcodebuild -project Dabbir.xcodeproj -scheme Dabbir -configuration Release -derivedDataPath "$RUNNER_TEMP/device" \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Dabbir.xcarchive" \
+            CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM=0000000000 \
+            DABBIR_DEMO=NO archive 2>&1 | grep -E "error:|warning:|ARCHIVE|BUILD" | sort -u | tail -80
+          sh ../dev/ui/archive-check.sh "$RUNNER_TEMP/Dabbir.xcarchive"
+          # for the walk on an older system that is still to do: which systems this machine can pretend to be
+          echo "Simulator systems on this machine: $(xcrun simctl list runtimes | grep -o 'iOS [0-9.]*' | sort -u | tr '\n' ',' | sed 's/,$//')"

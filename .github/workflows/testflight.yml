@@ -1,49 +1,120 @@
-# Builds Dabbir, signs it and uploads it to TestFlight. Run it from the Actions tab ("Run workflow").
-# Needs these repo secrets (Settings > Secrets and variables > Actions), added by ali, never pasted in chat:
-#   APPLE_TEAM_ID     10-character Team ID (developer.apple.com > Membership)
-#   ASC_KEY_ID        App Store Connect API key id (App Store Connect > Users and Access > Integrations, role App Manager)
-#   ASC_ISSUER_ID     the issuer id shown on that page
-#   ASC_KEY_P8        the .p8 file's text, whole
+# Signs Dabbir for Apple and sends it to TestFlight.
+#
+# It is started on purpose, never by an ordinary push: by a tag named testflight/<anything> on the commit to send
+# (git tag testflight/0.1.0-a && git push github testflight/0.1.0-a), or, once this file is on the default branch,
+# from the Actions tab ("Run workflow"). Sending a build to Apple needs ali's word each time.
+#
+# It needs no Mac and no iPhone registered with the team. It needs four secrets in this repository
+# (Settings > Secrets and variables > Actions), added by ali and never pasted in a chat:
+#   APPLE_TEAM_ID   the 10-character Team ID (developer.apple.com > Account > Membership details)
+#   ASC_KEY_ID      the Key ID of an App Store Connect API key (App Store Connect > Users and Access > Integrations >
+#                   App Store Connect API > Team Keys > "Generate API Key"). The first time, that page has the
+#                   account holder ask for access to the API first ("Request Access", agree, Submit), which Apple
+#                   approves case by case. The key's access has to be Admin: with App Manager, Apple refuses to
+#                   sign for distribution ("You haven't been given access to cloud-managed distribution
+#                   certificates", developer.apple.com/forums/thread/698117). A key's access cannot be changed
+#                   afterwards, only a new key made.
+#   ASC_ISSUER_ID   the Issuer ID shown above the list of keys on that page
+#   ASC_KEY_P8      the text of the .p8 file that page lets you download once, whole
+# and two things that only the account's owner can do, once, by hand:
+#   1. developer.apple.com > Certificates, Identifiers & Profiles > Identifiers > "+" > App IDs > App:
+#      Bundle ID "com.dabbir.app" (Explicit), with "Sign in with Apple" ticked.
+#   2. App Store Connect > Apps > "+" > New App: iOS, the app's name, Arabic, that bundle ID, any SKU.
+#      (Apple's API cannot create an app's record, and an upload with no record to go to is refused.)
+#
+# How it signs. The archive is made exactly as ios.yml makes it on every pull request: signed "to run locally",
+# which needs no Apple account and writes the app's entitlements (Sign in with Apple) into it. Only the export
+# talks to Apple: with the key it asks for the team's distribution certificate, which Apple keeps on its side
+# (nothing to install, nothing that sits on anyone's laptop), makes the App Store profile, signs, and uploads.
+# Signing the archive itself for Apple would need a development profile, and that needs a registered iPhone.
+# (The archive's settings are the ones Xcode Cloud uses, developer.apple.com/forums/thread/756119.)
 name: testflight
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "The version people see (leave empty for the one in ios/project.yml)"
+        required: false
+  push:
+    tags: ["testflight/**"]
+concurrency: { group: testflight, cancel-in-progress: false }
 jobs:
   upload:
     runs-on: macos-15
     timeout-minutes: 45
+    env:
+      TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+      VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@v4
+      - name: The four secrets are there
+        env: { P8: "${{ secrets.ASC_KEY_P8 }}" }
+        run: |
+          MISSING=""
+          [ -n "$TEAM" ] || MISSING="$MISSING APPLE_TEAM_ID"
+          [ -n "$KEY_ID" ] || MISSING="$MISSING ASC_KEY_ID"
+          [ -n "$ISSUER" ] || MISSING="$MISSING ASC_ISSUER_ID"
+          [ -n "$P8" ] || MISSING="$MISSING ASC_KEY_P8"
+          [ -z "$MISSING" ] || { echo "Not sent. These secrets are not set in the repository:$MISSING (the top of .github/workflows/testflight.yml says where each comes from)" | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; }
+          # the key is a file for the length of this job only (a key pasted from Windows carries line ends of its own, taken out here)
+          printf '%s\n' "$P8" | tr -d '\r' > "$RUNNER_TEMP/AuthKey.p8"; chmod 600 "$RUNNER_TEMP/AuthKey.p8"
+          grep -q "BEGIN PRIVATE KEY" "$RUNNER_TEMP/AuthKey.p8" || { echo "Not sent. ASC_KEY_P8 is not the text of a .p8 file: it has to start with the line -----BEGIN PRIVATE KEY-----" | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; }
+      - name: Use the Xcode that Apple accepts uploads from (26, not the machine's default)
+        run: sh dev/ui/xcode.sh >> "$GITHUB_ENV"
+      - name: The app's screens are built from the current sources
+        run: |
+          npx --yes esbuild@0.24.0 app/entry.js --bundle --format=iife --global-name=DabbirAPI --outfile=ios/Dabbir/Web/api.js --log-level=warning
+          python3 app/build.py public/index.html ios/Dabbir/Web
+          git diff --exit-code --stat -- ios/Dabbir/Web || { echo "Not sent. ios/Dabbir/Web is out of date: run the two commands at the top of app/build.py and commit the result." | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; }
       - name: Generate Xcode project
         working-directory: ios
         run: brew install xcodegen && xcodegen
-      - name: API key
-        env: { ASC_KEY_P8: "${{ secrets.ASC_KEY_P8 }}" }
-        run: |
-          mkdir -p ~/.appstoreconnect/private_keys
-          printf '%s' "$ASC_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey.p8
-      - name: Archive (build number = run number)
+      - name: Archive for a real iPhone (the build's number is this run's number)
         working-directory: ios
         run: |
           set -o pipefail
-          xcodebuild -project Dabbir.xcodeproj -scheme Dabbir -configuration Release \
-            -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/Dabbir.xcarchive \
-            DEVELOPMENT_TEAM=${{ secrets.APPLE_TEAM_ID }} CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=${{ github.run_number }} \
-            -allowProvisioningUpdates -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey.p8 \
-            -authenticationKeyID ${{ secrets.ASC_KEY_ID }} -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }} \
-            archive 2>&1 | grep -E "error:|warning: .*sign|ARCHIVE" | tail -40
-      - name: Upload to TestFlight
+          xcodebuild -project Dabbir.xcodeproj -scheme Dabbir -configuration Release -derivedDataPath "$RUNNER_TEMP/device" \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Dabbir.xcarchive" \
+            CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM="$TEAM" \
+            DABBIR_DEMO=NO CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" ${VERSION:+MARKETING_VERSION="$VERSION"} \
+            archive 2>&1 | grep -E "error:|warning:|ARCHIVE|BUILD" | sort -u | tail -80
+          sh ../dev/ui/archive-check.sh "$RUNNER_TEMP/Dabbir.xcarchive"
+      - name: Sign for Apple and send to TestFlight
         run: |
-          cat > $RUNNER_TEMP/export.plist <<PLIST
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
             <key>method</key><string>app-store-connect</string>
             <key>destination</key><string>upload</string>
-            <key>teamID</key><string>${{ secrets.APPLE_TEAM_ID }}</string>
+            <key>teamID</key><string>$TEAM</string>
             <key>signingStyle</key><string>automatic</string>
           </dict></plist>
           PLIST
-          xcodebuild -exportArchive -archivePath $RUNNER_TEMP/Dabbir.xcarchive -exportOptionsPlist $RUNNER_TEMP/export.plist \
-            -exportPath $RUNNER_TEMP/out -allowProvisioningUpdates -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey.p8 \
-            -authenticationKeyID ${{ secrets.ASC_KEY_ID }} -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }}
-      - if: always()
-        run: rm -f ~/.appstoreconnect/private_keys/AuthKey.p8
+          plutil -lint "$RUNNER_TEMP/export.plist" > /dev/null
+          set +e
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Dabbir.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -exportPath "$RUNNER_TEMP/out" -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" > "$RUNNER_TEMP/export.log" 2>&1
+          CODE=$?
+          grep -E "error|Error|EXPORT|Upload|upload" "$RUNNER_TEMP/export.log" | sort -u | tail -40
+          APP="$RUNNER_TEMP/Dabbir.xcarchive/Products/Applications/Dabbir.app"
+          WHAT="version $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist") (build $(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist"))"
+          if [ "$CODE" = 0 ]; then
+            echo "Sent to TestFlight: $WHAT. Apple takes some minutes to process a build; then it is in App Store Connect > the app > TestFlight." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # what has gone wrong for others at this step, said plainly
+          WHY="see the lines above"
+          grep -qi "cloud-managed distribution certificates\|Cloud signing permission" "$RUNNER_TEMP/export.log" && WHY="the API key's access is not Admin (App Store Connect > Users and Access > Integrations): make a key with Admin access and replace ASC_KEY_ID and ASC_KEY_P8"
+          grep -qi "No suitable application records\|Could not find an app\|no app record" "$RUNNER_TEMP/export.log" && WHY="App Store Connect has no app with the bundle ID com.dabbir.app yet (step 2 at the top of this file)"
+          grep -qi "agreement" "$RUNNER_TEMP/export.log" && WHY="Apple is waiting for an agreement to be accepted (developer.apple.com > Account, and App Store Connect > Business)"
+          grep -qi "Authentication credentials are missing or invalid\|NOT_AUTHORIZED\|401" "$RUNNER_TEMP/export.log" && WHY="Apple did not accept the key: check ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 against the App Store Connect page they come from"
+          echo "Not sent to TestFlight ($WHAT): $WHY." | tee -a "$GITHUB_STEP_SUMMARY"
+          tail -30 "$RUNNER_TEMP/export.log"
+          exit 1
+      - name: The key leaves the machine
+        if: always()
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"

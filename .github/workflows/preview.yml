@@ -1,25 +1,50 @@
 # Builds Dabbir in test mode for the iPhone simulator and puts it on Appetize, so it can be tried in any browser
 # (Windows too). Needs the repo secret APPETIZE_API_TOKEN (appetize.io > Account > API token). The first upload
-# creates the app; set the repo variable APPETIZE_APP_KEY to its key so later builds update the same link.
+# creates the app; set the repo variable APPETIZE_APP_KEY to its key so later builds update the same link. Free plan: limited minutes a month.
+# Before the upload, the build is opened in a simulator and walked screen by screen (dev/ui/sim.cjs): a build
+# whose screens do not come up is not uploaded, and the screenshots are kept with the run.
+# The same pass runs four times (the matrix below). Only the first decides the upload and makes it; the others
+# are there to be read and looked at: this year's iOS, the oldest one a GitHub Mac can pretend to be, and an iPad.
 name: preview
 on:
   push:
     branches: ["dabbir/**"]
-    paths: ["ios/**", ".github/workflows/preview.yml"]
+    paths: ["ios/**", ".github/workflows/preview.yml", "dev/ui/xcode.sh"]
   workflow_dispatch:
 concurrency: { group: preview, cancel-in-progress: true }
 jobs:
   appetize:
-    runs-on: macos-15
-    timeout-minutes: 30
+    name: iOS ${{ matrix.system }}${{ matrix.pad && ' on an iPad' || '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # the app as it is built for the store (Xcode 26), on the system every pass so far was photographed on. This one is uploaded.
+          - { system: "26", xcode: "26", os: macos-15, upload: true }
+          # this year's system, which most phones are on by now. GitHub's machine for it has this year's Xcode and no other,
+          # so here the app is also made with Xcode 27. Its photos are to be compared with the first one's; it uploads nothing.
+          - { system: "27", xcode: "27", os: xcode-27, upload: false }
+          # and the oldest system the first machine has, which is where phones too old for iOS 26 stay: the store build on it
+          - { system: "18", xcode: "26", os: macos-15, upload: false }
+          # an iPad, where an iPhone app runs in a window of its own. Apple's reviewers open iPhone apps on one. The walks only.
+          - { system: "26", xcode: "26", os: macos-15, upload: false, pad: true }
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ !matrix.upload }}
+    # GitHub's machine for Xcode 27 is at times half as fast as the others (the twentieth pass: 16 minutes for the
+    # walk against 9 the pass before, and its touch tests then ran into the limit), so that phone gets longer
+    timeout-minutes: ${{ matrix.system == '27' && 55 || 36 }}
     env:
       TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
-      APP_KEY: ${{ vars.APPETIZE_APP_KEY }}
+      APP_KEY: ${{ vars.APPETIZE_APP_KEY || 'pwl26ktyhkyp7lvssd5m4hcixe' }}  # public app key, keeps one link
     steps:
       - if: env.TOKEN == ''
         run: echo "APPETIZE_API_TOKEN is not set yet; skipping the browser preview." >> $GITHUB_STEP_SUMMARY
       - if: env.TOKEN != ''
         uses: actions/checkout@v4
+      - name: Use the Xcode this pass is for (26 is what Apple accepts uploads from and what people get)
+        if: env.TOKEN != ''
+        # the test build is made with the same Xcode as the build people get, so the photos show the same app
+        run: sh dev/ui/xcode.sh ${{ matrix.xcode }} >> "$GITHUB_ENV"
       - name: Build test mode for the simulator
         if: env.TOKEN != ''
         working-directory: ios
@@ -28,14 +53,192 @@ jobs:
           brew install xcodegen && xcodegen
           xcodebuild -project Dabbir.xcodeproj -scheme Dabbir -configuration Debug -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build ONLY_ACTIVE_ARCH=NO \
-            CODE_SIGNING_ALLOWED=NO DABBIR_DEMO=YES build 2>&1 | grep -E "error:|BUILD" | tail -40
+            CODE_SIGNING_ALLOWED=NO DABBIR_DEMO=YES build 2>&1 | grep -E "error:|BUILD|nearly matches" | sort -u | tail -40
           cd build/Build/Products/Debug-iphonesimulator && zip -qr $RUNNER_TEMP/Dabbir.zip Dabbir.app
-      - name: Upload to Appetize
+      - name: Walk every screen in the simulator
         if: env.TOKEN != ''
         run: |
+          set -eo pipefail
+          # the app shows prayer times on the phone's own clock: put this Mac (and so the simulator) on Saudi time
+          sudo systemsetup -settimezone Asia/Riyadh > /dev/null 2>&1 || true
+          date
+          # the simulator shows its own keyboard, as a phone does (it hides it when it thinks a Mac keyboard is attached)
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false || true
+          UDID=$(xcrun simctl list devices available -j | python3 dev/ui/simcheck.py device ${{ matrix.system }} ${{ matrix.pad && 'pad' || 'phone' }})
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b > /dev/null
+          # a Saudi phone: Arabic, Saudi region, an Arabic keyboard. The phone's own pickers, date and time fields and
+          # prompts follow these, and they only change after a restart of the simulator. The app is then opened with
+          # no language of its own, so it sees exactly what it would see on such a phone.
+          xcrun simctl spawn "$UDID" defaults write "Apple Global Domain" AppleLanguages -array ar-SA
+          xcrun simctl spawn "$UDID" defaults write "Apple Global Domain" AppleLocale -string ar_SA
+          xcrun simctl spawn "$UDID" defaults write "Apple Global Domain" AppleKeyboards -array "ar@sw=Arabic;hw=Automatic" "en_US@sw=QWERTY;hw=Automatic" "emoji@sw=Emoji" || true
+          xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
+          xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.preferences DidShowGestureKeyboardIntroduction -bool true || true
+          xcrun simctl shutdown "$UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b > /dev/null
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+          xcrun simctl install "$UDID" ios/build/Build/Products/Debug-iphonesimulator/Dabbir.app
+          # the first photo after a start is slow: take one now, so the first screen's photo is of the first screen
+          xcrun simctl io "$UDID" screenshot --type=png "$RUNNER_TEMP/warm-up.png" > /dev/null 2>&1 || true
+          # the app runs this script once its first screen is drawn, and waits at each step for its photo (WebAppView.swift, test builds only)
+          xcrun simctl launch "$UDID" com.dabbir.app -dabbirEval "$(node dev/ui/sim.cjs | base64 | tr -d '\n')" > /dev/null
+          SHOTS="$(xcrun simctl get_app_container "$UDID" com.dabbir.app data)/Documents/shots"
+          OUT="$RUNNER_TEMP/shots"; mkdir -p "$OUT"
+          for i in $(seq 1 1800); do   # six minutes at most
+            for want in "$SHOTS"/*.want; do
+              [ -e "$want" ] || continue
+              xcrun simctl io "$UDID" screenshot --type=png "$OUT/$(basename "$want" .want).png" > /dev/null 2>&1 || true
+              rm -f "$want"
+            done
+            if [ -e "$SHOTS/done.txt" ] || [ -e "$SHOTS/error.txt" ]; then break; fi
+            sleep 0.2
+          done
+          cp "$SHOTS"/*.txt "$OUT"/ 2>/dev/null || true
+          python3 dev/ui/simcheck.py check "$OUT"
+      - name: Keyboard and picker photos (a real touch on each kind of field)
+        if: env.TOKEN != '' && !cancelled() && !matrix.pad
+        continue-on-error: true   # these photos are for a person to look at; they do not decide the upload
+        timeout-minutes: ${{ matrix.system == '27' && 30 || 22 }}   # room for the second start below
+        run: |
+          # the walk above presses buttons from inside the page, which cannot open a keyboard. This touches the
+          # fields as a finger does (ios/DabbirUITests), on the data the walk left, and photographs each screen.
+          # Each test is said as it starts and ends, with its own notes and why it failed, so a pass that runs out of time still shows where it was
+          # (on the first pass with Xcode 27 this step ran out of its 14 minutes and left no word), and a test
+          # that hangs is stopped after two and a half minutes so the others still run (four for the one that
+          # opens the phone's file browser twice: that browser's first start alone has taken most of a minute).
+          # The tests write their photos to /tmp/dabbir-kb, which is the screenshots' folder itself: what was
+          # photographed before a pass ran out of time is kept with the rest.
+          OUT="$RUNNER_TEMP/shots"; mkdir -p "$OUT"
+          rm -rf /tmp/dabbir-kb && ln -s "$OUT" /tmp/dabbir-kb
+          set +e
+          # a bank statement in the simulator's own Files ("On My iPhone"), for the test that picks one as a person does
+          LOCAL=$(xcrun simctl get_app_container "$UDID" com.apple.DocumentsApp groups 2>/dev/null | awk '/FileProvider.LocalStorage/ {print $2}')
+          if [ -n "$LOCAL" ] && mkdir -p "$LOCAL/File Provider Storage" && cp dev/ui/statement.pdf "$LOCAL/File Provider Storage/statement.pdf"; then echo "a statement is in the simulator's Files"; else echo "the simulator's Files were not found, so no statement can be picked: $(xcrun simctl get_app_container "$UDID" com.apple.DocumentsApp groups 2>&1 | head -3)"; fi
+          touch_tests() {
+            rm -rf "$RUNNER_TEMP/kb.xcresult"
+            (cd ios && xcodebuild test -project Dabbir.xcodeproj -scheme Dabbir -configuration Debug -sdk iphonesimulator \
+              -destination "id=$UDID" -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/kb.xcresult" \
+              -test-timeouts-enabled YES -default-test-execution-time-allowance 150 -maximum-test-execution-time-allowance 240 \
+              ONLY_ACTIVE_ARCH=NO DABBIR_DEMO=YES 2>&1) | tee "$RUNNER_TEMP/kb-test.log" | grep --line-buffered -E "^Test (Case|Suite) .*(started|passed|failed)|Testing started|^\*\* |BUILD (SUCCEEDED|FAILED)|xcodebuild: error|: error: |KB: " | sed -l 's/^/  now: /'
+            return ${PIPESTATUS[0]}
+          }
+          touch_tests; CODE=$?
+          # The program that runs the tests has itself stopped while getting ready, before any test started (on the
+          # iOS 27 simulator: "The test runner crashed while preparing to run tests", after five minutes of nothing).
+          # Nothing of the app was tried then, and the job stayed green with no touch test in it. So the tests are
+          # started once more. A test that started is never run a second time, whatever it ended as.
+          if [ "$CODE" != 0 ] && ! grep -q "^Test Case .* started" "$RUNNER_TEMP/kb-test.log"; then
+            echo "the test runner stopped before any test started (exit code $CODE): starting the touch tests once more"
+            grep -E "Testing failed|encountered an error" -A2 "$RUNNER_TEMP/kb-test.log" | head -8
+            touch_tests; CODE=$?
+          fi
+          echo "touch test finished with exit code $CODE"
+          grep -E "error:|Test Case|TEST (SUCCEEDED|FAILED)|KB:|XCTFail|Testing failed|BUILD" "$RUNNER_TEMP/kb-test.log" | sort -u | tail -240
+          [ "$CODE" = 0 ] || tail -30 "$RUNNER_TEMP/kb-test.log"
+          OUT="$RUNNER_TEMP/shots"; mkdir -p "$OUT"
+          cp /tmp/dabbir-kb/* "$OUT"/ 2>/dev/null
+          # if the test could not write its photos there, they are still in the result bundle
+          ls "$OUT"/k[0-9]*.png > /dev/null 2>&1 || xcrun xcresulttool export attachments --path "$RUNNER_TEMP/kb.xcresult" --output-path "$OUT" > /dev/null 2>&1
+          SHOTS="$(xcrun simctl get_app_container "$UDID" com.dabbir.app data)/Documents/shots"
+          cp "$SHOTS"/kb-*.txt "$OUT"/ 2>/dev/null
+          python3 dev/ui/simcheck.py keyboard "$OUT" "$RUNNER_TEMP/kb-test.log"
+          exit 0
+      - name: A new person's app (their own data, kept between launches)
+        if: env.TOKEN != '' && !cancelled()
+        continue-on-error: true   # the test link shows the example data; this is the app people will download
+        timeout-minutes: 9   # four walks, about two minutes together when all is well (each gives up after two and a half), and two photos of the widgets
+        run: |
+          # the same build, opened as a person's own app (-dabbirReal YES) on a phone that has never had it:
+          # from the first screen to an empty first day, then closed and opened again, and once more with the
+          # web view's storage emptied, and a fourth time to link the Health app (dev/ui/sim.cjs new, back, lost, health)
+          xcrun simctl terminate "$UDID" com.dabbir.app > /dev/null 2>&1 || true
+          xcrun simctl uninstall "$UDID" com.dabbir.app || true
+          xcrun simctl install "$UDID" ios/build/Build/Products/Debug-iphonesimulator/Dabbir.app
+          OUT="$RUNNER_TEMP/shots"; mkdir -p "$OUT"
+          walk() {   # $1: which walk
+            xcrun simctl launch "$UDID" com.dabbir.app -dabbirReal YES -dabbirEval "$(node dev/ui/sim.cjs "$1" | base64 | tr -d '\n')" > /dev/null
+            SHOTS="$(xcrun simctl get_app_container "$UDID" com.dabbir.app data)/Documents/shots"
+            for i in $(seq 1 750); do   # two and a half minutes at most
+              for want in "$SHOTS"/*.want; do
+                [ -e "$want" ] || continue
+                xcrun simctl io "$UDID" screenshot --type=png "$OUT/$(basename "$want" .want).png" > /dev/null 2>&1 || true
+                rm -f "$want"
+              done
+              if [ -e "$SHOTS/$1-done.txt" ] || [ -e "$SHOTS/error.txt" ]; then break; fi
+              sleep 0.2
+            done
+            cp "$SHOTS/$1-done.txt" "$OUT"/ 2>/dev/null || true
+            if [ -e "$SHOTS/error.txt" ]; then mv "$SHOTS/error.txt" "$OUT/$1-done-error.txt"; fi
+            xcrun simctl terminate "$UDID" com.dabbir.app > /dev/null 2>&1 || true
+          }
+          walk new
+          sleep 2
+          walk back
+          # the web view's storage emptied while the app is closed (it is kept under WebKit's rules, not the app's):
+          # the phone's own copy of what the person logged (Kept.swift) must bring their day back
+          sleep 3
+          DATA="$(xcrun simctl get_app_container "$UDID" com.dabbir.app data)"
+          echo "the phone's own copy:"; ls -l "$DATA/Library/Application Support/Kept" 2>&1 | sed 's/^/  /' || true
+          echo "the web view's storage, removed:"; find "$DATA/Library" -iname '*localstorage*' 2>/dev/null | sed "s|$DATA/||; s/^/  /" || true
+          rm -rf "$DATA/Library/WebKit"
+          echo "left of it: $(find "$DATA/Library" -iname '*localstorage*' 2>/dev/null | wc -l | tr -d ' ') files"
+          walk lost
+          # the same person links صحة أبل (the Health app). A walk cannot press the switches on the phone's own sheet, and a
+          # simulator's Health app is empty, so the phone's side is a stand-in here: a made-up fortnight (healthStandIn
+          # in WebAppView.swift). The phone's real sheet is touched in the step above (test8Health).
+          sleep 2
+          walk health
+          # the widgets as they are drawn. A simulator cannot be told to put one on its home screen, so a test build
+          # shows the same drawings on a screen of its own (WidgetGallery.swift): once from the example, for their
+          # look, and once from the file the walks above left for them, which is this new person's own day
+          gallery() {   # $1: what to draw them from, $2: the photo's name
+            xcrun simctl launch "$UDID" com.dabbir.app -dabbirReal YES -dabbirWidgetGallery "$1" > /dev/null 2>&1 || true
+            sleep 6
+            xcrun simctl io "$UDID" screenshot --type=png "$OUT/$2.png" > /dev/null 2>&1 || true
+            xcrun simctl terminate "$UDID" com.dabbir.app > /dev/null 2>&1 || true
+            sleep 1
+          }
+          gallery example w1-widgets-example
+          gallery YES w2-widgets-own
+          # both are judged and both lines are printed; the step fails if either does
+          LINKED=0; python3 dev/ui/simcheck.py linked "$OUT" || LINKED=$?
+          PERSON=0; python3 dev/ui/simcheck.py person "$OUT" || PERSON=$?
+          [ "$LINKED" = 0 ] && [ "$PERSON" = 0 ]
+      - name: Keep the simulator screenshots
+        if: env.TOKEN != '' && !cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulator-screens-ios${{ matrix.system }}${{ matrix.pad && '-pad' || '' }}
+          path: ${{ runner.temp }}/shots
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Small copies of the screenshots in the log
+        if: env.TOKEN != '' && !cancelled()
+        run: |
+          cd "$RUNNER_TEMP/shots" 2>/dev/null || exit 0
+          for f in *.png; do
+            [ -e "$f" ] || continue
+            # the widgets' photos are for a person to look at: those two are kept twice as large
+            case "$f" in w[0-9]-*) Z=1704; Q=82 ;; *) Z=852; Q=55 ;; esac
+            sips -s format jpeg -s formatOptions "$Q" -Z "$Z" "$f" --out "$RUNNER_TEMP/small.jpg" > /dev/null 2>&1 || continue
+            echo "::group::${f%.png}"; echo "B64-BEGIN ${f%.png}"; base64 -b 76 < "$RUNNER_TEMP/small.jpg"; echo "B64-END"; echo "::endgroup::"
+          done
+      - name: Upload to Appetize
+        if: env.TOKEN != '' && matrix.upload
+        run: |
+          # One thing the touch tests see does decide the upload: a plain piece of the app's background left over the
+          # page after the keyboard has gone (UnderKeyboard in WebAppView.swift) would cover the lower part of every screen.
+          if [ -s "$RUNNER_TEMP/shots/under-left.txt" ]; then
+            echo "Not uploaded, the test link keeps the build before this one: $(head -3 "$RUNNER_TEMP/shots/under-left.txt" | tr '\n' ' ')" | tee -a $GITHUB_STEP_SUMMARY
+            exit 1
+          fi
           URL=https://api.appetize.io/v1/apps${APP_KEY:+/$APP_KEY}
           R=$(curl -sS -X POST "$URL" -H "X-API-KEY: $TOKEN" -F "file=@$RUNNER_TEMP/Dabbir.zip" -F "platform=ios" -F "note=${GITHUB_REF_NAME} ${GITHUB_SHA::7}")
           KEY=$(echo "$R" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("publicKey",""))')
           test -n "$KEY" || { echo "Appetize upload failed: $(echo "$R" | head -c 300)"; exit 1; }
-          echo "Try it: https://appetize.io/app/$KEY?device=iphone15pro&locale=ar" | tee -a $GITHUB_STEP_SUMMARY
+          # Saudi time and Arabic, on the same iOS the walk above was photographed on
+          echo "Try it: https://appetize.io/app/$KEY?device=iphone15pro&osVersion=26&language=ar&timezone=Asia%2FRiyadh" | tee -a $GITHUB_STEP_SUMMARY
           [ -n "$APP_KEY" ] || echo "Set repo variable APPETIZE_APP_KEY=$KEY to keep this link for later builds." >> $GITHUB_STEP_SUMMARY

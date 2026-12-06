@@ -120,6 +120,8 @@ public struct RoutedItem: Codable, Equatable, Identifiable, Sendable {
 
 public struct NoteResponse: Decodable, Sendable {
     public var items: [RoutedItem]
+    /// notes left after this one (nil from test servers that don't count)
+    public var quota: Quota?
 }
 
 public enum Money {

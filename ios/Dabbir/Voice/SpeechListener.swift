@@ -20,6 +20,12 @@ final class SpeechListener {
     /// 0...1, drives the talk button's pulse.
     private(set) var level: Float = 0
 
+    /// What has been heard so far, every time it changes while listening.
+    @ObservationIgnored var onText: ((String) -> Void)?
+    /// Listening ended by itself (the recogniser stopped). Not called after `stop()`, which returns the text.
+    @ObservationIgnored var onEnd: ((String) -> Void)?
+    @ObservationIgnored private var stopping = false
+
     private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "ar-SA"))
     private let engine = AVAudioEngine()
     private var request: SFSpeechAudioBufferRecognitionRequest?
@@ -57,15 +63,24 @@ final class SpeechListener {
         task = recognizer.recognitionTask(with: req, resultHandler: Self.onResult { [weak self] transcript, finished in
             Task { @MainActor in
                 guard let self else { return }
-                if let transcript { self.text = transcript }
-                if finished { self.teardown() }
+                let listening = self.state == .listening
+                if let transcript {
+                    self.text = transcript
+                    if listening { self.onText?(transcript) }
+                }
+                if finished {
+                    self.teardown()
+                    if listening && !self.stopping { self.onEnd?(self.text.trimmingCharacters(in: .whitespacesAndNewlines)) }
+                }
             }
         })
     }
 
     /// Stops listening and returns what was heard. Waits a moment for the last words to land.
     func stop() async -> String {
-        guard state == .listening else { return text }
+        guard state == .listening else { return text.trimmingCharacters(in: .whitespacesAndNewlines) }
+        stopping = true
+        defer { stopping = false }
         request?.endAudio()
         engine.stop()
         engine.inputNode.removeTap(onBus: 0)
