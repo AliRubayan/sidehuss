@@ -5,11 +5,12 @@
 
 import { FOODS, PORTIONS } from "../../lib/foods.js";
 import { authRoutes, currentUser, gz, gunz } from "../../lib/auth.js";
-import { planFor, quota, useNote, usedUpText } from "../../lib/plan.js";
+import { planFor, quota, useNote, usedUpText, keepFreeCount } from "../../lib/plan.js";
+import { appleRevoke } from "../../lib/applerevoke.js";
 import { routePrompt, normalizeRouted, guessCat, EXPENSE_CATS } from "../../lib/route.js";
 import { CAT_PROMPT, merchantCat } from "../../lib/statement.js";
 import { gramsFromWords, nutritionRaw, nutritionFor, mealTotal } from "../../lib/portion.js";
-const VER = "0.12.2";
+const VER = "0.12.3";
 const LIMITS = { statement: 10, note: 80, demo: 300, demoDev: 40, ai: 150, feedback: 20, ch: 600, mail: 30, push: 300, auth: 120, log: 60 }; // per IP per day (soft)
 const MAX_BODY = 7 * 1024 * 1024;
 
@@ -20,7 +21,7 @@ export async function onRequest(ctx) {
   if (method === "OPTIONS") return new Response(null, { status: 204 });
   try {
     if (method === "GET" && path === "health")
-      return json({ ok: true, ver: VER, ai: !!env.DEEPSEEK_API_KEY, mail: env.MAIL_DOMAIN && env.MAIL_DOMAIN !== "__MAIL_DOMAIN__" ? env.MAIL_DOMAIN : null, db: !!env.DB,
+      return json({ ok: true, ver: VER, ai: !!(env.DEEPSEEK_API_KEY || env.AI_KEY), mail: env.MAIL_DOMAIN && env.MAIL_DOMAIN !== "__MAIL_DOMAIN__" ? env.MAIL_DOMAIN : null, db: !!env.DB,
         login: { google: !!(env.DB && env.GOOGLE_CLIENT_ID), apple: !!(env.DB && env.APPLE_SERVICES_ID) } });
 
     // ---------- sign in ----------
@@ -43,8 +44,16 @@ export async function onRequest(ctx) {
       if (path === "me" && method === "GET") { const d = await db.prepare("SELECT rev, updated, size FROM docs WHERE user_id = ?").bind(uid).first(); return json({ user: { id: uid, email: me.email, name: me.name, provider: me.provider }, doc: d || null }); }
       if (path === "auth/logout" && method === "POST") { await db.prepare("DELETE FROM sessions WHERE hash = ?").bind(me.tokenHash).run(); return json({ ok: true }); }
       if (path === "account" && method === "DELETE") {
-        await db.batch(["DELETE FROM docs WHERE user_id = ?", "DELETE FROM doc_snapshots WHERE user_id = ?", "DELETE FROM sessions WHERE user_id = ?", "DELETE FROM users WHERE id = ?"].map(q => db.prepare(q).bind(uid)));
-        return json({ ok: true });
+        // Everything of the person's goes now. One thing stays, for 12 months: the count of free notes, under a hash of
+        // the sign-in with no name, so that deleting the account and making it again does not give the free notes twice.
+        await db.batch([...["DELETE FROM docs WHERE user_id = ?", "DELETE FROM doc_snapshots WHERE user_id = ?", "DELETE FROM sessions WHERE user_id = ?", "DELETE FROM users WHERE id = ?"].map(q => db.prepare(q).bind(uid)),
+          await keepFreeCount(env, me)]);
+        // Sign in with Apple: Apple is told to forget the sign-in as the account goes (lib/applerevoke.js). The phone
+        // sends a code Apple gave it a moment ago; nothing of Apple's is kept here, before or after. The account is
+        // gone by now whatever Apple answers, and `revoked` tells the app whether to show the by-hand way.
+        const code = me.provider === "apple" ? (request.headers.get("x-apple-code") || "").trim() : "";
+        const revoked = /^[A-Za-z0-9._-]{10,1024}$/.test(code) ? await appleRevoke(env, code, me.sub) : false;
+        return json({ ok: true, revoked });
       }
       if (path === "sync" && method === "GET") {
         const have = +new URL(request.url).searchParams.get("rev") || 0, d = await db.prepare("SELECT rev, data, updated FROM docs WHERE user_id = ?").bind(uid).first();
@@ -89,6 +98,7 @@ export async function onRequest(ctx) {
     // The phone does speech-to-text on the device; only the note's text arrives here. Needs sign-in; the daily limit is per account.
     if (method === "POST" && path === "note") {
       if (!env.DEEPSEEK_API_KEY && !env.AI_KEY) return err(503, "ai_off", "الذكاء الاصطناعي مو مفعّل بعد");
+      if (!agreedTo(env, body, ["aiNote", "aiFoodFresh"])) return err(503, "ai_vendor", AI_VENDOR_MSG);
       const me = await currentUser(request, env);
       if (!me) {
         // Test builds before launch (DEMO_OPEN = "1" in wrangler.toml): no sign-in, a small shared daily cap
@@ -113,6 +123,7 @@ export async function onRequest(ctx) {
     // account or card numbers (digits are stripped), no customer name. Nothing is stored.
     if (method === "POST" && path === "merchants") {
       if (!env.DEEPSEEK_API_KEY && !env.AI_KEY) return err(503, "ai_off", "الذكاء الاصطناعي مو مفعّل بعد");
+      if (!agreedTo(env, body, ["aiMerchants"])) return err(503, "ai_vendor", AI_VENDOR_MSG);
       const me = await currentUser(request, env), dev = clip(request.headers.get("x-dabbir-demo"), 64).replace(/[^\w-]/g, "");
       if (!me && !(env.DEMO_OPEN === "1" && dev)) return err(401, "auth", "سجّل دخولك مرة ثانية");
       if (!(await limit(env, me ? "u:" + me.id : "d:" + dev, "statement"))) return err(429, "limit", "وصلت حد اليوم، جرّب بكرة");
@@ -125,9 +136,10 @@ export async function onRequest(ctx) {
 
     // ---------- AI ----------
     if (method === "POST" && path.startsWith("ai/")) {
-      if (!env.DEEPSEEK_API_KEY) return err(503, "ai_off", "الذكاء الاصطناعي مو مفعّل بعد");
-      if (!(await limit(env, ip, "ai"))) return err(429, "limit", "وصلت حد اليوم، جرّب بكرة");
+      if (!env.DEEPSEEK_API_KEY && !env.AI_KEY) return err(503, "ai_off", "الذكاء الاصطناعي مو مفعّل بعد");
       const kind = path.slice(3);
+      if (!agreedTo(env, body, AI_TASKS[kind] || [])) return err(503, "ai_vendor", AI_VENDOR_MSG);
+      if (!(await limit(env, ip, "ai"))) return err(429, "limit", "وصلت حد اليوم، جرّب بكرة");
       if (kind === "timetable") return json(await aiTimetable(env, body));
       if (kind === "statement") return json(await aiStatement(env, body));
       if (kind === "food") return json(await aiFood(env, body));
@@ -361,7 +373,7 @@ async function aiFoodFresh(env, text) {
   const cands = foodCandidates(text);
   const out = await aiFor("aiFoodFresh", env, [
     { role: "system", content: `You log food described in Saudi Arabic. Split the text into separate food items. For each item:
-- If one of the CANDIDATES is the same food, return its "id" and the amount: either "units" (how many of its "unit") or "grams". Use the PORTIONS dictionary to turn words like صحن، ربع دجاج، رغيف، حبة into grams. If no amount is given assume one normal portion (a restaurant plate of rice dish ≈ 400 g).
+- If one of the CANDIDATES is the same food, return its "id" and the amount: either "units" (how many of its "unit") or "grams". Use the PORTIONS dictionary to turn words like صحن، ربع دجاج، رغيف، حبة into grams. If no amount is said, return "units":1 (one of the candidate's own "unit", e.g. one sandwich, one plate) and grams null. Only when the unit is grams (like "100 غ") and no amount is said, give grams for one normal portion (a restaurant plate of rice dish ≈ 400 g, a plate of ful ≈ 250 g).
 - Only if NO candidate is the same food, set "id":null and give your best estimate for the whole item in "est":{"kcal","p","c","f"} (shown to the user as an estimate).
 Never change the numbers of a candidate. Return JSON only:
 {"items":[{"said":"words for this item","id":"candidate id or null","units":number|null,"grams":number|null,"est":null|{"kcal":int,"p":int,"c":int,"f":int}}],"note":"one short Arabic sentence about what you assumed"}
@@ -398,7 +410,7 @@ PORTIONS: ${JSON.stringify(Object.fromEntries(Object.entries(PORTIONS).map(([k, 
 async function aiNote(env, b) {
   const text = clip(b && b.text, 600); if (!text) throw pub(400, "empty", "ما وصلنا كلام");
   const out = await aiFor("aiNote", env, [{ role: "system", content: routePrompt({ today: dateOk(b.today) || today(), weekday: clip(b.weekday, 12) }) }, { role: "user", content: text }], 700);
-  const items = normalizeRouted(out, text);
+  const items = normalizeRouted(out, text, dateOk(b.today) || today());
   // food is grounded in our checked food list (same as the web app), one cached lookup per dish
   await Promise.all(items.filter(i => i.kind === "food").slice(0, 4).map(async it => {
     try { const f = await aiFood(env, { text: it.what }); Object.assign(it, { kcal: f.kcal, protein: f.protein, carbs: f.carbs, fat: f.fat, est: f.parts.some(p => p.est), src: (f.parts[0] || {}).src || null }); }
@@ -493,6 +505,22 @@ function aiProvider(env, task) {
   if (env.AI_KEY) return { base: (env.AI_BASE || "https://api.groq.com/openai/v1").replace(/\/$/, ""), key: env.AI_KEY, model: env.AI_MODEL || "openai/gpt-oss-120b", fixed: true };
   return { base: (env.DEEPSEEK_BASE || "https://api.deepseek.com").replace(/\/$/, ""), key: env.DEEPSEEK_API_KEY, model: null, fixed: false };
 }
+/* The Dabbir app sends, with every text meant for the AI, the name of the provider its person agreed to on the
+   first screen (`ai`: "groq"). The text goes to that provider or to no one: a server that is set up to use another
+   one for the task answers 503 and calls nothing. A caller that names no provider (the older web app, whose own
+   privacy page names the provider it uses) is served as before. */
+const AI_TASKS = { food: ["aiFoodFresh"], chat: ["aiChat"], coach: ["aiCoach"], parse: ["aiParse"], timetable: ["aiTimetable"], statement: ["aiStatement"] };
+const AI_VENDOR_MSG = "الذكاء الاصطناعي مو متوفر الحين";
+// Who gets the text for a task: by the host it is sent to. A host this cannot name by itself (a provider's regional
+// address, a test stand-in) is whose the server is told it is (AI_VENDOR: "groq"), and nobody's without that.
+function aiVendor(env, task) {
+  let h = ""; try { h = new URL(aiProvider(env, task).base).hostname.toLowerCase(); } catch (e) {}
+  return /(^|\.)groq\.com$/.test(h) ? "groq" : /(^|\.)deepseek\.com$/.test(h) ? "deepseek" : String(env.AI_VENDOR || h || "unknown").trim().toLowerCase();
+}
+function agreedTo(env, body, tasks) {
+  const want = body && typeof body.ai === "string" ? body.ai.trim().toLowerCase() : "";
+  return !want || tasks.every(t => aiVendor(env, t) === want);
+}
 const aiFor = (task, env, messages, maxTokens) => deepseek(env, messages, maxTokens, undefined, task);
 async function deepseek(env, messages, maxTokens, retry, task) {
   const P = aiProvider(env, task);
@@ -527,9 +555,19 @@ async function chatJSON(P, messages, maxTokens) {
   try { return JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim()); } catch { throw pub(502, "ai_parse", "ما قدرنا نقرأ الرد، جرّب مرة ثانية"); }
 }
 const kv = env => { if (!env.KV) throw pub(503, "kv_off", "التخزين مو مفعّل"); return env.KV; };
+/* A count is kept under a keyed hash of who is counted, never under the address or the id itself: the table then
+   says nothing about who called, even to someone who reads it, and a row empties itself after 26 hours. The key is
+   a server secret (RATE_KEY if set, or ADMIN_KEY), so an address cannot be found again by trying them all. */
+async function rateKey(env, who, bucket) {
+  const enc = new TextEncoder(), day = today();
+  const key = await crypto.subtle.importKey("raw", enc.encode(env.RATE_KEY || env.ADMIN_KEY || "dabbir-rate"), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(`${bucket}:${day}:${who}`)));
+  return `${bucket}:${day}:` + [...mac.slice(0, 16)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
 async function limit(env, ip, bucket) {
+  const hashed = await rateKey(env, ip, bucket);
   if (env.DB) {
-    const k = `${bucket}:${today()}:${ip}`;
+    const k = hashed;
     try {
       const r = await env.DB.prepare("INSERT INTO rate (k, n, exp) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n").bind(k, Date.now() + 26 * 3600e3).first();
       if (Math.random() < .01) await env.DB.prepare("DELETE FROM rate WHERE exp < ?").bind(Date.now()).run();
@@ -537,7 +575,7 @@ async function limit(env, ip, bucket) {
     } catch (e) { console.log("rate", e.message); return true; }
   }
   if (!env.KV) return true;
-  const k = `rl:${bucket}:${today()}:${ip}`, n = +(await env.KV.get(k)) || 0;
+  const k = `rl:${hashed}`, n = +(await env.KV.get(k)) || 0;
   if (n >= LIMITS[bucket]) return false;
   await env.KV.put(k, String(n + 1), { expirationTtl: 60 * 60 * 26 });
   return true;

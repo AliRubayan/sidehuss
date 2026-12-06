@@ -8,7 +8,10 @@ self.addEventListener("fetch", e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== "GET" || url.pathname.startsWith("/api/")) return;
   if (req.mode === "navigate") {
-    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(VER).then(x => x.put("./index.html", c)); return r; })
+    // Only the app itself is kept as the app: the site has other pages (privacy, terms, Dabbir's pages), and opening
+    // one of them must not replace the copy that opens when there is no network. Nor does an answer that failed.
+    if (url.pathname !== "/" && url.pathname !== "/index.html") return;
+    e.respondWith(fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(VER).then(x => x.put("./index.html", c)); } return r; })
       .catch(() => caches.match("./index.html")));
     return;
   }
