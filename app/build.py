@@ -210,7 +210,17 @@ rep('.catch(()=>{ A.coach={week:wk,items:[],dec:{}}; save(); }).finally(()=>{ co
 # a phone's keyboard stays up for as long as its field has the focus. A field behind a sheet that opens lets
 # go of it (or the keyboard would sit on top of the sheet), and so does a field inside a sheet that closes.
 rep('function sheet(on){ if(!on&&typeof stopScan==="function") stopScan();',
-    'function sheet(on){ const fa=document.activeElement; if(fa&&fa!==document.body&&fa.blur&&($("#sheet").contains(fa)?!on:on)) fa.blur(); if(!on&&typeof stopScan==="function") stopScan();')
+    'function sheet(on){ const fa=document.activeElement; if(fa&&fa!==document.body&&fa.blur&&($("#sheet").contains(fa)?!on:on)) fa.blur(); if(!on&&typeof stopScan==="function") stopScan();'
+    ' if(on) AFTER_SHEET=null; else if(AFTER_SHEET){ const f=AFTER_SHEET; AFTER_SHEET=null; setTimeout(()=>{ if(!$("#sheet").classList.contains("on")) f(); },350); }')
+# a note that holds a task and a meal ("تغديت كبسة دجاج وعندي واجب فيزياء الخميس") keeps both. The old page
+# opened the task's sheet and dropped the meal. Now the meal's sheet comes once the task's sheet is gone,
+# whether the person added the task, cancelled it or put the sheet away: each sheet is its own yes or no.
+# It does not come when the app itself took the sheet away to go somewhere else (a reminder that was
+# touched: proto.js, __go), nor on top of another sheet that opened meanwhile.
+# (var, not let: sheet() is a hoisted function, and a call that came before this line would stop on a let)
+rep('function sheet(on){', 'var AFTER_SHEET=null; function sheet(on){')
+rep('  if(tasks.length) return openTaskPreview(tasks.map(x=>x.kind==="task"?{...x,est:Math.round(x.est/15)*15||15}:x));\n',
+    '  if(tasks.length){ openTaskPreview(tasks.map(x=>x.kind==="task"?{...x,est:Math.round(x.est/15)*15||15}:x)); if(foods.length) AFTER_SHEET=()=>openFoodReview(foods.map(f=>f.text).join(" و")); return; }\n')
 # the helper empties its box when a question is sent. The old page counted on the redraw to do that; here a
 # redraw leaves a field that is being typed in alone (motion.js), so the question stayed in the box and the
 # next one was typed after it.

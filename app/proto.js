@@ -69,10 +69,14 @@ const DOCS = {
     ["وش هو دبّر", ["دبّر يساعدك تنظم يومك: أكلك، تمرينك، مذاكرتك ومهامك، صلاتك وفلوسك."]],
     ["الأرقام تقديرات", ["السعرات والبروتين والماء والمجموعات والأوزان تقديرات مبنية على جداول أكل موثقة وأبحاث وعلى اللي تدخله، وتختلف من شخص لشخص."]],
     ["مو نصيحة طبية", ["دبّر ما يغني عن الطبيب أو أخصائي التغذية. لو عندك حالة صحية أو إصابة أو حمل، استشر مختص قبل تغيّر أكلك أو تمرينك. ووقّف أي تمرين يسبب لك ألم."]],
+    ["الذكاء الاصطناعي ومواقيت الصلاة", ["الذكاء الاصطناعي اختياري وممكن يخطئ، فراجع اللي يطلع لك قبل ما تحفظه. مواقيت الصلاة محسوبة حسب تقويم أم القرى، وتقدر تتأكد منها من مسجد حيّك."]],
     ["المال", ["دبّر يرتب مصاريفك من الكشف اللي ترفعه أنت. ما يربط حسابك البنكي، وما يعطي نصايح استثمار."]],
     ["الاشتراك", [`المجاني فيه ${PLANS.free.notes} ملاحظات ذكية. Plus بـ ${PLANS.plus.price} ريال بالشهر وفيه ${PLANS.plus.notes} ملاحظة ذكية بالشهر. Pro بـ ${PLANS.pro.price} ريال بالشهر وفيه ${PLANS.pro.notes} ملاحظة ذكية بالشهر. المال مع Plus و Pro.`, "الدفع عن طريق Apple. الاشتراك يتجدد كل شهر تلقائياً لين تلغيه من إعدادات حسابك في Apple، قبل التجديد بيوم على الأقل."]],
     ["حسابك", ["أنت مسؤول عن حسابك. لا تستخدم التطبيق بشكل يضر غيرك أو يضر الخدمة.", "دبّر لمن عمره 18 سنة أو أكثر، أو بموافقة ولي الأمر."]],
-    ["التغييرات", ["ممكن نحدّث التطبيق أو هذي الشروط، ولو التغيير كبير نعلمك داخل التطبيق."]]]] };
+    ["التغييرات", ["ممكن نحدّث التطبيق أو هذي الشروط، ولو التغيير كبير نعلمك داخل التطبيق."]],
+    /* the three sections the legal review added on 6 Dec, word for word as on the web page (data/dabbir-terms.md on the server's branch) */
+    ["المسؤولية", ["نقدم دبّر كما هو، ونسعى إنه يكون دقيق وشغّال دائماً. في حدود ما يسمح به النظام، ما نكون مسؤولين عن قرارات صحية أو مالية تاخذها بناءً على أرقام التطبيق."]],
+    ["النظام المطبق", ["تخضع هذه الشروط لأنظمة المملكة العربية السعودية، وأي خلاف تختص به المحاكم المختصة في المملكة."]]]] };
 /* back: what to draw again when the reader is done (the paywall), or nothing to just close the sheet */
 function openDoc(kind, back) {
   const [title, parts] = DOCS[kind];
@@ -327,7 +331,8 @@ if (window.__phoneRemind) {
     soon(); window.__phoneRemind.state().then(r => { const was = window.__remindState; window.__remindState = r; if (r !== was) { sent = ""; window.__remindShow(); } }, () => {}); });
   /* a reminder was touched: the app opens on its tab */
   /* q: the question that reminder asked, which the summary's card then shows first (ask.js) */
-  window.__go = (to, q) => { if (!A || !A.onboarded || !TABS.includes(to) || !$("#ob").hidden || F) return; if ($(".sheet.on")) sheet(false); location.hash = "#" + to; if (q && window.__ask) window.__ask.front(q); };
+  window.__go = (to, q) => { if (!A || !A.onboarded || !TABS.includes(to) || !$("#ob").hidden || F) return; if ($(".sheet.on")) { AFTER_SHEET = null; sheet(false); } /* what the open sheet was to be followed by (a meal after a task: build.py, section 15) is left with it */
+    location.hash = "#" + to; if (q && window.__ask) window.__ask.front(q); };
   window.__phoneRemind.state().then(r => { window.__remindState = r; window.__remindShow();
     /* nobody is set up on this phone (a first launch, or their data was just deleted): whatever the phone still held
        for the person before is taken off it, the questions with their buttons too */

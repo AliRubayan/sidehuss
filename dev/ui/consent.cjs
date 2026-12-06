@@ -44,6 +44,15 @@ const everything = async t => {
   ok('and that it may hold health or money details', /صحتك أو فلوسك/.test(f.line), f.line);
   ok('and that it is a choice, and where to stop it', /اختياري/.test(f.line) && /توقفه من ملفك/.test(f.line), f.line);
   ok('the privacy text and the terms are one tap away', f.privacy && f.terms, f);
+  // the terms a person reads there are the terms on the web (data/dabbir-terms.md on the server's branch): the same
+  // sections in the same order. The web page adds who we are and Apple's licence, and leaves the prices to the app.
+  await t.run(`C('#ob [data-doc="terms"]'); await W(600);`);
+  const terms = await t.page.evaluate(() => ({ heads: [...document.querySelectorAll('#sheetBody .doc h4')].map(e => e.textContent), text: (Q('#sheetBody .doc') || {}).textContent || '' }));
+  ok('the terms have the sections the web page has, in its order', terms.heads.join(' | ') === 'وش هو دبّر | الأرقام تقديرات | مو نصيحة طبية | الذكاء الاصطناعي ومواقيت الصلاة | المال | الاشتراك | حسابك | التغييرات | المسؤولية | النظام المطبق', terms.heads);
+  ok('and say what the legal review added: the AI can be wrong, Umm al-Qura, the limit of responsibility, Saudi law',
+    /ممكن يخطئ، فراجع اللي يطلع لك قبل ما تحفظه/.test(terms.text) && /تقويم أم القرى/.test(terms.text) && /في حدود ما يسمح به النظام/.test(terms.text) && /المحاكم المختصة في المملكة/.test(terms.text), terms.text.slice(0, 120));
+  await t.run(`C('#sheetBody [data-close]'); await W(500);`);
+  ok('closing the terms leaves the first screen as it was', (await first(t)).ticks.join() === 'false,false' && !(await t.page.evaluate(() => !!Q('.sheet.on'))));
   await t.run(`C('[data-cons="2"]'); await W(300);`); f = await first(t);
   ok('the AI tick alone: still off, the terms are a must', f.off && f.ticks.join() === 'false,true', f);
   await t.run(`C('[data-cons="2"]'); C('[data-cons="1"]'); await W(300);`); f = await first(t);
