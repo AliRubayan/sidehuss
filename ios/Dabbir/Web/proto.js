@@ -357,13 +357,24 @@ if (window.__phoneAccount) {
   AC.state().then(a => { if (a && a.signedIn && !ME) { signed(""); if (!$("#ob").hidden && consented() && obStep === 0) drawOb(); } }, () => {});
   /* "احذف حسابي وكل بياناتي": the account goes first, on the server. Only then is the phone emptied, so a person who
      is offline is not left with an account they cannot reach. Their consent goes with it. A subscription is Apple's
-     to end, not ours: a person on Plus or Pro is told that deleting the account does not cancel it, and where to. */
+     to end, not ours: a person on Plus or Pro is told that deleting the account does not cancel it, and where to.
+     Apple is told to forget the sign-in as well: the phone asks Apple once more as the request goes (its own sheet,
+     PhoneAccount.codeForDeleting), and the server answers whether Apple confirmed (`revoked`). When it did not (the
+     person closed Apple's sheet, or Apple could not be reached) the account and the data are gone all the same, and
+     the person is shown the by-hand way, in the words of Apple's own page. */
+  const byHand = () => new Promise(done => {
+    $("#sheetBody").innerHTML = `<h3><span>انحذف حسابك</span></h3><p style="font-size:15px;line-height:24px">بقيت خطوة وحدة عندك: دبّر للحين مربوط بحسابك في Apple. تشيله من الإعدادات ← اسمك ← «تسجيل الدخول باستخدام Apple» ← دبّر ← حذف.</p><button type="button" class="tap block" id="byHandOk" style="background:var(--tint);color:#fff">تمام</button>`;
+    const end = () => { clearInterval(seen); done(); }, seen = setInterval(() => { if (!$(".sheet.on") || !$("#byHandOk")) end(); }, 300); /* a sheet closed another way ends it too */
+    $("#byHandOk").addEventListener("click", end, { once: true });
+  });
   openWipe = function () {
-    confirmInline("نحذف حسابك عندنا، وكل شي ينمسح من هالجوال: التمارين، الأكل، الجدول، المال. ما نقدر نرجّعها بعدين. خذ نسخة احتياطية قبل إذا تبي." + (ST && isPro() ? " واشتراكك ما ينلغي بحذف الحساب: الغِه من إعدادات الجوال." : ""), async () => {
+    confirmInline("نحذف حسابك عندنا، وكل شي ينمسح من هالجوال: التمارين، الأكل، الجدول، المال. ما نقدر نرجّعها بعدين. خذ نسخة احتياطية قبل إذا تبي. وبيسألك Apple مرة، عشان يفصل دبّر عن حسابك فيه." + (ST && isPro() ? " واشتراكك ما ينلغي بحذف الحساب: الغِه من إعدادات الجوال." : ""), async () => {
       const b = $("#cfOk"); if (!b || b.disabled) return; b.disabled = true;
-      try { await api("account", null, { method: "DELETE", timeout: 40000 }); }
+      let r = null;
+      try { r = await api("account", null, { method: "DELETE", timeout: 180000 }); } /* Apple's sheet is open meanwhile, for as long as the person takes */
       catch (e) { b.disabled = false; toast(e && e.code === "auth" ? "ادخل بحساب Apple أول، عشان نحذف حسابك" : "ما قدرنا نحذف حسابك. تأكد من النت وجرّب مرة ثانية"); return; }
       try { localStorage.removeItem(KEY); localStorage.removeItem(CK); } catch (x) {}
+      if (r && r.revoked === false) await byHand();
       location.replace(location.pathname);
     }, true);
   };

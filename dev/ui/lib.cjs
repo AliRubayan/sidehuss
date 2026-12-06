@@ -69,7 +69,7 @@ async function open(opt = {}) {
   const widget = { handed: 0, last: null };
   // the account (PhoneAccount.swift): the phone signs in and holds the session; the page never sees it
   const SERVER = 'http://localhost:8788';
-  const account = { signedIn: false, asked: 0, session: null, sub: 'apple-ui-' + crypto.randomBytes(6).toString('hex'),
+  const account = { signedIn: false, asked: 0, deleteAsked: 0, deleteCode: null, session: null, sub: 'apple-ui-' + crypto.randomBytes(6).toString('hex'),
     expire: async () => { if (account.session) await fetch(SERVER + '/api/auth/logout', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + account.session }, body: '{}' }); } };
   const appleSignIn = async () => {
     const raw = crypto.randomBytes(16).toString('hex'), hashed = crypto.createHash('sha256').update(raw).digest('hex'); // Apple signs the hash, the server is given the value
@@ -112,9 +112,17 @@ async function open(opt = {}) {
       // a note from a person on Plus or Pro carries Apple's signed record of the purchase, added by the phone
       let body = method === 'POST' && m.body ? m.body : undefined;
       if (opt.store && store.proof && m.path === 'note' && body) { try { body = JSON.stringify({ ...JSON.parse(body), sub: store.proof }); } catch (e) {} }
+      // deleting the account: the phone asks Apple once more, for a one-time code that goes with the request
+      // (PhoneAccount.codeForDeleting). opt.deleteCode: the code Apple gives, or null when the person closes its sheet.
+      const said = v => typeof v === 'function' ? v() : v; // an answer can be a function, for a check that changes it as it goes
+      if (deleting && session) { account.deleteAsked++; const code = said(opt.deleteCode) === undefined ? 'c0de.from.apple-0123456789' : said(opt.deleteCode); if (code) headers['x-apple-code'] = code; account.deleteCode = code || null; }
       try { const r = await fetch(SERVER + '/api/' + m.path, { method: deleting ? 'DELETE' : method === 'POST' ? 'POST' : 'GET', headers, body });
         if (session && account.session === session && (r.status === 401 || (deleting && r.status === 200))) { account.session = null; account.signedIn = false; } // the server no longer knows it, or the account is gone
-        return { status: r.status, body: await r.text() }; }
+        let text = await r.text();
+        // The server's branch answers whether Apple confirmed that it forgot the sign-in (`revoked`, lib/applerevoke.js
+        // there). opt.revoked stands in for that answer: true, or false (no key on the server yet, no code, Apple refused).
+        if (deleting && r.status === 200 && said(opt.revoked) !== undefined) { try { text = JSON.stringify({ ...JSON.parse(text), revoked: !!said(opt.revoked) }); } catch (e) {} }
+        return { status: r.status, body: text }; }
       catch (e) { return { status: 503, body: '{"error":"ما فيه نت. جرّب بعد شوي"}' }; }
     }
     if (m.op === 'signIn') { if (!opt.signIn) return { ok: false, code: 'off' }; account.asked++;

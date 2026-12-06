@@ -7,9 +7,16 @@ import UIKit
 /// sign in (`{ op: "signIn" }`) and ask whether the phone is signed in (`{ op: "account" }`). The app adds the
 /// session to the calls it sends to the server (`WebBridge.api`).
 ///
-/// What the server is given: Apple's signed answer, which carries Apple's id for this person in this app, and the
-/// one-time code that comes with it (the server needs it to tell Apple when the account is deleted). No email is
-/// asked for. The name Apple offers goes to the screens only, to fill in the first field of setup.
+/// What the server is given at sign-in: Apple's signed answer, which carries Apple's id for this person in this
+/// app, and nothing else of Apple's. No email is asked for. The name Apple offers goes to the screens only, to
+/// fill in the first field of setup.
+///
+/// When the person deletes their account, Apple is asked once more (`codeForDeleting`). The one-time code it gives
+/// goes with that request: the server uses it to tell Apple to forget the sign-in, and keeps nothing of it.
+///
+/// The phone also keeps Apple's id for the person in the Keychain, for one question: has the person stopped using
+/// Apple with this app (Settings, "Sign in with Apple")? Apple expects the app to be signed out then (technote
+/// TN3194), so the phone asks as it starts and when Apple says a sign-in was revoked (`checkApple`).
 final class PhoneAccount: NSObject, ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
     static let shared = PhoneAccount()
 
@@ -20,7 +27,7 @@ final class PhoneAccount: NSObject, ASAuthorizationControllerDelegate, ASAuthori
     private weak var window: UIWindow?
 
     private enum Asked {
-        case signed(token: String?, code: String?, name: String?)
+        case signed(token: String?, code: String?, name: String?, user: String)
         case canceled
         case failed(String)
     }
@@ -34,15 +41,46 @@ final class PhoneAccount: NSObject, ASAuthorizationControllerDelegate, ASAuthori
         if !defaults.bool(forKey: Self.ranKey) {
             Keychain.delete()
             Keychain.delete(PhoneStore.keptAs) // and the purchase the store kept for the note sent before Apple answers
+            Keychain.delete(Self.appleUser)
             defaults.set(true, forKey: Self.ranKey)
         }
         session = Keychain.read()
+        _ = NotificationCenter.default.addObserver(forName: ASAuthorizationAppleIDProvider.credentialRevokedNotification,
+                                                   object: nil, queue: .main) { [weak self] _ in self?.checkApple() }
+        checkApple()
+    }
+
+    /// Has the person stopped using Apple with this app? Only a clear "revoked" from Apple signs the phone out and
+    /// ends its session on the server. No answer, or any other answer, changes nothing. What the person logged stays
+    /// on the phone: it is theirs, and signing in again takes one touch.
+    private func checkApple() {
+        guard let old = session, let user = Keychain.read(Self.appleUser) else { return }
+        ASAuthorizationAppleIDProvider().getCredentialState(forUserID: user) { state, _ in
+            guard state == .revoked else { return }
+            DispatchQueue.main.async {
+                guard old == self.session else { return } // a newer sign-in has replaced it meanwhile
+                self.forget(old)
+                PhoneAccount.endOnServer(old)
+            }
+        }
+    }
+
+    /// The server is told to drop a session the phone no longer uses. Nothing waits on the answer.
+    private static func endOnServer(_ session: String) {
+        var request = URLRequest(url: API.base.appending(path: "auth/logout"))
+        request.httpMethod = "POST"
+        request.timeoutInterval = 20
+        request.setValue("application/json", forHTTPHeaderField: "content-type")
+        request.setValue("Bearer \(session)", forHTTPHeaderField: "authorization")
+        request.httpBody = Data("{}".utf8)
+        URLSession.shared.dataTask(with: request).resume()
     }
 
     /// The server no longer knows this session (it said so), or the account was deleted: the phone is signed out.
     func forget(_ old: String) {
         guard old == session else { return } // a newer sign-in has replaced it meanwhile
         Keychain.delete()
+        Keychain.delete(Self.appleUser)
         session = nil
     }
 
@@ -51,12 +89,42 @@ final class PhoneAccount: NSObject, ASAuthorizationControllerDelegate, ASAuthori
     @MainActor func signIn(over window: UIWindow?) async -> [String: Any] {
         guard answer == nil else { return ["ok": false, "code": "busy"] }
         let nonce = Self.nonce()
+        // the name fills the first field of setup; an email is never asked for.
+        // Apple signs the nonce's hash, the server is given the value and compares.
+        switch await ask([.fullName], nonce: nonce.hashed, over: window) {
+        case .canceled:
+            return ["ok": false, "code": "canceled"]
+        case .failed(let why):
+            return Self.failed("failed", why)
+        case .signed(let token, _, let name, let user):
+            guard let token else { return Self.failed("failed", "Apple sent no token") }
+            var result = await exchange(token: token, nonce: nonce.raw)
+            if (result["ok"] as? Bool) == true {
+                result["name"] = name ?? ""
+                Keychain.save(user, as: Self.appleUser)
+            }
+            return result
+        }
+    }
+
+    /// For the moment an account is deleted: Apple's sheet once more, asking for nothing, and the one-time code it
+    /// answers with. The server validates the code and tells Apple to forget this sign-in (lib/applerevoke.js), so
+    /// the phone and the server keep nothing of Apple's in between. nil when the person closes the sheet or Apple
+    /// gives no code: the account is deleted all the same, and the screens then show the by-hand way.
+    @MainActor func codeForDeleting(over window: UIWindow?) async -> String? {
+        guard answer == nil else { return nil }
+        if case .signed(_, let code, _, _) = await ask([], nonce: nil, over: window) { return code }
+        return nil
+    }
+
+    /// Apple's sheet, and what the person did with it.
+    @MainActor private func ask(_ scopes: [ASAuthorization.Scope], nonce: String?, over window: UIWindow?) async -> Asked {
         self.window = window
         let asked: Asked = await withCheckedContinuation { waiting in
             answer = { waiting.resume(returning: $0) }
             let request = ASAuthorizationAppleIDProvider().createRequest()
-            request.requestedScopes = [.fullName] // the name fills the first field of setup; an email is never asked for
-            request.nonce = nonce.hashed          // Apple signs the hash, the server is given the value and compares
+            request.requestedScopes = scopes
+            request.nonce = nonce
             let controller = ASAuthorizationController(authorizationRequests: [request])
             controller.delegate = self
             controller.presentationContextProvider = self
@@ -64,28 +132,16 @@ final class PhoneAccount: NSObject, ASAuthorizationControllerDelegate, ASAuthori
             controller.performRequests()
         }
         controller = nil
-        switch asked {
-        case .canceled:
-            return ["ok": false, "code": "canceled"]
-        case .failed(let why):
-            return Self.failed("failed", why)
-        case .signed(let token, let code, let name):
-            guard let token else { return Self.failed("failed", "Apple sent no token") }
-            var result = await exchange(token: token, nonce: nonce.raw, code: code)
-            if (result["ok"] as? Bool) == true { result["name"] = name ?? "" }
-            return result
-        }
+        return asked
     }
 
     /// Apple's answer for a session of ours (`auth/apple-app` in lib/auth.js checks Apple's signature and the nonce).
-    @MainActor private func exchange(token: String, nonce: String, code: String?) async -> [String: Any] {
+    @MainActor private func exchange(token: String, nonce: String) async -> [String: Any] {
         var request = URLRequest(url: API.base.appending(path: "auth/apple-app"))
         request.httpMethod = "POST"
         request.timeoutInterval = 30
         request.setValue("application/json", forHTTPHeaderField: "content-type")
-        var body = ["token": token, "nonce": nonce]
-        if let code { body["code"] = code }
-        request.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        request.httpBody = try? JSONSerialization.data(withJSONObject: ["token": token, "nonce": nonce])
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
@@ -118,6 +174,7 @@ final class PhoneAccount: NSObject, ASAuthorizationControllerDelegate, ASAuthori
     }
 
     private static let ranKey = "dabbirRanBefore"
+    private static let appleUser = "apple-user" // the Keychain item that holds Apple's id for the person
 
     // MARK: what Apple tells the app
 
@@ -127,7 +184,8 @@ final class PhoneAccount: NSObject, ASAuthorizationControllerDelegate, ASAuthori
         }
         finish(.signed(token: credential.identityToken.flatMap { String(data: $0, encoding: .utf8) },
                        code: credential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) },
-                       name: credential.fullName?.givenName))
+                       name: credential.fullName?.givenName,
+                       user: credential.user))
     }
 
     func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {

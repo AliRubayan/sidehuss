@@ -18,8 +18,8 @@ const until = async (f, ms = 8000) => { for (let i = 0; i < ms / 100; i++) { if 
 
 (async () => {
   // 1. setup: the button on the first step asks the phone, and the phone asks Apple
-  const answers = {}; let offline = false;
-  let t = await open({ real: true, signIn: true, signInAnswer: n => answers[n], api: m => offline && m.path === 'account' ? { status: 503, body: '{"error":"ما فيه نت. جرّب بعد شوي"}' } : null });
+  const answers = {}; let offline = false, revoked; // revoked: what the server says of Apple when an account is deleted
+  let t = await open({ real: true, signIn: true, signInAnswer: n => answers[n], revoked: () => revoked, api: m => offline && m.path === 'account' ? { status: 503, body: '{"error":"ما فيه نت. جرّب بعد شوي"}' } : null });
   await t.goto('02-welcome');
   let s = await state(t);
   ok('before the button: the first step offers Apple, and the phone has asked nothing', s.setup && s.step === 0 && s.login && !s.me && t.account.asked === 0 && count(t, 'signIn') === 0, s);
@@ -84,9 +84,20 @@ const until = async (f, ms = 8000) => { for (let i = 0; i < ms / 100; i++) { if 
   const btn = await t.page.evaluate(() => { const b = document.querySelector('#cfOk'); return b ? { disabled: b.disabled } : null; });
   ok('offline: it says so, the data and the account stay, and the button can be pressed again', s.onboarded && s.me && t.account.signedIn && s.said.startsWith('ما قدرنا نحذف حسابك') && btn && !btn.disabled && !!t.kept['dabbir.v1'], { said: s.said, btn, onboarded: s.onboarded });
 
-  // 8. deleting the account: the server first, then the phone
-  offline = false; from = t.calls.length; const last = t.account.session;
-  await Promise.all([t.page.waitForNavigation({ timeout: 15000 }).catch(() => {}), t.page.evaluate(() => { setTimeout(() => C('#cfOk'), 50); })]);
+  ok('the question also says Apple will ask once', asked.includes('Apple'), asked);
+
+  // 8. deleting the account: the server first, then the phone. As the request goes the phone asks Apple once more,
+  //    for a one-time code the server uses to tell Apple to forget the sign-in. Here Apple does not confirm (as today,
+  //    with no key on the server yet): the account and the data go all the same, and the person is shown the by-hand
+  //    way before the app starts over.
+  offline = false; revoked = false; from = t.calls.length; const last = t.account.session;
+  await t.page.evaluate(() => { C('#cfOk'); }); await until(() => t.page.evaluate(() => !!document.querySelector('#byHandOk')));
+  const hand = await t.page.evaluate(() => ({ title: document.querySelector('#sheetBody h3').textContent, text: document.querySelector('#sheetBody p').textContent, stored: JSON.stringify(localStorage) }));
+  ok('the phone asked Apple once more, and its code went with the request', t.account.deleteAsked === 1 && !!t.account.deleteCode, { asked: t.account.deleteAsked, code: t.account.deleteCode });
+  ok('Apple did not confirm: the person is told the account is deleted, and where to remove Dabbir by hand, in the words of Apple\'s own page',
+    hand.title.includes('انحذف حسابك') && hand.text.includes('الإعدادات') && hand.text.includes('«تسجيل الدخول باستخدام Apple»') && hand.text.includes('حذف'), hand);
+  ok('by then nothing of the person is left on the phone', !/dabbir\.v1"|proto\.consent"/.test(hand.stored) && t.kept['dabbir.v1'] === null && t.kept['dabbir.proto.consent'] === null && !t.account.signedIn, { stored: hand.stored.slice(0, 160) });
+  await Promise.all([t.page.waitForNavigation({ timeout: 15000 }).catch(() => {}), t.page.evaluate(() => { setTimeout(() => C('#byHandOk'), 50); })]);
   await t.page.waitForTimeout(1800);
   s = await state(t);
   const gone = await (await fetch('http://localhost:8788/api/note', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + last }, body: '{"text":"x"}' })).status;
@@ -95,6 +106,24 @@ const until = async (f, ms = 8000) => { for (let i = 0; i < ms / 100; i++) { if 
   ok('the app starts over at the consent page, with nothing of the person in the page', s.setup && s.consent && !s.onboarded && !s.me && !/dabbir\.v1"|proto\.consent"/.test(s.stored), { setup: s.setup, consent: s.consent, stored: s.stored.slice(0, 200) });
   ok('no page errors', t.errs.length === 0, t.errs);
   await t.close();
+
+  // 8b. Apple confirms (the server has the developer account's key): nothing more is asked of the person
+  // 8c. the person closes Apple's sheet: no code goes, the account is deleted all the same, and the by-hand way shows
+  for (const [name, o, want] of [['Apple confirmed', { revoked: true }, { hand: false, code: true }], ['Apple\'s sheet closed', { revoked: false, deleteCode: null }, { hand: true, code: false }]]) {
+    t = await open({ real: true, signIn: true, ...o });
+    await t.goto('11-today'); await t.run(`openProfile(); await W(700); C('#wipe'); await W(400);`);
+    const was = t.account.session;
+    await t.page.evaluate(() => { C('#cfOk'); }); await until(() => !t.account.signedIn); await t.page.waitForTimeout(900);
+    const shown = await t.page.evaluate(() => !!document.querySelector('#byHandOk')).catch(() => false);
+    ok(name + ': the phone asked Apple once, and ' + (want.code ? 'its code went with the request' : 'no code went'), t.account.deleteAsked === 1 && !!t.account.deleteCode === want.code, { asked: t.account.deleteAsked, code: t.account.deleteCode });
+    ok(name + ': ' + (want.hand ? 'the by-hand way is shown' : 'the app starts over at once, with nothing more to do'), shown === want.hand, { shown });
+    if (shown) { await Promise.all([t.page.waitForNavigation({ timeout: 15000 }).catch(() => {}), t.page.evaluate(() => { setTimeout(() => C('#byHandOk'), 50); })]); await t.page.waitForTimeout(1200); }
+    s = await state(t);
+    const refused = await (await fetch('http://localhost:8788/api/note', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + was }, body: '{"text":"x"}' })).status;
+    ok(name + ': the account is deleted and the app is at the consent page', refused === 401 && s.setup && s.consent && !s.onboarded && !s.me && t.kept['dabbir.v1'] === null, { refused, setup: s.setup, consent: s.consent });
+    ok(name + ': no page errors', t.errs.length === 0, t.errs);
+    await t.close();
+  }
 
   // 9. at the first step the person closes Apple's sheet, the phone is offline, Apple or the server refuses
   const said = { 1: { ok: false, code: 'canceled' }, 2: { ok: false, code: 'offline' }, 3: { ok: false, code: 'failed' }, 4: { ok: false, code: 'server' } };

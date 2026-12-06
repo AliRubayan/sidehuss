@@ -425,8 +425,9 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
     /// The only calls that leave the phone: a note's text to be sorted (note, ai/parse, ai/food), shop names for
     /// the money tab (merchants), a question to the helper, the weekly coach, and a note the person writes to us
     /// from their profile (feedback). Photos and statements never do. A person who is signed in can also have
-    /// their account deleted (DELETE account). A note from a person on Plus or Pro carries Apple's signed record
-    /// of the purchase (`sub`), so the server counts it against the right plan.
+    /// their account deleted (DELETE account); that call carries a one-time code from Apple, so the server can tell
+    /// Apple to forget the sign-in. A note from a person on Plus or Pro carries Apple's signed record of the
+    /// purchase (`sub`), so the server counts it against the right plan.
     private static let serverPaths: Set<String> = ["note", "merchants", "ai/parse", "ai/food", "ai/chat", "ai/coach", "feedback"]
 
     private func api(_ m: [String: Any]) async -> [String: Any] {
@@ -445,6 +446,11 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
         // who is asking: the session the phone was given at sign-in. The page never sees it.
         let session = PhoneAccount.shared.session
         if let session { request.setValue("Bearer \(session)", forHTTPHeaderField: "authorization") }
+        // Deleting the account: Apple is asked once more, for a one-time code. With it the server tells Apple to
+        // forget this sign-in (PhoneAccount.codeForDeleting). Without one the account is deleted all the same.
+        if deleting, session != nil, let code = await PhoneAccount.shared.codeForDeleting(over: web?.window) {
+            request.setValue(code, forHTTPHeaderField: "x-apple-code")
+        }
         if post, var body = m["body"] as? String {
             if path == "note", AppMode.store, let proof = await PhoneStore.shared.proof() { body = Self.adding(sub: proof, to: body) }
             request.httpBody = Data(body.utf8)
