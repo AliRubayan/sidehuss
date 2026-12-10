@@ -1,0 +1,29 @@
+{
+  "id": "w3-07",
+  "day": "الأربعاء",
+  "date": "2026-12-30",
+  "slot": "20:30",
+  "title": "خطة على أيامك",
+  "pillar": "النادي",
+  "needs_app": true,
+  "hook": "خطة تمرين… على أيامك انت",
+  "vo": "ما تقدر تروح النادي كل يوم؟ عادي. دبّر يعطيك خطة أسبوعية على الأيام اللي تختارها، وعلى مستواك. تسجّل الجولات والأوزان وانت تتمرّن، وكل أسبوع مدرب يقترح عليك من تمارينك.",
+  "record": [
+    "Choosing training days and level, the weekly plan appears",
+    "Logging sets and weights during a workout",
+    "The weekly coach suggestion card"
+  ],
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 empty gym at dawn, dumbbells on a rack, light beams through windows, slow orbit, no people"
+    }
+  ],
+  "clips": [],
+  "caption": "خطة تمرين… على أيامك انت\n\nدبّر على الآب ستور: اكتب أو قل، ودبّر يرتّب. الرابط في البايو.\n#دبّر #جيم #النادي",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2026-12-30T20:30:00+03:00"
+}

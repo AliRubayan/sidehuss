@@ -1,0 +1,28 @@
+{
+  "id": "w3-03",
+  "day": "الاثنين",
+  "date": "2026-12-28",
+  "slot": "20:30",
+  "title": "كبسة… كم فيها بروتين؟",
+  "pillar": "الأكل",
+  "needs_app": true,
+  "hook": "كبسة دجاج… كم فيها بروتين؟",
+  "vo": "كبسة دجاج، كم فيها بروتين؟ أغلب التطبيقات ما تعرف الكبسة أصلاً. دبّر فيه أكثر من مية وثلاثين طبق سعودي، من جداول تركيب الأغذية السعودية. تقول وش أكلت، وهو يحسبها.",
+  "record": [
+    "Typing or saying «تغديت كبسة دجاج» and the meal card with calories and protein",
+    "Scrolling the food search showing Saudi dishes"
+  ],
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 overhead shot of a traditional chicken kabsa platter on a sufra, steam rising, warm light, no people, no text"
+    }
+  ],
+  "clips": [],
+  "caption": "كبسة دجاج… كم فيها بروتين؟\n\nدبّر على الآب ستور: اكتب أو قل، ودبّر يرتّب. الرابط في البايو.\n#دبّر #كبسة #أكل_سعودي",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2026-12-28T20:30:00+03:00"
+}

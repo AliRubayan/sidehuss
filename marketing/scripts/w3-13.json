@@ -1,0 +1,28 @@
+{
+  "id": "w3-13",
+  "day": "السبت",
+  "date": "2027-01-02",
+  "slot": "20:30",
+  "title": "خطواتك ونومك",
+  "pillar": "صحة أبل",
+  "needs_app": true,
+  "hook": "خطواتك ونومك… بدون ما تكتبها",
+  "vo": "إذا سمحت لدبّر، يقرأ خطواتك ونومك ووزنك من تطبيق صحتي، بدل ما تكتبها. تنقرأ على جوالك وما تطلع منه، ودبّر ما يكتب فيه شي.",
+  "record": [
+    "The Apple Health permission sheet",
+    "The progress screen showing steps and sleep next to workouts"
+  ],
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 early morning walk path in a Riyadh park, long shadows, sprinklers, no faces, no text"
+    }
+  ],
+  "clips": [],
+  "caption": "خطواتك ونومك… بدون ما تكتبها\n\nدبّر على الآب ستور: اكتب أو قل، ودبّر يرتّب. الرابط في البايو.\n#دبّر #صحتي #ايفون",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2027-01-02T20:30:00+03:00"
+}

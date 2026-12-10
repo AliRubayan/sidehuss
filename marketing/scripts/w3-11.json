@@ -1,0 +1,23 @@
+{
+  "id": "w3-11",
+  "day": "الجمعة",
+  "date": "2027-01-01",
+  "slot": "20:30",
+  "title": "أول الشهر",
+  "pillar": "الفلوس",
+  "needs_app": true,
+  "hook": "أول الشهر… قبل لا تصرف",
+  "vo": "أول الشهر، أو يوم راتبك، دقيقتين بس. ترفع كشف الشهر اللي راح، وتشوف وين راحت فلوسك، وتحط ميزانية لكل نوع مصروف. والكشف ينقرا على جوالك، وما يطلع منه. مع دبّر بلس وبرو.",
+  "record": [
+    "The month-start money step: uploading a statement, categories appear, setting a budget per category (use a test statement, no real data)"
+  ],
+  "broll": [],
+  "clips": [],
+  "caption": "أول الشهر… قبل لا تصرف\n\nدبّر على الآب ستور: اكتب أو قل، ودبّر يرتّب. الرابط في البايو.\n#دبّر #ميزانية #راتب",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2027-01-01T20:30:00+03:00"
+}

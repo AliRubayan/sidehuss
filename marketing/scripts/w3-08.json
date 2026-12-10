@@ -1,0 +1,28 @@
+{
+  "id": "w3-08",
+  "day": "الأربعاء",
+  "date": "2026-12-30",
+  "slot": "22:30",
+  "title": "موعدك وقت الصلاة؟",
+  "pillar": "الصلاة",
+  "needs_app": true,
+  "hook": "حجزت موعد… وطلع وقت الصلاة",
+  "vo": "حجزت موعد الساعة خمس ونص، وما انتبهت إنه وقت المغرب. دبّر ينتبه. إذا موعدك يصادف وقت صلاة، يقولك قبل لا تأكده. ومواقيت الصلاة بتقويم أم القرى، تنحسب على جوالك.",
+  "record": [
+    "Adding an appointment that clashes with Maghrib and the app pointing it out",
+    "The prayer times screen"
+  ],
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 mosque minaret silhouette at Maghrib, orange sky, birds crossing, slow tilt, no people, no text"
+    }
+  ],
+  "clips": [],
+  "caption": "حجزت موعد… وطلع وقت الصلاة\n\nدبّر على الآب ستور: اكتب أو قل، ودبّر يرتّب. الرابط في البايو.\n#دبّر #مواقيت_الصلاة #السعودية",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2026-12-30T22:30:00+03:00"
+}

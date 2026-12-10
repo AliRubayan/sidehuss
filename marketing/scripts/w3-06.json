@@ -1,0 +1,29 @@
+{
+  "id": "w3-06",
+  "day": "الثلاثاء",
+  "date": "2026-12-29",
+  "slot": "22:30",
+  "title": "ساعات المذاكرة",
+  "pillar": "الطلاب",
+  "needs_app": true,
+  "hook": "كم ساعة ذاكرت هالأسبوع… صدق؟",
+  "vo": "كم ساعة ذاكرت هالأسبوع؟ صدق، مو تقريباً. في دبّر تحط هدف ساعات للأسبوع، وتشغّل مؤقت التركيز، ويعدّها لك. والاختبارات بمواعيدها، مع تذكير قبلها.",
+  "record": [
+    "Setting the weekly study-hours goal",
+    "Starting the focus timer",
+    "The week view with hours counted and an exam with its reminder"
+  ],
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 quiet library desk at night, open textbook and highlighter, warm lamp, slow push-in, no people, no readable text"
+    }
+  ],
+  "clips": [],
+  "caption": "كم ساعة ذاكرت هالأسبوع… صدق؟\n\nدبّر على الآب ستور: اكتب أو قل، ودبّر يرتّب. الرابط في البايو.\n#دبّر #مذاكرة #طلاب_الجامعة",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2026-12-29T22:30:00+03:00"
+}

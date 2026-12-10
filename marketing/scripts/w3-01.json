@@ -1,0 +1,28 @@
+{
+  "id": "w3-01",
+  "day": "الأحد",
+  "date": "2026-12-27",
+  "slot": "20:30",
+  "title": "اليوم نزل دبّر",
+  "pillar": "الإطلاق",
+  "needs_app": true,
+  "hook": "اليوم… نزل دبّر",
+  "vo": "اليوم نزل دبّر على الآيفون. تقول: تغديت كبسة دجاج، ولعبت بنش ثلاث جولات، وعندي واجب فيزياء الخميس. ودبّر يحط كل شي في مكانه: وجبة، تمرين، ومهمة بموعدها. مجاني، ومعه عشر ملاحظات ذكية تجربها. الرابط في البايو.",
+  "record": [
+    "Saying the sentence into the mic, then the review sheet with the three items (meal, workout, task), then saving",
+    "The day screen showing the three items in place"
+  ],
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 Riyadh skyline at sunset turning to night, Kingdom Tower lights coming on, slow drone push-in, no people, no text"
+    }
+  ],
+  "clips": [],
+  "caption": "اليوم… نزل دبّر\n\nدبّر على الآب ستور: اكتب أو قل، ودبّر يرتّب. الرابط في البايو.\n#دبّر #تطبيق_سعودي #السعودية",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2026-12-27T20:30:00+03:00"
+}

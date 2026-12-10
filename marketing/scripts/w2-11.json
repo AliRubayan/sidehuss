@@ -3,18 +3,18 @@
   "day": "الجمعة",
   "date": "2026-12-25",
   "slot": "20:30",
-  "title": "ملخص الليل",
-  "pillar": "الميزات",
+  "title": "جربناه بلهجتنا",
+  "pillar": "العدّ التنازلي",
   "needs_app": false,
-  "hook": "كل ليلة… يومك في ثلاث جمل",
-  "vo": "كل ليلة، قبل تنام، دبّر يعطيك ملخص يومك: وش خلّصت، ووش باقي لبكرة، ومتى أول شي عندك. ثلاث جمل، وتنام وانت مرتاح. في دبّر برو.",
+  "hook": "باقي يومين… آخر اختبار",
+  "vo": "باقي يومين. وهذا آخر اختبار: نجرّب دبّر على جمل حقيقية بلهجتنا. جملة فيها أكل وتمرين ومهمة مرة وحدة. واللي يغلط فيه، نصلحه قبل الإطلاق.",
   "broll": [
     {
-      "prompt": "Vertical 9:16 bedroom at night, phone on a bedside table glowing softly, window with city lights, calm, no people, no readable text"
+      "prompt": "Vertical 9:16 dark desk with a laptop showing abstract green and saffron test progress bars, no readable text, slow push-in, no people"
     }
   ],
   "clips": [],
-  "caption": "كل ليلة… يومك في ثلاث جمل\n\nنبني دبّر: تقول يومك بصوتك، وهو يرتّبه. نطلق ٢٧ ديسمبر على الآيفون، تابعنا.\n#دبّر #السعودية",
+  "caption": "باقي يومين… آخر اختبار\n\nنبني دبّر: تقول يومك بصوتك، وهو يرتّبه. نطلق ٢٧ ديسمبر على الآيفون، تابعنا.\n#دبّر #السعودية",
   "platforms": [
     "tiktok",
     "instagram",
@@ -23,33 +23,50 @@
   "scheduled_at": "2026-12-25T20:30:00+03:00",
   "hf": [
     {
+      "type": "chapter",
+      "chap": "العدّ",
+      "kicker": "باقي",
+      "num": "٢",
+      "from": 7,
+      "to": 2,
+      "word": "يوم"
+    },
+    {
       "type": "headline",
-      "chap": "كل ليلة",
+      "chap": "الاختبار",
       "lines": [
-        "كل ليلة",
-        "[قبل تنام]"
+        "آخر",
+        "[اختبار]"
+      ],
+      "size": 170
+    },
+    {
+      "type": "voice",
+      "chap": "بلهجتنا",
+      "lines": [
+        "جمل حقيقية",
+        "[بلهجتنا]"
+      ],
+      "size": 130
+    },
+    {
+      "type": "list",
+      "chap": "مرة وحدة",
+      "items": [
+        "أكل",
+        "تمرين",
+        "[ومهمة]"
       ],
       "size": 150
     },
     {
-      "type": "list",
-      "chap": "الملخص",
-      "items": [
-        "وش خلّصت",
-        "وش باقي لبكرة",
-        "[متى أول شي]"
+      "type": "terminal",
+      "chap": "نصلحه",
+      "lines": [
+        "واللي يغلط فيه",
+        "[نصلحه]"
       ],
       "size": 110
-    },
-    {
-      "type": "chapter",
-      "chap": "دبّر برو",
-      "kicker": "ملخص يومك في",
-      "num": "٣",
-      "word": "[جمل]",
-      "lines": [
-        "في دبّر برو"
-      ]
     }
   ]
 }

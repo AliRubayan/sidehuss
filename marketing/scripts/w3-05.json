@@ -1,0 +1,24 @@
+{
+  "id": "w3-05",
+  "day": "الثلاثاء",
+  "date": "2026-12-29",
+  "slot": "20:30",
+  "title": "تغدّيت؟",
+  "pillar": "التذكيرات الذكية",
+  "needs_app": true,
+  "hook": "دبّر يسألك… وتجاوب من الإشعار",
+  "vo": "دبّر ما يزعجك بتذكيرات كثيرة. يسألك سؤال خفيف بوقتك: تغدّيت؟ تمرّنت اليوم؟ وتجاوب من الإشعار نفسه، بضغطة، بدون ما تفتح التطبيق.",
+  "record": [
+    "A real notification «تغدّيت؟» with its answer buttons, pressing one with the app closed",
+    "Opening the app afterwards showing the answer saved"
+  ],
+  "broll": [],
+  "clips": [],
+  "caption": "دبّر يسألك… وتجاوب من الإشعار\n\nدبّر على الآب ستور: اكتب أو قل، ودبّر يرتّب. الرابط في البايو.\n#دبّر #تذكير #السعودية",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2026-12-29T20:30:00+03:00"
+}

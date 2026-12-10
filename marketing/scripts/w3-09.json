@@ -1,0 +1,28 @@
+{
+  "id": "w3-09",
+  "day": "الخميس",
+  "date": "2026-12-31",
+  "slot": "20:30",
+  "title": "صوتك ما يطلع من جوالك",
+  "pillar": "الخصوصية",
+  "needs_app": true,
+  "hook": "صوتك… وين يروح؟",
+  "vo": "صوتك وين يروح؟ ولا مكان. يتحوّل لنص على جوالك، وما يطلع منه. ملاحظاتك محفوظة على جوالك، وما نبيع بياناتك، وما فيه إعلانات. وتحذف حسابك من داخل التطبيق متى ما بغيت.",
+  "record": [
+    "Speaking a note and the text appearing on the phone",
+    "Settings: export data and delete account"
+  ],
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 a phone lying on a dark table inside a soft glowing saffron shield of light, minimal, no text"
+    }
+  ],
+  "clips": [],
+  "caption": "صوتك… وين يروح؟\n\nدبّر على الآب ستور: اكتب أو قل، ودبّر يرتّب. الرابط في البايو.\n#دبّر #خصوصية #السعودية",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2026-12-31T20:30:00+03:00"
+}
