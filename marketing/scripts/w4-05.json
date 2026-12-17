@@ -1,0 +1,27 @@
+{
+  "id": "w4-05",
+  "day": "الثلاثاء",
+  "date": "2027-01-05",
+  "slot": "20:30",
+  "title": "تقدمك في البنش",
+  "pillar": "النادي",
+  "needs_app": true,
+  "hook": "البنش حقك… تحسّن ولا ثابت؟",
+  "vo": "تتمرن كل أسبوع، بس فعلاً تتقدم؟ سجّل الجولات وأنت في النادي: «بنش ٣ جولات ٦٠ كيلو». ودبّر يحفظها، وتشوف تقدمك في كل تمرين، أسبوع بعد أسبوع.",
+  "record": [
+    "Log 'بنش ٣ جولات ٦٠ كيلو' during a workout; open the bench press history showing progress over weeks"
+  ],
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 close-up of a loaded barbell on a bench press rack, chalk dust in a light beam, no people, no text"
+    }
+  ],
+  "clips": [],
+  "caption": "البنش حقك… تحسّن ولا ثابت؟\n\nدبّر على الآب ستور: اكتب أو قل، ودبّر يرتّب. الرابط في البايو.\n#دبّر #جيم #بنش",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2027-01-05T20:30:00+03:00"
+}

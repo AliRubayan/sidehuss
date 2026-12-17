@@ -1,0 +1,27 @@
+{
+  "id": "w4-06",
+  "day": "الثلاثاء",
+  "date": "2027-01-05",
+  "slot": "22:30",
+  "title": "الاختبار الجاي",
+  "pillar": "الطلاب",
+  "needs_app": true,
+  "hook": "الاختبار الجاي… متى بالضبط؟",
+  "vo": "صورة الجدول في الجوال، وموعد الاختبار في القروب، والواجب في البلاك بورد. قل لدبّر: «اختبار فيزياء الأحد الجاي الساعة ٨ الصبح». يحطه بموعده ويذكّرك قبله، وتشوف كل اختباراتك في مكان واحد.",
+  "record": [
+    "Say the exam sentence; review sheet shows the exam with date and time; save; show upcoming exams list with reminder"
+  ],
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 university hallway with exam hall doors, morning light, slow dolly, no people, no text"
+    }
+  ],
+  "clips": [],
+  "caption": "الاختبار الجاي… متى بالضبط؟\n\nدبّر على الآب ستور: اكتب أو قل، ودبّر يرتّب. الرابط في البايو.\n#دبّر #اختبارات #طلاب_الجامعة",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2027-01-05T22:30:00+03:00"
+}

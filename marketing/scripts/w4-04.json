@@ -1,0 +1,27 @@
+{
+  "id": "w4-04",
+  "day": "الاثنين",
+  "date": "2027-01-04",
+  "slot": "22:30",
+  "title": "كم كوب قهوة؟",
+  "pillar": "الأكل",
+  "needs_app": true,
+  "hook": "كم كوب قهوة شربت اليوم… بالضبط؟",
+  "vo": "أول كوب الصبح، وكوب في الدوام، وواحد العصر… وبعدين؟ في دبّر تسجّل القهوة والماء، أو تقولها مع أكلك. وتشوف يومك كله: كم ماء وكم كافيين.",
+  "record": [
+    "Add a coffee and a glass of water; show today's water and caffeine summary"
+  ],
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 Saudi coffee dallah pouring into a small finjan, dates on the side, slow motion, no people, no text"
+    }
+  ],
+  "clips": [],
+  "caption": "كم كوب قهوة شربت اليوم… بالضبط؟\n\nدبّر على الآب ستور: اكتب أو قل، ودبّر يرتّب. الرابط في البايو.\n#دبّر #قهوة #ماء",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2027-01-04T22:30:00+03:00"
+}

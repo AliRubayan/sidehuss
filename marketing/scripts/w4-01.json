@@ -1,0 +1,27 @@
+{
+  "id": "w4-01",
+  "day": "الأحد",
+  "date": "2027-01-03",
+  "slot": "20:30",
+  "title": "أسبوعك في جملة",
+  "pillar": "التذكيرات الذكية",
+  "needs_app": true,
+  "hook": "أول أحد في ٢٠٢٧… وش عندك هالأسبوع؟",
+  "vo": "أول أحد في السنة. بدل ما تحفظ كل شي في راسك، قل لدبّر: تقرير الاثنين، واجب إحصاء الأربعاء، وموعد الأسنان الخميس بعد العصر. يحطها مهام بمواعيدها، ويذكّرك قبلها. وراسك يرتاح.",
+  "record": [
+    "Say the sentence with three tasks; review sheet shows three tasks with their dates; save; the tasks list with reminders"
+  ],
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 a calm desk at sunrise with a coffee cup and a closed planner, slow push-in, no people, no text"
+    }
+  ],
+  "clips": [],
+  "caption": "أول أحد في ٢٠٢٧… وش عندك هالأسبوع؟\n\nدبّر على الآب ستور: اكتب أو قل، ودبّر يرتّب. الرابط في البايو.\n#دبّر #تنظيم #مهام",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2027-01-03T20:30:00+03:00"
+}

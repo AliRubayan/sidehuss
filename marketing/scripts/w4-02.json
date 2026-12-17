@@ -1,0 +1,27 @@
+{
+  "id": "w4-02",
+  "day": "الأحد",
+  "date": "2027-01-03",
+  "slot": "22:30",
+  "title": "ما تحب تتكلم؟ اكتب",
+  "pillar": "الفكرة",
+  "needs_app": true,
+  "hook": "ما تحب تكلّم جوالك قدام الناس؟",
+  "vo": "في المكتب، في القاعة، في المترو… مو كل مكان تقدر تتكلم فيه. عادي. اكتبها: «فطور شكشوكة وخبز». نفس الشي، دبّر يرتّبها ويوريك قبل الحفظ. اكتب أو قل، اللي يناسبك.",
+  "record": [
+    "Type the note (no voice) in the app; review sheet shows the meal with calories and protein; save"
+  ],
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 Riyadh Metro carriage interior gliding through a station, soft motion blur, no people, no text"
+    }
+  ],
+  "clips": [],
+  "caption": "ما تحب تكلّم جوالك قدام الناس؟\n\nدبّر على الآب ستور: اكتب أو قل، ودبّر يرتّب. الرابط في البايو.\n#دبّر #دبّر #كتابة",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2027-01-03T22:30:00+03:00"
+}

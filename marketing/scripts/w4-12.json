@@ -1,0 +1,27 @@
+{
+  "id": "w4-12",
+  "day": "الجمعة",
+  "date": "2027-01-08",
+  "slot": "22:30",
+  "title": "دوامك ونادي",
+  "pillar": "الموظفين",
+  "needs_app": true,
+  "hook": "دوامك من ٧ لـ٤… متى تتمرن؟",
+  "vo": "تطلع من الدوام، العصر قرب، والمغرب بعده. وين النادي بينهم؟ في دبّر خطتك على الأيام اللي تختارها، ومواقيت الصلاة قدامك، وتشوف وين تركب التمرين في يومك.",
+  "record": [
+    "Weekly plan screen with the user's chosen days; day view showing prayer times next to the workout"
+  ],
+  "broll": [
+    {
+      "prompt": "Vertical 9:16 office building exit at golden hour, car keys and gym bag on a passenger seat, no people, no text"
+    }
+  ],
+  "clips": [],
+  "caption": "دوامك من ٧ لـ٤… متى تتمرن؟\n\nدبّر على الآب ستور: اكتب أو قل، ودبّر يرتّب. الرابط في البايو.\n#دبّر #موظفين #جيم",
+  "platforms": [
+    "tiktok",
+    "instagram",
+    "youtube"
+  ],
+  "scheduled_at": "2027-01-08T22:30:00+03:00"
+}
